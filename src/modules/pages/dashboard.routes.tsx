@@ -7,7 +7,6 @@ import { validateSlug } from "../../domain/slug";
 import { checkbox } from "../../lib/form-fields";
 import { parseForm, redirectWithMessage } from "../../lib/http";
 import { EditorView } from "../../views/dashboard/editor";
-import { PageListView } from "../../views/dashboard/page-list";
 import { PublicPageView } from "../../views/public/page-view";
 import { contentRoutes } from "./content.routes";
 import { duplicatePage } from "./duplicate-page.repository";
@@ -25,7 +24,6 @@ import {
 import { recipientsRoutes } from "../recipients/recipients.routes";
 import { responsesDashboardRoutes } from "../responses/responses.routes";
 
-const newPageSchema = z.object({ occasion: z.string(), slug: z.string().max(60) });
 const duplicateSchema = z.object({ slug: z.string().max(60) });
 const detailsSchema = z.object({
   lockVersion: z.coerce.number().int().min(0),
@@ -42,33 +40,8 @@ const PREVIEW_VIEWER = { recipientName: "Nama Penerima", recipientCode: null, pa
 export const dashboardRoutes = new Hono<PageEnv>();
 dashboardRoutes.use("*", requireUser);
 
-dashboardRoutes.get("/", async (c) => {
-  const pages = await listPagesForUser(c.get("db"), c.get("user").id);
-  return c.html(<PageListView pages={pages} emailVerified={c.get("user").emailVerified} flash={c.req.query("msg")} />);
-});
-
-dashboardRoutes.post("/new", async (c) => {
-  const db = c.get("db");
-  const form = await parseForm(c, newPageSchema);
-  const spec = form ? occasionSpec(form.occasion) : undefined;
-  if (!form || !spec) return redirectWithMessage(c, "/dashboard", "invalid_input");
-  const slug = validateSlug(form.slug);
-  const pages = () => listPagesForUser(db, c.get("user").id);
-  if (!slug.ok) return c.html(<PageListView pages={await pages()} emailVerified={c.get("user").emailVerified} flash={`slug_${slug.error}`} form={form} />, 422);
-  const templateId = await findTemplateId(db, form.occasion);
-  if (templateId === undefined) return redirectWithMessage(c, "/dashboard", "invalid_input");
-  const created = await createPage(db, {
-    userId: c.get("user").id,
-    slug: slug.value,
-    kind: spec.kind,
-    occasion: form.occasion,
-    templateId,
-    title: spec.defaultTitle,
-    now: c.get("now")(),
-  });
-  if (!created.ok) return c.html(<PageListView pages={await pages()} emailVerified={c.get("user").emailVerified} flash={created.error} form={form} />, 409);
-  return c.redirect(`/dashboard/p/${created.value}`, 303);
-});
+// The page list lives in the dashboard SPA; editor screens stay server-rendered until they move there.
+dashboardRoutes.get("/", (c) => c.redirect("/app/", 302));
 
 dashboardRoutes.use("/p/:id", loadMemberPage);
 dashboardRoutes.use("/p/:id/*", loadMemberPage);

@@ -77,3 +77,19 @@ describe("T-009 dashboard API", () => {
     expect((await h.request("/login", { form: { email: "api-password@example.com", password: newPassword }, ip: "198.51.100.9" })).status).toBe(303);
   });
 });
+
+describe("T-009 SPA serving", () => {
+  test("app routes fall back to index.html, built files are served as-is", async () => {
+    const page = await h.request("/app/admin");
+    expect(await page.text()).toBe("asset:/app/");
+    expect(page.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+    expect(page.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(await (await h.request("/app/assets/index.js")).text()).toBe("asset:/app/assets/index.js");
+  });
+
+  test("the old dashboard list redirects to the SPA", async () => {
+    const cookie = await h.signUp("spa-redirect@example.com");
+    const res = await h.request("/dashboard", { cookie });
+    expect(res.headers.get("Location")).toBe("/app/");
+  });
+});

@@ -12,7 +12,7 @@ const TABS: readonly (readonly [PageTab, string, string])[] = [
 export function PageNav({ page, active }: { page: PageRow; active: PageTab }) {
   return (
     <div class="mb-6">
-      <a href="/dashboard" class="link-hover text-sm opacity-70">
+      <a href="/app/" class="link-hover text-sm opacity-70">
         ← Halaman saya
       </a>
       <div class="mt-2 flex flex-wrap items-center gap-3">

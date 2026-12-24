@@ -38,10 +38,12 @@ async function recipientCode(cookie: string, editor: string): Promise<string> {
 
 describe("AC-01 accounts", () => {
   test("sign-up signs the user in and lands on the dashboard", async () => {
-    const cookie = await h.signUp("baru@example.com");
-    const res = await h.request("/dashboard", { cookie });
-    expect(res.status).toBe(200);
-    expect(await res.text()).toContain("Halaman saya");
+    const res = await h.request("/register", { form: { name: "Baru", email: "baru@example.com", password: TEST_PASSWORD }, ip: "198.51.100.1" });
+    expect(res.headers.get("Location")).toBe("/app/");
+    const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+    const session = await h.request("/api/v1/session", { cookie });
+    expect(session.status).toBe(200);
+    expect((await session.json<{ user: { email: string } }>()).user.email).toBe("baru@example.com");
   });
   test("a duplicate email is refused", async () => {
     await h.signUp("dobel@example.com");
@@ -49,7 +51,7 @@ describe("AC-01 accounts", () => {
     expect(res.status).toBe(409);
   });
   test("the dashboard requires a session", async () => {
-    const res = await h.request("/dashboard");
+    const res = await h.request("/dashboard/p/1");
     expect(res.status).toBe(302);
     expect(res.headers.get("Location")).toBe("/login");
   });
@@ -106,11 +108,12 @@ describe("Sprint 1 auth throttling", () => {
 describe("F-31 password reset and email verification", () => {
   test("sign-up mails a verification link that confirms the email", async () => {
     const cookie = await h.signUp("verif@example.com");
-    expect(await (await h.request("/dashboard", { cookie })).text()).toContain("Email Anda belum dikonfirmasi");
+    const verified = async () => (await (await h.request("/api/v1/session", { cookie })).json<{ user: { emailVerified: boolean } }>()).user.emailVerified;
+    expect(await verified()).toBe(false);
     const link = h.mailedLink("verif@example.com", "/verify-email");
     const res = await h.request(link, { cookie });
-    expect(res.headers.get("Location")).toBe("/dashboard?msg=ok_email_verified");
-    expect(await (await h.request("/dashboard", { cookie })).text()).not.toContain("Email Anda belum dikonfirmasi");
+    expect(res.headers.get("Location")).toBe("/app/?msg=ok_email_verified");
+    expect(await verified()).toBe(true);
   });
 
   test("a forged verification token is refused", async () => {
@@ -134,7 +137,7 @@ describe("F-31 password reset and email verification", () => {
     expect((await h.request(link)).status).toBe(200);
     const token = new URL(link, "http://x").searchParams.get("token") ?? "";
     expect(msg(await h.request("/reset-password", { form: { token, password: newPassword } }))).toBe("ok_password_reset");
-    expect((await h.request("/dashboard", { cookie: oldCookie })).status).toBe(302);
+    expect((await h.request("/api/v1/session", { cookie: oldCookie })).status).toBe(401);
     expect((await h.request("/login", { form: { email: "lupa@example.com", password: TEST_PASSWORD }, ip: "192.0.2.3" })).status).toBe(401);
     expect((await h.request("/login", { form: { email: "lupa@example.com", password: newPassword }, ip: "192.0.2.3" })).status).toBe(303);
     expect((await h.request("/reset-password", { form: { token, password: crypto.randomUUID() } })).status).toBe(400);
@@ -147,8 +150,9 @@ describe("F-31 password reset and email verification", () => {
 
   test("verification resends are limited to three per hour", async () => {
     const cookie = await h.signUp("kirim-ulang@example.com");
-    for (let i = 1; i <= 3; i++) expect(msg(await h.request("/verify-email/resend", { cookie, form: {} }))).toBe("ok_verification_sent");
-    expect(msg(await h.request("/verify-email/resend", { cookie, form: {} }))).toBe("verify_locked");
+    const resend = () => h.request("/api/v1/account/verification", { cookie, method: "POST" });
+    for (let i = 1; i <= 3; i++) expect((await resend()).status).toBe(200);
+    expect((await resend()).status).toBe(429);
   });
 });
 
@@ -166,9 +170,10 @@ describe("security", () => {
   });
   test("reserved and taken slugs are refused", async () => {
     const cookie = await h.signUp("slug@example.com");
-    expect((await h.request("/dashboard/new", { cookie, form: { occasion: "wedding", slug: "admin" } })).status).toBe(422);
+    const create = (slug: string) => h.request("/api/v1/pages", { cookie, json: { occasion: "wedding", slug } });
+    expect((await create("admin")).status).toBe(422);
     await h.createPage(cookie, "wedding", "sudah-ada");
-    expect((await h.request("/dashboard/new", { cookie, form: { occasion: "wedding", slug: "sudah-ada" } })).status).toBe(409);
+    expect((await create("sudah-ada")).status).toBe(409);
   });
 });
 

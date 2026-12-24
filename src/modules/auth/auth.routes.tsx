@@ -35,7 +35,7 @@ authRoutes.post("/login", async (c) => {
     await recordAttempts(db, keys, now);
     return c.html(<LoginPage error="invalid_credentials" email={form.email} />, 401);
   }
-  return redirectWithCookies(response, "/dashboard");
+  return redirectWithCookies(response, "/app/");
 });
 
 authRoutes.post("/register", async (c) => {
@@ -53,7 +53,7 @@ authRoutes.post("/register", async (c) => {
     const error = body.includes("ALREADY_EXISTS") ? "email_taken" : "invalid_input";
     return c.html(<RegisterPage error={error} email={form.email} name={form.name} />, response.status === 422 ? 409 : 400);
   }
-  return redirectWithCookies(response, "/dashboard");
+  return redirectWithCookies(response, "/app/");
 });
 
 authRoutes.post("/logout", async (c) => {

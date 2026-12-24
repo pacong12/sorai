@@ -6,12 +6,14 @@
     "dev": "bun run build:assets && wrangler dev",
     "build:css": "tailwindcss -i src/styles.css -o public/assets/app.css --minify",
     "build:client": "bun build src/client/app.ts --outdir public/assets --minify --target browser",
-    "build:assets": "bun run build:css && bun run build:client",
+    "build:assets": "bun run build:css && bun run build:client && bun run build:web",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/client/tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/client/tsconfig.json && tsc --noEmit -p web/tsconfig.json",
     "test": "bun test",
-    "check": "bun run build:assets && bun run typecheck && bun test"
+    "check": "bun run build:assets && bun run typecheck && bun test",
+    "build:web": "cd web && bun run build",
+    "dev:web": "cd web && bun run dev"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261217.1",
@@ -29,5 +31,8 @@
     "hono": "5.0.5",
     "motion": "15.0.3",
     "zod": "4.6.7"
-  }
+  },
+  "workspaces": [
+    "web"
+  ]
 }
