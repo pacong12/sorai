@@ -12,6 +12,8 @@ const TITLES: Record<string, string> = {
   "/admin/pages": "Semua halaman",
   "/admin/users": "Pengguna",
   "/admin/orders": "Pesanan",
+  "/admin/plans": "Paket",
+  "/admin/templates": "Template",
   "/admin/music": "Pustaka musik",
   "/admin/audit": "Audit log",
 }

@@ -3,7 +3,7 @@ import type { z } from "zod";
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; code: string };
 
 /** `keepOn401` lets sign-in screens show their own error instead of being sent to /login. */
-type ApiInit = { method?: "GET" | "POST"; body?: unknown; keepOn401?: boolean };
+type ApiInit = { method?: "GET" | "POST" | "PUT"; body?: unknown; keepOn401?: boolean };
 
 function errorCode(json: unknown): string {
   if (typeof json === "object" && json !== null && "error" in json && typeof json.error === "string") return json.error;

@@ -26,6 +26,10 @@ const MESSAGES: Record<string, string> = {
   music_type: "File musik harus MP3.",
   payments_unavailable: "Pembayaran belum tersedia.",
   payment_failed: "Gagal menghubungi Nyecan. Coba lagi.",
+  free_plan_locked: "Paket gratis harus tetap Rp0 dan aktif.",
+  price_out_of_range: "Harga paket berbayar harus antara Rp1.000 dan Rp99.999.000.",
+  occasion_kind: "Momen harus sesuai jenis template (undangan atau kartu).",
+  occasion_uncovered: "Setiap momen harus punya minimal satu template aktif.",
   ok_saved: "Tersimpan.",
   unexpected: "Terjadi kesalahan. Coba lagi.",
 };

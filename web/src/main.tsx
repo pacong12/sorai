@@ -14,6 +14,8 @@ import { AdminAuditScreen } from "@/screens/admin/admin-audit-screen"
 import { AdminMusicScreen } from "@/screens/admin/admin-music-screen"
 import { AdminOrdersScreen } from "@/screens/admin/admin-orders-screen"
 import { AdminPagesScreen } from "@/screens/admin/admin-pages-screen"
+import { AdminPlansScreen } from "@/screens/admin/admin-plans-screen"
+import { AdminTemplatesScreen } from "@/screens/admin/admin-templates-screen"
 import { AdminUsersScreen } from "@/screens/admin/admin-users-screen"
 import { PagesScreen } from "@/screens/pages-screen"
 import "./index.css"
@@ -31,6 +33,8 @@ const router = createBrowserRouter(
         { path: "admin/pages", element: <AdminPagesScreen /> },
         { path: "admin/users", element: <AdminUsersScreen /> },
         { path: "admin/orders", element: <AdminOrdersScreen /> },
+        { path: "admin/plans", element: <AdminPlansScreen /> },
+        { path: "admin/templates", element: <AdminTemplatesScreen /> },
         { path: "admin/music", element: <AdminMusicScreen /> },
         { path: "admin/audit", element: <AdminAuditScreen /> },
       ],
