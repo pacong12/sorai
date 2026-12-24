@@ -3,10 +3,12 @@ import type { Prices } from "../../domain/billing";
 import { OCCASIONS, type Occasion } from "../../domain/occasions";
 import { formatChoices, type PageFormat } from "../../domain/page-formats";
 import type { Locale } from "../../i18n/locales";
+import { searchTexts } from "../../i18n/search-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { startingPrice } from "./catalog";
 import { SiteShell } from "./site-shell";
+import { breadcrumbs } from "./structured-data";
 
 export type TemplateView = "phone" | "desktop";
 type TemplatePageProps = { occasion: Occasion; template: TemplateChoice; format: PageFormat; /** "desktop" still shows the phone's width on a small window. */ view: TemplateView; prices: Prices; locale: Locale; m: SiteMessages };
@@ -33,20 +35,24 @@ function Choices({ label, choices, class: extra = "" }: { label: string; choices
 /** One template with its demo, as wide as the page or in the width of a phone. */
 export function TemplatePage({ occasion, template, format, view, prices, locale, m }: TemplatePageProps) {
   const path = `/catalog/${occasion}/${template.code}`;
+  const { kind } = OCCASIONS[occasion];
+  const price = startingPrice(template, kind, prices, m, locale);
+  const catalogTitle = searchTexts(locale).catalog[kind](m.occasions[occasion]);
+  const about = searchTexts(locale).about[kind](price);
   const demo = `/demo/${occasion}/${template.theme}/${format}`;
   const start = new URLSearchParams({ occasion, template: String(template.id), format });
   const title = `${m.seeDemo}: ${template.name}`;
   const linkTo = (to: PageFormat, on: TemplateView) => `${path}?format=${to}${on === "phone" ? "&view=phone" : ""}`;
   return (
-    <SiteShell title={`${template.name}: ${m.occasions[occasion]} · ${brand.name}`} description={m.catalogIntro} locale={locale} m={m} path={path}>
+    <SiteShell title={`${template.name}: ${catalogTitle} · ${brand.name}`} description={`${template.name}. ${about}`} locale={locale} m={m} path={path} structuredData={[breadcrumbs([{ name: catalogTitle, path: `/catalog/${occasion}` }, { name: template.name, path }], locale)]}>
       <div class="mx-auto flex w-full max-w-[110rem] flex-col gap-8 px-5 py-10 lg:px-8">
         <div class="flex flex-wrap items-end justify-between gap-6">
           <div class="flex flex-col gap-3">
             <a href={`/catalog/${occasion}`} class="link self-start py-2 font-medium">
-              {m.catalogTitle}: {m.occasions[occasion]}
+              {catalogTitle}
             </a>
             <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-6xl">{template.name}</h1>
-            <p class="text-xl font-semibold tabular-nums">{startingPrice(template, OCCASIONS[occasion].kind, prices, m, locale)}</p>
+            <p class="text-xl font-semibold tabular-nums">{price}</p>
           </div>
           <div class="flex flex-wrap gap-3">
             <a href={`/app/pages/new?${start}`} class="btn btn-primary min-h-13 px-8 text-lg">

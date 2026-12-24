@@ -3,11 +3,13 @@ import type { Child } from "hono/jsx";
 import { brand } from "../../config/brand";
 import { LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
+import { languageLinks } from "../../lib/languages";
 import { Document } from "../layout";
 import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "./motifs";
 import { StartButtons } from "./pricing-table";
+import type { StructuredData } from "./structured-data";
 
-type SiteShellProps = { title: string; description: string; children: Child; locale: Locale; m: SiteMessages; path: string; scripts?: string[] };
+type SiteShellProps = { title: string; description: string; children: Child; locale: Locale; m: SiteMessages; path: string; scripts?: string[]; /** Only the languages this page is written in. */ languages?: readonly Locale[]; structuredData?: readonly StructuredData[] };
 type ChromeProps = { locale: Locale; m: SiteMessages; path: string };
 
 /** Anchors on the landing page that the navigation and footer link to. */
@@ -204,9 +206,9 @@ function SiteFooter({ locale, m, path }: ChromeProps) {
 }
 
 /** Public marketing pages: indexable, translated, in their own colorful theme. */
-export function SiteShell({ title, description, children, locale, m, path, scripts = [] }: SiteShellProps) {
+export function SiteShell({ title, description, children, locale, m, path, scripts = [], languages, structuredData = [] }: SiteShellProps) {
   return (
-    <Document title={title} description={description} scripts={scripts} headScript="/assets/site-theme.js" shareImage="/brand/share.png" lang={locale} theme="site">
+    <Document title={title} description={description} scripts={scripts} headScript="/assets/site-theme.js" shareImage="/brand/share.png" lang={locale} theme="site" links={languageLinks(path, locale, languages)} structuredData={structuredData}>
       <div class="bg-base-100">
         <SiteHeader locale={locale} m={m} path={path} />
         <main>{children}</main>

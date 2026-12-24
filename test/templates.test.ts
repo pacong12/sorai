@@ -31,7 +31,7 @@ describe("T-018 templates and themes", () => {
   test("a new wedding page gets the free Gerbang Mawar template and its theme", async () => {
     await publishedWedding("tema-klasik");
     const row = await h.db.prepare("SELECT template_id FROM pages WHERE slug = 'tema-klasik'").first<{ template_id: number }>();
-    expect(row?.template_id).toBe(await templateId("undangan-gerbang-mawar"));
+    expect(row?.template_id).toBe(await templateId("invitation-rose-gate"));
     expect(await (await h.request("/u/tema-klasik")).text()).toContain('data-theme="roses"');
   });
 
@@ -45,7 +45,7 @@ describe("T-018 templates and themes", () => {
   test("a premium template is free to pick on a draft, but a published page has to pay for it first", async () => {
     const { cookie, editor } = await publishedWedding("tema-premium");
     await h.db.prepare("UPDATE pages SET granted_items = json_remove(granted_items, '$.theme') WHERE slug = 'tema-premium'").run();
-    const pick = async () => outcome(h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: await templateId("undangan-sakura") } }));
+    const pick = async () => outcome(h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: await templateId("invitation-sakura") } }));
     expect(await pick()).toBe("template_unpaid");
     await h.request(`${editor}/unpublish`, { cookie, json: {} });
     expect(await pick()).toBe("ok");
@@ -58,10 +58,10 @@ describe("T-018 templates and themes", () => {
 
   test("a template of the other kind is a 404, and other people's pages stay hidden", async () => {
     const { cookie, editor } = await publishedWedding("tema-salah");
-    const card = await templateId("kartu-mawar");
+    const card = await templateId("card-roses");
     expect((await h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: card } })).status).toBe(404);
     const stranger = await h.signUp("tema-orang-lain@example.com");
-    expect((await h.request(`${editor}/template`, { method: "PUT", cookie: stranger, json: { templateId: await templateId("undangan-wayang") } })).status).toBe(404);
+    expect((await h.request(`${editor}/template`, { method: "PUT", cookie: stranger, json: { templateId: await templateId("invitation-wayang") } })).status).toBe(404);
   });
 });
 
@@ -81,13 +81,13 @@ describe("T-028 country templates", () => {
   test("signs that fit one occasion stay off the others", async () => {
     const cookie = await h.signUp("tanda-tema@example.com");
     const cover = async (occasion: string, code: string) => {
-      const editor = await h.createPage(cookie, occasion, `tanda-${occasion.replaceAll("_", "-")}-${code}`);
+      const editor = await h.createPage(cookie, occasion, `tanda-${occasion.replaceAll("_", "-")}`);
       // The same format for all, so only the sign can differ.
       await h.db.prepare("UPDATE pages SET format = 'scroll'").run();
       const html = await (await h.request(`${previewOf(editor)}?template=${await templateId(code)}`, { cookie })).text();
       return html.match(/<header.*?<\/header>/s)?.[0] ?? "";
     };
-    for (const [code, own, other] of [["undangan-shuangxi", "wedding", "khitanan"], ["undangan-toga", "graduation", "aqiqah"], ["kartu-winterdorf", "christmas", "eid_fitr"]] as const) {
+    for (const [code, own, other] of [["invitation-shuangxi", "wedding", "khitanan"], ["invitation-graduation-cap", "graduation", "aqiqah"], ["card-winterdorf", "christmas", "eid_fitr"]] as const) {
       expect((await cover(own, code)).length).not.toBe((await cover(other, code)).length);
     }
   });
@@ -118,7 +118,7 @@ describe("T-028 country templates", () => {
 
   test("the preview tries a template without saving it, even a premium one", async () => {
     const { cookie, editor } = await publishedWedding("coba-template");
-    const tried = await (await h.request(`${previewOf(editor)}?template=${await templateId("undangan-sakura")}`, { cookie })).text();
+    const tried = await (await h.request(`${previewOf(editor)}?template=${await templateId("invitation-sakura")}`, { cookie })).text();
     expect(tried).toContain('data-theme="japan"');
     expect(tried).toContain('data-scene="3d"');
     expect(await (await h.request("/u/coba-template")).text()).toContain('data-theme="roses"');
@@ -126,7 +126,7 @@ describe("T-028 country templates", () => {
 
   test("the preview ignores templates of the other kind and nonsense ids", async () => {
     const { cookie, editor } = await publishedWedding("coba-salah");
-    for (const id of [await templateId("kartu-winterdorf"), "abc", "999"]) {
+    for (const id of [await templateId("card-winterdorf"), "abc", "999"]) {
       const html = await (await h.request(`${previewOf(editor)}?template=${id}`, { cookie })).text();
       expect(html).toContain('data-theme="roses"');
     }
@@ -134,7 +134,7 @@ describe("T-028 country templates", () => {
 
   test("a free country template styles the public page, and its text stays readable without the drawing", async () => {
     const { cookie, editor } = await publishedWedding("wayang-gratis");
-    expect(await outcome(await h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: await templateId("undangan-wayang") } }))).toBe("ok");
+    expect(await outcome(await h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: await templateId("invitation-wayang") } }))).toBe("ok");
     const html = await (await h.request("/u/wayang-gratis")).text();
     expect(html).toContain('data-scene="2d"');
     expect(html).toMatch(/aria-hidden="true" data-scene/);

@@ -74,7 +74,7 @@ describe("T-017 price and template admin", () => {
     expect((await h.request("/api/v1/admin/templates/33", { method: "PUT", cookie, json: templateBody({ isActive: false }) })).status).toBe(200);
     await h.createPage(await h.signUp("katalog-pemilik@example.com"), "wedding", "katalog-nikah");
     const row = await h.db.prepare("SELECT t.code, t.tier FROM pages p JOIN templates t ON t.id = p.template_id WHERE p.slug = 'katalog-nikah'").first();
-    expect(row).toEqual({ code: "undangan-wayang", tier: "free" });
+    expect(row).toEqual({ code: "invitation-wayang", tier: "free" });
     const list = await (await h.request("/api/v1/admin/templates", { cookie })).json<{ templates: { id: number; isActive: boolean }[] }>();
     expect(list.templates.find((template) => template.id === 33)?.isActive).toBe(false);
     const counts = await (await h.request("/api/v1/admin/occasions", { cookie })).json<{ occasions: { occasion: string; pages: number }[] }>();
@@ -110,7 +110,7 @@ describe("T-017 price and template admin", () => {
   });
 
   test("admin-made templates are numbered apart from the ones in migrations", () => {
-    expect(newTemplateKeys("invitation", "Élégant  Rosé", [1, 40])).toEqual({ id: 1000, code: "undangan-elegant-rose-1000" });
-    expect(newTemplateKeys("card", "春", [40, 1004])).toEqual({ id: 1005, code: "kartu-1005" });
+    expect(newTemplateKeys("invitation", "Élégant  Rosé", [1, 40])).toEqual({ id: 1000, code: "invitation-elegant-rose-1000" });
+    expect(newTemplateKeys("card", "春", [40, 1004])).toEqual({ id: 1005, code: "card-1005" });
   });
 });

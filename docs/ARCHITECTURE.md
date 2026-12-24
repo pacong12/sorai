@@ -263,6 +263,8 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 **Halaman hukum (T-057).** `/terms`, `/privacy`, dan `/refund` memakai teks di `src/i18n/legal/` (Indonesia yang berlaku, Inggris terjemahan; bahasa lain membaca versi Inggris). Nama dan alamat usaha diisi di `brand.company`, alamatnya hanya sampai kabupaten karena situs dan repo ini publik; selama kosong, halaman menampilkan tanda yang jelas. Ubah `brand.legalDate` setiap teksnya berubah. **Setiap penyedia atau data baru (misalnya pembayaran luar negeri atau analitik) harus ditulis dulu di kebijakan privasi**; analitik atau iklan juga butuh persetujuan cookie.
 
+**Mesin pencari dan AI (T-058).** Alamat tetap sebuah halaman adalah path polos untuk Indonesia dan `?lang=` untuk bahasa lain (`src/lib/languages.ts`); `SiteShell` menulis `canonical` dan `hreflang` dari situ. Kata kunci judul ada di `src/i18n/search-texts.ts`, data schema.org di `structured-data.ts` (tanpa rating atau testimoni contoh), dan `/sitemap.xml`, `/robots.txt`, `/llms.txt` di `search.routes.ts`, semuanya dari harga dan template di database. Hanya produksi yang memasang `SEARCH_INDEXING: "on"`; tanpa itu setiap jawaban Worker membawa `X-Robots-Tag: noindex`. Halaman tamu dan demo selalu `noindex`.
+
 ## 6. Keamanan
 
 | Ancaman | Kontrol |

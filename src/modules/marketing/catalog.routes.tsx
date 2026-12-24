@@ -19,7 +19,7 @@ async function serveCatalog(c: Context<AppEnv>, occasion: Occasion) {
   const locale = resolveSiteLocale(c);
   const html = await edgeCachedHtml(c, locale, async () => {
     const [templates, prices] = await Promise.all([listTemplateChoices(c.get("db"), occasion), loadPrices(c.get("db"))]);
-    return String(await (<CatalogPage occasion={occasion} templates={templates} prices={prices} locale={locale} m={siteMessages(locale)} path={c.req.path} />));
+    return String(await (<CatalogPage occasion={occasion} templates={templates} prices={prices} locale={locale} m={siteMessages(locale)} />));
   });
   c.header("Vary", "Accept-Language, Cookie");
   return c.html(html);

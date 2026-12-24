@@ -1,6 +1,7 @@
 import { brand } from "../../config/brand";
 import type { Prices } from "../../domain/billing";
 import type { Locale } from "../../i18n/locales";
+import { searchTexts } from "../../i18n/search-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { Faq } from "./faq";
@@ -8,6 +9,7 @@ import { CardFan, OccasionGallery, SceneGallery, Steps } from "./landing-showcas
 import { SampleTestimonials } from "./sample-testimonials";
 import { PricingTable, StartButtons } from "./pricing-table";
 import { BAND, ClosingBand, SECTIONS, SiteShell } from "./site-shell";
+import { organization, service, website } from "./structured-data";
 
 type LandingProps = { /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages; showSamples: boolean };
 
@@ -33,7 +35,7 @@ function Hero({ locale, m }: { locale: Locale; m: SiteMessages }) {
 
 export function LandingPage({ templates, prices, locale, m, showSamples }: LandingProps) {
   return (
-    <SiteShell title={`${brand.name} · ${m.tagline}`} description={m.description} locale={locale} m={m} path="/" scripts={[LANDING_SCRIPT]}>
+    <SiteShell title={`${searchTexts(locale).home} · ${brand.name}`} description={m.description} locale={locale} m={m} path="/" scripts={[LANDING_SCRIPT]} structuredData={[organization(), website(locale), service(prices, locale, m)]}>
       <Hero locale={locale} m={m} />
 
       <section id={SECTIONS.occasions} class={container}>

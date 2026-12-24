@@ -21,6 +21,17 @@ export async function listTemplateChoices(db: Db, occasion: string): Promise<Tem
   return rows.map(({ suitedOccasion, ...template }) => ({ ...template, suits: suitedOccasion !== null }));
 }
 
+/** Every active template with each occasion it was drawn for. */
+export function listSuitedTemplates(db: Db): Promise<{ occasion: string; code: string }[]> {
+  return db
+    .select({ occasion: templateOccasions.occasion, code: templates.code })
+    .from(templateOccasions)
+    .innerJoin(templates, eq(templateOccasions.templateId, templates.id))
+    .where(eq(templates.isActive, true))
+    .orderBy(asc(templateOccasions.occasion), asc(templates.sortOrder), asc(templates.id))
+    .all();
+}
+
 /** The template keeps styling a page even after an admin switches it off for new choices. */
 export async function findTemplateTheme(db: Db, templateId: number): Promise<PageTheme> {
   const row = await db.select({ theme: templates.theme }).from(templates).where(eq(templates.id, templateId)).get();
