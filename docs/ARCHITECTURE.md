@@ -21,7 +21,7 @@ Pilihan utama: **semua berjalan di Cloudflare** (Workers + D1 + R2). Alasannya a
 | JS di browser | Satu bundle `src/client/app.ts` (~12 KB) | Animasi, salin rekening |
 | Validasi | Zod | Form, query, webhook |
 | Auth | Better Auth (email + kata sandi, adapter Drizzle/D1) | Sesi, reset kata sandi, verifikasi email |
-| Pembayaran | Midtrans atau Xendit lewat REST API | QRIS, VA, e-wallet (P1) |
+| Pembayaran | Nyecan (QRIS) lewat REST API | Invoice QRIS + webhook HMAC-SHA256 (P1) |
 | Email | Resend | Verifikasi dan reset (P1) |
 | Tooling | Bun (install, script, test), TypeScript strict | |
 | Test | `bun test`: logika domain diuji murni; alur HTTP diuji end-to-end dengan D1 asli (Miniflare in-memory lewat `getPlatformProxy`) | |
@@ -85,7 +85,6 @@ docs/
 | --- | --- | --- |
 | GET/POST | `/register`, `/login` | Daftar, masuk |
 | POST | `/logout` | Keluar |
-| * | `/api/auth/*` | Endpoint Better Auth |
 
 ### Dashboard (wajib login, role halaman dicek)
 | Metode | Path | Fungsi |
@@ -140,8 +139,8 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 ## 7. Pembayaran (P1)
 
 1. Owner memilih paket; server membuat `orders` berstatus `pending` dengan harga snapshot.
-2. Server meminta link pembayaran ke gateway dan mengarahkan owner ke sana.
-3. Webhook masuk: server memverifikasi tanda tangan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan `pages.plan_id` dalam satu `db.batch`.
+2. Server membuat invoice QRIS di Nyecan (`POST /api/v1/invoices`, `external_id` = `orders.public_id`, aman diulang) dan mengarahkan owner ke `checkout_url`. Nominal yang dibayar = harga + kode unik Rp1–899 dari Nyecan.
+3. Webhook masuk: server memverifikasi `X-Signature` = HMAC-SHA256(secret, `X-Timestamp.body`) dengan selisih waktu ≤ 5 menit, mencocokkan `base_amount` dengan harga pesanan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan `pages.plan_id` dalam satu `db.batch`.
 4. Halaman "kembali dari pembayaran" hanya membaca status.
 
 ## 8. Lingkungan dan deploy
@@ -155,4 +154,4 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 Rahasia lokal disimpan di `.dev.vars` (tidak di-commit; contoh di `.dev.vars.example`).
 
-Variabel lingkungan dan secret: `BASE_URL`, `BETTER_AUTH_SECRET` (≥ 32 byte), `IP_HASH_SALT`, `TURNSTILE_SECRET` (P1), `PAYMENT_PROVIDER`, `PAYMENT_SERVER_KEY`, `PAYMENT_WEBHOOK_SECRET`, `RESEND_API_KEY`. Binding: `DB` (D1), `MEDIA` (R2).
+Variabel lingkungan dan secret: `BASE_URL`, `BETTER_AUTH_SECRET` (≥ 32 byte), `IP_HASH_SALT`, `TURNSTILE_SECRET` (P1), `NYECAN_API_KEY`, `NYECAN_WEBHOOK_SECRET`, `RESEND_API_KEY`. Binding: `DB` (D1), `MEDIA` (R2).
