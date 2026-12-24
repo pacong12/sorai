@@ -82,7 +82,7 @@ export async function createHarness() {
     for (const [name, value] of Object.entries(init.headers ?? {})) headers.set(name, value);
     const body = encodeBody(init, headers);
     const method = init.method ?? (body === undefined ? "GET" : "POST");
-    if (method === "POST" && init.origin !== null) headers.set("Origin", init.origin ?? BASE_URL);
+    if (method !== "GET" && method !== "HEAD" && init.origin !== null) headers.set("Origin", init.origin ?? BASE_URL);
     return app.request(`${BASE_URL}${path}`, { method, headers, ...(body ? { body } : {}) }, env);
   }
 

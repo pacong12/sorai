@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 import { MAX_MUSIC_BYTES, isMp3 } from "../../domain/audio-sniff";
 import { nextStatus } from "../../domain/page-rules";
@@ -23,7 +22,9 @@ import {
   setUserRole,
   userExists,
 } from "./admin.repository";
+import { catalogRoutes } from "./catalog.routes";
 import { loadAdminOverview } from "./overview.repository";
+import { requireSuperAdmin } from "./require-super-admin";
 
 const suspendSchema = z.strictObject({ reason: z.string().trim().min(5).max(300) });
 const roleSchema = z.strictObject({ role: z.enum(PLATFORM_ROLES) });
@@ -37,11 +38,6 @@ const trackSchema = z.object({
 const MAX_MUSIC_BODY = MAX_MUSIC_BYTES + 64 * 1024;
 
 const searchQuery = (raw: string | undefined) => (raw ?? "").trim().slice(0, 80);
-
-const requireSuperAdmin = createMiddleware<AppEnv>(async (c, next) => {
-  if (c.get("user").platformRole !== "super_admin") return c.json({ error: "forbidden" }, 403);
-  await next();
-});
 
 /** F-30: mounted behind requireStaff, so every route here is support or super admin only. */
 export const adminRoutes = new Hono<AppEnv>();
@@ -146,3 +142,5 @@ adminRoutes.post("/music/:id/active", async (c) => {
   const found = await setTrackActive(c.get("db"), trackId, body.isActive, c.get("user").id, c.get("now")());
   return found ? c.json({ isActive: body.isActive }) : c.json({ error: "not_found" }, 404);
 });
+
+adminRoutes.route("/", catalogRoutes);

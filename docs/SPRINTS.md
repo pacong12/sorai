@@ -22,6 +22,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 9 | T-014 | Retensi data tamu | BR-05 | Cron harian menghapus penerima, RSVP, dan ucapan 90 hari setelah arsip; pemilik melihat tenggatnya dan bisa menghapus lebih awal |
 | 10 | T-015 | Cek pembayaran otomatis | F-20 | Cron 15 menit menanyakan pesanan pending ke Nyecan bila webhook tidak sampai; pesanan kedaluwarsa ditutup setelah 24 jam |
 | 11 | T-016 | Halaman depan dan harga | — | Landing dengan hero confetti Three.js dan animasi Motion, halaman `/harga` dengan tabel paket dari database dan FAQ; `harga` dicadangkan sebagai slug |
+| 12 | T-017 | Paket dan template dari panel | F-30 | Super admin mengubah harga, batas, fitur, dan status paket serta nama, tingkat, urutan, momen, dan status template; setiap perubahan masuk audit log |
 
 ## Definisi selesai (setiap sprint)
 

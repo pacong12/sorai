@@ -15,7 +15,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { isStaff, type PlatformRole } from "@domain/platform-roles"
-import { CircleUserRoundIcon, FileTextIcon, LayoutDashboardIcon, MusicIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon, type LucideIcon } from "lucide-react"
+import { CircleUserRoundIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MusicIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react"
 import { NavLink, useLocation } from "react-router"
 
 type NavItem = { title: string; to: string; icon: LucideIcon; visible: (role: PlatformRole) => boolean }
@@ -32,6 +32,8 @@ const STAFF_ITEMS: NavItem[] = [
   { title: "Semua halaman", to: "/admin/pages", icon: FileTextIcon, visible: isStaff },
   { title: "Pengguna", to: "/admin/users", icon: UsersIcon, visible: isStaff },
   { title: "Pesanan", to: "/admin/orders", icon: ReceiptIcon, visible: isStaff },
+  { title: "Paket", to: "/admin/plans", icon: TagIcon, visible: isStaff },
+  { title: "Template", to: "/admin/templates", icon: LayoutTemplateIcon, visible: isStaff },
   { title: "Pustaka musik", to: "/admin/music", icon: MusicIcon, visible: isStaff },
   { title: "Audit log", to: "/admin/audit", icon: ScrollTextIcon, visible: isStaff },
 ]

@@ -59,7 +59,8 @@ Penerima dan pengunjung tidak punya akun.
 
 ### Super admin (T-008)
 - Semua izin admin support, ditambah mengubah role pengguna lain (tidak untuk akun sendiri).
-- Belum ada (menyusul): ubah paket, harga, dan template dari panel; refund; metrik bisnis.
+- Ubah paket, harga, dan template dari panel (T-017); admin support hanya melihat.
+- Belum ada (menyusul): refund; metrik bisnis.
 
 ### Partner (P2)
 - Membuat halaman atas nama klien, lalu menyerahkan kepemilikan ke klien.

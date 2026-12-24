@@ -61,3 +61,17 @@ export const formatDate = (iso: string | number) =>
 
 export const formatRupiah = (amount: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount)
+
+/** Only a super admin edits the catalog; support admins see the same form read-only. */
+export function useCanEditCatalog() {
+  return useSessionUser().platformRole === "super_admin"
+}
+
+export function CheckField({ name, label, defaultChecked, disabled }: { name: string; label: string; defaultChecked: boolean; disabled: boolean }) {
+  return (
+    <label className="flex min-h-11 items-center gap-2 text-sm">
+      <input type="checkbox" name={name} defaultChecked={defaultChecked} disabled={disabled} className="size-4 accent-primary" />
+      {label}
+    </label>
+  )
+}

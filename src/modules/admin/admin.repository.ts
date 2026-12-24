@@ -1,12 +1,12 @@
 import { and, count, desc, eq, like, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { user } from "../../db/auth-schema";
-import { auditLogs, musicTracks, orders, pageMembers, pages, plans, type AuditAction, type PageStatus } from "../../db/schema";
+import { auditLogs, musicTracks, orders, pageMembers, pages, plans, type AuditAction, type AuditEntityType, type PageStatus } from "../../db/schema";
 import type { PlatformRole } from "../../domain/platform-roles";
 
 const LIST_LIMIT = 50;
 
-export type AuditEntry = { actorUserId: string; action: AuditAction; entityType: "page" | "user" | "order" | "music"; entityId: string; meta?: Record<string, unknown> };
+export type AuditEntry = { actorUserId: string; action: AuditAction; entityType: AuditEntityType; entityId: string; meta?: Record<string, unknown> };
 
 export function auditInsert(db: Db, entry: AuditEntry, now: string) {
   return db.insert(auditLogs).values({

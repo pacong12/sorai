@@ -130,6 +130,8 @@ docs/
 | POST | `/api/v1/admin/users/:id/role` | Ubah role; hanya `super_admin` (lainnya 403), tidak untuk akun sendiri |
 | POST | `/api/v1/admin/orders/:publicId/reconcile` | Cek status invoice ke Nyecan bila webhook tidak sampai; pemenuhan memakai aturan yang sama dengan webhook |
 | POST | `/api/v1/admin/music`, `/music/:id/active` | Unggah MP3 berlisensi (maks. 10 MB, dicek dari byte) dan aktif/nonaktifkan lagu (F-23) |
+| GET, PUT | `/api/v1/admin/plans`, `/plans/:id` | Baca paket (staf); ubah nama, harga, batas, fitur, aktif (super admin). Paket gratis tetap Rp0 dan aktif; harga berbayar Rp1.000–Rp99.999.000 (T-017) |
+| GET, PUT | `/api/v1/admin/templates`, `/templates/:id` | Baca template (staf); ubah nama, tingkat, urutan, aktif, dan momen (super admin). Momen harus sesuai jenis, dan setiap momen tetap punya template aktif (T-017) |
 
 Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL` pada metode tulis, body tulis wajib `application/json` dan `z.strictObject`.
 
