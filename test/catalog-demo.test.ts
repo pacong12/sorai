@@ -169,6 +169,18 @@ describe("T-034 demo pages", () => {
     expect(eid).not.toContain('class="penumpang"');
   });
 
+  test("the Arab gate shows a mosque to Muslim occasions only", async () => {
+    const wedding = await text("/demo/wedding/arab/scroll");
+    for (const part of ['data-frame="arab-gate"', 'class="ubin"', 'class="sabit"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const birthday = await text("/demo/birthday/arab/story");
+    expect(birthday).toContain('class="permadani"');
+    const christmas = await text("/demo/christmas/arab/fold");
+    expect(christmas).toContain('class="unta"');
+    const mosque = 'class="kubah-masjid"';
+    for (const other of [wedding, birthday, christmas]) expect(other).not.toContain(mosque);
+    for (const path of ["/demo/eid_fitr/arab/fold", "/demo/aqiqah/arab/sheet", "/demo/khitanan/arab/sheet"]) expect(await text(path)).toContain(mosque);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

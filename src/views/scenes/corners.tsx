@@ -4,6 +4,7 @@ import { Frangipani, Scroll } from "./bali";
 import { MortarBoard } from "./celebrations";
 import { At, Flower, Leaf, range } from "./kit";
 import { Peony } from "./china";
+import { Khatam } from "./arab";
 import { Genda } from "./india";
 import { Mugunghwa } from "./korea";
 import { Sakura } from "./japan";
@@ -41,6 +42,7 @@ const CORNERS: Partial<Record<PageTheme, Child>> = {
   china: <><At x={0} y={6} r={-110}><Leaf fill="#1f8a6b" /></At><At x={0} y={6} r={110}><Leaf fill="#2b9b78" /></At><At x={0} y={0} s={1.15}><Peony /></At></>,
   korea: <><At x={0} y={4} r={-110}><Leaf fill="#2c6b5a" /></At><At x={0} y={4} r={110}><Leaf fill="#3d8a72" /></At><At x={0} y={0} s={1.5}><Mugunghwa /></At></>,
   india: <><At x={0} y={4} r={-110}><Leaf fill="#3c8f4a" /></At><At x={0} y={4} r={110}><Leaf fill="#256b3c" /></At><At x={0} y={0} s={1.5}><Genda /></At></>,
+  arab: <At x={0} y={0} s={2.6}><Khatam /></At>,
   mexico: <><At x={-6} y={-4} s={1.6}><Flower petals={8} petal="#e6317e" heart="#ffd25e" /></At><At x={26} y={20} s={0.95}><Flower petals={8} petal="#f7a21b" heart="#6a3fa0" /></At></>,
   france: <>{range(5).map((i) => <g transform={`translate(0 34) rotate(${(i - 2) * 22})`}><path d="M0 0V-44" stroke="#6f9a62" stroke-width="3" />{range(5).map((n) => <ellipse cx={n % 2 ? 4 : -4} cy={-36 - n * 7} rx="5.5" ry="6.5" fill={n % 2 ? "#9b7fd1" : "#c3aeea"} />)}</g>)}</>,
 };

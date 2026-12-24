@@ -1,6 +1,7 @@
 import type { Child } from "hono/jsx";
 import type { CoverPhoto } from "../../domain/occasion-content";
 import type { PageTheme } from "../../domain/themes";
+import { ARAB_BODY } from "./arab";
 import { At, Both, Leaf, range } from "./kit";
 import { BALI_BODY } from "./bali";
 import { CHINA_BODY } from "./china";
@@ -81,6 +82,7 @@ const BODIES: Partial<Record<PageTheme, BodyLook>> = {
   china: CHINA_BODY,
   korea: KOREA_BODY,
   india: INDIA_BODY,
+  arab: ARAB_BODY,
   jawa: {
     heading: (
       <svg viewBox="-120 0 240 56" class="h-14">
