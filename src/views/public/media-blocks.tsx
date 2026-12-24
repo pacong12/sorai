@@ -25,3 +25,14 @@ export function MusicBlock({ track }: { track: TrackRow }) {
     </figure>
   );
 }
+
+/** F-26: the guest shows this at the reception desk; it opens the desk page for this guest. */
+export function CheckinQrBlock({ src }: { src: string }) {
+  return (
+    <section class="flex flex-col items-center gap-3 text-center">
+      <h2 class="text-xl font-semibold">QR check-in</h2>
+      <img src={src} alt="QR check-in" width={200} height={200} class="rounded-box bg-white p-2" />
+      <p class="text-sm opacity-70">Tunjukkan QR ini ke penerima tamu.</p>
+    </section>
+  );
+}

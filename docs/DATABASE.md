@@ -87,7 +87,7 @@ PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07).
 | max_recipients | INTEGER | NULL = tanpa batas |
 | max_photos | INTEGER | NOT NULL |
 | active_days | INTEGER | Masa aktif setelah acara terakhir / terbit |
-| has_watermark, has_music | INTEGER | 0/1 (`has_checkin` menyusul di T-007) |
+| has_watermark, has_music, has_checkin | INTEGER | 0/1; `has_checkin` hanya Undangan Premium (T-007) |
 | is_active | INTEGER | 0/1 |
 
 ## 4. Halaman
@@ -108,6 +108,7 @@ PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07).
 | allow_wishes | INTEGER | 0/1, default 1 |
 | locale | TEXT | `id` (P2: `en`, `jv`) |
 | music_track_id | INTEGER | FK → music_tracks, NULL; foto sampul ada di `media` (`kind = cover`) |
+| checkin_pin_hash | TEXT | NULL; PIN meja penerima tamu, SHA-256 bergaram per halaman (T-007) |
 | suspended_reason | TEXT | NULL |
 | published_at, expires_at, archived_at | TEXT | NULL |
 | lock_version | INTEGER | NOT NULL DEFAULT 0; update ditolak (409) bila beda |
@@ -184,8 +185,8 @@ Jumlah baris per halaman ≤ `plans.max_photos`. Foto sampul atau foto orang yan
 | pax_quota | INTEGER | NULL = default 2 (undangan) |
 | sent_at | TEXT | NULL; terakhir kali pemilik menekan "Kirim WA" (F-27) |
 | opened_at | TEXT | NULL; pertama kali link personal dibuka (F-27) |
-| checked_in_at | TEXT | NULL (P1) |
-| checked_in_by | TEXT | FK → users, NULL (P1) |
+| checked_in_at | TEXT | NULL; waktu tamu ditandai hadir di meja (T-007) |
+| checked_in_pax | INTEGER | NULL; jumlah orang yang datang, 1–20 (T-007) |
 | created_at | TEXT | NOT NULL |
 
 Index: `recipients(page_id, name)`.

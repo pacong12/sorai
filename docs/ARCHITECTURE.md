@@ -143,7 +143,9 @@ Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL
 | GET | `/dashboard/p/:id/plan` | Tab Paket: paket berbayar dan riwayat pesanan (T-006) |
 | POST | `/dashboard/p/:id/checkout` | Buat pesanan + invoice QRIS, lalu arahkan ke Nyecan (T-006) |
 | POST | `/api/payments/webhook/nyecan` | Notifikasi Nyecan; dikecualikan dari CSRF form, diautentikasi tanda tangan (T-006) |
-| GET | `/checkin/:slug` | Aplikasi penerima tamu (P1) |
+| GET | `/dashboard/p/:id/checkin` | Tab Check-in: PIN meja, link meja, rekap kehadiran (T-007) |
+| GET, POST | `/c/:slug`, `/c/:slug/login`, `/c/:slug/:code` | Meja penerima tamu: masuk dengan PIN, cari tamu, tandai hadir (T-007) |
+| GET | `/c/:slug/:code/qr` | QR tamu (SVG) yang membuka meja untuk tamu itu (T-007) |
 | GET | `/admin/*` | Panel admin (P1) |
 | GET | `/health` | Cek hidup |
 

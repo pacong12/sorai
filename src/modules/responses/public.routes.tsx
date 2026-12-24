@@ -93,6 +93,7 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
       viewer={viewer}
       acceptsResponses={acceptsResponses(page.status)}
       showWatermark={plan?.hasWatermark ?? true}
+      checkinQr={plan?.hasCheckin && recipient && page.status === "published" ? `/c/${page.slug}/${recipient.code}/qr` : undefined}
       formAction={`/u/${page.slug}`}
       now={c.get("now")()}
       calendarBase={`/u/${page.slug}/calendar`}

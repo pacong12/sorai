@@ -42,11 +42,12 @@ Penerima dan pengunjung tidak punya akun.
 - Mengekspor penerima ke CSV dan menduplikat halaman.
 - (P1) Membayar, upload foto, mengundang penerima tamu.
 
-### Penerima tamu (P1)
-- Masuk lewat link khusus dengan PIN, tanpa akun penuh.
-- Memindai QR atau mencari nama; melihat jumlah orang dari RSVP.
-- Tetap bekerja di jaringan lemah: check-in tersimpan dan dikirim ulang otomatis.
-- Melihat total yang sudah check-in.
+### Penerima tamu (T-007)
+- Masuk lewat link meja `/c/<slug>` dengan PIN 6 angka dari pemilik, tanpa akun. Sesi meja berlaku 12 jam dan berakhir saat pemilik mengganti atau menutup PIN.
+- Memindai QR tamu dengan kamera HP (QR membuka halaman tamu di meja) atau mencari nama/kode; melihat jumlah orang dari RSVP.
+- Menandai hadir dengan jumlah orang, atau membatalkan check-in.
+- Melihat total tamu dan orang yang sudah hadir; tidak melihat nomor HP.
+- Belum ada mode luring: check-in butuh koneksi (utang teknis).
 
 ### Admin support (P1)
 - Mencari pengguna berdasarkan email atau slug.

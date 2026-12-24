@@ -5,6 +5,7 @@ import { createDb } from "./db/client";
 import { type Mailer, mailerFromEnv } from "./email/mailer";
 import { type Fetcher as PaymentFetch, nyecanFromEnv } from "./modules/payments/nyecan";
 import { webhookRoutes } from "./modules/payments/webhook.routes";
+import { deskRoutes } from "./modules/checkin/desk.routes";
 import type { AppEnv } from "./env";
 import { authFor } from "./auth/auth";
 import { authApiRoutes } from "./modules/auth/auth-api.routes";
@@ -65,6 +66,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/", publicRoutes);
   app.route("/", serveRoutes);
   app.route("/dashboard", dashboardRoutes);
+  app.route("/c", deskRoutes);
   app.notFound((c) => c.html(<NotFoundPage />, 404));
 
   return app;
