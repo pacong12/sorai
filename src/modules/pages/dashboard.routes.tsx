@@ -23,6 +23,8 @@ import {
 } from "./pages.repository";
 import { listActiveTracks, loadPageMedia, planAllowance } from "../media/media.repository";
 import { mediaRoutes } from "../media/media.routes";
+import { findPlan } from "../payments/payments.repository";
+import { paymentsRoutes } from "../payments/payments.routes";
 import { recipientsRoutes } from "../recipients/recipients.routes";
 import { responsesDashboardRoutes } from "../responses/responses.routes";
 
@@ -124,7 +126,7 @@ dashboardRoutes.post("/p/:id/duplicate", async (c) => {
 
 dashboardRoutes.get("/p/:id/preview", async (c) => {
   const page = c.get("page");
-  const [content, media] = await Promise.all([loadPageContent(c.get("db"), page.id), loadPageMedia(c.get("db"), page)]);
+  const [content, media, plan] = await Promise.all([loadPageContent(c.get("db"), page.id), loadPageMedia(c.get("db"), page), findPlan(c.get("db"), page.planId)]);
   return c.html(
     <PublicPageView
       page={page}
@@ -133,7 +135,7 @@ dashboardRoutes.get("/p/:id/preview", async (c) => {
       wishes={[]}
       viewer={PREVIEW_VIEWER}
       acceptsResponses={false}
-      showWatermark
+      showWatermark={plan?.hasWatermark ?? true}
       formAction="#"
       now={c.get("now")()}
     />,
@@ -143,4 +145,5 @@ dashboardRoutes.get("/p/:id/preview", async (c) => {
 dashboardRoutes.route("/p/:id", contentRoutes);
 dashboardRoutes.route("/p/:id", mediaRoutes);
 dashboardRoutes.route("/p/:id", recipientsRoutes);
+dashboardRoutes.route("/p/:id", paymentsRoutes);
 dashboardRoutes.route("/p/:id", responsesDashboardRoutes);

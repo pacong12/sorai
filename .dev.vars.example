@@ -8,3 +8,8 @@ IP_HASH_SALT=replace-with-random-string
 # GOOGLE_CLIENT_SECRET=xxx
 # APPLE_CLIENT_ID=id.sorai.web
 # APPLE_CLIENT_SECRET=signed-jwt-from-your-apple-key
+# Optional: QRIS payments through Nyecan. Checkout is hidden until both are set.
+# Sandbox keys start with nyc_test_, live keys with nyc_live_ (Nyecan dashboard -> Developer).
+# NYECAN_API_KEY=nyc_test_xxx
+# NYECAN_WEBHOOK_SECRET=xxx
+# NYECAN_BASE_URL=https://pay.nyecan.store

@@ -1,6 +1,7 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { brand } from "../../config/brand";
+import { findPlan } from "../payments/payments.repository";
 import type { AppEnv } from "../../env";
 import { eventInstant } from "../../domain/datetime";
 import { guestCode, guestPath } from "../../domain/guest-link";
@@ -72,10 +73,11 @@ publicRoutes.get("/u/:slug/:guest", async (c) => {
 async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: RecipientRow | undefined) {
   const db = c.get("db");
   if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
-  const [content, media, wishes] = await Promise.all([
+  const [content, media, wishes, plan] = await Promise.all([
     loadPageContent(db, page.id),
     loadPageMedia(db, page),
     page.allowWishes ? listWishes(db, page.id, { includeHidden: false }) : Promise.resolve([]),
+    findPlan(db, page.planId),
   ]);
   const viewer: Viewer = {
     recipientName: recipient?.name ?? null,
@@ -90,7 +92,7 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
       wishes={wishes}
       viewer={viewer}
       acceptsResponses={acceptsResponses(page.status)}
-      showWatermark
+      showWatermark={plan?.hasWatermark ?? true}
       formAction={`/u/${page.slug}`}
       now={c.get("now")()}
       calendarBase={`/u/${page.slug}/calendar`}

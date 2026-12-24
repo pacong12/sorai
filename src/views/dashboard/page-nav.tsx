@@ -1,12 +1,13 @@
 import type { PageRow } from "../../modules/pages/pages.repository";
 import { StatusBadge } from "./status-badge";
 
-export type PageTab = "editor" | "recipients" | "responses";
+export type PageTab = "editor" | "recipients" | "responses" | "plan";
 
 const TABS: readonly (readonly [PageTab, string, string])[] = [
   ["editor", "Isi halaman", ""],
   ["recipients", "Penerima", "/recipients"],
   ["responses", "Tanggapan", "/responses"],
+  ["plan", "Paket", "/plan"],
 ];
 
 export function PageNav({ page, active }: { page: PageRow; active: PageTab }) {
