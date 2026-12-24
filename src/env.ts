@@ -5,6 +5,8 @@ import type { Mailer } from "./email/mailer";
 
 export type Bindings = SocialEnv & {
   DB: D1Database;
+  /** Photos (pages) and the licensed music library. */
+  MEDIA: R2Bucket;
   /** Static assets; absent in tests, where the SPA is not built. */
   ASSETS?: Fetcher;
   BASE_URL: string;

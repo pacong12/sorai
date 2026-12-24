@@ -20,6 +20,8 @@ bun run seed:local                    # opsional: akun dan halaman contoh (serve
 
 `seed:local` membuat `pelanggan@sorai.test`, `admin@sorai.test` (super admin), dan `support@sorai.test` (admin support), plus undangan nikah, undangan ulang tahun, dan kartu Idulfitri dengan penerima, RSVP, dan ucapan. Kata sandinya acak dan dicetak di terminal; menjalankannya lagi menghapus lalu membuat ulang data contoh. Script ini menolak URL selain `localhost` (atur `SEED_BASE_URL` bila port lain).
 
+Undangan contoh `budi-ani` memakai paket Premium, jadi unggah foto dan pilihan musik bisa dicoba. Pustaka musik awalnya kosong; lagu ditambahkan lewat panel admin.
+
 Untuk menjadikan akun Anda sendiri super admin di lokal:
 
 ```bash
@@ -52,6 +54,8 @@ Redirect URI untuk kedua penyedia adalah `<BASE_URL>/api/auth/callback/<google|a
 2. Buat *Services ID* (mis. `id.sorai.web`), aktifkan Sign in with Apple, isi domain dan Return URL `<BASE_URL>/api/auth/callback/apple`. Services ID ini adalah `APPLE_CLIENT_ID`.
 3. Keys → buat key dengan Sign in with Apple, unduh file `.p8`, catat Key ID dan Team ID.
 4. Buat client secret: JWT ES256 yang ditandatangani key `.p8` (iss = Team ID, sub = Services ID, aud = `https://appleid.apple.com`, berlaku maksimal 6 bulan). Isi ke `APPLE_CLIENT_SECRET` dan perbarui sebelum kedaluwarsa.
+
+R2: buat bucket `sorai-media-staging` dan `sorai-media` (`bunx wrangler r2 bucket create <nama>`) sebelum deploy pertama. Di lokal, `wrangler dev` memakai R2 tiruan.
 
 Di staging/production, simpan keempat nilai ini sebagai secret Worker (`wrangler secret put GOOGLE_CLIENT_SECRET --env staging`, dst.), bukan di `wrangler.jsonc`.
 

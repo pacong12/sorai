@@ -29,7 +29,7 @@ export async function createHarness() {
       throw new Error("not used");
     },
   };
-  const env: Bindings = { DB: db, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID() };
+  const env: Bindings = { DB: db, MEDIA: proxy.env.MEDIA, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID() };
   let now = "2027-01-10T03:00:00.000Z";
   const clock: Clock = () => now;
   const outbox: Mail[] = [];
@@ -48,9 +48,10 @@ export async function createHarness() {
     throw new Error(`no ${path} link mailed to ${to}`);
   }
 
-  type RequestInit = { method?: string; form?: Record<string, string>; json?: unknown; cookie?: string; origin?: string | null; ip?: string };
+  type RequestInit = { method?: string; form?: Record<string, string>; multipart?: FormData; json?: unknown; cookie?: string; origin?: string | null; ip?: string };
 
-  function encodeBody(init: RequestInit, headers: Headers): string | URLSearchParams | undefined {
+  function encodeBody(init: RequestInit, headers: Headers): string | URLSearchParams | FormData | undefined {
+    if (init.multipart) return init.multipart;
     if (init.form) {
       headers.set("Content-Type", "application/x-www-form-urlencoded");
       return new URLSearchParams(init.form);
@@ -96,6 +97,7 @@ export async function createHarness() {
     outbox,
     mailedLink,
     db,
+    media: proxy.env.MEDIA,
     setNow: (value: string) => {
       now = value;
     },

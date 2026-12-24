@@ -87,7 +87,7 @@ PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07).
 | max_recipients | INTEGER | NULL = tanpa batas |
 | max_photos | INTEGER | NOT NULL |
 | active_days | INTEGER | Masa aktif setelah acara terakhir / terbit |
-| has_watermark, has_music, has_checkin | INTEGER | 0/1 |
+| has_watermark, has_music | INTEGER | 0/1 (`has_checkin` menyusul di T-007) |
 | is_active | INTEGER | 0/1 |
 
 ## 4. Halaman
@@ -107,7 +107,7 @@ PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07).
 | opening_text, closing_text | TEXT | Salam, kutipan, penutup |
 | allow_wishes | INTEGER | 0/1, default 1 |
 | locale | TEXT | `id` (P2: `en`, `jv`) |
-| music_media_id, cover_media_id | INTEGER | FK → media, NULL (P1) |
+| music_track_id | INTEGER | FK → music_tracks, NULL; foto sampul ada di `media` (`kind = cover`) |
 | suspended_reason | TEXT | NULL |
 | published_at, expires_at, archived_at | TEXT | NULL |
 | lock_version | INTEGER | NOT NULL DEFAULT 0; update ditolak (409) bila beda |
@@ -125,7 +125,7 @@ Index: `pages(status)`. Aturan `kind`–`occasion` dicek di kode dengan satu tab
 | parents_text | TEXT | NULL, mis. "Putra pertama Bpk. Ahmad & Ibu Siti" |
 | birth_order_text | TEXT | NULL |
 | age | INTEGER | NULL, untuk ulang tahun |
-| photo_media_id | INTEGER | FK → media, NULL (P1) |
+| (foto) | | Di `media` dengan `kind = person` dan `person_id` |
 | sort_order | INTEGER | |
 
 ### `page_events` (P0, undangan saja)
@@ -147,16 +147,29 @@ Index: `pages(status)`. Aturan `kind`–`occasion` dicek di kode dengan satu tab
 ### `page_stories` (P0)
 `page_id` FK CASCADE, `title`, `happened_on` NULL, `body` (≤ 1000), `media_id` NULL, `sort_order`.
 
-### `media` (P1)
+### `media` (T-004)
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
 | page_id | INTEGER | FK CASCADE |
-| kind | TEXT | `cover` \| `person` \| `gallery` \| `story` \| `music` |
-| storage_key | TEXT | UNIQUE; kunci objek R2, nama acak |
-| mime | TEXT | `image/jpeg` \| `image/png` \| `image/webp` \| `audio/mpeg` |
-| bytes | INTEGER | Gambar ≤ 5 MB, audio ≤ 8 MB |
-| width, height | INTEGER | NULL untuk audio |
-| sort_order | INTEGER | |
+| kind | TEXT | `cover` (satu per halaman) \| `person` (satu per orang) \| `gallery` |
+| person_id | INTEGER | FK → page_people CASCADE; wajib untuk `person` |
+| storage_key | TEXT | UNIQUE; UUID acak. Objek R2: `media/<storage_key>` |
+| mime | TEXT | `image/jpeg` \| `image/png` \| `image/webp`, ditentukan dari magic bytes |
+| bytes | INTEGER | ≤ 5 MB |
+| created_at | TEXT | |
+
+Jumlah baris per halaman ≤ `plans.max_photos`. Foto sampul atau foto orang yang diganti dihapus dari D1 dan R2. Menghapus orang ikut menghapus fotonya. Duplikat halaman tidak menyalin foto.
+
+### `music_tracks` (T-004) — pustaka musik berlisensi (F-23)
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| title, artist | TEXT | NOT NULL |
+| license | TEXT | NOT NULL, mis. `CC BY 4.0` atau nomor lisensi |
+| storage_key | TEXT | UNIQUE; objek R2 `music/<storage_key>`, `audio/mpeg` |
+| bytes | INTEGER | |
+| is_active | INTEGER | 0/1; lagu nonaktif tidak bisa dipilih atau diputar |
+
+`pages.music_track_id` → `music_tracks` (ON DELETE SET NULL). Hanya paket dengan `plans.has_music = 1`. Lagu ditambahkan admin (T-008), bukan diunggah pengguna.
 
 ## 5. Penerima, RSVP, ucapan
 

@@ -102,12 +102,12 @@ export function HiddenField({ name, value }: { name: string; value: string | num
   return <input type="hidden" name={name} value={String(value)} />;
 }
 
-type FormProps = { action: string; children: Child; class?: string };
+type FormProps = { action: string; children: Child; class?: string; multipart?: boolean };
 
 /** POST form with consistent vertical rhythm. */
-export function Form({ action, children, class: extra = "" }: FormProps) {
+export function Form({ action, children, class: extra = "", multipart = false }: FormProps) {
   return (
-    <form method="post" action={action} class={`flex flex-col gap-4 ${extra}`}>
+    <form method="post" action={action} class={`flex flex-col gap-4 ${extra}`} {...(multipart ? { enctype: "multipart/form-data" } : {})}>
       {children}
     </form>
   );
@@ -119,5 +119,13 @@ export function ActionForm({ action, children, newTab = false }: { action: strin
     <form method="post" action={action} class="inline" {...(newTab ? { target: "_blank" } : {})}>
       {children}
     </form>
+  );
+}
+
+export function FileField({ label, name, accept }: { label: string; name: string; accept: string }) {
+  return (
+    <Labeled label={label}>
+      <input class="file-input w-full text-base" type="file" name={name} accept={accept} required />
+    </Labeled>
   );
 }

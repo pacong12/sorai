@@ -6,6 +6,7 @@ import { type Mailer, mailerFromEnv } from "./email/mailer";
 import type { AppEnv } from "./env";
 import { authFor } from "./auth/auth";
 import { authApiRoutes } from "./modules/auth/auth-api.routes";
+import { serveRoutes } from "./modules/media/serve.routes";
 import { apiRoutes } from "./modules/api/api.routes";
 import { spaRoutes } from "./modules/spa/spa.routes";
 import { accountRoutes } from "./modules/auth/account.routes";
@@ -16,6 +17,7 @@ import { NotFoundPage } from "./views/not-found";
 
 export type Clock = () => string;
 const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
+const STORED_FILE_PATH = /^\/(media|music)\//;
 const systemClock: Clock = () => new Date().toISOString();
 
 export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
@@ -23,21 +25,21 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
   // Registered before the server-page middleware: the SPA carries its own security headers.
   app.route("/", spaRoutes);
 
-  app.use(
-    secureHeaders({
-      contentSecurityPolicy: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        styleSrc: ["'self'"],
-        imgSrc: ["'self'", "data:"],
-        // WhatsApp hand-off (F-27) submits a form that redirects to wa.me, which forwards to api.whatsapp.com.
-        formAction: ["'self'", "https://wa.me", "https://api.whatsapp.com"],
-        frameAncestors: ["'none'"],
-        baseUri: ["'none'"],
-      },
-      referrerPolicy: "strict-origin-when-cross-origin",
-    }),
-  );
+  const pageHeaders = secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'"],
+      imgSrc: ["'self'", "data:"],
+      // WhatsApp hand-off (F-27) submits a form that redirects to wa.me, which forwards to api.whatsapp.com.
+      formAction: ["'self'", "https://wa.me", "https://api.whatsapp.com"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'none'"],
+    },
+    referrerPolicy: "strict-origin-when-cross-origin",
+  });
+  // Stored photos and music carry their own stricter headers (CSP sandbox) from serve.routes.
+  app.use((c, next) => (STORED_FILE_PATH.test(c.req.path) ? next() : pageHeaders(c, next)));
   const sameOriginForms = csrf({ origin: (origin, c) => origin === new URL(c.env.BASE_URL).origin });
   // Apple posts the OAuth callback cross-site; Better Auth checks it against the signed state cookie instead.
   app.use((c, next) => (c.req.path.startsWith(OAUTH_CALLBACK_PREFIX) ? next() : sameOriginForms(c, next)));
@@ -55,6 +57,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
   app.route("/", authRoutes);
   app.route("/", accountRoutes);
   app.route("/", publicRoutes);
+  app.route("/", serveRoutes);
   app.route("/dashboard", dashboardRoutes);
   app.notFound((c) => c.html(<NotFoundPage />, 404));
 

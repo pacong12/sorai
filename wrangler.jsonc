@@ -13,12 +13,14 @@
       "migrations_dir": "drizzle"
     }
   ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media-local" }],
   "triggers": { "crons": ["0 18 * * *"] },
   "vars": { "BASE_URL": "http://localhost:8787" },
   "env": {
     "staging": {
       "name": "sorai-staging",
       "vars": { "BASE_URL": "https://sorai-staging.example.workers.dev" },
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media-staging" }],
       "d1_databases": [
         {
           "binding": "DB",
@@ -31,6 +33,7 @@
     "production": {
       "name": "sorai",
       "vars": { "BASE_URL": "https://sorai.id" },
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media" }],
       "d1_databases": [
         {
           "binding": "DB",

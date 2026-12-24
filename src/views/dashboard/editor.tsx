@@ -1,11 +1,13 @@
 import { occasionSpec } from "../../domain/occasions";
 import type { PublishBlocker } from "../../domain/page-rules";
+import type { PageMedia, TrackRow } from "../../modules/media/media.repository";
 import type { PageContent } from "../../modules/pages/page-content.repository";
 import type { PageRow } from "../../modules/pages/pages.repository";
 import { AppShell } from "../layout";
 import { messageText } from "../messages";
 import { ActionForm, Button, Card, Checkbox, Field, Flash, Form, HiddenField, LinkButton, Section, Stack, TextArea } from "../ui";
 import { EventsSection, GiftsSection, PeopleSection, StoriesSection } from "./editor-sections";
+import { MusicSection, PhotosSection } from "./editor-media";
 import { PageNav } from "./page-nav";
 
 type EditorProps = {
@@ -13,10 +15,15 @@ type EditorProps = {
   content: PageContent;
   blockers: PublishBlocker[];
   publicUrl: string;
+  media: PageMedia;
+  allowance: { used: number; max: number; hasMusic: boolean };
+  tracks: TrackRow[];
   flash?: string | undefined;
 };
 
-function StatusPanel({ page, blockers, publicUrl, base }: Omit<EditorProps, "content" | "flash"> & { base: string }) {
+type StatusProps = Pick<EditorProps, "page" | "blockers" | "publicUrl"> & { base: string };
+
+function StatusPanel({ page, blockers, publicUrl, base }: StatusProps) {
   return (
     <Card>
       <Stack>
@@ -50,7 +57,7 @@ function StatusPanel({ page, blockers, publicUrl, base }: Omit<EditorProps, "con
   );
 }
 
-export function EditorView({ page, content, blockers, publicUrl, flash }: EditorProps) {
+export function EditorView({ page, content, blockers, publicUrl, media, allowance, tracks, flash }: EditorProps) {
   const spec = occasionSpec(page.occasion);
   const base = `/dashboard/p/${page.id}`;
   const isCard = page.kind === "card";
@@ -82,6 +89,8 @@ export function EditorView({ page, content, blockers, publicUrl, flash }: Editor
       {!isCard && <EventsSection base={base} events={content.events} />}
       {!isCard && <StoriesSection base={base} stories={content.stories} />}
       <GiftsSection base={base} gifts={content.gifts} />
+      <PhotosSection base={base} media={media} people={content.people} allowance={allowance} isCard={isCard} />
+      <MusicSection base={base} current={media.music} tracks={tracks} hasMusic={allowance.hasMusic} />
 
       <Section title="Duplikat halaman">
         <Card>

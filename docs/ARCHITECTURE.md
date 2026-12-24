@@ -9,7 +9,7 @@ Pilihan utama: **semua berjalan di Cloudflare** (Workers + D1 + R2). Alasannya a
 | Hosting | Cloudflare Workers | Menjalankan aplikasi di edge, termasuk server di Jakarta |
 | Database | Cloudflare D1 (SQLite) | Data utama |
 | ORM & migrasi | Drizzle ORM + drizzle-kit | Skema bertipe, migrasi SQL |
-| Penyimpanan file | Cloudflare R2 | Foto dan musik (P1) |
+| Penyimpanan file | Cloudflare R2 (binding `MEDIA`) | Foto halaman (`media/…`) dan pustaka musik (`music/…`) |
 | Cache | Cloudflare Cache API | Cache halaman publik yang sudah terbit |
 | Job terjadwal | Workers Cron Triggers | Arsip halaman kedaluwarsa, purge data, hapus sesi |
 | Anti-spam | Cloudflare Turnstile | Form ucapan dan RSVP, tanpa CAPTCHA yang mengganggu |
@@ -126,6 +126,16 @@ docs/
 | GET | `/api/v1/admin/overview` | Ringkasan sistem; hanya `support_admin` dan `super_admin`, lainnya 404 |
 
 Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL` pada metode tulis, body tulis wajib `application/json` dan `z.strictObject`.
+
+### Media (T-004)
+
+| Metode | Path | Fungsi |
+| --- | --- | --- |
+| POST | `/dashboard/p/:id/media` | Unggah satu foto (multipart: `kind`, `personId`, `file`). Tipe dari magic bytes, ≤ 5 MB, jumlah ≤ `plans.max_photos` |
+| POST | `/dashboard/p/:id/media/:mediaId/delete` | Hapus foto (D1 + R2) |
+| POST | `/dashboard/p/:id/music` | Pilih lagu dari pustaka (`trackId`, kosong = tanpa musik); hanya paket dengan musik |
+| GET | `/media/:uuid` | Foto. Halaman terbit/arsip: publik, `Cache-Control: public, immutable`. Draf/ditangguhkan: hanya anggota halaman, `private, no-store`. Selalu `nosniff` dan `CSP: sandbox` |
+| GET | `/music/:uuid` | Lagu aktif dari pustaka, `audio/mpeg`. Pemutar di halaman publik tidak autoplay |
 
 ### Lain
 | Metode | Path | Fungsi |

@@ -13,6 +13,7 @@ import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
 import { findEvent } from "../pages/page-content.repository";
 import { findPageBySlug, loadPageContent, type PageRow } from "../pages/pages.repository";
+import { loadPageMedia } from "../media/media.repository";
 import { findRecipientByCode, markOpened, type RecipientRow } from "../recipients/recipients.repository";
 import { addWish, countWishesSince, listWishes, saveRsvp } from "./responses.repository";
 
@@ -71,8 +72,9 @@ publicRoutes.get("/u/:slug/:guest", async (c) => {
 async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: RecipientRow | undefined) {
   const db = c.get("db");
   if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
-  const [content, wishes] = await Promise.all([
+  const [content, media, wishes] = await Promise.all([
     loadPageContent(db, page.id),
+    loadPageMedia(db, page),
     page.allowWishes ? listWishes(db, page.id, { includeHidden: false }) : Promise.resolve([]),
   ]);
   const viewer: Viewer = {
@@ -84,6 +86,7 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
     <PublicPageView
       page={page}
       content={content}
+      media={media}
       wishes={wishes}
       viewer={viewer}
       acceptsResponses={acceptsResponses(page.status)}

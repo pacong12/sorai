@@ -29,6 +29,13 @@
       "when": 1798087554304,
       "tag": "0003_recipient_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798090562160,
+      "tag": "0004_media",
+      "breakpoints": true
     }
   ]
 }

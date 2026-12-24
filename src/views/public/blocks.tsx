@@ -23,12 +23,15 @@ export function TextBlock({ text, emphasis = false }: { text: string; emphasis?:
   );
 }
 
-export function PeopleBlock({ people }: { people: PersonRow[] }) {
+export function PeopleBlock({ people, photos }: { people: PersonRow[]; photos: ReadonlyMap<number, string> }) {
   if (people.length === 0) return null;
   return (
     <div data-reveal class="flex flex-col gap-8 text-center">
       {people.map((person) => (
-        <div>
+        <div class="flex flex-col items-center">
+          {photos.has(person.id) && (
+            <img src={`/media/${photos.get(person.id)}`} alt={person.fullName} class="mb-3 size-32 rounded-full object-cover" loading="lazy" />
+          )}
           <p class="text-2xl font-semibold [overflow-wrap:anywhere]">{person.fullName}</p>
           {person.age !== null && <p class="opacity-70">{person.age} tahun</p>}
           {person.parentsText && <p class="mt-1 text-sm opacity-70 [overflow-wrap:anywhere]">{person.parentsText}</p>}
