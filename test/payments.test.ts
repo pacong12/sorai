@@ -67,7 +67,7 @@ async function readyWedding(slug: string) {
   const editor = await h.createPage(cookie, "wedding", slug, { isPaid: false });
   await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   await h.request(`${editor}/events`, { cookie, json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" } });
-  const sakura = await h.db.prepare("SELECT id FROM templates WHERE code = 'undangan-sakura'").first<{ id: number }>();
+  const sakura = await h.db.prepare("SELECT id FROM templates WHERE code = 'invitation-sakura'").first<{ id: number }>();
   expect(await outcome(h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: sakura?.id } }))).toBe("ok");
   return { cookie, editor };
 }

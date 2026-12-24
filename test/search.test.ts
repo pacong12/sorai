@@ -29,7 +29,7 @@ describe("T-058 search engines and AI assistants", () => {
 
   test("copies of a page name the original", async () => {
     expect(canonicalOf(await text("/catalog?lang=id"))).toBe(`${BASE_URL}/catalog/wedding`);
-    expect(canonicalOf(await text("/catalog/wedding/undangan-wayang?format=book&view=phone&lang=id"))).toBe(`${BASE_URL}/catalog/wedding/undangan-wayang`);
+    expect(canonicalOf(await text("/catalog/wedding/invitation-wayang?format=book&view=phone&lang=id"))).toBe(`${BASE_URL}/catalog/wedding/invitation-wayang`);
     const terms = await text("/terms?lang=ja");
     expect(canonicalOf(terms)).toBe(`${BASE_URL}/terms?lang=en`);
     expect(terms).not.toContain('rel="alternate" hreflang="ja"');
@@ -61,10 +61,10 @@ describe("T-058 search engines and AI assistants", () => {
   });
 
   test("a template name cannot end the structured data element", async () => {
-    const { name } = (await h.env.DB.prepare("SELECT name FROM templates WHERE code = 'undangan-wayang'").first<{ name: string }>()) ?? { name: "" };
-    await h.env.DB.prepare("UPDATE templates SET name = '</script><b>x' WHERE code = 'undangan-wayang'").run();
-    const html = await text("/catalog/wedding/undangan-wayang?lang=id");
-    await h.env.DB.prepare("UPDATE templates SET name = ? WHERE code = 'undangan-wayang'").bind(name).run();
+    const { name } = (await h.env.DB.prepare("SELECT name FROM templates WHERE code = 'invitation-wayang'").first<{ name: string }>()) ?? { name: "" };
+    await h.env.DB.prepare("UPDATE templates SET name = '</script><b>x' WHERE code = 'invitation-wayang'").run();
+    const html = await text("/catalog/wedding/invitation-wayang?lang=id");
+    await h.env.DB.prepare("UPDATE templates SET name = ? WHERE code = 'invitation-wayang'").bind(name).run();
     expect(html).not.toContain("</script><b>x");
     expect(JSON.stringify(factsOf(html))).toContain("</script><b>x");
   });
@@ -82,6 +82,12 @@ describe("T-058 search engines and AI assistants", () => {
       expect(page.status).toBe(200);
       expect(canonicalOf(await page.text())).toBe(url);
     }
+  });
+
+  test("template addresses are English", async () => {
+    const { results } = await h.env.DB.prepare("SELECT code, kind FROM templates").all<{ code: string; kind: string }>();
+    for (const { code, kind } of results) expect(code).toStartWith(`${kind}-`);
+    expect(results.map(({ code }) => code).join(" ")).not.toMatch(/undangan|kartu|mawar|pesta|balon\b|kembang|toga/);
   });
 
   test("robots.txt lets every bot in, AI ones too, and guests' pages stay readable so their noindex works", async () => {

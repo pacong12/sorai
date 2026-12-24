@@ -20,5 +20,5 @@ const FIRST_ADMIN_TEMPLATE_ID = 1000;
 export function newTemplateKeys(kind: PageKind, name: string, usedIds: readonly number[]): { id: number; code: string } {
   const id = Math.max(FIRST_ADMIN_TEMPLATE_ID - 1, ...usedIds) + 1;
   const words = name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
-  return { id, code: [kind === "invitation" ? "undangan" : "kartu", ...words, id].join("-") };
+  return { id, code: [kind, ...words, id].join("-") };
 }
