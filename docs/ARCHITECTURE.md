@@ -129,7 +129,7 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 | XSS | JSX meng-escape semua teks; tanpa `dangerouslySetInnerHTML`; URL pengguna hanya `https://`; header CSP |
 | Tebak link penerima | Kode 8 karakter dari 31 simbol ≈ 8,5 × 10¹¹ kombinasi |
 | Spam ucapan / RSVP | Turnstile + rate limit per IP-hash + batas panjang teks |
-| Brute-force login | Rate limit Better Auth; pesan error sama untuk email dan kata sandi salah |
+| Brute-force login | Tabel D1 `auth_attempts` (kunci di-hash dengan salt): 10 gagal per email dan 30 gagal per IP dalam 15 menit, 5 pendaftaran per IP per jam, jawab 429. Endpoint HTTP Better Auth `/api/auth/*` tidak dipasang. Pesan error sama untuk email dan kata sandi salah |
 | Akses halaman orang lain | Query selalu difilter keanggotaan; selain itu 404 |
 | Webhook palsu | Verifikasi tanda tangan; status order hanya berubah dari webhook |
 | Upload berbahaya | Cek magic bytes, hanya JPEG/PNG/WebP/MP3, nama acak, `nosniff` |
