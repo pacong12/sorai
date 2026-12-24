@@ -96,6 +96,11 @@ describe("Sprint 1 auth throttling", () => {
     expect(await attempts("login_ip")).toBe(0);
     expect(await attempts("register_ip")).toBe(0);
   });
+
+  test("the unused Better Auth HTTP endpoints are not exposed", async () => {
+    expect((await h.request("/api/auth/sign-up/email", { form: { email: "x@example.com", password: TEST_PASSWORD, name: "X" } })).status).toBe(404);
+    expect((await h.request("/api/auth/get-session")).status).toBe(404);
+  });
 });
 
 describe("security", () => {

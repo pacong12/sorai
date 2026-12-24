@@ -61,5 +61,3 @@ authRoutes.post("/logout", async (c) => {
   const response = await auth.api.signOut({ headers: c.req.raw.headers, asResponse: true });
   return redirectWithCookies(response, "/");
 });
-
-authRoutes.on(["GET", "POST"], "/api/auth/*", (c) => createAuth(c.get("db"), c.env).handler(c.req.raw));
