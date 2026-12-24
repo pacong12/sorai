@@ -12,6 +12,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 3b | T-009 | Dashboard | F-30 (sebagian), ROLES.md | Dashboard React + shadcn/ui di `/app` dengan sidebar per role (Pelanggan, Admin); API JSON `/api/v1`; data dummy lokal (`seed:local`). Editor, penerima, dan rekap masih SSR dan pindah ke SPA bertahap |
 | 3c | T-010 | Link nama tamu | F-11, AC-03.1 | Link personal berbentuk nama + kode (`/u/budi-ani/pak-joko-k7p2q9xa`); link lama `?to=KODE` dialihkan |
 | 3d | T-011 | Layar masuk & daftar | AC-01 | Masuk dan daftar pindah ke SPA memakai blok shadcn `login-03` dan `signup-03`, lewat API JSON `/api/v1/auth/*` dengan rate limit yang sama |
+| 3e | T-012 | Login sosial | AC-01 | Masuk/daftar dengan Google dan Apple lewat Better Auth; tombol hanya tampil bila kredensial penyedia diisi |
 | 4 | T-004 | Media | F-22, F-23 | Upload foto & musik ke R2 (cek magic bytes); tampil di halaman publik |
 | 5 | T-005 | Momen tambahan | §2 (P1) | Aqiqah, khitanan, syukuran, wisuda, gathering, anniversary, Natal, Imlek, Tahun Baru, terima kasih, selamat, kartu ulang tahun + template |
 | 6 | T-006 | Pembayaran | F-20, F-21 | Paket berbayar, pesanan, QRIS Nyecan, webhook HMAC, watermark per paket |

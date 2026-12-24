@@ -1,8 +1,9 @@
+import type { SocialEnv } from "./auth/social-providers";
 import type { Db } from "./db/client";
 import type { PlatformRole } from "./domain/platform-roles";
 import type { Mailer } from "./email/mailer";
 
-export type Bindings = {
+export type Bindings = SocialEnv & {
   DB: D1Database;
   /** Static assets; absent in tests, where the SPA is not built. */
   ASSETS?: Fetcher;

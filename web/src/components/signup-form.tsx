@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SocialButtons } from "@/components/social-buttons"
 import { api } from "@/lib/api"
 import { messageText } from "@/lib/messages"
 
@@ -47,6 +48,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
         <CardContent>
           <form onSubmit={submit}>
             <FieldGroup>
+              <SocialButtons verb="Daftar" />
               <Field>
                 <FieldLabel htmlFor="name">Nama</FieldLabel>
                 <Input id="name" name="name" type="text" autoComplete="name" maxLength={80} required />

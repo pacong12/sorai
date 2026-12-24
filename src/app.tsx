@@ -4,6 +4,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { createDb } from "./db/client";
 import { type Mailer, mailerFromEnv } from "./email/mailer";
 import type { AppEnv } from "./env";
+import { authFor } from "./auth/auth";
 import { authApiRoutes } from "./modules/auth/auth-api.routes";
 import { apiRoutes } from "./modules/api/api.routes";
 import { spaRoutes } from "./modules/spa/spa.routes";
@@ -14,6 +15,7 @@ import { publicRoutes } from "./modules/responses/public.routes";
 import { NotFoundPage } from "./views/not-found";
 
 export type Clock = () => string;
+const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
 const systemClock: Clock = () => new Date().toISOString();
 
 export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
@@ -36,7 +38,9 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
       referrerPolicy: "strict-origin-when-cross-origin",
     }),
   );
-  app.use(csrf({ origin: (origin, c) => origin === new URL(c.env.BASE_URL).origin }));
+  const sameOriginForms = csrf({ origin: (origin, c) => origin === new URL(c.env.BASE_URL).origin });
+  // Apple posts the OAuth callback cross-site; Better Auth checks it against the signed state cookie instead.
+  app.use((c, next) => (c.req.path.startsWith(OAUTH_CALLBACK_PREFIX) ? next() : sameOriginForms(c, next)));
   app.use(async (c, next) => {
     c.set("db", createDb(c.env.DB));
     c.set("now", clock);
@@ -45,6 +49,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
   });
 
   app.get("/health", (c) => c.text("ok"));
+  app.on(["GET", "POST"], `${OAUTH_CALLBACK_PREFIX}:provider`, (c) => authFor(c).handler(c.req.raw));
   app.route("/api/v1/auth", authApiRoutes);
   app.route("/api/v1", apiRoutes);
   app.route("/", authRoutes);

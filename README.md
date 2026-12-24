@@ -34,6 +34,26 @@ Isi `.dev.vars`:
 | `IP_HASH_SALT` | String acak, mis. `openssl rand -hex 16` |
 | `RESEND_API_KEY` | Opsional di lokal. Tanpa key, email (link verifikasi dan atur ulang kata sandi) dicetak di terminal `bun run dev` |
 | `EMAIL_FROM` | Opsional. Default `Sorai <halo@sorai.id>`; domainnya harus sudah diverifikasi di Resend |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opsional. Tombol "Masuk dengan Google" muncul bila keduanya diisi |
+| `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` | Opsional. Tombol "Masuk dengan Apple" muncul bila keduanya diisi |
+
+### Login Google dan Apple
+
+Redirect URI untuk kedua penyedia adalah `<BASE_URL>/api/auth/callback/<google|apple>`, mis. `https://sorai.id/api/auth/callback/google`.
+
+**Google** (gratis):
+1. Buka Google Cloud Console → APIs & Services → OAuth consent screen. Isi nama aplikasi, email dukungan, dan domain.
+2. Credentials → Create credentials → OAuth client ID → tipe *Web application*.
+3. *Authorized JavaScript origins*: `BASE_URL`. *Authorized redirect URIs*: `<BASE_URL>/api/auth/callback/google`. Untuk lokal tambahkan `http://localhost:8799` dan `http://localhost:8799/api/auth/callback/google`.
+4. Salin Client ID dan Client secret ke `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`.
+
+**Apple** (butuh Apple Developer Program berbayar; tidak bisa dicoba di `localhost`, Apple mewajibkan domain HTTPS):
+1. Certificates, Identifiers & Profiles → Identifiers → buat *App ID* dengan kemampuan *Sign in with Apple*.
+2. Buat *Services ID* (mis. `id.sorai.web`), aktifkan Sign in with Apple, isi domain dan Return URL `<BASE_URL>/api/auth/callback/apple`. Services ID ini adalah `APPLE_CLIENT_ID`.
+3. Keys → buat key dengan Sign in with Apple, unduh file `.p8`, catat Key ID dan Team ID.
+4. Buat client secret: JWT ES256 yang ditandatangani key `.p8` (iss = Team ID, sub = Services ID, aud = `https://appleid.apple.com`, berlaku maksimal 6 bulan). Isi ke `APPLE_CLIENT_SECRET` dan perbarui sebelum kedaluwarsa.
+
+Di staging/production, simpan keempat nilai ini sebagai secret Worker (`wrangler secret put GOOGLE_CLIENT_SECRET --env staging`, dst.), bukan di `wrangler.jsonc`.
 
 ## Perintah
 

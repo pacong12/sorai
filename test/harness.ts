@@ -29,7 +29,7 @@ export async function createHarness() {
       throw new Error("not used");
     },
   };
-  const env: Bindings = { DB: db, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets };
+  const env: Bindings = { DB: db, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID() };
   let now = "2027-01-10T03:00:00.000Z";
   const clock: Clock = () => now;
   const outbox: Mail[] = [];
