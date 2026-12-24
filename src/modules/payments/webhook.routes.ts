@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../../env";
 import { paymentOutcome, type PaidInvoice } from "../../domain/payment-outcome";
+import { sendEmailsSoon } from "../notifications/send-soon";
 import { verifyWebhook } from "./nyecan";
 import { eventSeen, findOrderByPublicId, recordPaymentEvent } from "./payments.repository";
 
@@ -53,5 +54,6 @@ webhookRoutes.post("/nyecan", async (c) => {
     { providerEventId: eventId, eventType: envelope.event, outcome, orderId: order?.id ?? null, payloadJson: raw, receivedAt: now },
     outcome === "fulfilled" ? order : undefined,
   );
+  if (outcome === "fulfilled") await sendEmailsSoon(c);
   return c.json({ result: outcome });
 });

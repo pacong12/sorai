@@ -346,6 +346,28 @@ export const orders = sqliteTable(
   (t) => [index("orders_page_idx").on(t.pageId, t.createdAt)],
 );
 
+/** T-055: emails to owners waiting to be sent, and what became of them. The address and the text are looked up when sending, not kept here. */
+export const emails = sqliteTable(
+  "emails",
+  {
+    id: integer("id").primaryKey(),
+    kind: text("kind", { enum: ["payment", "published", "password", "guest_data"] }).notNull(),
+    /** One email per thing that happened, however often it is reported. */
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    pageId: integer("page_id").references(() => pages.id, { onDelete: "cascade" }),
+    orderId: integer("order_id").references(() => orders.id, { onDelete: "cascade" }),
+    status: text("status", { enum: ["pending", "sent", "skipped", "failed"] }).notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: text("next_attempt_at").notNull(),
+    settledAt: text("settled_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("emails_due_idx").on(t.status, t.nextAttemptAt)],
+);
+
 export const paymentEvents = sqliteTable("payment_events", {
   id: integer("id").primaryKey(),
   orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),

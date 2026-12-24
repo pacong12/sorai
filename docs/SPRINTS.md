@@ -57,6 +57,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 44 | T-052 | Tema Kembang Api | F-02 | Selesai: pasar malam di tepi sungai; sumbu menyala, roket melesat, kembang api meletup di atas bianglala yang berputar; terompet kertas untuk momen meriah, perahu berlampu untuk pasangan, lampion untuk momen lain; versi khidmat untuk pernikahan; bingkai foto, kartu acara berbentuk karcis, dan penutup sendiri. Semua tema kini punya pembukaan dan isi sendiri |
 | 45 | T-053 | Simpan kartu sebagai gambar | F-02 | Selesai: halaman yang sudah terbit bisa diunduh atau dibagikan sebagai PNG, ukuran status/story (1080×1920) dan persegi (1080×1080), untuk 16 tema dan semua jenis momen; digambar di browser pemilik. PDF menyusul di T-054. Belum: video |
 | 46 | T-054 | PDF siap cetak | F-02 | Selesai: PDF A5 dan A6 lebih dari 300 dpi dengan lebihan potong 3 mm; undangan cetak memuat kode QR ke halamannya; dibuat di browser pemilik. Belum: dicoba di percetakan; warna masih RGB, bukan CMYK |
+| 47 | T-055 | Email pemberitahuan | F-31, F-20, BR-05 | Selesai: email pembayaran diterima (nota dan alamat halaman), halaman terbit, kata sandi diganti, dan peringatan 7 hari sebelum data tamu dihapus; 12 bahasa mengikuti bahasa dashboard; antrean dengan coba ulang. Belum: akun Resend dan domain pengirim, pengingat tagihan, ringkasan RSVP, email ke admin |
 
 ## Definisi selesai (setiap sprint)
 

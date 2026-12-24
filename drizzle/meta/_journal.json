@@ -134,6 +134,13 @@
       "when": 1798129712102,
       "tag": "0018_gallery_layout",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798149622152,
+      "tag": "0019_notification_emails",
+      "breakpoints": true
     }
   ]
 }
