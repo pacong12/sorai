@@ -158,6 +158,17 @@ describe("T-034 demo pages", () => {
     expect(eid).not.toContain('class="sangmo"');
   });
 
+  test("the Indian pavilion holds a couple with garlands, an elephant with a rider, or a peacock", async () => {
+    const wedding = await text("/demo/wedding/india/scroll");
+    for (const part of ['data-frame="india-balcony"', 'class="tirai-bunga"', 'class="kalung"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const birthday = await text("/demo/birthday/india/story");
+    expect(birthday).toContain('class="penumpang"');
+    const eid = await text("/demo/eid_fitr/india/fold");
+    expect(eid).toContain('class="ekor-merak"');
+    for (const other of [birthday, eid]) expect(other).not.toContain('class="kalung"');
+    expect(eid).not.toContain('class="penumpang"');
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));
