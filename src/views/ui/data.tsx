@@ -5,9 +5,17 @@ export function List({ children }: { children: Child }) {
   return <ul class="list mb-3 rounded-box border border-base-300 bg-base-100">{children}</ul>;
 }
 
-type ListItemProps = { title: string; detail?: string | null | undefined; href?: string; actions?: Child; aside?: Child };
+type ListItemProps = {
+  title: string;
+  detail?: string | null | undefined;
+  href?: string;
+  actions?: Child;
+  aside?: Child;
+  /** Full-width content under the row, e.g. an edit form. */
+  children?: Child;
+};
 
-export function ListItem({ title, detail, href, actions, aside }: ListItemProps) {
+export function ListItem({ title, detail, href, actions, aside, children }: ListItemProps) {
   const body = (
     <span class="min-w-0">
       <span class="block font-medium [overflow-wrap:anywhere]">{title}</span>
@@ -27,6 +35,7 @@ export function ListItem({ title, detail, href, actions, aside }: ListItemProps)
       </div>
       {aside}
       {actions && <div class="flex flex-wrap items-center gap-1">{actions}</div>}
+      {children && <div class="list-col-wrap">{children}</div>}
     </li>
   );
 }

@@ -5,6 +5,8 @@ import { createApp, type Clock } from "../src/app";
 import type { Bindings } from "../src/env";
 
 export const BASE_URL = "http://localhost:8787";
+/** Generated per run so no credential-shaped literal lives in the repo. */
+export const TEST_PASSWORD = crypto.randomUUID();
 const MIGRATIONS_DIR = join(import.meta.dir, "..", "drizzle");
 
 export type Harness = Awaited<ReturnType<typeof createHarness>>;
@@ -33,8 +35,11 @@ export async function createHarness() {
     return app.request(`${BASE_URL}${path}`, { method, headers, ...(body ? { body } : {}) }, env);
   }
 
+  let signUps = 0;
   async function signUp(email: string): Promise<string> {
-    const res = await request("/register", { form: { name: "Pemilik", email, password: "rahasia-123" } });
+    signUps += 1;
+    const ip = `10.0.${signUps >> 8}.${signUps & 255}`;
+    const res = await request("/register", { form: { name: "Pemilik", email, password: TEST_PASSWORD }, ip });
     if (res.status !== 303) throw new Error(`sign-up failed: ${res.status}`);
     return res.headers
       .getSetCookie()

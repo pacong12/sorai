@@ -210,3 +210,14 @@ export const wishes = sqliteTable(
     index("wishes_ip_created_idx").on(t.ipHash, t.createdAt),
   ],
 );
+
+export const authAttempts = sqliteTable(
+  "auth_attempts",
+  {
+    id: integer("id").primaryKey(),
+    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip"] }).notNull(),
+    keyHash: text("key_hash").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("auth_attempts_scope_key_created_idx").on(t.scope, t.keyHash, t.createdAt)],
+);

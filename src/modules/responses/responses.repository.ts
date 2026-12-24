@@ -1,6 +1,6 @@
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { recipients, rsvps, wishes } from "../../db/schema";
+import { rsvps, wishes } from "../../db/schema";
 
 export type Attendance = "yes" | "no" | "maybe";
 export type WishRow = Pick<typeof wishes.$inferSelect, "id" | "name" | "message" | "isHidden" | "createdAt">;
@@ -93,9 +93,4 @@ export async function listRsvps(db: Db, pageId: number): Promise<RsvpRow[]> {
     .from(rsvps)
     .where(eq(rsvps.pageId, pageId))
     .orderBy(desc(rsvps.updatedAt));
-}
-
-export async function countRecipients(db: Db, pageId: number): Promise<number> {
-  const row = await db.select({ n: count() }).from(recipients).where(eq(recipients.pageId, pageId)).get();
-  return row?.n ?? 0;
 }

@@ -1,15 +1,18 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createDb } from "../src/db/client";
 import { runDailyJobs } from "../src/modules/pages/archive.job";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, TEST_PASSWORD, type Harness } from "./harness";
 
 let h: Harness;
+// Miniflare startup and scrypt password hashing exceed bun's 5 s default on cold runs.
+const SLOW_MS = 60_000;
+setDefaultTimeout(SLOW_MS);
 beforeAll(async () => {
   h = await createHarness();
-});
+}, SLOW_MS);
 afterAll(async () => {
   await h.dispose();
-});
+}, SLOW_MS);
 
 const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http://x").searchParams.get("msg");
 
@@ -42,7 +45,7 @@ describe("AC-01 accounts", () => {
   });
   test("a duplicate email is refused", async () => {
     await h.signUp("dobel@example.com");
-    const res = await h.request("/register", { form: { name: "X", email: "DOBEL@example.com", password: "rahasia-123" } });
+    const res = await h.request("/register", { form: { name: "X", email: "DOBEL@example.com", password: TEST_PASSWORD } });
     expect(res.status).toBe(409);
   });
   test("the dashboard requires a session", async () => {
@@ -52,9 +55,57 @@ describe("AC-01 accounts", () => {
   });
 });
 
+describe("Sprint 1 auth throttling", () => {
+  const T0 = "2027-01-10T03:00:00.000Z";
+  const login = (email: string, password: string, ip: string) => h.request("/login", { form: { email, password }, ip });
+  const attempts = async (scope: string) =>
+    (await h.db.prepare("SELECT COUNT(*) AS n FROM auth_attempts WHERE scope = ?").bind(scope).first<{ n: number }>())?.n ?? 0;
+
+  test("ten failed logins lock the email for 15 minutes, even with the right password", async () => {
+    await h.signUp("kunci@example.com");
+    for (let i = 1; i <= 10; i++) expect((await login("kunci@example.com", crypto.randomUUID(), `198.51.100.${i}`)).status).toBe(401);
+    const locked = await login("KUNCI@example.com", TEST_PASSWORD, "198.51.100.50");
+    expect(locked.status).toBe(429);
+    expect(await locked.text()).toContain("Terlalu banyak percobaan masuk");
+    h.setNow("2027-01-10T03:16:00.000Z");
+    try {
+      expect((await login("kunci@example.com", TEST_PASSWORD, "198.51.100.51")).status).toBe(303);
+    } finally {
+      h.setNow(T0);
+    }
+  });
+
+  test("thirty failed logins from one IP lock that IP across emails", async () => {
+    for (let i = 1; i <= 30; i++) await login(`tidak-ada-${i}@example.com`, crypto.randomUUID(), "198.51.100.200");
+    expect((await login("lain@example.com", crypto.randomUUID(), "198.51.100.200")).status).toBe(429);
+    expect((await login("lain@example.com", crypto.randomUUID(), "198.51.100.201")).status).toBe(401);
+  });
+
+  test("one IP can register five accounts per hour", async () => {
+    const register = (n: number) =>
+      h.request("/register", { form: { name: "Tamu", email: `daftar-${n}@example.com`, password: TEST_PASSWORD }, ip: "203.0.113.9" });
+    for (let n = 1; n <= 5; n++) expect((await register(n)).status).toBe(303);
+    const locked = await register(6);
+    expect(locked.status).toBe(429);
+    expect(await locked.text()).toContain("Terlalu banyak pendaftaran");
+  });
+
+  test("the daily job purges attempts older than the longest window", async () => {
+    expect(await attempts("login_ip")).toBeGreaterThan(0);
+    await runDailyJobs(createDb(h.db), "2027-01-10T05:00:00.000Z");
+    expect(await attempts("login_ip")).toBe(0);
+    expect(await attempts("register_ip")).toBe(0);
+  });
+
+  test("the unused Better Auth HTTP endpoints are not exposed", async () => {
+    expect((await h.request("/api/auth/sign-up/email", { form: { email: "x@example.com", password: TEST_PASSWORD, name: "X" } })).status).toBe(404);
+    expect((await h.request("/api/auth/get-session")).status).toBe(404);
+  });
+});
+
 describe("security", () => {
   test("POST from another origin is rejected (CSRF)", async () => {
-    const res = await h.request("/register", { form: { name: "X", email: "csrf@example.com", password: "rahasia-123" }, origin: "https://evil.test" });
+    const res = await h.request("/register", { form: { name: "X", email: "csrf@example.com", password: TEST_PASSWORD }, origin: "https://evil.test" });
     expect(res.status).toBe(403);
   });
   test("another user's page answers 404", async () => {
@@ -88,6 +139,19 @@ describe("AC-02 publishing", () => {
     expect(html).toContain("Sabtu, 13 Februari 2027 · 19.00 – selesai WIB");
     expect(html).toContain('name="robots" content="noindex, nofollow"');
   });
+  test("F-04 an existing row can be edited, but not another page's row", async () => {
+    const { cookie, editor } = await publishedWedding("nikah-ubah");
+    const row = await h.db
+      .prepare("SELECT p.id FROM page_people p JOIN pages g ON g.id = p.page_id WHERE g.slug = 'nikah-ubah'")
+      .first<{ id: number }>();
+    const edited = await h.request(`${editor}/people/${row?.id}`, { cookie, form: { role: "groom", fullName: "Budi S. Wijaya" } });
+    expect(msg(edited)).toBe("ok_saved");
+    expect(await (await h.request("/u/nikah-ubah")).text()).toContain("Budi S. Wijaya");
+
+    const other = await publishedWedding("nikah-lain");
+    const foreign = await h.request(`${other.editor}/people/${row?.id}`, { cookie: other.cookie, form: { role: "groom", fullName: "Penyusup" } });
+    expect(foreign.status).toBe(404);
+  });
   test("javascript: map links are refused", async () => {
     const cookie = await h.signUp("peta@example.com");
     const editor = await h.createPage(cookie, "wedding", "peta-jahat");
@@ -118,6 +182,17 @@ describe("AC-03 / AC-04 recipients and RSVP", () => {
 
     const overQuota = await h.request("/u/nikah-rsvp/rsvp", { form: { to: code, attendance: "yes", pax: "5" } });
     expect(msg(overQuota)).toBe("pax_over_quota");
+  });
+  test("PRD §7 the free plan refuses more than 30 recipients, all or nothing", async () => {
+    const { cookie, editor } = await publishedWedding("nikah-batas");
+    const lines = Array.from({ length: 31 }, (_, i) => `Tamu ${i + 1}`).join("\n");
+    expect(msg(await h.request(`${editor}/recipients/import`, { cookie, form: { lines } }))).toBe("recipient_limit");
+    const stored = await h.db
+      .prepare("SELECT COUNT(*) AS n FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = 'nikah-batas'")
+      .first<{ n: number }>();
+    expect(stored?.n).toBe(0);
+    expect(msg(await h.request(`${editor}/recipients/import`, { cookie, form: { lines: lines.split("\n").slice(0, 30).join("\n") } }))).toBe("ok_imported");
+    expect(msg(await h.request(`${editor}/recipients`, { cookie, form: { name: "Tamu 31" } }))).toBe("recipient_limit");
   });
   test("cards do not accept RSVP", async () => {
     const cookie = await h.signUp("kartu@example.com");

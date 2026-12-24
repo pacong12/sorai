@@ -1,6 +1,6 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { recipients, rsvps } from "../../db/schema";
+import { plans, recipients, rsvps } from "../../db/schema";
 import type { ParsedRecipient } from "../../domain/recipient-import";
 import { generateRecipientCode } from "../../domain/recipient-code";
 
@@ -36,4 +36,15 @@ export async function findRecipientByCode(db: Db, pageId: number, code: string):
     .from(recipients)
     .where(and(eq(recipients.pageId, pageId), eq(recipients.code, code)))
     .get();
+}
+
+export async function countRecipients(db: Db, pageId: number): Promise<number> {
+  const row = await db.select({ n: count() }).from(recipients).where(eq(recipients.pageId, pageId)).get();
+  return row?.n ?? 0;
+}
+
+/** null = the plan has no recipient limit. */
+export async function maxRecipientsFor(db: Db, planId: number): Promise<number | null> {
+  const row = await db.select({ max: plans.maxRecipients }).from(plans).where(eq(plans.id, planId)).get();
+  return row?.max ?? null;
 }

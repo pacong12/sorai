@@ -1,0 +1,39 @@
+import { and, count, eq, gte, lt } from "drizzle-orm";
+import type { Db } from "../../db/client";
+import { authAttempts } from "../../db/schema";
+
+type Scope = (typeof authAttempts.$inferInsert)["scope"];
+type Rule = { limit: number; windowMs: number };
+
+const MINUTE = 60_000;
+export const THROTTLE_RULES: Record<Scope, Rule> = {
+  login_email: { limit: 10, windowMs: 15 * MINUTE },
+  login_ip: { limit: 30, windowMs: 15 * MINUTE },
+  register_ip: { limit: 5, windowMs: 60 * MINUTE },
+};
+const LONGEST_WINDOW_MS = Math.max(...Object.values(THROTTLE_RULES).map((rule) => rule.windowMs));
+
+export type ThrottleKey = { scope: Scope; keyHash: string };
+
+export async function isThrottled(db: Db, keys: ThrottleKey[], now: string): Promise<boolean> {
+  const counts = await Promise.all(
+    keys.map(async ({ scope, keyHash }) => {
+      const since = new Date(Date.parse(now) - THROTTLE_RULES[scope].windowMs).toISOString();
+      const row = await db
+        .select({ n: count() })
+        .from(authAttempts)
+        .where(and(eq(authAttempts.scope, scope), eq(authAttempts.keyHash, keyHash), gte(authAttempts.createdAt, since)))
+        .get();
+      return (row?.n ?? 0) >= THROTTLE_RULES[scope].limit;
+    }),
+  );
+  return counts.some(Boolean);
+}
+
+export async function recordAttempts(db: Db, keys: ThrottleKey[], now: string): Promise<void> {
+  await db.insert(authAttempts).values(keys.map((key) => ({ ...key, createdAt: now })));
+}
+
+export function purgeOldAttempts(db: Db, now: string) {
+  return db.delete(authAttempts).where(lt(authAttempts.createdAt, new Date(Date.parse(now) - LONGEST_WINDOW_MS).toISOString()));
+}
