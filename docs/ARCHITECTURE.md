@@ -108,6 +108,7 @@ docs/
 | --- | --- | --- |
 | GET | `/dashboard` | Dialihkan ke `/app/` |
 | GET | `/dashboard/p/:id/preview` | Pratinjau. `?template=<id>` mencoba template lain dan `?format=<nama>` mencoba format lain untuk momen yang sama tanpa menyimpan (T-028) |
+| GET | `/dashboard/p/:id/image` | Kartu diam untuk disimpan sebagai gambar, `?shape=story` atau `square`. Hanya anggota halaman; draft → 404 (T-053) |
 | GET | `/dashboard/p/:id` dan tab lamanya | Dialihkan ke `/app/pages/:id[/recipients\|responses\|checkin\|bill]` |
 
 ### Dashboard SPA dan API JSON (T-009)
@@ -226,6 +227,8 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 **Wisuda.** Gambarnya di `src/views/scenes/campus.tsx`, gaya dan gerakannya di `src/campus.css`. Buku raksasa terbuka (`.buka-buku`), tiga lembarnya berbalik (`.balik-halaman`, tersembunyi pada gambar diam), lalu gedung kampus berdiri dari dalamnya (`.gedung-pop`). `--open-book` dan `--stand-up` mengatur lamanya. Toga hanya untuk wisuda dan ucapan selamat: `Emblem` memuat toga dan buku terbuka, dan CSS memilih salah satunya menurut `data-occasion`.
 
 **Kembang Api.** Gambarnya di `src/views/scenes/fireworks.tsx`, gaya dan gerakannya di `src/fireworks.css`. Percik api menyusuri sumbu (`.sumbu-malam`, `.percik-malam`), tiga roket melesat (`.roket-malam`), lalu letupan (`.letus-malam`) berulang di atas bianglala. Sumbu dan roket hanya ada untuk momen `MERRY` dan tersembunyi pada gambar diam. Bianglala (`.bianglala`) dan kabinnya (`.kabin-malam`) berputar berlawanan arah dengan lama yang sama (`--ride`), sehingga kabin tetap tegak; `--burst` mengatur jeda letupan. Pasangan berada di perahu berlampu, momen lain melepas lampion dari dermaga.
+
+**Kartu sebagai gambar (T-053).** Browser pemilik yang menggambar, jadi server tidak menanggung biaya. `GET /dashboard/p/:id/image` (`src/views/public/card-image.tsx`, `src/card-image.css`) berisi satu kartu diam berukuran tetap. `src/client/card-image.ts` menyalinnya ke canvas: SVG dengan warna hasil hitungan, foto menurut bentuk bingkainya, lalu teks baris demi baris; berkas PNG dikirim ke dashboard dengan `postMessage`. `web/src/screens/page/image-section.tsx` memuat halaman itu dalam iframe tersembunyi dan menampilkan hasilnya (`blob:`, hanya diizinkan di CSP dashboard). Kartu hanya boleh memakai yang bisa disalin skrip itu: SVG, foto, warna latar, dan teks; gradien atau bayangan CSS tidak ikut. Acara khusus tamu undangan tidak pernah tampil di gambar.
 
 **Susunan foto.** Lima susunan galeri ada di `src/domain/gallery.ts` dan disimpan di `pages.gallery_layout` (halaman lama `grid`, halaman baru mengikuti jenis momen). `src/views/public/gallery.tsx` menggambar setiap foto sebagai `.photo-card`: alas, garis dalam, dan dua hiasan sudut dari `src/views/scenes/corners.tsx`; tema tanpa hiasan sendiri memakai benda yang bergerak di sampulnya. Warna alas per tema adalah variabel `--mat-*` di `src/gallery.css`. Story dan buku memakai susunan yang sama: grid dan mozaik sampai empat foto per halaman, b-roll satu halaman, sorotan dan tumpukan satu foto per halaman. `src/client/gallery.ts` menggerakkan sorotan dan tumpukan; tanpa skrip fotonya berderet dan bisa digeser. Contoh: `/demo/wedding/bali/scroll?gallery=reel`.
 

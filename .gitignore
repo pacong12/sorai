@@ -38,6 +38,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .dev.vars
 public/assets/app.css
 public/assets/app.js
+public/assets/card-image.js
 public/app/
 public/assets/landing.js
 public/assets/site-theme.js

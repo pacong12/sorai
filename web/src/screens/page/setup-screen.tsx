@@ -17,6 +17,7 @@ import { BillSection, Estimate, ExtrasSection } from "./bill-tab"
 import { EventsSection, PeopleSection } from "./content-lists"
 import { CoverPhotoSection, GallerySection, MusicSection } from "./content-media"
 import { usePageParts, WordsSections } from "./content-tab"
+import { ImageSection } from "./image-section"
 import { LookSections } from "./look-tab"
 import { isInSteps, MissingParts, STEP_OF_BLOCKER } from "./missing-parts"
 import { PageContextProvider, pageDataSchema, Section, usePage, type PageContext } from "./page-kit"
@@ -64,7 +65,12 @@ function PublishStep() {
   const { busy, send } = useChange(reload)
   return (
     <>
-      {page.status === "published" && <Shared />}
+      {page.status === "published" && (
+        <>
+          <Shared />
+          <ImageSection />
+        </>
+      )}
       <div className={cn("grid items-start gap-6", !isWide && "xl:grid-cols-2")}>
         <Section title={m.readyTitle} description={m.readyIntro}>
           <div className="flex flex-wrap items-center justify-between gap-2">

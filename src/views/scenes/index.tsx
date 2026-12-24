@@ -85,6 +85,15 @@ export function SceneHangings({ theme }: { theme: PageTheme }) {
   return valance ? <div aria-hidden="true" class="valance">{valance}</div> : null;
 }
 
+/** All sheets flat on one drawing that fills its box, for the picture an owner saves. */
+export function SceneStill({ theme, occasion, view, class: extra }: { theme: PageTheme; occasion: string; view: string; class: string }) {
+  return (
+    <svg viewBox={view} aria-hidden="true" class={extra}>
+      {sheetsFor(theme, occasion).map(({ art }) => art)}
+    </svg>
+  );
+}
+
 /** All sheets in one still picture, for the template picker and the flat covers on the landing page. */
 export function SceneThumbnail({ theme, occasion, background }: { theme: PageTheme; occasion: string; background: string }) {
   return (
