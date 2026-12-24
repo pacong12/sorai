@@ -3,6 +3,7 @@ import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "driz
 
 export * from "./auth-schema";
 import { user } from "./auth-schema";
+import { PAGE_THEME_NAMES, TEMPLATE_TIERS } from "../domain/themes";
 
 const createdAt = () => text("created_at").notNull();
 const updatedAt = () => text("updated_at").notNull();
@@ -12,7 +13,8 @@ export const templates = sqliteTable("templates", {
   code: text("code").notNull().unique(),
   name: text("name").notNull(),
   kind: text("kind", { enum: ["invitation", "card"] }).notNull(),
-  tier: text("tier", { enum: ["free", "basic", "premium"] }).notNull(),
+  tier: text("tier", { enum: TEMPLATE_TIERS }).notNull(),
+  theme: text("theme", { enum: PAGE_THEME_NAMES }).notNull().default("brand"),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
 });

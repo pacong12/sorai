@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { plans, templateOccasions, templates } from "../../db/schema";
 import type { CatalogTemplate } from "../../domain/catalog-rules";
+import type { PageTheme, TemplateTier } from "../../domain/themes";
 import { auditInsert } from "./admin.repository";
 
 const planColumns = {
@@ -45,12 +46,12 @@ export async function updatePlan(db: Db, planId: number, changes: PlanChanges, a
   ]);
 }
 
-export type CatalogTemplateRow = CatalogTemplate & { code: string; name: string; tier: "free" | "basic" | "premium"; sortOrder: number };
+export type CatalogTemplateRow = CatalogTemplate & { code: string; name: string; theme: PageTheme; sortOrder: number };
 
 export async function listCatalogTemplates(db: Db): Promise<CatalogTemplateRow[]> {
   const [rows, links] = await Promise.all([
     db
-      .select({ id: templates.id, code: templates.code, name: templates.name, kind: templates.kind, tier: templates.tier, isActive: templates.isActive, sortOrder: templates.sortOrder })
+      .select({ id: templates.id, code: templates.code, name: templates.name, kind: templates.kind, tier: templates.tier, theme: templates.theme, isActive: templates.isActive, sortOrder: templates.sortOrder })
       .from(templates)
       .orderBy(asc(templates.sortOrder), asc(templates.id))
       .all(),
@@ -59,7 +60,7 @@ export async function listCatalogTemplates(db: Db): Promise<CatalogTemplateRow[]
   return rows.map((row) => ({ ...row, occasions: links.filter((link) => link.templateId === row.id).map((link) => link.occasion) }));
 }
 
-export type TemplateChanges = { name: string; tier: "free" | "basic" | "premium"; isActive: boolean; sortOrder: number; occasions: string[] };
+export type TemplateChanges = { name: string; tier: TemplateTier; theme: PageTheme; isActive: boolean; sortOrder: number; occasions: string[] };
 
 export async function updateTemplate(db: Db, templateId: number, changes: TemplateChanges, actorUserId: string, now: string) {
   const { occasions, ...columns } = changes;

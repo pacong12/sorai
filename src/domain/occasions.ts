@@ -1,6 +1,8 @@
+import type { PageTheme } from "./themes";
+
 export type PageKind = "invitation" | "card";
 export type PersonRole = "groom" | "bride" | "celebrant" | "child" | "host" | "sender" | "partner" | "graduate";
-export type OccasionTheme = "wedding" | "birthday" | "eid" | "warm" | "festive" | "brand";
+export type OccasionTheme = PageTheme;
 
 export type OccasionSpec = {
   kind: PageKind;

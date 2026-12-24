@@ -71,6 +71,13 @@
       "when": 1798092895619,
       "tag": "0009_guest_data_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798093833365,
+      "tag": "0010_template_themes",
+      "breakpoints": true
     }
   ]
 }

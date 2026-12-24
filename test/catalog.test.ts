@@ -35,7 +35,7 @@ const planBody = (overrides: Record<string, unknown> = {}) => ({
 
 const planId = async (code: string) => (await h.db.prepare("SELECT id FROM plans WHERE code = ?").bind(code).first<{ id: number }>())?.id ?? 0;
 
-const templateBody = (overrides: Record<string, unknown> = {}) => ({ name: "Klasik", tier: "free", isActive: true, sortOrder: 1, occasions: ["wedding"], ...overrides });
+const templateBody = (overrides: Record<string, unknown> = {}) => ({ name: "Klasik", tier: "free", theme: "wedding", isActive: true, sortOrder: 1, occasions: ["wedding"], ...overrides });
 
 describe("T-017 catalog rules", () => {
   test.each([
@@ -50,10 +50,11 @@ describe("T-017 catalog rules", () => {
     expect(planProblem({ isFree, priceIdr, isActive }, BOUNDS)).toBe(expected);
   });
 
-  test("an occasion with no active template is reported", () => {
+  test("an occasion with no active free template is reported", () => {
     const all = Object.keys(OCCASIONS);
-    expect(uncoveredOccasions([{ id: 1, kind: "invitation", isActive: true, occasions: all }])).toEqual([]);
-    expect(uncoveredOccasions([{ id: 1, kind: "invitation", isActive: false, occasions: all }])).toEqual(expect.arrayContaining(["wedding", "eid_fitr"]));
+    expect(uncoveredOccasions([{ id: 1, kind: "invitation", tier: "free", isActive: true, occasions: all }])).toEqual([]);
+    expect(uncoveredOccasions([{ id: 1, kind: "invitation", tier: "premium", isActive: true, occasions: all }])).toHaveLength(all.length);
+    expect(uncoveredOccasions([{ id: 1, kind: "invitation", tier: "free", isActive: false, occasions: all }])).toEqual(expect.arrayContaining(["wedding", "eid_fitr"]));
   });
 });
 
@@ -105,7 +106,7 @@ describe("T-017 plan and template admin", () => {
     const widen = await h.request("/api/v1/admin/templates/5", {
       method: "PUT",
       cookie,
-      json: templateBody({ name: "Sederhana", sortOrder: 5, occasions: ["gathering", "anniversary", "wedding"] }),
+      json: templateBody({ name: "Sederhana", theme: "brand", sortOrder: 5, occasions: ["gathering", "anniversary", "wedding"] }),
     });
     expect(widen.status).toBe(200);
     expect((await h.request("/api/v1/admin/templates/1", { method: "PUT", cookie, json: templateBody({ isActive: false }) })).status).toBe(200);
