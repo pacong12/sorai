@@ -17,7 +17,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 4 | T-004 | Media | F-22, F-23 | Foto sampul, foto orang, dan galeri ke R2 (cek magic bytes, batas per paket); musik dari pustaka berlisensi; tampil di halaman publik |
 | 5 | T-005 | Momen tambahan | §2 (P1) | Aqiqah, khitanan, syukuran, wisuda, gathering, anniversary, Natal, Imlek, Tahun Baru, terima kasih, selamat, kartu ulang tahun; 4 template baru; tema `warm` dan `festive` |
 | 6 | T-006 | Pembayaran | F-20, F-21 | Tab Paket, pesanan, invoice QRIS Nyecan, webhook HMAC dengan dedupe, naik paket otomatis, watermark per paket |
-| 7 | T-007 | Check-in | F-26 | QR per tamu, halaman penerima tamu dengan PIN, rekap check-in |
+| 7 | T-007 | Check-in | F-26 | QR per tamu di undangan Premium, meja penerima tamu dengan PIN, cari tamu, tandai hadir + jumlah orang, rekap check-in |
 | 8 | T-008 | Admin | F-30 | Panel admin, tangguhkan/pulihkan halaman, audit log tak bisa diubah |
 
 ## Definisi selesai (setiap sprint)
