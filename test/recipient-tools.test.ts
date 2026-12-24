@@ -128,3 +128,27 @@ describe("F-25 countdown and calendar file", () => {
     expect(editor).toBeTruthy();
   });
 });
+
+describe("F-29 duplicate page", () => {
+  test("copies content as a new draft without recipients", async () => {
+    const { cookie, editor } = await publishedWedding("lebaran-2026");
+    await h.request(`${editor}/recipients`, { cookie, form: { name: "Tamu Lama" } });
+    const res = await h.request(`${editor}/duplicate`, { cookie, form: { slug: "lebaran-2027" } });
+    expect(msg(res)).toBe("ok_duplicated");
+    const copyPath = new URL(res.headers.get("Location") ?? "", "http://x").pathname;
+    const copyEditor = await (await h.request(copyPath, { cookie })).text();
+    expect(copyEditor).toContain("Budi Santoso");
+    expect(copyEditor).toContain("Resepsi");
+    const copy = await h.db
+      .prepare("SELECT status, (SELECT COUNT(*) FROM recipients WHERE page_id = pages.id) AS n FROM pages WHERE slug = 'lebaran-2027'")
+      .first<{ status: string; n: number }>();
+    expect(copy).toEqual({ status: "draft", n: 0 });
+  });
+
+  test("a taken slug is refused and non-members get 404", async () => {
+    const { cookie, editor } = await publishedWedding("salin-a");
+    expect(msg(await h.request(`${editor}/duplicate`, { cookie, form: { slug: "salin-a" } }))).toBe("slug_taken");
+    const stranger = await h.signUp("penyalin@example.com");
+    expect((await h.request(`${editor}/duplicate`, { cookie: stranger, form: { slug: "salin-curian" } })).status).toBe(404);
+  });
+});

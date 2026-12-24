@@ -39,7 +39,8 @@ Penerima dan pengunjung tidak punya akun.
 - Undangan: melihat siapa sudah RSVP dan siapa belum.
 - Menyembunyikan ucapan atau mematikan fitur ucapan.
 - Menghapus halaman, akun, dan semua data (hak UU PDP).
-- (P1) Membayar, upload foto, ekspor CSV, menduplikat halaman, mengundang penerima tamu.
+- Mengekspor penerima ke CSV dan menduplikat halaman.
+- (P1) Membayar, upload foto, mengundang penerima tamu.
 
 ### Penerima tamu (P1)
 - Masuk lewat link khusus dengan PIN, tanpa akun penuh.

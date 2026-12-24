@@ -9,7 +9,7 @@ import { loadPageContent } from "./page-content.repository";
 export type PageRow = typeof pages.$inferSelect;
 export type PageSummary = Pick<PageRow, "id" | "slug" | "kind" | "occasion" | "status" | "title" | "updatedAt">;
 
-const FREE_PLAN_ID = 1;
+export const FREE_PLAN_ID = 1;
 
 export async function findTemplateId(db: Db, occasion: string): Promise<number | undefined> {
   const row = await db

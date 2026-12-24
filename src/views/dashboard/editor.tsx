@@ -82,6 +82,15 @@ export function EditorView({ page, content, blockers, publicUrl, flash }: Editor
       {!isCard && <EventsSection base={base} events={content.events} />}
       {!isCard && <StoriesSection base={base} stories={content.stories} />}
       <GiftsSection base={base} gifts={content.gifts} />
+
+      <Section title="Duplikat halaman">
+        <Card>
+          <Form action={`${base}/duplicate`}>
+            <Field label="Alamat halaman baru" name="slug" required maxLength={40} placeholder={`${page.slug}-2027`} />
+            <Button variant="secondary">Duplikat</Button>
+          </Form>
+        </Card>
+      </Section>
     </AppShell>
   );
 }
