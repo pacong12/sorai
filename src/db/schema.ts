@@ -38,6 +38,7 @@ export const plans = sqliteTable("plans", {
   maxPhotos: integer("max_photos").notNull(),
   hasWatermark: integer("has_watermark", { mode: "boolean" }).notNull(),
   hasMusic: integer("has_music", { mode: "boolean" }).notNull().default(false),
+  hasCheckin: integer("has_checkin", { mode: "boolean" }).notNull().default(false),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
 });
 
@@ -67,6 +68,8 @@ export const pages = sqliteTable(
     locale: text("locale").notNull().default("id"),
     musicTrackId: integer("music_track_id").references(() => musicTracks.id, { onDelete: "set null" }),
     suspendedReason: text("suspended_reason"),
+    /** F-26: receptionist PIN, salted SHA-256; null = check-in desk closed. */
+    checkinPinHash: text("checkin_pin_hash"),
     publishedAt: text("published_at"),
     expiresAt: text("expires_at"),
     archivedAt: text("archived_at"),
@@ -166,6 +169,8 @@ export const recipients = sqliteTable(
     paxQuota: integer("pax_quota"),
     sentAt: text("sent_at"),
     openedAt: text("opened_at"),
+    checkedInAt: text("checked_in_at"),
+    checkedInPax: integer("checked_in_pax"),
     createdAt: createdAt(),
   },
   (t) => [index("recipients_page_name_idx").on(t.pageId, t.name)],
@@ -219,7 +224,7 @@ export const authAttempts = sqliteTable(
   "auth_attempts",
   {
     id: integer("id").primaryKey(),
-    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip", "reset_email", "reset_ip", "verify_user"] }).notNull(),
+    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip", "reset_email", "reset_ip", "verify_user", "checkin_pin", "checkin_page"] }).notNull(),
     keyHash: text("key_hash").notNull(),
     createdAt: createdAt(),
   },

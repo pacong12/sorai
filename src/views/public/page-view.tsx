@@ -9,7 +9,7 @@ import type { WishRow } from "../../modules/responses/responses.repository";
 import { Document } from "../layout";
 import { Countdown, Flash } from "../ui";
 import { EventsBlock, GiftsBlock, PeopleBlock, RsvpBlock, StoriesBlock, TextBlock, WishesBlock } from "./blocks";
-import { GalleryBlock, MusicBlock } from "./media-blocks";
+import { GalleryBlock, MusicBlock, CheckinQrBlock } from "./media-blocks";
 
 export type Viewer = { recipientName: string | null; recipientCode: string | null; paxQuota: number };
 
@@ -24,6 +24,7 @@ type PublicPageProps = {
   formAction: string;
   now: string;
   calendarBase?: string | undefined;
+  checkinQr?: string | undefined;
   flash?: string | undefined;
 };
 
@@ -64,7 +65,7 @@ function Cover({ page, viewer, greeting, photoKey }: CoverProps) {
 }
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, content, media, wishes, viewer, acceptsResponses, showWatermark, formAction, now, calendarBase, flash } = props;
+  const { page, content, media, wishes, viewer, acceptsResponses, showWatermark, formAction, now, calendarBase, checkinQr, flash } = props;
   const coverKey = media.photos.find((photo) => photo.kind === "cover")?.storageKey;
   const personPhotos = new Map(media.photos.flatMap((photo) => (photo.personId === null ? [] : [[photo.personId, photo.storageKey] as const])));
   const spec = occasionSpec(page.occasion);
@@ -85,6 +86,7 @@ export function PublicPageView(props: PublicPageProps) {
           {isInvitation && <StoriesBlock stories={content.stories} />}
           {isInvitation && <GalleryBlock photos={media.photos.filter((photo) => photo.kind === "gallery")} />}
           <GiftsBlock gifts={content.gifts} />
+          {isInvitation && checkinQr && <CheckinQrBlock src={checkinQr} />}
           {isInvitation && acceptsResponses && <RsvpBlock action={`${formAction}/rsvp`} viewer={viewer} />}
           {page.allowWishes && <WishesBlock action={`${formAction}/wishes`} wishes={wishes} viewer={viewer} open={acceptsResponses} />}
           <TextBlock text={page.closingText} />

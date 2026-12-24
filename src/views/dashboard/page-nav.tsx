@@ -1,12 +1,13 @@
 import type { PageRow } from "../../modules/pages/pages.repository";
 import { StatusBadge } from "./status-badge";
 
-export type PageTab = "editor" | "recipients" | "responses" | "plan";
+export type PageTab = "editor" | "recipients" | "responses" | "checkin" | "plan";
 
 const TABS: readonly (readonly [PageTab, string, string])[] = [
   ["editor", "Isi halaman", ""],
   ["recipients", "Penerima", "/recipients"],
   ["responses", "Tanggapan", "/responses"],
+  ["checkin", "Check-in", "/checkin"],
   ["plan", "Paket", "/plan"],
 ];
 
@@ -21,7 +22,7 @@ export function PageNav({ page, active }: { page: PageRow; active: PageTab }) {
         <StatusBadge status={page.status} />
       </div>
       <nav role="tablist" class="tabs tabs-border mt-4">
-        {TABS.map(([tab, label, suffix]) => (
+        {TABS.filter(([tab]) => tab !== "checkin" || page.kind === "invitation").map(([tab, label, suffix]) => (
           <a
             role="tab"
             href={`/dashboard/p/${page.id}${suffix}`}
