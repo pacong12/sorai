@@ -124,6 +124,11 @@ docs/
 | POST | `/api/v1/account/password` | Ganti kata sandi (sesi lain dicabut; ikut kunci `login_email`) |
 | POST | `/api/v1/account/verification` | Kirim ulang link verifikasi (3 per jam) |
 | GET | `/api/v1/admin/overview` | Ringkasan sistem; hanya `support_admin` dan `super_admin`, lainnya 404 |
+| GET | `/api/v1/admin/pages`, `/users`, `/orders`, `/audit`, `/music` | Daftar admin (maks. 50; audit 100), `?q=` untuk halaman dan pengguna (T-008) |
+| POST | `/api/v1/admin/pages/:id/suspend` \| `/restore` | Tangguhkan (alasan 5–300 karakter) atau pulihkan ke draf; ditulis bersama audit log (BR-06) |
+| POST | `/api/v1/admin/users/:id/role` | Ubah role; hanya `super_admin` (lainnya 403), tidak untuk akun sendiri |
+| POST | `/api/v1/admin/orders/:publicId/reconcile` | Cek status invoice ke Nyecan bila webhook tidak sampai; pemenuhan memakai aturan yang sama dengan webhook |
+| POST | `/api/v1/admin/music`, `/music/:id/active` | Unggah MP3 berlisensi (maks. 10 MB, dicek dari byte) dan aktif/nonaktifkan lagu (F-23) |
 
 Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL` pada metode tulis, body tulis wajib `application/json` dan `z.strictObject`.
 
@@ -146,7 +151,7 @@ Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL
 | GET | `/dashboard/p/:id/checkin` | Tab Check-in: PIN meja, link meja, rekap kehadiran (T-007) |
 | GET, POST | `/c/:slug`, `/c/:slug/login`, `/c/:slug/:code` | Meja penerima tamu: masuk dengan PIN, cari tamu, tandai hadir (T-007) |
 | GET | `/c/:slug/:code/qr` | QR tamu (SVG) yang membuka meja untuk tamu itu (T-007) |
-| GET | `/admin/*` | Panel admin (P1) |
+| GET | `/app/admin/*` | Panel admin di SPA: halaman, pengguna, pesanan, pustaka musik, audit log (T-008) |
 | GET | `/health` | Cek hidup |
 
 ## 5. Konfigurasi merek (rebranding)

@@ -227,8 +227,8 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 ### `payment_events` (T-006)
 `order_id` FK SET NULL, `provider_event_id` UNIQUE (`X-Event-Id`; webhook ganda diabaikan), `event_type`, `outcome` (`fulfilled` \| `ignored` \| `mismatch`), `payload_json`, `received_at`. Hanya event bertanda tangan valid yang disimpan.
 
-### `audit_logs` (P1)
-`actor_user_id` NULL, `action` (mis. `page.publish`, `page.suspend`, `recipient.view_phone`, `order.refund`), `entity_type`, `entity_id`, `meta_json`, `created_at`. Hanya INSERT; trigger `BEFORE UPDATE` dan `BEFORE DELETE` menolak perubahan.
+### `audit_logs` (T-008)
+`actor_user_id` NULL (tanpa FK, supaya menghapus pengguna tidak terhalang trigger), `action` (`page.suspend`, `page.restore`, `user.role`, `order.reconcile`, `music.add`, `music.toggle`), `entity_type`, `entity_id`, `meta_json`, `created_at`. Hanya INSERT; trigger `BEFORE UPDATE` dan `BEFORE DELETE` menolak perubahan.
 
 ## 7. State machine
 
