@@ -119,7 +119,7 @@ dashboardRoutes.get("/p/:id/preview", async (c) => {
   const page = c.get("page");
   const content = await loadPageContent(c.get("db"), page.id);
   return c.html(
-    <PublicPageView page={page} content={content} wishes={[]} viewer={PREVIEW_VIEWER} acceptsResponses={false} showWatermark formAction="#" />,
+    <PublicPageView page={page} content={content} wishes={[]} viewer={PREVIEW_VIEWER} acceptsResponses={false} showWatermark formAction="#" now={c.get("now")()} />,
   );
 });
 

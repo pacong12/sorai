@@ -92,3 +92,39 @@ describe("F-28 CSV export", () => {
     expect((await h.request(`${editor}/recipients.csv`, { cookie: stranger })).status).toBe(404);
   });
 });
+
+describe("F-25 countdown and calendar file", () => {
+  test("the public page counts down to the next event and links its calendar file", async () => {
+    await publishedWedding("hitung-mundur");
+    const html = await (await h.request("/u/hitung-mundur")).text();
+    expect(html).toContain('data-countdown="2027-02-13T12:00:00.000Z"');
+    const link = /href="(\/u\/hitung-mundur\/calendar\/\d+)"/.exec(html)?.[1];
+    if (!link) throw new Error("no calendar link");
+    const res = await h.request(link);
+    expect(res.headers.get("Content-Type")).toBe("text/calendar; charset=utf-8");
+    const ics = await res.text();
+    expect(ics).toContain("DTSTART:20270213T120000Z");
+    expect(ics).toContain("DTEND:20270213T140000Z");
+    expect(ics).toContain("URL:http://localhost:8787/u/hitung-mundur");
+  });
+
+  test("past events show no countdown", async () => {
+    await publishedWedding("sudah-lewat");
+    h.setNow("2027-03-01T00:00:00.000Z");
+    try {
+      expect(await (await h.request("/u/sudah-lewat")).text()).not.toContain("data-countdown");
+    } finally {
+      h.setNow(T0);
+    }
+  });
+
+  test("calendar files are 404 for unknown, foreign or draft events", async () => {
+    const { cookie, editor } = await publishedWedding("kalender-a");
+    await h.createPage(cookie, "wedding", "kalender-draf");
+    const html = await (await h.request("/u/kalender-a")).text();
+    const eventId = /\/calendar\/(\d+)/.exec(html)?.[1];
+    expect((await h.request("/u/kalender-a/calendar/999999")).status).toBe(404);
+    expect((await h.request(`/u/kalender-draf/calendar/${eventId}`)).status).toBe(404);
+    expect(editor).toBeTruthy();
+  });
+});

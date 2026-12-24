@@ -1,10 +1,12 @@
 import { brand } from "../../config/brand";
+import { eventInstant } from "../../domain/datetime";
 import { occasionSpec } from "../../domain/occasions";
+import type { EventRow } from "../../modules/pages/page-content.repository";
 import type { PageContent } from "../../modules/pages/page-content.repository";
 import type { PageRow } from "../../modules/pages/pages.repository";
 import type { WishRow } from "../../modules/responses/responses.repository";
 import { Document, type ThemeName } from "../layout";
-import { Flash } from "../ui";
+import { Countdown, Flash } from "../ui";
 import { EventsBlock, GiftsBlock, PeopleBlock, RsvpBlock, StoriesBlock, TextBlock, WishesBlock } from "./blocks";
 
 const THEMES: Record<string, ThemeName> = { wedding: "wedding", birthday: "birthday", eid_fitr: "eid" };
@@ -19,8 +21,20 @@ type PublicPageProps = {
   acceptsResponses: boolean;
   showWatermark: boolean;
   formAction: string;
+  now: string;
+  calendarBase?: string | undefined;
   flash?: string | undefined;
 };
+
+/** ISO instant of the first event that has not started yet. */
+function nextEventInstant(events: EventRow[], now: string): string | null {
+  const nowMs = Date.parse(now);
+  const upcoming = events
+    .map((event) => eventInstant(event.startsAt, event.timezone))
+    .filter((instant): instant is Date => instant !== null && instant.getTime() > nowMs)
+    .sort((a, b) => a.getTime() - b.getTime());
+  return upcoming[0]?.toISOString() ?? null;
+}
 
 function Cover({ page, viewer, greeting }: { page: PageRow; viewer: Viewer; greeting: string }) {
   const names = page.kind === "card" ? page.senderName : page.title;
@@ -41,9 +55,10 @@ function Cover({ page, viewer, greeting }: { page: PageRow; viewer: Viewer; gree
 }
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, content, wishes, viewer, acceptsResponses, showWatermark, formAction, flash } = props;
+  const { page, content, wishes, viewer, acceptsResponses, showWatermark, formAction, now, calendarBase, flash } = props;
   const spec = occasionSpec(page.occasion);
   const isInvitation = page.kind === "invitation";
+  const countdownTarget = isInvitation ? nextEventInstant(content.events, now) : null;
   return (
     <Document title={page.title || brand.name} theme={THEMES[page.occasion] ?? "brand"} noindex>
       <main class="bg-base-100">
@@ -53,7 +68,8 @@ export function PublicPageView(props: PublicPageProps) {
           <TextBlock text={page.openingText} />
           {page.kind === "card" && <TextBlock text={page.message} emphasis />}
           {isInvitation && <PeopleBlock people={content.people} />}
-          {isInvitation && <EventsBlock events={content.events} />}
+          {countdownTarget && <Countdown target={countdownTarget} label="Hitung mundur" />}
+          {isInvitation && <EventsBlock events={content.events} calendarBase={calendarBase} />}
           {isInvitation && <StoriesBlock stories={content.stories} />}
           <GiftsBlock gifts={content.gifts} />
           {isInvitation && acceptsResponses && <RsvpBlock action={`${formAction}/rsvp`} viewer={viewer} />}

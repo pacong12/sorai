@@ -1,5 +1,6 @@
 import { inView, stagger } from "motion";
 import { animate } from "motion/mini";
+import { countdownParts, type CountdownParts } from "../domain/countdown";
 
 const COPIED_LABEL = "Tersalin";
 const COPY_RESET_MS = 1500;
@@ -45,7 +46,37 @@ function revealOnScroll(): void {
   );
 }
 
+const COUNTDOWN_UNITS: readonly string[] = ["days", "hours", "minutes", "seconds"] satisfies (keyof CountdownParts)[];
+const isCountdownUnit = (value: string | undefined): value is keyof CountdownParts => value !== undefined && COUNTDOWN_UNITS.includes(value);
+
+/** Fills the daisyUI countdown; it stays hidden when the event has passed. */
+function setupCountdowns(): void {
+  for (const root of document.querySelectorAll<HTMLElement>("[data-countdown]")) {
+    const target = Date.parse(root.dataset.countdown ?? "");
+    if (Number.isNaN(target)) continue;
+    const tick = () => {
+      const parts = countdownParts(target, Date.now());
+      if (!parts) {
+        root.hidden = true;
+        return false;
+      }
+      for (const digit of root.querySelectorAll<HTMLElement>("[data-unit]")) {
+        const unit = digit.dataset.unit;
+        if (!isCountdownUnit(unit)) continue;
+        const value = parts[unit];
+        digit.style.setProperty("--value", String(value));
+        digit.textContent = String(value);
+        digit.setAttribute("aria-label", String(value));
+      }
+      root.hidden = false;
+      return true;
+    };
+    if (tick()) window.setInterval(tick, 1000);
+  }
+}
+
 setupCopyButtons();
+setupCountdowns();
 if (!prefersReducedMotion()) {
   animateCover();
   revealOnScroll();

@@ -6,6 +6,14 @@ const ZONE_LABELS: Record<string, string> = {
   "Asia/Jayapura": "WIT",
 };
 
+const ZONE_OFFSET_HOURS: Record<string, number> = {
+  "Asia/Jakarta": 7,
+  "Asia/Makassar": 8,
+  "Asia/Jayapura": 9,
+};
+
+const HOUR_MS = 3_600_000;
+
 const DATE_FORMAT = new Intl.DateTimeFormat("id-ID", {
   weekday: "long",
   day: "numeric",
@@ -27,6 +35,14 @@ function parseLocal(value: string): Date | null {
   const date = new Date(Date.UTC(y, mo - 1, d, h, mi));
   const roundTrips = date.getUTCMonth() === mo - 1 && date.getUTCDate() === d && h < 24 && mi < 60;
   return roundTrips ? date : null;
+}
+
+/** Indonesian zones have no daylight saving, so a fixed offset turns wall-clock time into an instant. */
+export function eventInstant(local: string, timezone: string): Date | null {
+  const wall = parseLocal(local);
+  const offset = ZONE_OFFSET_HOURS[timezone];
+  if (!wall || offset === undefined) return null;
+  return new Date(wall.getTime() - offset * HOUR_MS);
 }
 
 /** "Sabtu, 14 Februari 2027 · 09.00 WIB" */

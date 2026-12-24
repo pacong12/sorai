@@ -38,7 +38,7 @@ export function PeopleBlock({ people }: { people: PersonRow[] }) {
   );
 }
 
-export function EventsBlock({ events }: { events: EventRow[] }) {
+export function EventsBlock({ events, calendarBase }: { events: EventRow[]; calendarBase?: string | undefined }) {
   if (events.length === 0) return null;
   return (
     <Block title="Acara">
@@ -49,11 +49,18 @@ export function EventsBlock({ events }: { events: EventRow[] }) {
           <p class="font-medium [overflow-wrap:anywhere]">{event.venueName}</p>
           <p class="text-sm whitespace-pre-line opacity-70 [overflow-wrap:anywhere]">{event.address}</p>
           {event.dressCode && <p class="text-sm">Dress code: {event.dressCode}</p>}
-          {event.mapsUrl && (
-            <LinkButton href={event.mapsUrl} variant="secondary" external>
-              Buka peta
-            </LinkButton>
-          )}
+          <div class="flex flex-wrap gap-2">
+            {event.mapsUrl && (
+              <LinkButton href={event.mapsUrl} variant="secondary" external>
+                Buka peta
+              </LinkButton>
+            )}
+            {calendarBase && (
+              <LinkButton href={`${calendarBase}/${event.id}`} variant="secondary">
+                Simpan ke kalender
+              </LinkButton>
+            )}
+          </div>
         </Card>
       ))}
     </Block>
