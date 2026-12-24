@@ -20,7 +20,8 @@ describe("T-016 landing and pricing pages", () => {
     expect(html).toContain('<meta name="description"');
     expect(html).not.toContain("noindex");
     for (const name of ["Gratis", "Kartu", "Undangan Basic", "Undangan Premium"]) expect(html).toContain(name);
-    expect(html).toContain("Rp49.000");
+    // ICU puts a no-break space after "Rp" on Linux but not on macOS.
+    expect(html.replace(/\s/g, "")).toContain("Rp49.000");
     expect(html).toContain('src="/assets/landing.js"');
     expect(html).toContain("data-hero-canvas");
   });
