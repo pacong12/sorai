@@ -2,6 +2,7 @@ import type { RecipientWithRsvp } from "../../modules/recipients/recipients.repo
 import type { PageRow } from "../../modules/pages/pages.repository";
 import { AppShell } from "../layout";
 import { ActionForm, Badge, type BadgeTone, Button, Card, CopyButton, EmptyState, Field, Flash, Form, Grid, LinkButton, List, ListItem, Section, Stat, TextArea } from "../ui";
+import { GuestDataSection } from "./guest-data";
 import { PageNav } from "./page-nav";
 
 export type RecipientLinkRow = RecipientWithRsvp & { link: string; whatsappUrl: string };
@@ -111,6 +112,8 @@ export function RecipientsView({ page, recipients, flash, rejectedLines = [] }: 
           </Form>
         </Card>
       </Section>
+
+      <GuestDataSection page={page} />
     </AppShell>
   );
 }

@@ -19,6 +19,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 6 | T-006 | Pembayaran | F-20, F-21 | Tab Paket, pesanan, invoice QRIS Nyecan, webhook HMAC dengan dedupe, naik paket otomatis, watermark per paket |
 | 7 | T-007 | Check-in | F-26 | QR per tamu di undangan Premium, meja penerima tamu dengan PIN, cari tamu, tandai hadir + jumlah orang, rekap check-in |
 | 8 | T-008 | Admin | F-30 | Panel admin (halaman, pengguna, pesanan, musik, audit), tangguhkan/pulihkan dengan alasan, ubah role (super admin), cek pesanan ke Nyecan, audit log append-only |
+| 9 | T-014 | Retensi data tamu | BR-05 | Cron harian menghapus penerima, RSVP, dan ucapan 90 hari setelah arsip; pemilik melihat tenggatnya dan bisa menghapus lebih awal |
 
 ## Definisi selesai (setiap sprint)
 

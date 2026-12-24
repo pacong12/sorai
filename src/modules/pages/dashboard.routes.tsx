@@ -24,6 +24,7 @@ import {
 import { listActiveTracks, loadPageMedia, planAllowance } from "../media/media.repository";
 import { mediaRoutes } from "../media/media.routes";
 import { checkinRoutes } from "../checkin/checkin.routes";
+import { guestDataRoutes } from "../privacy/guest-data.routes";
 import { findPlan } from "../payments/payments.repository";
 import { paymentsRoutes } from "../payments/payments.routes";
 import { recipientsRoutes } from "../recipients/recipients.routes";
@@ -148,4 +149,5 @@ dashboardRoutes.route("/p/:id", mediaRoutes);
 dashboardRoutes.route("/p/:id", recipientsRoutes);
 dashboardRoutes.route("/p/:id", paymentsRoutes);
 dashboardRoutes.route("/p/:id", checkinRoutes);
+dashboardRoutes.route("/p/:id", guestDataRoutes);
 dashboardRoutes.route("/p/:id", responsesDashboardRoutes);

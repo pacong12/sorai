@@ -73,6 +73,8 @@ export const pages = sqliteTable(
     publishedAt: text("published_at"),
     expiresAt: text("expires_at"),
     archivedAt: text("archived_at"),
+    /** BR-05: when recipients, RSVPs and wishes were deleted; null = still held. */
+    guestDataPurgedAt: text("guest_data_purged_at"),
     lockVersion: integer("lock_version").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

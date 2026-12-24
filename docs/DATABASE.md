@@ -111,6 +111,7 @@ PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07).
 | checkin_pin_hash | TEXT | NULL; PIN meja penerima tamu, SHA-256 bergaram per halaman (T-007) |
 | suspended_reason | TEXT | NULL |
 | published_at, expires_at, archived_at | TEXT | NULL |
+| guest_data_purged_at | TEXT | NULL; kapan data tamu dihapus (BR-05, T-014) |
 | lock_version | INTEGER | NOT NULL DEFAULT 0; update ditolak (409) bila beda |
 | created_at, updated_at | TEXT | NOT NULL |
 
@@ -258,7 +259,7 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | --- | --- |
 | Sesi kedaluwarsa | Dihapus harian |
 | `auth_attempts` | Dihapus harian setelah lewat jendela terpanjang (1 jam) |
-| `recipients`, `rsvps`, `wishes` | Dihapus 90 hari setelah `archived_at` [ASUMSI] |
+| `recipients`, `rsvps`, `wishes` | Dihapus cron harian 90 hari setelah `archived_at` (maks. 100 halaman per jalan), atau kapan saja oleh pemilik dengan konfirmasi; `pages.guest_data_purged_at` mencatat waktunya (T-014). Masa 90 hari masih [ASUMSI] |
 | Akun dihapus owner | `deleted_at` diisi; purge permanen + objek R2 dalam 30 hari |
 | `orders`, `payment_events` | 10 tahun untuk pajak/akuntansi [ASUMSI, cek dengan akuntan] |
 | `audit_logs` | 2 tahun |
