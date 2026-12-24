@@ -132,6 +132,17 @@ describe("AC-03 / AC-04 recipients and RSVP", () => {
     const overQuota = await h.request("/u/nikah-rsvp/rsvp", { form: { to: code, attendance: "yes", pax: "5" } });
     expect(msg(overQuota)).toBe("pax_over_quota");
   });
+  test("PRD §7 the free plan refuses more than 30 recipients, all or nothing", async () => {
+    const { cookie, editor } = await publishedWedding("nikah-batas");
+    const lines = Array.from({ length: 31 }, (_, i) => `Tamu ${i + 1}`).join("\n");
+    expect(msg(await h.request(`${editor}/recipients/import`, { cookie, form: { lines } }))).toBe("recipient_limit");
+    const stored = await h.db
+      .prepare("SELECT COUNT(*) AS n FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = 'nikah-batas'")
+      .first<{ n: number }>();
+    expect(stored?.n).toBe(0);
+    expect(msg(await h.request(`${editor}/recipients/import`, { cookie, form: { lines: lines.split("\n").slice(0, 30).join("\n") } }))).toBe("ok_imported");
+    expect(msg(await h.request(`${editor}/recipients`, { cookie, form: { name: "Tamu 31" } }))).toBe("recipient_limit");
+  });
   test("cards do not accept RSVP", async () => {
     const cookie = await h.signUp("kartu@example.com");
     const editor = await h.createPage(cookie, "eid_fitr", "lebaran-budi");

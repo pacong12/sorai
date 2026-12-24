@@ -21,6 +21,7 @@ const MESSAGES: Record<string, string> = {
   datetime_invalid: "Format waktu tidak valid.",
   import_partial: "Sebagian baris tidak bisa dibaca dan dilewati.",
   import_empty: "Tidak ada baris yang bisa ditambahkan.",
+  recipient_limit: "Jumlah penerima melebihi batas paket halaman ini.",
   pax_over_quota: "Jumlah orang melebihi kuota undangan Anda.",
   rate_limited: "Terlalu banyak ucapan. Coba lagi beberapa menit lagi.",
   closed: "Halaman ini sudah tidak menerima tanggapan.",
