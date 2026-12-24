@@ -45,6 +45,7 @@ export const hi: DashboardMessages = {
   signupTitle: "खाता बनाएँ",
   signupIntro: "बनाना और प्रीव्यू देखना मुफ़्त है। प्रकाशित करते समय भुगतान करें।",
   haveAccount: "पहले से खाता है?",
+  agreeToTerms: "साइन अप करके आप {terms} और {privacy} से सहमत होते हैं।",
   repeatPassword: "पासवर्ड दोबारा लिखें",
   passwordLength: (min) => `कम से कम ${min} अक्षर।`,
   showPassword: "पासवर्ड दिखाएँ",

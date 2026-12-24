@@ -80,9 +80,9 @@ docs/
 ### Publik
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| GET | `/` | Landing: contoh undangan, momen, cara kerja, fitur, harga. Bahasa dari `?lang=`, cookie `sorai_lang`, atau `Accept-Language` (juga `/harga`) |
-| GET | `/harga` | Harga per item dari `prices`, contoh nota, dan FAQ (T-033) |
-| GET | `/katalog`, `/katalog/:momen`, `/katalog/:momen/:kode` | Template aktif per momen dengan harga mulai; satu template dengan demo dan pilihan format (T-034) |
+| GET | `/` | Landing: contoh undangan, momen, cara kerja, fitur, harga. Bahasa dari `?lang=`, cookie `sorai_lang`, atau `Accept-Language` (juga `/pricing`) |
+| GET | `/pricing` | Harga per item dari `prices`, contoh nota, dan FAQ (T-033) |
+| GET | `/catalog`, `/catalog/:occasion`, `/catalog/:occasion/:code` | Template aktif per momen dengan harga mulai; satu template dengan demo dan pilihan format (T-034) |
 | GET, POST | `/demo/:momen/:tema/:format` | Halaman contoh lengkap dari `src/modules/demo/`, tanpa basis data; `POST …/rsvp` dan `…/wishes` tidak menyimpan apa pun. Satu-satunya halaman publik yang boleh dibingkai, dan hanya oleh domain sendiri (T-034) |
 | GET | `/u/:slug` | Halaman publik tanpa nama penerima. Link lama `?to=KODE` dialihkan (301) ke link nama + kode |
 | GET | `/u/:slug/:nama-kode` | Halaman personal, mis. `/u/budi-ani/pak-joko-k7p2q9xa`. Hanya 8 karakter terakhir (kode) yang menentukan penerima; nama hanya tampilan. Nama yang tidak cocok dialihkan (301) ke alamat yang benar; kode tidak dikenal dialihkan (302) ke `/u/:slug` |
@@ -234,7 +234,7 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 
 **Susunan foto.** Lima susunan galeri ada di `src/domain/gallery.ts` dan disimpan di `pages.gallery_layout` (halaman lama `grid`, halaman baru mengikuti jenis momen). `src/views/public/gallery.tsx` menggambar setiap foto sebagai `.photo-card`: alas, garis dalam, dan dua hiasan sudut dari `src/views/scenes/corners.tsx`; tema tanpa hiasan sendiri memakai benda yang bergerak di sampulnya. Warna alas per tema adalah variabel `--mat-*` di `src/gallery.css`. Story dan buku memakai susunan yang sama: grid dan mozaik sampai empat foto per halaman, b-roll satu halaman, sorotan dan tumpukan satu foto per halaman. `src/client/gallery.ts` menggerakkan sorotan dan tumpukan; tanpa skrip fotonya berderet dan bisa digeser. Contoh: `/demo/wedding/bali/scroll?gallery=reel`.
 
-**Layar lebar (T-035).** Mulai lebar 56rem setiap format memakai tata letak desktop di satu blok `@media` dalam `src/formats.css`, dan ukuran huruf ikut membesar dengan jendela. Buku mengikuti arah layar: tegak di layar tegak, mendatar di layar lebar, selalu muat bersama tombolnya. Pratinjau (`web/src/components/screen-preview.tsx`, `/katalog/:momen/:kode?view=phone`) menampilkan halaman pada ukuran aslinya, tidak diperkecil; pilihan HP/Desktop hanya muncul di jendela yang cukup lebar.
+**Layar lebar (T-035).** Mulai lebar 56rem setiap format memakai tata letak desktop di satu blok `@media` dalam `src/formats.css`, dan ukuran huruf ikut membesar dengan jendela. Buku mengikuti arah layar: tegak di layar tegak, mendatar di layar lebar, selalu muat bersama tombolnya. Pratinjau (`web/src/components/screen-preview.tsx`, `/catalog/:occasion/:code?view=phone`) menampilkan halaman pada ukuran aslinya, tidak diperkecil; pilihan HP/Desktop hanya muncul di jendela yang cukup lebar.
 
 ## 4a. Email pemberitahuan (T-055)
 
@@ -247,7 +247,7 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 ## 4b. Cache
 
 - `/assets/*` dan `/app/assets/*`: 1 tahun, `immutable` (`public/_headers`). URL `/assets` diberi `?v=<id deploy>` lewat `assetUrl()`, jadi deploy baru langsung terlihat.
-- Landing dan `/harga`: HTML disimpan di edge 60 detik per bahasa dan per deploy (`edgeCachedHtml`), dan browser memvalidasi dengan ETag. Perubahan harga dari panel admin tampil paling lambat 1 menit kemudian; checkout selalu membaca database.
+- Landing dan `/pricing`: HTML disimpan di edge 60 detik per bahasa dan per deploy (`edgeCachedHtml`), dan browser memvalidasi dengan ETag. Perubahan harga dari panel admin tampil paling lambat 1 menit kemudian; checkout selalu membaca database.
 - Respons lain tanpa aturan sendiri: `private, no-cache`.
 
 ## 5. Konfigurasi merek (rebranding)
@@ -260,6 +260,8 @@ Nama produk boleh berganti. Supaya rebranding murah:
 - Teks UI yang menyebut nama produk memanggil `brand.name`.
 
 Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke domain baru dengan redirect 301 supaya link yang sudah tersebar tetap jalan.
+
+**Halaman hukum (T-057).** `/terms`, `/privacy`, dan `/refund` memakai teks di `src/i18n/legal/` (Indonesia yang berlaku, Inggris terjemahan; bahasa lain membaca versi Inggris). Nama dan alamat usaha diisi di `brand.company`, alamatnya hanya sampai kabupaten karena situs dan repo ini publik; selama kosong, halaman menampilkan tanda yang jelas. Ubah `brand.legalDate` setiap teksnya berubah. **Setiap penyedia atau data baru (misalnya pembayaran luar negeri atau analitik) harus ditulis dulu di kebijakan privasi**; analitik atau iklan juga butuh persetujuan cookie.
 
 ## 6. Keamanan
 

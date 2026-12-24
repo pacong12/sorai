@@ -45,6 +45,7 @@ export const es: DashboardMessages = {
   signupTitle: "Crear una cuenta",
   signupIntro: "Crear y previsualizar es gratis. Pagas al publicar.",
   haveAccount: "¿Ya tienes cuenta?",
+  agreeToTerms: "Al registrarte, aceptas las {terms} y la {privacy}.",
   repeatPassword: "Repite la contraseña",
   passwordLength: (min) => `Mínimo ${min} caracteres.`,
   showPassword: "Mostrar contraseña",

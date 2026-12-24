@@ -8,6 +8,7 @@ export const ja: SiteMessages = {
   darkMode: "ダークモード",
   navPricing: "料金",
   navLogin: "ログイン",
+  legal: { terms: "利用規約", privacy: "プライバシーポリシー", refund: "返金について" },
   start: "無料で始める",
   occasionsTitle: "あらゆる場面に",
   invitations: "招待状",

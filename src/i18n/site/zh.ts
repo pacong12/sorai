@@ -8,6 +8,7 @@ export const zh: SiteMessages = {
   darkMode: "深色模式",
   navPricing: "价格",
   navLogin: "登录",
+  legal: { terms: "服务条款", privacy: "隐私政策", refund: "退款" },
   start: "免费开始",
   occasionsTitle: "适合每个时刻",
   invitations: "请柬",

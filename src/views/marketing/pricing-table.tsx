@@ -65,7 +65,7 @@ export function StartButtons({ m }: { m: SiteMessages }) {
       <a href="/app/register" class="btn btn-primary min-h-13 px-8 text-lg">
         {m.start}
       </a>
-      <a href="/katalog" class="btn btn-ghost min-h-13 px-6 text-lg">
+      <a href="/catalog" class="btn btn-ghost min-h-13 px-6 text-lg">
         {m.seeDemo}
       </a>
     </div>

@@ -104,7 +104,7 @@ export function OccasionGallery({ m }: { m: SiteMessages }) {
           <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
             {occasionsOf(kind).map((key) => (
               <li>
-                <a href={`/katalog/${key}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
+                <a href={`/catalog/${key}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
                   <div data-theme={OCCASION_LOOKS[key].theme} class="overflow-hidden rounded-2xl">
                     <OccasionArt occasion={key} />
                   </div>
@@ -129,7 +129,7 @@ export function SceneGallery({ templates, locale }: { templates: readonly Templa
         if (!country) return null;
         return (
           <li>
-            <a href={`/katalog/wedding/${code}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
+            <a href={`/catalog/wedding/${code}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
               <div data-theme={theme} class={`flex aspect-4/5 items-end overflow-hidden rounded-2xl ${SCENE_LOOKS[theme].cover}`}>
                 {depth === "3d" ? (
                   <SceneStage theme={theme} occasion="wedding" class="[--scene-height:88%]" />

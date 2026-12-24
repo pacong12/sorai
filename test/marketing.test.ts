@@ -35,7 +35,7 @@ describe("T-016 landing and pricing pages", () => {
   });
 
   test("both marketing pages pick the theme before painting and offer a dark mode button", async () => {
-    for (const path of ["/?lang=en", "/harga?lang=en"]) {
+    for (const path of ["/?lang=en", "/pricing?lang=en"]) {
       const html = await (await h.request(path)).text();
       expect(html).toContain('<script src="/assets/site-theme.js"></script>');
       expect(html).toMatch(/<button[^>]*data-theme-toggle[^>]*aria-label="Dark mode"/);
@@ -51,7 +51,7 @@ describe("T-016 landing and pricing pages", () => {
 
   test("an item that costs nothing is called free on the pricing page", async () => {
     await h.env.DB.prepare("UPDATE prices SET amount_idr = 0 WHERE code = 'card'").run();
-    const html = await (await h.request("/harga")).text();
+    const html = await (await h.request("/pricing")).text();
     await h.env.DB.prepare("UPDATE prices SET amount_idr = 15000 WHERE code = 'card'").run();
     expect(html).toContain("Pertanyaan umum");
     expect(html).toMatch(/>Gratis</);
@@ -80,7 +80,7 @@ describe("T-023 landing and pricing in the visitor's language", () => {
   });
 
   test("the cookie wins over Accept-Language and an unknown ?lang= is ignored", async () => {
-    const html = await (await h.request("/harga?lang=xx", { headers: { cookie: "sorai_lang=fr", "accept-language": "de" } })).text();
+    const html = await (await h.request("/pricing?lang=xx", { headers: { cookie: "sorai_lang=fr", "accept-language": "de" } })).text();
     expect(html).toContain('lang="fr"');
   });
 

@@ -45,6 +45,7 @@ export const ms: DashboardMessages = {
   signupTitle: "Cipta akaun",
   signupIntro: "Cipta dan pratonton percuma. Bayar semasa terbit.",
   haveAccount: "Sudah ada akaun?",
+  agreeToTerms: "Dengan mendaftar, anda bersetuju dengan {terms} dan {privacy}.",
   repeatPassword: "Ulang kata laluan",
   passwordLength: (min) => `Sekurang-kurangnya ${min} aksara.`,
   showPassword: "Tunjukkan kata laluan",

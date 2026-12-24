@@ -46,6 +46,7 @@ export const id = {
   signupTitle: "Buat akun",
   signupIntro: "Membuat dan melihat pratinjau gratis. Bayar saat terbit.",
   haveAccount: "Sudah punya akun?",
+  agreeToTerms: "Dengan mendaftar, Anda menyetujui {terms} dan {privacy}.",
   repeatPassword: "Ulangi kata sandi",
   passwordLength: (min: number) => `Minimal ${min} karakter.`,
   showPassword: "Tampilkan kata sandi",

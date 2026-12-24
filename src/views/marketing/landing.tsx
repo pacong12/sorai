@@ -44,7 +44,7 @@ export function LandingPage({ templates, prices, locale, m, showSamples }: Landi
       <section class={container}>
         <h2 class={heading}>{m.scenesTitle}</h2>
         <SceneGallery templates={templates} locale={locale} />
-        <a href="/katalog" class="btn btn-primary min-h-13 self-center px-8 text-lg">
+        <a href="/catalog" class="btn btn-primary min-h-13 self-center px-8 text-lg">
           {m.seeAll}
         </a>
       </section>
@@ -77,7 +77,7 @@ export function LandingPage({ templates, prices, locale, m, showSamples }: Landi
             <p class="max-w-2xl text-lg">{m.pricingSubtitle}</p>
           </div>
           <PricingTable prices={prices} m={m} locale={locale} />
-          <a href="/harga" class="link link-primary self-start font-medium">
+          <a href="/pricing" class="link link-primary self-start font-medium">
             {m.pricingLink}
           </a>
         </div>

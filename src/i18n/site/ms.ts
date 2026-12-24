@@ -8,6 +8,7 @@ export const ms: SiteMessages = {
   darkMode: "Mod gelap",
   navPricing: "Harga",
   navLogin: "Log masuk",
+  legal: { terms: "Terma perkhidmatan", privacy: "Dasar privasi", refund: "Bayaran balik" },
   start: "Mula percuma",
   occasionsTitle: "Untuk setiap detik",
   invitations: "Jemputan",

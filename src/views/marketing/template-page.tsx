@@ -32,7 +32,7 @@ function Choices({ label, choices, class: extra = "" }: { label: string; choices
 
 /** One template with its demo, as wide as the page or in the width of a phone. */
 export function TemplatePage({ occasion, template, format, view, prices, locale, m }: TemplatePageProps) {
-  const path = `/katalog/${occasion}/${template.code}`;
+  const path = `/catalog/${occasion}/${template.code}`;
   const demo = `/demo/${occasion}/${template.theme}/${format}`;
   const start = new URLSearchParams({ occasion, template: String(template.id), format });
   const title = `${m.seeDemo}: ${template.name}`;
@@ -42,7 +42,7 @@ export function TemplatePage({ occasion, template, format, view, prices, locale,
       <div class="mx-auto flex w-full max-w-[110rem] flex-col gap-8 px-5 py-10 lg:px-8">
         <div class="flex flex-wrap items-end justify-between gap-6">
           <div class="flex flex-col gap-3">
-            <a href={`/katalog/${occasion}`} class="link self-start py-2 font-medium">
+            <a href={`/catalog/${occasion}`} class="link self-start py-2 font-medium">
               {m.catalogTitle}: {m.occasions[occasion]}
             </a>
             <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-6xl">{template.name}</h1>

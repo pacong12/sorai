@@ -1,0 +1,111 @@
+import type { LegalTexts } from "../legal-texts";
+
+export const id: LegalTexts = {
+  updated: "Berlaku mulai",
+  contact: "Hubungi kami",
+  missingName: "[nama usaha belum diisi]",
+  missingAddress: "[alamat usaha belum diisi]",
+  languageNote: "",
+  terms: ({ brand, company, address, email }) => ({
+    title: "Syarat layanan",
+    intro: `Syarat ini mengatur pemakaian ${brand}, layanan untuk membuat undangan digital dan kartu ucapan. Dengan membuat akun atau membayar, Anda menyetujuinya.`,
+    sections: [
+      ["Siapa kami", [`${brand} dikelola oleh ${company}, beralamat di ${address}. Anda bisa menghubungi kami di ${email}.`]],
+      ["Akun", ["Anda harus berusia minimal 18 tahun, atau memakai layanan ini dengan izin orang tua atau wali.", "Isi data yang benar dan jaga kata sandi Anda. Beri tahu kami kalau akun Anda dipakai orang lain."]],
+      [
+        "Harga dan pembayaran",
+        [
+          "Membuat halaman dan melihat pratinjaunya gratis. Anda membayar sekali untuk setiap halaman saat menerbitkannya, sesuai isi yang dipakai. Tidak ada langganan.",
+          "Harga yang berlaku adalah yang tampil saat Anda membayar. Nominal QRIS memuat tambahan kecil sebagai kode unik supaya pembayaran Anda dikenali; rinciannya ada di nota.",
+          "Isi yang ditambahkan setelah halaman terbit ditagih terpisah. Ketentuan uang kembali ada di halaman Pengembalian dana.",
+        ],
+      ],
+      [
+        "Masa aktif halaman",
+        [
+          "RSVP dan ucapan terbuka sampai 1 tahun setelah acara terakhir untuk undangan, atau 90 hari setelah terbit untuk kartu ucapan. Setelah itu halaman diarsipkan: tetap bisa dibuka, tetapi tidak menerima jawaban baru.",
+          `Halaman bisa dibuka selama layanan ${brand} berjalan. Kalau layanan ini dihentikan, kami memberi tahu Anda lewat email paling lambat 90 hari sebelumnya.`,
+        ],
+      ],
+      [
+        "Isi yang Anda unggah",
+        [
+          "Foto, teks, dan data yang Anda masukkan tetap milik Anda. Anda mengizinkan kami menyimpan dan menampilkannya hanya untuk menjalankan layanan ini.",
+          "Pastikan Anda berhak memakai isi tersebut, termasuk izin dari orang yang ada di foto dan dasar yang sah untuk memasukkan nama serta nomor tamu.",
+          "Desain dan musik yang kami sediakan boleh dipakai di halaman Anda, tetapi tidak boleh diambil untuk dijual atau dipakai di luar layanan ini.",
+        ],
+      ],
+      ["Yang tidak boleh dilakukan", [["Menipu, menyamar sebagai orang lain, atau mengumpulkan uang dengan alasan palsu.", "Mengunggah isi yang melanggar hukum, hak cipta, atau privasi orang lain, serta isi pornografi, kebencian, atau kekerasan.", "Mengirim pesan massal yang tidak diinginkan penerimanya.", "Mengganggu, membobol, atau membebani sistem kami."], "Halaman yang melanggar bisa kami tangguhkan, dan alasannya kami tampilkan kepada pemiliknya."]],
+      ["Hadiah untuk tuan rumah", [`Nomor rekening atau e-wallet di undangan diisi oleh pemilik halaman. Uangnya dikirim langsung ke pemilik rekening. ${brand} tidak menerima, menyimpan, atau meneruskan uang itu, dan tidak memeriksa nomor tersebut.`]],
+      ["Tanggung jawab kami", ["Kami berusaha menjaga layanan tetap berjalan, tetapi tidak bisa menjamin tidak pernah ada gangguan. Periksa kembali nama, tanggal, dan alamat sebelum membagikan halaman.", "Sejauh diizinkan hukum, tanggung jawab kami atas kerugian terkait satu halaman paling banyak sebesar yang Anda bayar untuk halaman itu. Hak Anda sebagai konsumen menurut hukum tetap berlaku."]],
+      ["Berhenti memakai layanan", [`Anda bisa berhenti kapan saja. Untuk menghapus akun beserta halamannya, tulis ke ${email} dari alamat email akun Anda.`]],
+      ["Perubahan dan hukum yang berlaku", ["Kalau syarat ini berubah dengan dampak penting bagi Anda, kami memberi tahu lewat email atau dashboard sebelum berlaku. Halaman yang sudah dibayar tetap mendapat apa yang dijanjikan saat dibayar.", "Syarat ini tunduk pada hukum Indonesia. Kita berusaha menyelesaikan masalah lewat musyawarah lebih dulu."]],
+    ],
+  }),
+  privacy: ({ brand, company, address, email }) => ({
+    title: "Kebijakan privasi",
+    intro: "Halaman ini menjelaskan data apa yang kami simpan, untuk apa, berapa lama, dan apa hak Anda. Kami tidak menjual data dan tidak memakai pelacak iklan.",
+    sections: [
+      ["Siapa yang bertanggung jawab", [`${company}, beralamat di ${address}, mengelola ${brand}. Untuk pertanyaan tentang data pribadi, tulis ke ${email}.`, "Untuk daftar tamu, pemilik halaman menentukan siapa yang dimasukkan. Kami menyimpan dan memprosesnya atas permintaan pemilik halaman."]],
+      [
+        "Data pemilik akun",
+        [
+          [
+            "Nama, alamat email, kata sandi dalam bentuk acak (hash), dan bahasa yang Anda pakai.",
+            "Kalau Anda masuk dengan Google atau Apple: nama, email, foto profil bila diberikan, dan tanda pengenal dari layanan itu.",
+            "Alamat IP dan jenis browser saat masuk, untuk keamanan akun.",
+            "Isi halaman: nama, tanggal dan tempat acara, foto, cerita, serta nomor rekening hadiah kalau Anda mengisinya.",
+            "Riwayat pesanan dan nota. Kami tidak menerima data rekening atau kartu yang Anda pakai untuk membayar.",
+          ],
+        ],
+      ],
+      [
+        "Data tamu dan penerima",
+        [
+          [
+            "Nama, nomor WhatsApp, dan kelompok yang diisi pemilik halaman.",
+            "Waktu link pribadi dibuka pertama kali, jawaban RSVP, jumlah orang, dan waktu check-in di acara.",
+            "Catatan makanan, kalau ditanyakan. Catatan ini bisa menyangkut kesehatan, jadi hanya terlihat oleh pengelola halaman.",
+            "Ucapan yang ditulis. Ucapan tampil di halaman kecuali disembunyikan pemiliknya.",
+            "Kode acak dari alamat IP pengirim ucapan, untuk mencegah spam.",
+          ],
+          "Halaman bisa dibuka siapa saja yang punya link-nya. Kami meminta mesin pencari untuk tidak menampilkannya, dan daftar tamu tidak pernah ditampilkan ke publik.",
+        ],
+      ],
+      ["Untuk apa data dipakai", ["Data dipakai untuk menjalankan layanan yang Anda minta, memproses pembayaran, mengirim email penting tentang akun dan halaman Anda, menjaga keamanan, dan memenuhi kewajiban hukum. Kami tidak mengirim pesan WhatsApp ke tamu; pemilik halaman mengirimnya sendiri."]],
+      [
+        "Siapa saja yang membantu kami",
+        [
+          ["Cloudflare: tempat aplikasi, database, dan foto disimpan.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka."],
+          "Sebagian penyedia ini bisa memproses data di luar Indonesia. Selain kepada mereka, data hanya kami berikan kalau diwajibkan hukum.",
+        ],
+      ],
+      [
+        "Berapa lama disimpan",
+        [
+          [
+            "Data tamu, RSVP, dan ucapan: dihapus 90 hari setelah halaman diarsipkan. Pemilik halaman bisa menghapusnya lebih awal, dan kami mengingatkan lewat email 7 hari sebelumnya.",
+            "Akun dan isi halaman: selama akun ada, atau sampai Anda meminta dihapus.",
+            "Sesi masuk: dihapus otomatis setelah berakhir, paling lama sekitar 30 hari tanpa dipakai.",
+            "Pesanan dan nota: 10 tahun, untuk kewajiban pajak dan pembukuan.",
+          ],
+        ],
+      ],
+      ["Cookie dan penyimpanan di browser", ["Kami hanya memakai yang diperlukan: untuk tetap masuk, mengingat bahasa, mode gelap, dan tampilan menu. Tidak ada cookie iklan atau analitik."]],
+      ["Hak Anda", ["Anda berhak meminta salinan data Anda, memperbaikinya, menghapusnya, membatasi pemakaiannya, atau menarik persetujuan. Tamu juga punya hak yang sama dan bisa menghubungi pemilik halaman atau kami.", `Tulis ke ${email}. Kami menanggapi paling lambat 3 x 24 jam. Untuk melindungi Anda, kami bisa meminta bukti bahwa data itu milik Anda.`]],
+      ["Keamanan", ["Koneksi dienkripsi, kata sandi disimpan sebagai hash, dan data satu halaman hanya bisa dibuka oleh pengelolanya. Kalau terjadi kebocoran data pribadi, kami memberi tahu Anda dan lembaga yang berwenang paling lambat 3 x 24 jam setelah mengetahuinya."]],
+      ["Anak-anak", ["Akun tidak ditujukan untuk anak di bawah 18 tahun tanpa izin orang tua. Kalau halaman memuat nama atau foto anak, misalnya undangan ulang tahun, pastikan orang tua atau walinya setuju."]],
+      ["Perubahan", ["Kalau kebijakan ini berubah dengan dampak penting, kami memberi tahu lewat email atau dashboard sebelum berlaku."]],
+    ],
+  }),
+  refund: ({ brand, email }) => ({
+    title: "Pengembalian dana",
+    intro: "Anda bisa melihat pratinjau halaman secara gratis sebelum membayar. Kalau tetap ada masalah setelah membayar, ini ketentuannya.",
+    sections: [
+      ["Uang kembali penuh", [["Anda meminta dalam 14 hari setelah membayar, dan halamannya belum dibagikan kepada tamu atau penerima.", "Anda terbayar dua kali untuk tagihan yang sama.", "Halaman tidak bisa terbit atau tidak bisa dibuka karena kesalahan kami, dan tidak kami perbaiki dalam 3 hari kerja setelah Anda melapor."]]],
+      ["Yang tidak dikembalikan", [["Halaman yang sudah dibagikan dan berfungsi dengan baik.", "Isi berbayar yang Anda hapus sendiri, misalnya foto atau musik.", "Halaman yang ditangguhkan karena melanggar Syarat layanan."], "Hak Anda menurut hukum perlindungan konsumen di negara Anda tetap berlaku."]],
+      ["Cara meminta", [`Tulis ke ${email} dari alamat email akun Anda. Sebutkan nomor nota dan alasannya. Kami menjawab dalam 3 hari kerja.`]],
+      ["Cara dan waktu pengembalian", [`Uang dikirim ke rekening bank atau e-wallet Anda paling lambat 14 hari kerja setelah disetujui, karena pembayaran QRIS tidak selalu bisa dikembalikan ke asalnya. Kami hanya meminta nomor dan nama rekening. ${brand} tidak pernah meminta PIN, OTP, atau kata sandi.`, "Setelah uang dikembalikan, halaman yang bersangkutan ditarik dari publik."]],
+    ],
+  }),
+};
