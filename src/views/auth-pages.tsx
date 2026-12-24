@@ -1,7 +1,7 @@
 import type { Child } from "hono/jsx";
 import { brand } from "../config/brand";
 import { AppShell } from "./layout";
-import { Button, Card, Field, Flash, Form, LinkButton, PageHeader, Stack } from "./ui";
+import { Button, Card, Field, Flash, Form, HiddenField, LinkButton, PageHeader, Stack } from "./ui";
 
 function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle: string; children: Child; footer: Child }) {
   return (
@@ -34,6 +34,9 @@ export function LoginPage({ error, email = "" }: AuthPageProps) {
         <Field label="Kata sandi" name="password" type="password" required autocomplete="current-password" />
         <Button>Masuk</Button>
       </Form>
+      <a href="/forgot-password" class="link mt-4 block text-sm">
+        Lupa kata sandi?
+      </a>
     </AuthLayout>
   );
 }
@@ -55,6 +58,47 @@ export function RegisterPage({ error, email = "", name = "" }: AuthPageProps & {
         <Field label="Email" name="email" type="email" value={email} required autocomplete="email" />
         <Field label="Kata sandi" name="password" type="password" required autocomplete="new-password" />
         <Button>Daftar</Button>
+      </Form>
+    </AuthLayout>
+  );
+}
+
+export function ForgotPasswordPage({ error, email = "" }: AuthPageProps) {
+  return (
+    <AuthLayout
+      title="Lupa kata sandi"
+      subtitle="Kami kirim link untuk membuat kata sandi baru ke email Anda."
+      footer={
+        <a href="/login" class="link link-primary">
+          Kembali ke halaman masuk
+        </a>
+      }
+    >
+      <Flash code={error} />
+      <Form action="/forgot-password">
+        <Field label="Email" name="email" type="email" value={email} required autocomplete="email" />
+        <Button>Kirim link</Button>
+      </Form>
+    </AuthLayout>
+  );
+}
+
+export function ResetPasswordPage({ token, error }: { token: string; error?: string | undefined }) {
+  return (
+    <AuthLayout
+      title="Kata sandi baru"
+      subtitle="Setelah disimpan, semua sesi lama akan keluar."
+      footer={
+        <a href="/forgot-password" class="link link-primary">
+          Minta link baru
+        </a>
+      }
+    >
+      <Flash code={error} />
+      <Form action="/reset-password">
+        <HiddenField name="token" value={token} />
+        <Field label="Kata sandi baru" name="password" type="password" required autocomplete="new-password" />
+        <Button>Simpan</Button>
       </Form>
     </AuthLayout>
   );

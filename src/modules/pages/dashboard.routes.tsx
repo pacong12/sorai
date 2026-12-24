@@ -42,7 +42,7 @@ dashboardRoutes.use("*", requireUser);
 
 dashboardRoutes.get("/", async (c) => {
   const pages = await listPagesForUser(c.get("db"), c.get("user").id);
-  return c.html(<PageListView pages={pages} flash={c.req.query("msg")} />);
+  return c.html(<PageListView pages={pages} emailVerified={c.get("user").emailVerified} flash={c.req.query("msg")} />);
 });
 
 dashboardRoutes.post("/new", async (c) => {
@@ -52,7 +52,7 @@ dashboardRoutes.post("/new", async (c) => {
   if (!form || !spec) return redirectWithMessage(c, "/dashboard", "invalid_input");
   const slug = validateSlug(form.slug);
   const pages = () => listPagesForUser(db, c.get("user").id);
-  if (!slug.ok) return c.html(<PageListView pages={await pages()} flash={`slug_${slug.error}`} form={form} />, 422);
+  if (!slug.ok) return c.html(<PageListView pages={await pages()} emailVerified={c.get("user").emailVerified} flash={`slug_${slug.error}`} form={form} />, 422);
   const templateId = await findTemplateId(db, form.occasion);
   if (templateId === undefined) return redirectWithMessage(c, "/dashboard", "invalid_input");
   const created = await createPage(db, {
@@ -64,7 +64,7 @@ dashboardRoutes.post("/new", async (c) => {
     title: spec.defaultTitle,
     now: c.get("now")(),
   });
-  if (!created.ok) return c.html(<PageListView pages={await pages()} flash={created.error} form={form} />, 409);
+  if (!created.ok) return c.html(<PageListView pages={await pages()} emailVerified={c.get("user").emailVerified} flash={created.error} form={form} />, 409);
   return c.redirect(`/dashboard/p/${created.value}`, 303);
 });
 
