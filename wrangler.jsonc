@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sorai",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sorai-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "triggers": { "crons": ["0 18 * * *"] },
+  "vars": { "BASE_URL": "http://localhost:8787" },
+  "env": {
+    "staging": {
+      "name": "sorai-staging",
+      "vars": { "BASE_URL": "https://sorai-staging.example.workers.dev" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "sorai-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "drizzle"
+        }
+      ]
+    },
+    "production": {
+      "name": "sorai",
+      "vars": { "BASE_URL": "https://sorai.id" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "sorai-prod",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "drizzle"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2 @@
+BETTER_AUTH_SECRET=replace-with-at-least-32-random-bytes
+IP_HASH_SALT=replace-with-random-string
