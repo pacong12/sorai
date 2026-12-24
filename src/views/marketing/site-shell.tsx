@@ -28,12 +28,13 @@ const popover = "dropdown-content z-10 mt-2 rounded-2xl bg-base-100 p-2 text-bas
 export function Wordmark() {
   return (
     <a href="/" class="flex min-h-11 items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
-      {/* An open envelope with a card coming out. */}
-      <svg viewBox="0 0 32 32" aria-hidden="true" class="size-8">
-        <path d="M3 13L16 3L29 13V27Q29 29 27 29H5Q3 29 3 27Z" class="fill-current opacity-40" />
-        <rect x="7" y="7" width="18" height="16" rx="1.5" class="fill-neutral-content" />
-        <path d="M16 18.5C10.5 14.5 11.8 10.5 14 10.5C15.2 10.5 16 11.5 16 12.3C16 11.5 16.8 10.5 18 10.5C20.2 10.5 21.5 14.5 16 18.5Z" class="fill-primary" />
-        <path d="M3 14L16 23L29 14V27Q29 29 27 29H5Q3 29 3 27Z" class="fill-primary" />
+      {/* The mark of public/favicon.svg without its tile: an open envelope, cheering. */}
+      <svg viewBox="9 7 46 50" aria-hidden="true" class="size-9 fill-none">
+        <g stroke-width="5.5" stroke-linecap="round">
+          <path d="M22.3 29.8 14.3 25.6M32.0 24.0 32.0 11.0M41.7 29.8 49.7 25.6" class="stroke-neutral-content" />
+          <path d="M26.3 25.6 20.7 16.1M37.7 25.6 43.3 16.1" class="stroke-primary" />
+        </g>
+        <path d="M11 33.5q0-2 1.7-.9L32 45 51.3 32.6q1.7-1.1 1.7.9V50q0 5-5 5H16q-5 0-5-5Z" class="fill-current" />
       </svg>
       {brand.name}
     </a>

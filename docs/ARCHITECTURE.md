@@ -254,7 +254,7 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 
 Nama produk boleh berganti. Supaya rebranding murah:
 
-- Nama, domain, tagline, warna utama, logo, alamat email pengirim, dan teks WhatsApp default hanya didefinisikan di `src/config/brand.ts` (dan `public/brand/` untuk logo).
+- Nama, domain, tagline, warna utama, logo, alamat email pengirim, dan teks WhatsApp default hanya didefinisikan di `src/config/brand.ts` (dan `public/brand/` untuk logo). Induk logo adalah `public/favicon.svg`; PNG di `public/brand/` dan `favicon.ico` dibuat darinya, dan versi tanpa latar ada di `Wordmark` (`src/views/marketing/site-shell.tsx`).
 - Kode, nama tabel, route, dan nama paket tidak memakai kata "sorai".
 - Domain dibaca dari variabel lingkungan `BASE_URL`.
 - Teks UI yang menyebut nama produk memanggil `brand.name`.

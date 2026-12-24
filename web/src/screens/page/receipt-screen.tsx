@@ -4,6 +4,7 @@ import { z } from "zod"
 import { BillLines, billLineSchema } from "@/components/bill-lines"
 import { CardsSkeleton, LoadError } from "@/components/loading"
 import { Button } from "@/components/ui/button"
+import { brandName } from "@/lib/brand"
 import { formatDay, m, occasionName } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
 
@@ -37,7 +38,10 @@ function ReceiptPaper({ receipt }: { receipt: Receipt }) {
   return (
     <article className="flex flex-col gap-6 rounded-xl border bg-card p-6 text-card-foreground sm:p-10 print:border-0 print:bg-transparent print:p-0 print:text-black">
       <header className="flex flex-wrap items-start justify-between gap-4">
-        <p className="font-heading text-2xl font-bold">Sorai</p>
+        <p className="flex items-center gap-2 font-heading text-2xl font-bold">
+          <img src="/favicon.svg" alt="" className="size-9" />
+          {brandName}
+        </p>
         <div className="text-end">
           <h1 className="text-lg font-semibold">{m.receipt}</h1>
           <p className="tabular-nums"><bdi dir="ltr">{number}</bdi></p>
