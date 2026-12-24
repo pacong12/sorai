@@ -4,7 +4,6 @@ import { toast } from "sonner"
 import { z } from "zod"
 import { useSessionUser } from "@/app/session"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -14,7 +13,9 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
+import { m, messageText, occasionName, site } from "@/lib/i18n"
+import { PageStatusBadge } from "@/components/page-status-badge"
+import { Link, useNavigate } from "react-router"
 
 const pageSchema = z.object({
   id: z.number(),
@@ -26,25 +27,17 @@ const pageSchema = z.object({
   updatedAt: z.string(),
 })
 const pagesSchema = z.object({ pages: z.array(pageSchema) })
-const createdSchema = z.object({ id: z.number(), editorUrl: z.string() })
+const createdSchema = z.object({ id: z.number() })
 type PageSummary = z.infer<typeof pageSchema>
-
-const STATUS: Record<PageSummary["status"], { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
-  draft: { label: "Draf", variant: "outline" },
-  published: { label: "Terbit", variant: "default" },
-  archived: { label: "Diarsipkan", variant: "secondary" },
-  suspended: { label: "Ditangguhkan", variant: "destructive" },
-}
 
 const isOccasion = (value: string): value is Occasion => Object.hasOwn(OCCASIONS, value)
 const occasionEntries = Object.keys(OCCASIONS)
   .filter(isOccasion)
   .map((key) => [key, OCCASIONS[key]] as const)
 const OCCASION_GROUPS = [
-  { kind: "invitation", label: "Undangan" },
-  { kind: "card", label: "Kartu ucapan" },
+  { kind: "invitation", label: site.kindInvitation },
+  { kind: "card", label: site.kindCard },
 ] as const
-const occasionLabel = (occasion: string) => (isOccasion(occasion) ? OCCASIONS[occasion].label : occasion)
 
 function VerifyEmailAlert() {
   const user = useSessionUser()
@@ -59,11 +52,11 @@ function VerifyEmailAlert() {
   }
   return (
     <Alert>
-      <AlertTitle>Email belum dikonfirmasi</AlertTitle>
-      <AlertDescription>Buka link yang kami kirim saat pendaftaran.</AlertDescription>
+      <AlertTitle>{m.verifyTitle}</AlertTitle>
+      <AlertDescription>{m.verifyIntro}</AlertDescription>
       <AlertAction>
         <Button size="sm" variant="outline" disabled={sending} onClick={resend}>
-          Kirim ulang link
+          {m.resendLink}
         </Button>
       </AlertAction>
     </Alert>
@@ -71,6 +64,7 @@ function VerifyEmailAlert() {
 }
 
 function NewPageDialog() {
+  const navigate = useNavigate()
   const [occasion, setOccasion] = useState<Occasion>("wedding")
   const [slug, setSlug] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -80,21 +74,21 @@ function NewPageDialog() {
     setSaving(true)
     const result = await api("/pages", createdSchema, { method: "POST", body: { occasion, slug } })
     setSaving(false)
-    if (result.ok) window.location.assign(result.data.editorUrl)
+    if (result.ok) navigate(`/pages/${result.data.id}`)
     else setError(messageText(result.code))
   }
   return (
     <Dialog>
-      <DialogTrigger render={<Button />}>Buat halaman</DialogTrigger>
+      <DialogTrigger render={<Button />}>{m.newPage}</DialogTrigger>
       <DialogContent>
         <form onSubmit={submit} className="flex flex-col gap-6">
           <DialogHeader>
-            <DialogTitle>Buat halaman</DialogTitle>
-            <DialogDescription>Pilih momen dan alamat link yang akan dibagikan.</DialogDescription>
+            <DialogTitle>{m.newPage}</DialogTitle>
+            <DialogDescription>{m.newPageIntro}</DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="occasion">Momen</FieldLabel>
+              <FieldLabel htmlFor="occasion">{m.occasion}</FieldLabel>
               <NativeSelect id="occasion" value={occasion} onChange={(event) => isOccasion(event.target.value) && setOccasion(event.target.value)}>
                 {OCCASION_GROUPS.map((group) => (
                   <NativeSelectOptGroup key={group.kind} label={group.label}>
@@ -102,7 +96,7 @@ function NewPageDialog() {
                       .filter(([, spec]) => spec.kind === group.kind)
                       .map(([key, spec]) => (
                         <NativeSelectOption key={key} value={key}>
-                          {spec.label}
+                          {occasionName(key)}
                         </NativeSelectOption>
                       ))}
                   </NativeSelectOptGroup>
@@ -110,14 +104,14 @@ function NewPageDialog() {
               </NativeSelect>
             </Field>
             <Field data-invalid={error ? true : undefined}>
-              <FieldLabel htmlFor="slug">Alamat halaman</FieldLabel>
+              <FieldLabel htmlFor="slug">{m.pageAddress}</FieldLabel>
               <Input id="slug" value={slug} required maxLength={40} placeholder="budi-ani" onChange={(event) => setSlug(event.target.value)} aria-invalid={error ? true : undefined} />
               {error && <FieldError>{error}</FieldError>}
             </Field>
           </FieldGroup>
           <DialogFooter>
             <Button type="submit" disabled={saving}>
-              Buat
+              {m.create}
             </Button>
           </DialogFooter>
         </form>
@@ -141,30 +135,30 @@ export function PagesScreen() {
       <VerifyEmailAlert />
       <Card>
         <CardHeader>
-          <CardTitle>Halaman saya</CardTitle>
-          <CardDescription>Undangan dan kartu ucapan yang Anda kelola.</CardDescription>
+          <CardTitle>{m.myPages}</CardTitle>
+          <CardDescription>{m.myPagesIntro}</CardDescription>
           <CardAction>
             <NewPageDialog />
           </CardAction>
         </CardHeader>
         <CardContent>
           {pages === null ? (
-            <p className="text-sm text-muted-foreground">Memuat…</p>
+            <p className="text-sm text-muted-foreground">{m.loading}</p>
           ) : pages.length === 0 ? (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle>Belum ada halaman</EmptyTitle>
-                <EmptyDescription>Mulai dengan undangan atau kartu ucapan pertama Anda.</EmptyDescription>
+                <EmptyTitle>{m.noPages}</EmptyTitle>
+                <EmptyDescription>{m.noPagesIntro}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Judul</TableHead>
-                  <TableHead>Momen</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                  <TableHead>{m.title}</TableHead>
+                  <TableHead>{m.occasion}</TableHead>
+                  <TableHead>{m.status}</TableHead>
+                  <TableHead className="text-end">{m.actions}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -172,15 +166,15 @@ export function PagesScreen() {
                   <TableRow key={page.id}>
                     <TableCell className="max-w-64 whitespace-normal">
                       <span className="block font-medium [overflow-wrap:anywhere]">{page.title || page.slug}</span>
-                      <span className="block text-xs text-muted-foreground">/u/{page.slug}</span>
+                      <span className="block text-xs text-muted-foreground"><bdi dir="ltr">/u/{page.slug}</bdi></span>
                     </TableCell>
-                    <TableCell>{occasionLabel(page.occasion)}</TableCell>
+                    <TableCell>{occasionName(page.occasion)}</TableCell>
                     <TableCell>
-                      <Badge variant={STATUS[page.status].variant}>{STATUS[page.status].label}</Badge>
+                      <PageStatusBadge status={page.status} />
                     </TableCell>
-                    <TableCell className="text-right">
-                      <Button size="sm" variant="outline" render={<a href={`/dashboard/p/${page.id}`} />}>
-                        Kelola
+                    <TableCell className="text-end">
+                      <Button size="sm" variant="outline" render={<Link to={`/pages/${page.id}`} />}>
+                        {m.manage}
                       </Button>
                     </TableCell>
                   </TableRow>

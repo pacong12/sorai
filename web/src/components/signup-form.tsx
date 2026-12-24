@@ -9,7 +9,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input"
 import { SocialButtons } from "@/components/social-buttons"
 import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
+import { m, messageText } from "@/lib/i18n"
 
 const MIN_PASSWORD = 8
 
@@ -41,26 +41,26 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
 
   return (
     <div className={cn("flex flex-col gap-8", className)} {...props}>
-      <AuthHeading title="Buat akun" description="Gratis untuk halaman pertama Anda." />
+      <AuthHeading title={m.signupTitle} description={m.signupIntro} />
           <form onSubmit={submit}>
             <FieldGroup>
-              <SocialButtons verb="Daftar" />
+              <SocialButtons />
               <Field>
-                <FieldLabel htmlFor="name">Nama</FieldLabel>
+                <FieldLabel htmlFor="name">{m.name}</FieldLabel>
                 <Input id="name" name="name" type="text" autoComplete="name" maxLength={80} className="h-11" required />
               </Field>
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">{m.email}</FieldLabel>
                 <Input id="email" name="email" type="email" autoComplete="email" className="h-11" required />
               </Field>
               <Field>
                 <Field className="gap-4">
                   <Field>
-                    <FieldLabel htmlFor="password">Kata sandi</FieldLabel>
+                    <FieldLabel htmlFor="password">{m.password}</FieldLabel>
                     <PasswordInput id="password" name="password" autoComplete="new-password" minLength={MIN_PASSWORD} required />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="confirm-password">Ulangi kata sandi</FieldLabel>
+                    <FieldLabel htmlFor="confirm-password">{m.repeatPassword}</FieldLabel>
                     <PasswordInput
                       id="confirm-password"
                       name="confirmPassword"
@@ -70,15 +70,15 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                     />
                   </Field>
                 </Field>
-                <FieldDescription>Minimal {MIN_PASSWORD} karakter.</FieldDescription>
+                <FieldDescription>{m.passwordLength(MIN_PASSWORD)}</FieldDescription>
               </Field>
               {error && <FieldError>{error}</FieldError>}
               <Field>
                 <Button type="submit" size="lg" className="h-11 text-base" disabled={pending}>
-                  {pending ? "Memproses…" : "Daftar"}
+                  {pending ? m.processing : m.signup}
                 </Button>
                 <FieldDescription className="text-center">
-                  Sudah punya akun? <Link to="/login">Masuk</Link>
+                  {m.haveAccount} <Link to="/login">{m.login}</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

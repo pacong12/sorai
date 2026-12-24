@@ -105,15 +105,8 @@ docs/
 | Metode | Path | Fungsi |
 | --- | --- | --- |
 | GET | `/dashboard` | Dialihkan ke `/app/` |
-| GET/POST | `/dashboard/p/:id` | Editor (orang, acara/pesan, cerita, rekening) |
 | GET | `/dashboard/p/:id/preview` | Pratinjau |
-| POST | `/dashboard/p/:id/publish`, `/unpublish` | Ubah status |
-| GET/POST | `/dashboard/p/:id/recipients` | Daftar & tambah penerima |
-| POST | `/dashboard/p/:id/recipients/import` | Tempel daftar |
-| POST | `/dashboard/p/:id/recipients/:rid/delete` | Hapus penerima |
-| GET | `/dashboard/p/:id/responses` | Rekap RSVP & ucapan |
-| POST | `/dashboard/p/:id/wishes/:wid/hide` | Sembunyikan ucapan |
-| POST | `/dashboard/p/:id/checkout` | Buat pesanan (P1) |
+| GET | `/dashboard/p/:id` dan tab lamanya | Dialihkan ke `/app/pages/:id[/recipients\|responses\|checkin\|plan]` |
 
 ### Dashboard SPA dan API JSON (T-009)
 
@@ -121,7 +114,7 @@ docs/
 | --- | --- | --- |
 | GET | `/app/*` | SPA React; path tanpa ekstensi jatuh ke `index.html`. CSP sendiri (`style-src 'unsafe-inline'` untuk komponen React) |
 | GET | `/api/v1/session` | Nama, email, status verifikasi, `platformRole` |
-| GET/POST | `/api/v1/pages` | Daftar halaman milik pengguna; buat halaman `{occasion, slug}` |
+| GET/POST | `/api/v1/pages` | Daftar halaman milik pengguna; buat halaman `{occasion, slug}` → `{id}` |
 | POST | `/api/v1/account/password` | Ganti kata sandi (sesi lain dicabut; ikut kunci `login_email`) |
 | POST | `/api/v1/account/verification` | Kirim ulang link verifikasi (3 per jam) |
 | GET | `/api/v1/admin/overview` | Ringkasan sistem; hanya `support_admin` dan `super_admin`, lainnya 404 |
@@ -133,26 +126,39 @@ docs/
 | GET, PUT | `/api/v1/admin/plans`, `/plans/:id` | Baca paket (staf); ubah nama, harga, batas, fitur, aktif (super admin). Paket gratis tetap Rp0 dan aktif; harga berbayar Rp1.000–Rp99.999.000 (T-017) |
 | GET, PUT | `/api/v1/admin/templates`, `/templates/:id` | Baca template (staf); ubah nama, tingkat, urutan, aktif, dan momen (super admin). Momen harus sesuai jenis, dan setiap momen tetap punya template aktif (T-017) |
 
+Pengelolaan satu halaman (T-026) ada di `/api/v1/pages/:id`. Hanya anggota halaman; orang lain mendapat 404. Balasan sukses membawa `{ok}` atau data, balasan gagal `{error: <kode>}`; teksnya diterjemahkan di SPA.
+
+| Metode | Path (setelah `/api/v1/pages/:id`) | Fungsi |
+| --- | --- | --- |
+| GET | `/` | Halaman, isi, foto, lagu, template, dan syarat terbit yang belum terpenuhi |
+| PUT | `/details` | Teks utama; `lockVersion` lama ditolak dengan 409 `conflict` |
+| POST | `/publish`, `/unpublish`, `/duplicate` | Ubah status; salin menjadi draf |
+| POST, PUT, DELETE | `/people`, `/events`, `/gifts`, `/stories` (`/:rowId`) | Isi halaman |
+| POST, DELETE | `/media`, `/media/:id` | Unggah satu foto (multipart: `kind`, `personId`, `file`) dan hapus. Tipe dari magic bytes, ≤ 5 MB, jumlah ≤ `plans.max_photos` (T-004) |
+| PUT | `/music`, `/template` | Lagu (`trackId`, `null` = tanpa musik) dan template; yang di atas paket ditolak (T-018) |
+| GET, POST | `/recipients`, `/recipients/import` | Daftar dan tambah; impor menyimpan baris yang sah dan mengembalikan baris yang dilewati |
+| POST, DELETE | `/recipients/:rid/sent`, `/recipients/:rid` | Tandai terkirim; hapus |
+| GET | `/recipients.csv` | Unduh daftar |
+| GET, PUT | `/responses`, `/wishes/:wid` | Rekap RSVP; sembunyikan atau tampilkan ucapan |
+| GET, PUT, DELETE | `/checkin`, `/checkin/pin` | Rekap kehadiran dan PIN meja (T-007); hash PIN tidak pernah dikirim |
+| GET, POST | `/plan`, `/checkout` | Paket dan pesanan; buat invoice QRIS dan kembalikan `checkoutUrl` Nyecan (T-006) |
+| POST | `/guest-data/delete` | Hapus data tamu, wajib `{confirm: true}` |
+
+Bahasa dashboard mengikuti cookie `sorai_lang` yang sama dengan landing. Katalognya di `src/i18n/dashboard/<kode>.ts`, dan browser hanya mengunduh bahasa yang dipakai. Panel admin tetap berbahasa Indonesia.
+
 Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL` pada metode tulis, body tulis wajib `application/json` dan `z.strictObject`.
 
 ### Media (T-004)
 
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| POST | `/dashboard/p/:id/media` | Unggah satu foto (multipart: `kind`, `personId`, `file`). Tipe dari magic bytes, ≤ 5 MB, jumlah ≤ `plans.max_photos` |
-| POST | `/dashboard/p/:id/media/:mediaId/delete` | Hapus foto (D1 + R2) |
-| POST | `/dashboard/p/:id/music` | Pilih lagu dari pustaka (`trackId`, kosong = tanpa musik); hanya paket dengan musik |
-| POST | `/dashboard/p/:id/template` | Pilih template aktif untuk momen halaman; template di atas paket ditolak (`template_not_in_plan`). Tema halaman publik dan pratinjau mengikuti template (T-018) |
 | GET | `/media/:uuid` | Foto. Halaman terbit/arsip: publik, `Cache-Control: public, immutable`. Draf/ditangguhkan: hanya anggota halaman, `private, no-store`. Selalu `nosniff` dan `CSP: sandbox` |
 | GET | `/music/:uuid` | Lagu aktif dari pustaka, `audio/mpeg`. Pemutar di halaman publik tidak autoplay |
 
 ### Lain
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| GET | `/dashboard/p/:id/plan` | Tab Paket: paket berbayar dan riwayat pesanan (T-006) |
-| POST | `/dashboard/p/:id/checkout` | Buat pesanan + invoice QRIS, lalu arahkan ke Nyecan (T-006) |
 | POST | `/api/payments/webhook/nyecan` | Notifikasi Nyecan; dikecualikan dari CSRF form, diautentikasi tanda tangan (T-006) |
-| GET | `/dashboard/p/:id/checkin` | Tab Check-in: PIN meja, link meja, rekap kehadiran (T-007) |
 | GET, POST | `/c/:slug`, `/c/:slug/login`, `/c/:slug/:code` | Meja penerima tamu: masuk dengan PIN, cari tamu, tandai hadir (T-007) |
 | GET | `/c/:slug/:code/qr` | QR tamu (SVG) yang membuka meja untuk tamu itu (T-007) |
 | GET | `/app/admin/*` | Panel admin di SPA: halaman, pengguna, pesanan, pustaka musik, audit log (T-008) |

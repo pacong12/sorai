@@ -1,4 +1,6 @@
 import { brandName } from "@/lib/brand"
+import { textDirection } from "@i18n/locales"
+import { locale, m } from "@/lib/i18n"
 import { useSessionUser } from "@/app/session"
 import { NavUser } from "@/components/nav-user"
 import {
@@ -24,8 +26,8 @@ const everyone = () => true
 
 // A role sees an item only once the feature behind it exists (docs/ROLES.md §3).
 const MAIN_ITEMS: NavItem[] = [
-  { title: "Halaman saya", to: "/", icon: LayoutDashboardIcon, visible: everyone },
-  { title: "Akun", to: "/account", icon: CircleUserRoundIcon, visible: everyone },
+  { title: m.myPages, to: "/", icon: LayoutDashboardIcon, visible: everyone },
+  { title: m.account, to: "/account", icon: CircleUserRoundIcon, visible: everyone },
 ]
 const STAFF_ITEMS: NavItem[] = [
   { title: "Ringkasan", to: "/admin", icon: ShieldCheckIcon, visible: isStaff },
@@ -50,7 +52,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
         <SidebarMenu>
           {visible.map((item) => (
             <SidebarMenuItem key={item.to}>
-              <SidebarMenuButton tooltip={item.title} isActive={pathname === item.to} render={<NavLink to={item.to} end />}>
+              <SidebarMenuButton tooltip={item.title} isActive={pathname === item.to || (item.to === "/" && pathname.startsWith("/pages/"))} render={<NavLink to={item.to} end />}>
                 <item.icon />
                 <span>{item.title}</span>
               </SidebarMenuButton>
@@ -65,7 +67,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
 /** Based on the shadcn sidebar-07 block: collapses to icons on desktop, a sheet on phones. */
 export function AppSidebar() {
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side={textDirection(locale) === "rtl" ? "right" : "left"}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -79,7 +81,7 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavGroup label="Pelanggan" items={MAIN_ITEMS} />
+        <NavGroup label={m.customerMenu} items={MAIN_ITEMS} />
         <NavGroup label="Admin" items={STAFF_ITEMS} />
       </SidebarContent>
       <SidebarFooter>

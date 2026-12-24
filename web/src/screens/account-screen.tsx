@@ -1,4 +1,3 @@
-import { PLATFORM_ROLE_LABELS } from "@domain/platform-roles"
 import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -9,27 +8,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
+import { m, messageText } from "@/lib/i18n"
 
 function ProfileCard() {
   const user = useSessionUser()
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profil</CardTitle>
-        <CardDescription>Data akun yang Anda pakai untuk masuk.</CardDescription>
+        <CardTitle>{m.profile}</CardTitle>
+        <CardDescription>{m.profileIntro}</CardDescription>
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
-          <dt className="text-muted-foreground">Nama</dt>
+          <dt className="text-muted-foreground">{m.name}</dt>
           <dd className="[overflow-wrap:anywhere]">{user.name}</dd>
-          <dt className="text-muted-foreground">Email</dt>
+          <dt className="text-muted-foreground">{m.email}</dt>
           <dd className="flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
             {user.email}
-            <Badge variant={user.emailVerified ? "secondary" : "outline"}>{user.emailVerified ? "Terkonfirmasi" : "Belum dikonfirmasi"}</Badge>
+            <Badge variant={user.emailVerified ? "secondary" : "outline"}>{user.emailVerified ? m.verified : m.unverified}</Badge>
           </dd>
-          <dt className="text-muted-foreground">Peran</dt>
-          <dd>{PLATFORM_ROLE_LABELS[user.platformRole]}</dd>
+          <dt className="text-muted-foreground">{m.role}</dt>
+          <dd>{m.roles[user.platformRole]}</dd>
         </dl>
       </CardContent>
     </Card>
@@ -55,24 +54,24 @@ function PasswordCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ganti kata sandi</CardTitle>
-        <CardDescription>Sesi di perangkat lain akan keluar setelah kata sandi diganti.</CardDescription>
+        <CardTitle>{m.changePassword}</CardTitle>
+        <CardDescription>{m.changePasswordIntro}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit}>
           <FieldGroup>
             <Field data-invalid={error ? true : undefined}>
-              <FieldLabel htmlFor="current-password">Kata sandi saat ini</FieldLabel>
+              <FieldLabel htmlFor="current-password">{m.currentPassword}</FieldLabel>
               <Input id="current-password" type="password" autoComplete="current-password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
             </Field>
             <Field data-invalid={error ? true : undefined}>
-              <FieldLabel htmlFor="new-password">Kata sandi baru</FieldLabel>
+              <FieldLabel htmlFor="new-password">{m.newPassword}</FieldLabel>
               <Input id="new-password" type="password" autoComplete="new-password" required minLength={8} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
               {error && <FieldError>{error}</FieldError>}
             </Field>
             <Field orientation="horizontal">
               <Button type="submit" disabled={saving}>
-                Simpan
+                {m.save}
               </Button>
             </Field>
           </FieldGroup>

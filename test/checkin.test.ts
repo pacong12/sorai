@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { deskPassValid, issueDeskPass } from "../src/modules/checkin/desk-session";
 import { guestPath } from "../src/domain/guest-link";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, outcome, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -40,13 +40,13 @@ async function invitation(slug: string, planId: number) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug);
   await h.db.prepare("UPDATE pages SET plan_id = ? WHERE slug = ?").bind(planId, slug).run();
-  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   await h.request(`${editor}/events`, {
     cookie,
-    form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
+    json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
   });
-  await h.request(`${editor}/publish`, { cookie, form: {} });
-  await h.request(`${editor}/recipients`, { cookie, form: { name: "Pak Joko" } });
+  await h.request(`${editor}/publish`, { cookie, json: {} });
+  await h.request(`${editor}/recipients`, { cookie, json: { name: "Pak Joko" } });
   const row = await h.db
     .prepare("SELECT r.code FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = ?")
     .bind(slug)
@@ -58,7 +58,7 @@ async function invitation(slug: string, planId: number) {
 async function openDesk(slug: string) {
   const setup = await invitation(slug, PLAN.premium);
   const pin = freshPin();
-  expect(msg(await h.request(`${setup.editor}/checkin/pin`, { cookie: setup.cookie, form: { pin } }))).toBe("ok_saved");
+  expect(await outcome(h.request(`${setup.editor}/checkin/pin`, { method: "PUT", cookie: setup.cookie, json: { pin } }))).toBe("ok");
   const login = await h.request(`/c/${slug}/login`, { form: { pin } });
   expect(login.status).toBe(303);
   return { ...setup, pin, desk: cookieFrom(login) };
@@ -67,8 +67,8 @@ async function openDesk(slug: string) {
 describe("F-26 check-in", () => {
   test("only Premium invitations get the check-in tab, the guest QR and a desk", async () => {
     const { cookie, editor, code } = await invitation("cekin-gratis", PLAN.free);
-    expect(await (await h.request(`${editor}/checkin`, { cookie })).text()).toContain("Undangan Premium");
-    expect((await h.request(`${editor}/checkin/pin`, { cookie, form: { pin: "123456" } })).status).toBe(404);
+    expect(await (await h.request(`${editor}/checkin`, { cookie })).json()).toMatchObject({ hasCheckin: false, hasPin: false });
+    expect((await h.request(`${editor}/checkin/pin`, { method: "PUT", cookie, json: { pin: "123456" } })).status).toBe(404);
     expect((await h.request(`/c/cekin-gratis/${code}/qr`)).status).toBe(404);
     expect(await (await h.request(guestPath("cekin-gratis", "Pak Joko", code))).text()).not.toContain("QR check-in");
   });
@@ -106,15 +106,15 @@ describe("F-26 check-in", () => {
     expect(msg(await h.request(`/c/cekin-hadir/${code}`, { cookie: desk, form: { pax: "3" } }))).toBe("ok_checked_in");
     const row = await h.db.prepare("SELECT checked_in_pax AS pax FROM recipients WHERE code = ?").bind(code).first<{ pax: number }>();
     expect(row?.pax).toBe(3);
-    const owner = await (await h.request(`${editor}/checkin`, { cookie })).text();
-    expect(owner).toContain("Hadir · 3 orang");
+    const owner = async () => (await h.request(`${editor}/checkin`, { cookie })).json();
+    expect(await owner()).toMatchObject({ hasPin: true, summary: { arrived: 1, arrivedPax: 3 }, arrived: [{ name: "Pak Joko", checkedInPax: 3 }] });
     expect(msg(await h.request(`/c/cekin-hadir/${code}/undo`, { cookie: desk, form: {} }))).toBe("ok_checkin_undone");
-    expect(await (await h.request(`${editor}/checkin`, { cookie })).text()).toContain("Belum ada tamu yang check-in.");
+    expect(await owner()).toMatchObject({ arrived: [] });
   });
 
   test("changing the PIN signs every desk out", async () => {
     const { cookie, editor, code, desk } = await openDesk("cekin-ganti");
-    await h.request(`${editor}/checkin/pin`, { cookie, form: { pin: freshPin() } });
+    await h.request(`${editor}/checkin/pin`, { method: "PUT", cookie, json: { pin: freshPin() } });
     expect((await h.request(`/c/cekin-ganti/${code}`, { cookie: desk })).status).toBe(303);
     expect(msg(await h.request(`/c/cekin-ganti/${code}`, { cookie: desk, form: { pax: "1" } }))).toBeNull();
   });
@@ -131,9 +131,16 @@ describe("F-26 check-in", () => {
     expect(msg(await h.request("/c/cekin-kunci/login", { form: { pin: "000000" }, ip: "10.9.9.9" }))).toBe("checkin_locked");
   });
 
+  test("the PIN has six digits, and clearing it closes the desk", async () => {
+    const { cookie, editor } = await openDesk("cekin-hapus");
+    expect(await outcome(h.request(`${editor}/checkin/pin`, { method: "PUT", cookie, json: { pin: "12345" } }))).toBe("checkin_pin_format");
+    expect(await outcome(h.request(`${editor}/checkin/pin`, { method: "DELETE", cookie }))).toBe("ok");
+    expect((await h.request("/c/cekin-hapus")).status).toBe(404);
+  });
+
   test("another user cannot set the PIN of someone else's page", async () => {
     const { editor } = await invitation("cekin-milik", PLAN.premium);
     const stranger = await h.signUp("orang-lain-cekin@example.com");
-    expect((await h.request(`${editor}/checkin/pin`, { cookie: stranger, form: { pin: freshPin() } })).status).toBe(404);
+    expect((await h.request(`${editor}/checkin/pin`, { method: "PUT", cookie: stranger, json: { pin: freshPin() } })).status).toBe(404);
   });
 });

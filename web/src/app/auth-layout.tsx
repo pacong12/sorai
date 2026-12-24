@@ -7,9 +7,11 @@ import graduation from "@/assets/art/graduation.svg"
 import lunar from "@/assets/art/lunar_new_year.svg"
 import thanks from "@/assets/art/thank_you.svg"
 import wedding from "@/assets/art/wedding.svg"
+import { LanguageMenu } from "@/components/language-menu"
 import { ModeToggle } from "@/components/mode-toggle"
 import { api } from "@/lib/api"
-import { brandName, brandTagline } from "@/lib/brand"
+import { brandName } from "@/lib/brand"
+import { m } from "@/lib/i18n"
 import { useServerMessage } from "@/lib/use-server-message"
 
 const ART = [wedding, eid, birthday, lunar, graduation, thanks]
@@ -31,12 +33,15 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <img src="/favicon.svg" alt="" className="size-8" />
             {brandName}
           </a>
-          <ModeToggle />
+          <div className="flex items-center">
+            <LanguageMenu />
+            <ModeToggle />
+          </div>
         </div>
         <div className="mx-auto flex w-full max-w-sm min-w-0 flex-1 flex-col justify-center gap-8 py-10">{children}</div>
       </main>
       <aside aria-hidden="true" className="hidden flex-col justify-center gap-10 bg-festive p-12 text-festive-foreground lg:flex">
-        <p className="mx-auto w-full max-w-lg font-display text-5xl leading-[1.05] font-extrabold tracking-tight text-balance">{brandTagline}</p>
+        <p className="mx-auto w-full max-w-lg font-display text-5xl leading-[1.05] font-extrabold tracking-tight text-balance">{m.tagline}</p>
         <div className="mx-auto grid w-full max-w-lg grid-cols-2 gap-4">
           {ART.map((src) => (
             <img key={src} src={src} alt="" className="w-full rounded-2xl" />

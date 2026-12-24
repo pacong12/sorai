@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createDb } from "../src/db/client";
 import { runDailyJobs } from "../src/modules/pages/archive.job";
-import { createHarness, TEST_PASSWORD, type Harness } from "./harness";
+import { createHarness, outcome, previewOf, TEST_PASSWORD, type Harness } from "./harness";
 
 let h: Harness;
 // Miniflare startup and scrypt password hashing exceed bun's 5 s default on cold runs.
@@ -19,24 +19,23 @@ const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http:
 async function publishedWedding(slug: string) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug);
-  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   await h.request(`${editor}/events`, {
     cookie,
-    form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung Serbaguna", address: "Jl. Mawar 1" },
+    json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung Serbaguna", address: "Jl. Mawar 1" },
   });
-  const publish = await h.request(`${editor}/publish`, { cookie, form: {} });
-  expect(msg(publish)).toBe("ok_published");
+  const publish = await h.request(`${editor}/publish`, { cookie, json: {} });
+  expect(await outcome(publish)).toBe("ok");
   return { cookie, editor };
 }
 
-const GUEST_LINK = /\/u\/[a-z0-9-]+\/(?:[a-z0-9-]*-)?([a-z0-9]{8})(?=")/;
+type RecipientList = { recipients: { id: number; name: string; phone: string | null; link: string; whatsappUrl: string }[] };
 
-/** The first personal link on the recipients screen and the code it carries. */
-async function recipientLink(cookie: string, editor: string): Promise<{ path: string; code: string }> {
-  const page = await (await h.request(`${editor}/recipients`, { cookie })).text();
-  const match = GUEST_LINK.exec(page);
-  if (!match?.[1]) throw new Error("no recipient link");
-  return { path: match[0], code: match[1].toUpperCase() };
+async function recipientNamed(cookie: string, editor: string, name: string) {
+  const { recipients } = await (await h.request(`${editor}/recipients`, { cookie })).json<RecipientList>();
+  const found = recipients.find((recipient) => recipient.name === name);
+  if (!found) throw new Error(`no recipient ${name}`);
+  return { ...found, path: new URL(found.link).pathname, code: found.link.slice(-8).toUpperCase() };
 }
 
 describe("AC-01 accounts", () => {
@@ -55,9 +54,17 @@ describe("AC-01 accounts", () => {
     expect(await res.json()).toEqual({ error: "email_taken" });
   });
   test("the dashboard requires a session", async () => {
-    const res = await h.request("/dashboard/p/1");
+    const res = await h.request("/dashboard/p/1/preview");
     expect(res.status).toBe(302);
     expect(res.headers.get("Location")).toBe("/app/login");
+    expect((await h.request("/api/v1/pages/1")).status).toBe(401);
+  });
+  test("the old editor addresses open the same tab in the dashboard", async () => {
+    const cookie = await h.signUp("alamat-lama@example.com");
+    const location = async (path: string) => (await h.request(path, { cookie })).headers.get("Location");
+    expect(await location("/dashboard/p/7")).toBe("/app/pages/7");
+    for (const tab of ["recipients", "responses", "checkin", "plan"]) expect(await location(`/dashboard/p/7/${tab}`)).toBe(`/app/pages/7/${tab}`);
+    expect((await h.request("/dashboard/p/7/lain", { cookie })).status).toBe(404);
   });
   test("the old sign-in addresses open the SPA screens and keep their message", async () => {
     expect((await h.request("/login?msg=ok_password_reset")).headers.get("Location")).toBe("/app/login?msg=ok_password_reset");
@@ -175,8 +182,24 @@ describe("security", () => {
     const owner = await h.signUp("pemilik-a@example.com");
     const editor = await h.createPage(owner, "birthday", "ultah-rahasia");
     const stranger = await h.signUp("orang-lain@example.com");
-    expect((await h.request(editor, { cookie: stranger })).status).toBe(404);
-    expect((await h.request(`${editor}/recipients`, { cookie: stranger })).status).toBe(404);
+    for (const path of ["", "/recipients", "/recipients.csv", "/responses", "/checkin", "/plan"]) {
+      const res = await h.request(`${editor}${path}`, { cookie: stranger });
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: "not_found" });
+    }
+    expect((await h.request(previewOf(editor), { cookie: stranger })).status).toBe(404);
+  });
+  test("page changes from another origin are rejected", async () => {
+    const cookie = await h.signUp("asal-lain@example.com");
+    const editor = await h.createPage(cookie, "birthday", "ultah-asal");
+    expect((await h.request(`${editor}/people`, { cookie, json: { role: "celebrant", fullName: "X" }, origin: "https://evil.test" })).status).toBe(403);
+    expect((await h.request(`${editor}/people/1`, { cookie, method: "DELETE", origin: "https://evil.test" })).status).toBe(403);
+  });
+  test("the page API never returns the check-in PIN hash", async () => {
+    const cookie = await h.signUp("rahasia-pin@example.com");
+    const editor = await h.createPage(cookie, "wedding", "rahasia-pin");
+    await h.db.prepare("UPDATE pages SET checkin_pin_hash = 'hash-rahasia' WHERE slug = 'rahasia-pin'").run();
+    for (const path of ["", "/checkin", "/recipients", "/plan"]) expect(await (await h.request(`${editor}${path}`, { cookie })).text()).not.toContain("hash-rahasia");
   });
   test("reserved and taken slugs are refused", async () => {
     const cookie = await h.signUp("slug@example.com");
@@ -192,7 +215,7 @@ describe("AC-02 publishing", () => {
     const cookie = await h.signUp("draf@example.com");
     const editor = await h.createPage(cookie, "wedding", "masih-draf");
     expect((await h.request("/u/masih-draf")).status).toBe(404);
-    expect(msg(await h.request(`${editor}/publish`, { cookie, form: {} }))).toBe("needs_person");
+    expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("needs_person");
   });
   test("a complete invitation publishes and is publicly readable", async () => {
     await publishedWedding("budi-ani");
@@ -208,12 +231,12 @@ describe("AC-02 publishing", () => {
     const row = await h.db
       .prepare("SELECT p.id FROM page_people p JOIN pages g ON g.id = p.page_id WHERE g.slug = 'nikah-ubah'")
       .first<{ id: number }>();
-    const edited = await h.request(`${editor}/people/${row?.id}`, { cookie, form: { role: "groom", fullName: "Budi S. Wijaya" } });
-    expect(msg(edited)).toBe("ok_saved");
+    const edited = await h.request(`${editor}/people/${row?.id}`, { method: "PUT", cookie, json: { role: "groom", fullName: "Budi S. Wijaya" } });
+    expect(await outcome(edited)).toBe("ok");
     expect(await (await h.request("/u/nikah-ubah")).text()).toContain("Budi S. Wijaya");
 
     const other = await publishedWedding("nikah-lain");
-    const foreign = await h.request(`${other.editor}/people/${row?.id}`, { cookie: other.cookie, form: { role: "groom", fullName: "Penyusup" } });
+    const foreign = await h.request(`${other.editor}/people/${row?.id}`, { method: "PUT", cookie: other.cookie, json: { role: "groom", fullName: "Penyusup" } });
     expect(foreign.status).toBe(404);
   });
   test("javascript: map links are refused", async () => {
@@ -221,26 +244,21 @@ describe("AC-02 publishing", () => {
     const editor = await h.createPage(cookie, "wedding", "peta-jahat");
     const res = await h.request(`${editor}/events`, {
       cookie,
-      form: { title: "Akad", startsAt: "2027-02-13T09:00", timezone: "Asia/Jakarta", venueName: "Masjid", address: "Jl. A", mapsUrl: "javascript:alert(1)" },
+      json: { title: "Akad", startsAt: "2027-02-13T09:00", timezone: "Asia/Jakarta", venueName: "Masjid", address: "Jl. A", mapsUrl: "javascript:alert(1)" },
     });
-    expect(msg(res)).toBe("maps_url_invalid");
+    expect(await outcome(res)).toBe("maps_url_invalid");
   });
 });
 
 describe("AC-03 / AC-04 recipients and RSVP", () => {
   test("pasted lines create personal links and RSVP is one row per recipient", async () => {
     const { cookie, editor } = await publishedWedding("nikah-rsvp");
-    const imported = await h.request(`${editor}/recipients/import`, { cookie, form: { lines: "Pak Joko, 0812-3456-7890\nBu Siti" } });
-    expect(msg(imported)).toBe("ok_imported");
-    const recipients = await (await h.request(`${editor}/recipients`, { cookie })).text();
-    expect(recipients).toContain("+6281234567890");
-    const joko = await h.db
-      .prepare("SELECT r.id FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = 'nikah-rsvp' AND r.name = 'Pak Joko'")
-      .first<{ id: number }>();
-    const whatsapp = await h.request(`${editor}/recipients/${joko?.id}/whatsapp`, { cookie, form: {} });
-    expect(whatsapp.headers.get("Location")).toStartWith("https://wa.me/6281234567890?text=Kepada%20Yth.%20Pak%20Joko");
+    const imported = await h.request(`${editor}/recipients/import`, { cookie, json: { lines: "Pak Joko, 0812-3456-7890\nBu Siti" } });
+    expect(await imported.json()).toEqual({ added: 2, rejected: [] });
+    const { path, code, phone, whatsappUrl } = await recipientNamed(cookie, editor, "Pak Joko");
+    expect(phone).toBe("6281234567890");
+    expect(whatsappUrl).toStartWith("https://wa.me/6281234567890?text=Kepada%20Yth.%20Pak%20Joko");
 
-    const { path, code } = await recipientLink(cookie, editor);
     const page = await (await h.request(path)).text();
     expect(page).toContain("Kepada Yth.");
 
@@ -252,33 +270,40 @@ describe("AC-03 / AC-04 recipients and RSVP", () => {
     const overQuota = await h.request("/u/nikah-rsvp/rsvp", { form: { to: code, attendance: "yes", pax: "5" } });
     expect(msg(overQuota)).toBe("pax_over_quota");
   });
+  test("unreadable pasted lines are returned with their line number", async () => {
+    const { cookie, editor } = await publishedWedding("nikah-sebagian");
+    const res = await h.request(`${editor}/recipients/import`, { cookie, json: { lines: "Ani\nBudi, 12" } });
+    expect(await res.json()).toMatchObject({ added: 1, rejected: [{ line: 2, text: "Budi, 12" }] });
+    expect(await outcome(h.request(`${editor}/recipients/import`, { cookie, json: { lines: "Budi, 12" } }))).toBe("import_empty");
+  });
   test("PRD §7 the free plan refuses more than 30 recipients, all or nothing", async () => {
     const { cookie, editor } = await publishedWedding("nikah-batas");
     const lines = Array.from({ length: 31 }, (_, i) => `Tamu ${i + 1}`).join("\n");
-    expect(msg(await h.request(`${editor}/recipients/import`, { cookie, form: { lines } }))).toBe("recipient_limit");
+    expect(await outcome(h.request(`${editor}/recipients/import`, { cookie, json: { lines } }))).toBe("recipient_limit");
     const stored = await h.db
       .prepare("SELECT COUNT(*) AS n FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = 'nikah-batas'")
       .first<{ n: number }>();
     expect(stored?.n).toBe(0);
-    expect(msg(await h.request(`${editor}/recipients/import`, { cookie, form: { lines: lines.split("\n").slice(0, 30).join("\n") } }))).toBe("ok_imported");
-    expect(msg(await h.request(`${editor}/recipients`, { cookie, form: { name: "Tamu 31" } }))).toBe("recipient_limit");
+    expect(await outcome(h.request(`${editor}/recipients/import`, { cookie, json: { lines: lines.split("\n").slice(0, 30).join("\n") } }))).toBe("ok");
+    expect(await outcome(h.request(`${editor}/recipients`, { cookie, json: { name: "Tamu 31" } }))).toBe("recipient_limit");
   });
   test("cards do not accept RSVP", async () => {
     const cookie = await h.signUp("kartu@example.com");
     const editor = await h.createPage(cookie, "eid_fitr", "lebaran-budi");
     await h.request(`${editor}/details`, {
+      method: "PUT",
       cookie,
-      form: { lockVersion: "0", title: "Selamat Idulfitri", senderName: "Keluarga Budi", message: "Mohon maaf lahir dan batin", openingText: "", closingText: "", allowWishes: "on" },
+      json: { lockVersion: 0, title: "Selamat Idulfitri", senderName: "Keluarga Budi", message: "Mohon maaf lahir dan batin", openingText: "", closingText: "", allowWishes: true },
     });
-    expect(msg(await h.request(`${editor}/publish`, { cookie, form: {} }))).toBe("ok_published");
+    expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
     expect((await h.request("/u/lebaran-budi/rsvp", { form: { name: "A", attendance: "yes", pax: "1" } })).status).toBe(404);
   });
   test("a stale lock version is a conflict", async () => {
     const cookie = await h.signUp("konflik@example.com");
     const editor = await h.createPage(cookie, "birthday", "ultah-konflik");
-    const form = { lockVersion: "0", title: "A", senderName: "", openingText: "", closingText: "" };
-    expect(msg(await h.request(`${editor}/details`, { cookie, form }))).toBe("ok_saved");
-    expect(msg(await h.request(`${editor}/details`, { cookie, form }))).toBe("conflict");
+    const form = { lockVersion: 0, title: "A", senderName: "", openingText: "", closingText: "", allowWishes: true };
+    expect(await outcome(h.request(`${editor}/details`, { method: "PUT", cookie, json: form }))).toBe("ok");
+    expect(await outcome(h.request(`${editor}/details`, { method: "PUT", cookie, json: form }))).toBe("conflict");
   });
 });
 
@@ -296,7 +321,7 @@ describe("AC-05 wishes", () => {
     expect(msg(sixth)).toBe("rate_limited");
 
     const wish = await h.db.prepare("SELECT id FROM wishes WHERE message = 'Selamat!'").first<{ id: number }>();
-    await h.request(`${editor}/wishes/${wish?.id}/hide`, { cookie, form: {} });
+    await h.request(`${editor}/wishes/${wish?.id}`, { method: "PUT", cookie, json: { isHidden: true } });
     expect(await (await h.request("/u/nikah-ucapan")).text()).not.toContain("Selamat!");
   });
 });

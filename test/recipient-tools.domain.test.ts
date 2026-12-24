@@ -3,6 +3,7 @@ import { countdownParts } from "../src/domain/countdown";
 import { csvCell, toCsv } from "../src/domain/csv";
 import { eventInstant } from "../src/domain/datetime";
 import { buildIcs } from "../src/domain/ics";
+import { parseRecipientLines } from "../src/domain/recipient-import";
 
 describe("F-25 event instants and countdown", () => {
   test("wall-clock time converts with the fixed Indonesian offsets", () => {
@@ -76,5 +77,13 @@ describe("F-25 calendar file", () => {
     const encoder = new TextEncoder();
     for (const line of ics.split("\r\n")) expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
     expect(ics.replace(/\r\n /g, "")).toContain(`SUMMARY:${"Syukuran é ".repeat(20)}`);
+  });
+});
+
+describe("T-026 pasted recipient lists", () => {
+  test.each([",", ";", "\t", "，", "；", "،", "؛"])("the separator %p splits name and number", (separator) => {
+    const { accepted, rejected } = parseRecipientLines(`Rina${separator} +62 812 3456 7890`);
+    expect(rejected).toEqual([]);
+    expect(accepted).toEqual([{ name: "Rina", phone: "6281234567890" }]);
   });
 });

@@ -7,9 +7,9 @@ import { DEFAULT_COUNTRY, isCountryCode, mostCommonCountry, normalizePhone } fro
 import { parseRecipientLines } from "../../domain/recipient-import";
 import { buildShareText, whatsappUrl } from "../../domain/whatsapp";
 import { optionalText, requiredText } from "../../lib/form-fields";
-import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
-import { RecipientsView, type RecipientLinkRow } from "../../views/dashboard/recipients";
+import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
+import { guestDataPurgeDate } from "../privacy/guest-data.repository";
 import type { PageRow } from "../pages/pages.repository";
 import {
   addRecipients,
@@ -24,18 +24,16 @@ import {
 
 const MAX_IMPORT_LINES = 500;
 const country = z.string().refine(isCountryCode).default(DEFAULT_COUNTRY);
-const addSchema = z.object({ name: requiredText(80), phone: optionalText(30), country });
-const importSchema = z.object({ lines: z.string().max(60000), country });
+const addSchema = z.strictObject({ name: requiredText(80), phone: optionalText(30), country });
+const importSchema = z.strictObject({ lines: z.string().max(60000), country });
 
 export const recipientsRoutes = new Hono<PageEnv>();
-
-const recipientsPath = (pageId: number) => `/dashboard/p/${pageId}/recipients`;
 
 function hostNames(page: PageRow): string {
   return page.senderName || page.title;
 }
 
-function withLinks(page: PageRow, baseUrl: string, recipient: RecipientWithRsvp): RecipientLinkRow {
+function withLinks(page: PageRow, baseUrl: string, recipient: RecipientWithRsvp) {
   const link = new URL(guestPath(page.slug, recipient.name, recipient.code), baseUrl).toString();
   const text = buildShareText({
     kind: page.kind,
@@ -44,7 +42,8 @@ function withLinks(page: PageRow, baseUrl: string, recipient: RecipientWithRsvp)
     hostNames: hostNames(page),
     link,
   });
-  return { ...recipient, link, whatsappUrl: whatsappUrl(recipient.phone, text) };
+  const { id, name, phone, sentAt, openedAt, attendance, pax } = recipient;
+  return { id, name, phone, sentAt, openedAt, attendance, pax, link, whatsappUrl: whatsappUrl(phone, text) };
 }
 
 /** PRD §7: each plan caps personal recipients; adding past the cap is refused as a whole. */
@@ -71,57 +70,56 @@ recipientsRoutes.get("/recipients.csv", async (c) => {
   });
 });
 
-/** F-27: records the send, then hands over to WhatsApp. */
-recipientsRoutes.post("/recipients/:rid/whatsapp", async (c) => {
+/** F-27: the dashboard opens WhatsApp in a new tab and records the send here. */
+recipientsRoutes.post("/recipients/:rid{[0-9]+}/sent", async (c) => {
   const page = c.get("page");
   const recipientId = parseId(c.req.param("rid"));
   const recipient = recipientId === null ? undefined : await findRecipient(c.get("db"), page.id, recipientId);
   if (!recipient) return c.notFound();
   await markSent(c.get("db"), recipient.id, c.get("now")());
-  const { whatsappUrl: target } = withLinks(page, c.env.BASE_URL, { ...recipient, attendance: null, pax: null });
-  return c.redirect(target, 303);
+  return apiOk(c);
 });
 
 recipientsRoutes.get("/recipients", async (c) => {
   const page = c.get("page");
-  const rows = await listRecipients(c.get("db"), page.id);
-  const recipients = rows.map((row) => withLinks(page, c.env.BASE_URL, row));
-  return c.html(<RecipientsView page={page} recipients={recipients} country={mostCommonCountry(rows.map((row) => row.phone))} flash={c.req.query("msg")} />);
+  const db = c.get("db");
+  const [rows, maxRecipients] = await Promise.all([listRecipients(db, page.id), maxRecipientsFor(db, page.planId)]);
+  return c.json({
+    recipients: rows.map((row) => withLinks(page, c.env.BASE_URL, row)),
+    maxRecipients,
+    country: mostCommonCountry(rows.map((row) => row.phone)),
+    // BR-05: when guest data went, or when it will.
+    guestData: { purgedAt: page.guestDataPurgedAt, purgeOn: page.archivedAt ? guestDataPurgeDate(page.archivedAt) : null },
+  });
 });
 
 recipientsRoutes.post("/recipients", async (c) => {
   const page = c.get("page");
-  const form = await parseForm(c, addSchema);
-  if (!form) return redirectWithMessage(c, recipientsPath(page.id), "invalid_input");
-  const phone = form.phone ? normalizePhone(form.phone, form.country) : null;
-  if (form.phone && !phone) return redirectWithMessage(c, recipientsPath(page.id), "phone_invalid");
-  if (!(await fitsPlan(c.get("db"), page, 1))) return redirectWithMessage(c, recipientsPath(page.id), "recipient_limit");
-  await addRecipients(c.get("db"), page.id, [{ name: form.name, phone }], c.get("now")());
-  return redirectWithMessage(c, recipientsPath(page.id), "ok_imported");
+  const body = await parseJson(c, addSchema);
+  if (!body) return apiError(c, "invalid_input");
+  const phone = body.phone ? normalizePhone(body.phone, body.country) : null;
+  if (body.phone && !phone) return apiError(c, "phone_invalid");
+  if (!(await fitsPlan(c.get("db"), page, 1))) return apiError(c, "recipient_limit");
+  await addRecipients(c.get("db"), page.id, [{ name: body.name, phone }], c.get("now")());
+  return apiOk(c);
 });
 
+/** Saves the readable lines and returns the rest, so the owner can fix them. */
 recipientsRoutes.post("/recipients/import", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const form = await parseForm(c, importSchema);
-  if (!form) return redirectWithMessage(c, recipientsPath(page.id), "invalid_input");
-  const { accepted, rejected } = parseRecipientLines(form.lines, form.country);
-  if (accepted.length === 0 || accepted.length > MAX_IMPORT_LINES) {
-    return redirectWithMessage(c, recipientsPath(page.id), "import_empty");
-  }
-  if (!(await fitsPlan(db, page, accepted.length))) return redirectWithMessage(c, recipientsPath(page.id), "recipient_limit");
+  const body = await parseJson(c, importSchema);
+  if (!body) return apiError(c, "invalid_input");
+  const { accepted, rejected } = parseRecipientLines(body.lines, body.country);
+  if (accepted.length === 0 || accepted.length > MAX_IMPORT_LINES) return apiError(c, "import_empty");
+  if (!(await fitsPlan(db, page, accepted.length))) return apiError(c, "recipient_limit");
   await addRecipients(db, page.id, accepted, c.get("now")());
-  if (rejected.length === 0) return redirectWithMessage(c, recipientsPath(page.id), "ok_imported");
-  const rows = await listRecipients(db, page.id);
-  const recipients = rows.map((row) => withLinks(page, c.env.BASE_URL, row));
-  const rejectedLines = rejected.map((line) => `Baris ${line.line}: ${line.text}`);
-  return c.html(<RecipientsView page={page} recipients={recipients} country={form.country} flash="import_partial" rejectedLines={rejectedLines} />);
+  return c.json({ added: accepted.length, rejected });
 });
 
-recipientsRoutes.post("/recipients/:rid/delete", async (c) => {
-  const page = c.get("page");
+recipientsRoutes.delete("/recipients/:rid{[0-9]+}", async (c) => {
   const recipientId = parseId(c.req.param("rid"));
   if (recipientId === null) return c.notFound();
-  await deleteRecipient(c.get("db"), page.id, recipientId);
-  return redirectWithMessage(c, recipientsPath(page.id), "ok_saved");
+  await deleteRecipient(c.get("db"), c.get("page").id, recipientId);
+  return apiOk(c);
 });

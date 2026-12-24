@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { mediaKinds } from "../../db/schema";
 import { MAX_IMAGE_BYTES, sniffImage } from "../../domain/image-sniff";
-import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
+import { apiError, apiOk, parseForm, parseId, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
 import {
   deleteMedia,
@@ -22,30 +22,29 @@ const uploadSchema = z.object({
   personId: z.coerce.number().int().positive().optional(),
   file: z.instanceof(File),
 });
-const musicSchema = z.object({ trackId: z.union([z.literal(""), z.coerce.number().int().positive()]) });
+/** null = no music. */
+const musicSchema = z.strictObject({ trackId: z.number().int().positive().nullable() });
 
 export const mediaObjectKey = (storageKey: string) => `media/${storageKey}`;
-const editorPath = (pageId: number) => `/dashboard/p/${pageId}`;
 
 export const mediaRoutes = new Hono<PageEnv>();
 
 /** F-22: one photo per request; the type comes from its bytes, the count from the page's plan. */
 mediaRoutes.post("/media", async (c) => {
   const page = c.get("page");
-  const back = editorPath(page.id);
-  if (Number(c.req.header("content-length") ?? 0) > MAX_UPLOAD_BODY) return redirectWithMessage(c, back, "photo_too_large");
+  if (Number(c.req.header("content-length") ?? 0) > MAX_UPLOAD_BODY) return apiError(c, "photo_too_large");
   const form = await parseForm(c, uploadSchema);
-  if (!form) return redirectWithMessage(c, back, "invalid_input");
+  if (!form) return apiError(c, "invalid_input");
   const db = c.get("db");
   const personId = form.kind === "person" ? (form.personId ?? null) : null;
   if (form.kind === "person" && (personId === null || !(await personOnPage(db, page.id, personId)))) return c.notFound();
   const bytes = new Uint8Array(await form.file.arrayBuffer());
-  if (bytes.byteLength > MAX_IMAGE_BYTES) return redirectWithMessage(c, back, "photo_too_large");
+  if (bytes.byteLength > MAX_IMAGE_BYTES) return apiError(c, "photo_too_large");
   const mime = sniffImage(bytes);
-  if (!mime) return redirectWithMessage(c, back, "photo_type");
+  if (!mime) return apiError(c, "photo_type");
   const replaced = await replacedSlotKeys(db, page.id, form.kind, personId);
   const allowance = await planAllowance(db, page.id, page.planId);
-  if (allowance.used - replaced.length + 1 > allowance.max) return redirectWithMessage(c, back, "photo_limit");
+  if (allowance.used - replaced.length + 1 > allowance.max) return apiError(c, "photo_limit");
 
   const storageKey = crypto.randomUUID();
   await c.env.MEDIA.put(mediaObjectKey(storageKey), bytes, { httpMetadata: { contentType: mime } });
@@ -56,30 +55,29 @@ mediaRoutes.post("/media", async (c) => {
     throw error;
   }
   if (replaced.length > 0) await c.env.MEDIA.delete(replaced.map(mediaObjectKey));
-  return redirectWithMessage(c, back, "ok_saved", "#foto");
+  return apiOk(c);
 });
 
-mediaRoutes.post("/media/:mediaId/delete", async (c) => {
+mediaRoutes.delete("/media/:mediaId", async (c) => {
   const page = c.get("page");
   const mediaId = parseId(c.req.param("mediaId"));
   const storageKey = mediaId === null ? null : await deleteMedia(c.get("db"), page.id, mediaId);
   if (!storageKey) return c.notFound();
   await c.env.MEDIA.delete(mediaObjectKey(storageKey));
-  return redirectWithMessage(c, editorPath(page.id), "ok_saved", "#foto");
+  return apiOk(c);
 });
 
 /** F-23: background music comes only from the licensed library, and only on plans that include it. */
-mediaRoutes.post("/music", async (c) => {
+mediaRoutes.put("/music", async (c) => {
   const page = c.get("page");
-  const back = editorPath(page.id);
-  const form = await parseForm(c, musicSchema);
-  if (!form) return redirectWithMessage(c, back, "invalid_input");
+  const body = await parseJson(c, musicSchema);
+  if (!body) return apiError(c, "invalid_input");
   const db = c.get("db");
-  if (form.trackId !== "") {
+  if (body.trackId !== null) {
     const { hasMusic } = await planAllowance(db, page.id, page.planId);
-    if (!hasMusic) return redirectWithMessage(c, back, "music_not_in_plan");
-    if (!(await findTrack(db, form.trackId))) return c.notFound();
+    if (!hasMusic) return apiError(c, "music_not_in_plan");
+    if (!(await findTrack(db, body.trackId))) return c.notFound();
   }
-  await setPageMusic(db, page.id, form.trackId === "" ? null : form.trackId, c.get("now")());
-  return redirectWithMessage(c, back, "ok_saved", "#musik");
+  await setPageMusic(db, page.id, body.trackId, c.get("now")());
+  return apiOk(c);
 });

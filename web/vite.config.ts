@@ -11,6 +11,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
+      "@i18n": fileURLToPath(new URL("../src/i18n", import.meta.url)),
       "@domain": fileURLToPath(new URL("../src/domain", import.meta.url)),
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
@@ -18,6 +19,6 @@ export default defineConfig({
   build: { outDir: "../public/app", emptyOutDir: true },
   server: {
     port: 5173,
-    proxy: Object.fromEntries(["/api", "/login", "/logout", "/register", "/dashboard", "/u", "/assets"].map((path) => [path, API_ORIGIN])),
+    proxy: Object.fromEntries(["/api", "/login", "/logout", "/register", "/dashboard", "/u", "/assets", "/media", "/music"].map((path) => [path, API_ORIGIN])),
   },
 });

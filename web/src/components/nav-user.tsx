@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
-import { PLATFORM_ROLE_LABELS } from "@domain/platform-roles"
+import { m } from "@/lib/i18n"
 import { CircleUserRoundIcon, EllipsisVerticalIcon, LogOutIcon } from "lucide-react"
 import { useNavigate } from "react-router"
 
@@ -38,11 +38,11 @@ export function NavUser() {
             <Avatar className="size-8 rounded-lg">
               <AvatarFallback className="rounded-lg">{initials(user.name)}</AvatarFallback>
             </Avatar>
-            <div className="grid flex-1 text-left text-sm leading-tight">
+            <div className="grid flex-1 text-start text-sm leading-tight">
               <span className="truncate font-medium">{user.name}</span>
-              <span className="truncate text-xs text-muted-foreground">{PLATFORM_ROLE_LABELS[user.platformRole]}</span>
+              <span className="truncate text-xs text-muted-foreground">{m.roles[user.platformRole]}</span>
             </div>
-            <EllipsisVerticalIcon className="ml-auto size-4" />
+            <EllipsisVerticalIcon className="ms-auto size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent className="min-w-56" side={isMobile ? "bottom" : "right"} align="end" sideOffset={4}>
             <DropdownMenuGroup>
@@ -54,11 +54,11 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate("/account")}>
               <CircleUserRoundIcon />
-              Akun
+              {m.account}
             </DropdownMenuItem>
             <DropdownMenuItem render={<button type="submit" form={LOGOUT_FORM_ID} className="w-full" />}>
               <LogOutIcon />
-              Keluar
+              {m.logout}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -51,13 +51,13 @@ afterAll(async () => {
 async function guestOn(slug: string, name: string) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug);
-  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   await h.request(`${editor}/events`, {
     cookie,
-    form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
+    json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
   });
-  await h.request(`${editor}/publish`, { cookie, form: {} });
-  await h.request(`${editor}/recipients`, { cookie, form: { name } });
+  await h.request(`${editor}/publish`, { cookie, json: {} });
+  await h.request(`${editor}/recipients`, { cookie, json: { name } });
   const row = await h.db
     .prepare("SELECT r.code FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = ?")
     .bind(slug)

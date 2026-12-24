@@ -5,7 +5,8 @@ export type RejectedLine = { line: number; text: string; reason: "name_length" |
 
 const MAX_NAME = 80;
 const LINE_BREAK = /\r?\n/;
-const SEPARATOR = /[,;\t]/;
+/** Includes the full-width and Arabic commas that Chinese, Japanese and Arabic keyboards type. */
+const SEPARATOR = /[,;\t，،؛；]/;
 
 /** Parses "nama,nomor HP" lines pasted from a spreadsheet (AC-03.4). */
 export function parseRecipientLines(text: string, country?: CountryCode): { accepted: ParsedRecipient[]; rejected: RejectedLine[] } {

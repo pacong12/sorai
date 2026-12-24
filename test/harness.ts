@@ -98,11 +98,12 @@ export async function createHarness() {
       .join("; ");
   }
 
+  /** Returns the page's API address; its editor, recipients and other tabs hang below it. */
   async function createPage(cookie: string, occasion: string, slug: string): Promise<string> {
     const res = await request("/api/v1/pages", { cookie, json: { occasion, slug } });
     if (res.status !== 201) throw new Error(`create page failed: ${res.status}`);
-    const { editorUrl } = await res.json<{ editorUrl: string }>();
-    return editorUrl;
+    const { id } = await res.json<{ id: number }>();
+    return `/api/v1/pages/${id}`;
   }
 
   return {
@@ -124,3 +125,13 @@ export async function createHarness() {
     dispose: () => proxy.dispose(),
   };
 }
+
+/** "ok" for a successful API call, otherwise its error code. */
+export async function outcome(response: Response | Promise<Response>): Promise<string> {
+  const res = await response;
+  if (res.ok) return "ok";
+  return (await res.json<{ error: string }>()).error;
+}
+
+/** The server-rendered preview of a page returned by createPage(). */
+export const previewOf = (page: string): string => `${page.replace("/api/v1/pages/", "/dashboard/p/")}/preview`;

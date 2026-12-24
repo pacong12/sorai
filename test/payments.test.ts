@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { formatRupiah, paymentOutcome } from "../src/domain/payment-outcome";
 import { signWebhook, verifyWebhook } from "../src/modules/payments/nyecan";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, outcome, previewOf, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -67,7 +67,7 @@ async function weddingPage(slug: string) {
 }
 
 async function checkout(cookie: string, editor: string, planId: number) {
-  return h.request(`${editor}/checkout`, { cookie, form: { planId: String(planId) } });
+  return h.request(`${editor}/checkout`, { cookie, json: { planId } });
 }
 
 async function deliver(event: object, eventId: string, timestamp = NOW_SECONDS) {
@@ -92,33 +92,32 @@ const planOf = async (slug: string) => (await h.db.prepare("SELECT plan_id AS pl
 describe("F-20 checkout", () => {
   test("the Paket tab lists paid plans for the page's kind", async () => {
     const { cookie, editor } = await weddingPage("paket-nikah");
-    const html = await (await h.request(`${editor}/plan`, { cookie })).text();
-    expect(html).toContain("Undangan Basic");
-    expect(html).toContain("Undangan Premium");
-    expect(html).not.toContain("Kartu Ucapan");
+    const { plans, paymentsEnabled } = await (await h.request(`${editor}/plan`, { cookie })).json<{ plans: { name: string }[]; paymentsEnabled: boolean }>();
+    expect(plans.map((plan) => plan.name)).toEqual(["Undangan Basic", "Undangan Premium"]);
+    expect(paymentsEnabled).toBe(true);
   });
 
   test("checkout bills the plan price, stores the order and sends the owner to Nyecan", async () => {
     mockInvoices();
     const { cookie, editor } = await weddingPage("bayar-basic");
     const res = await checkout(cookie, editor, PLAN.basic);
-    expect(res.status).toBe(303);
+    expect(res.status).toBe(201);
     const order = await latestOrder("bayar-basic");
-    expect(res.headers.get("Location")).toBe(`https://pay.example.test/c/${order?.publicId}`);
+    expect(await res.json()).toEqual({ checkoutUrl: `https://pay.example.test/c/${order?.publicId}` });
     expect(order).toMatchObject({ total: 49_123, status: "pending", planId: PLAN.basic });
     const sent = JSON.parse(String(h.paymentCalls.at(-1)?.init?.body)) as Record<string, unknown>;
     expect(sent).toMatchObject({ amount: 49_000, external_id: order?.publicId, description: "Sorai Undangan Basic" });
     expect(JSON.stringify(sent)).not.toContain("bayar-basic@example.com");
-    expect(String(sent.return_url)).toEndWith(`${editor}/plan`);
+    expect(String(sent.return_url)).toEndWith(`${editor.replace("/api/v1/", "/app/")}/plan`);
   });
 
   test("a plan for another kind, the free plan or the current plan is refused", async () => {
     mockInvoices();
     const { cookie, editor } = await weddingPage("paket-salah");
-    expect(msg(await checkout(cookie, editor, PLAN.card))).toBe("plan_invalid");
-    expect(msg(await checkout(cookie, editor, PLAN.free))).toBe("plan_invalid");
+    expect(await outcome(checkout(cookie, editor, PLAN.card))).toBe("plan_invalid");
+    expect(await outcome(checkout(cookie, editor, PLAN.free))).toBe("plan_invalid");
     await h.db.prepare("UPDATE pages SET plan_id = ? WHERE slug = ?").bind(PLAN.basic, "paket-salah").run();
-    expect(msg(await checkout(cookie, editor, PLAN.basic))).toBe("plan_invalid");
+    expect(await outcome(checkout(cookie, editor, PLAN.basic))).toBe("plan_invalid");
   });
 
   test("another user cannot buy a plan for someone else's page", async () => {
@@ -131,9 +130,9 @@ describe("F-20 checkout", () => {
   test("a full QRIS pool and a gateway error are reported without creating an order", async () => {
     const { cookie, editor } = await weddingPage("qris-penuh");
     h.respondToPayments(() => Response.json({ error: { code: "POOL_EXHAUSTED" } }, { status: 422 }));
-    expect(msg(await checkout(cookie, editor, PLAN.basic))).toBe("payment_pool_full");
+    expect(await outcome(checkout(cookie, editor, PLAN.basic))).toBe("payment_pool_full");
     h.respondToPayments(() => new Response("down", { status: 502 }));
-    expect(msg(await checkout(cookie, editor, PLAN.basic))).toBe("payment_failed");
+    expect(await outcome(checkout(cookie, editor, PLAN.basic))).toBe("payment_failed");
     expect(await latestOrder("qris-penuh")).toBeNull();
   });
 });
@@ -151,17 +150,16 @@ describe("F-20 / F-21 webhook", () => {
 
   test("a signed invoice.paid marks the order paid, upgrades the plan and removes the watermark", async () => {
     const { cookie, editor, paid } = await pendingOrder("lunas-premium");
-    const before = await (await h.request(`${editor}/preview`, { cookie })).text();
+    const before = await (await h.request(previewOf(editor), { cookie })).text();
     expect(before).toContain("Dibuat dengan Sorai");
     const res = await deliver(paid, "evt-lunas-1");
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ result: "fulfilled" });
     expect((await latestOrder("lunas-premium"))?.status).toBe("paid");
     expect(await planOf("lunas-premium")).toBe(PLAN.premium);
-    const after = await (await h.request(`${editor}/preview`, { cookie })).text();
+    const after = await (await h.request(previewOf(editor), { cookie })).text();
     expect(after).not.toContain("Dibuat dengan Sorai");
-    const tab = await (await h.request(`${editor}/plan`, { cookie })).text();
-    expect(tab).toContain("Lunas");
+    expect(await (await h.request(`${editor}/plan`, { cookie })).json()).toMatchObject({ current: { id: PLAN.premium }, orders: [{ status: "paid" }] });
   });
 
   test("a redelivered event is acknowledged once and not applied twice", async () => {

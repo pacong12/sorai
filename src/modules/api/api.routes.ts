@@ -8,6 +8,7 @@ import { saltedHash } from "../../lib/salted-hash";
 import { adminRoutes } from "../admin/admin.routes";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
 import { createPageForUser } from "../pages/create-page";
+import { pageApiRoutes } from "../pages/page-api.routes";
 import { listPagesForUser } from "../pages/pages.repository";
 
 const newPageSchema = z.strictObject({ occasion: z.string().max(40), slug: z.string().max(60) });
@@ -28,8 +29,10 @@ apiRoutes.post("/pages", async (c) => {
   if (!body) return c.json({ error: "invalid_input" }, 400);
   const created = await createPageForUser(c.get("db"), { userId: c.get("user").id, ...body, now: c.get("now")() });
   if (!created.ok) return c.json({ error: created.error }, created.error === "slug_taken" ? 409 : 422);
-  return c.json({ id: created.value, editorUrl: `/dashboard/p/${created.value}` }, 201);
+  return c.json({ id: created.value }, 201);
 });
+
+apiRoutes.route("/pages/:id{[0-9]+}", pageApiRoutes);
 
 apiRoutes.post("/account/password", async (c) => {
   const body = await parseJson(c, passwordSchema);
