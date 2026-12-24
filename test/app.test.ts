@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createDb } from "../src/db/client";
 import { runDailyJobs } from "../src/modules/pages/archive.job";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, TEST_PASSWORD, type Harness } from "./harness";
 
 let h: Harness;
 beforeAll(async () => {
@@ -42,7 +42,7 @@ describe("AC-01 accounts", () => {
   });
   test("a duplicate email is refused", async () => {
     await h.signUp("dobel@example.com");
-    const res = await h.request("/register", { form: { name: "X", email: "DOBEL@example.com", password: "rahasia-123" } });
+    const res = await h.request("/register", { form: { name: "X", email: "DOBEL@example.com", password: TEST_PASSWORD } });
     expect(res.status).toBe(409);
   });
   test("the dashboard requires a session", async () => {
@@ -54,7 +54,7 @@ describe("AC-01 accounts", () => {
 
 describe("security", () => {
   test("POST from another origin is rejected (CSRF)", async () => {
-    const res = await h.request("/register", { form: { name: "X", email: "csrf@example.com", password: "rahasia-123" }, origin: "https://evil.test" });
+    const res = await h.request("/register", { form: { name: "X", email: "csrf@example.com", password: TEST_PASSWORD }, origin: "https://evil.test" });
     expect(res.status).toBe(403);
   });
   test("another user's page answers 404", async () => {
