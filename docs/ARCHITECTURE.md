@@ -154,4 +154,4 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 Rahasia lokal disimpan di `.dev.vars` (tidak di-commit; contoh di `.dev.vars.example`).
 
-Variabel lingkungan dan secret: `BASE_URL`, `BETTER_AUTH_SECRET` (≥ 32 byte), `IP_HASH_SALT`, `TURNSTILE_SECRET` (P1), `NYECAN_API_KEY`, `NYECAN_WEBHOOK_SECRET`, `RESEND_API_KEY`. Binding: `DB` (D1), `MEDIA` (R2).
+Variabel lingkungan dan secret: `BASE_URL`, `BETTER_AUTH_SECRET` (≥ 32 byte), `IP_HASH_SALT`, `TURNSTILE_SECRET` (P1), `NYECAN_API_KEY`, `NYECAN_WEBHOOK_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` (opsional). Tanpa `RESEND_API_KEY` di `localhost`, email dicetak ke terminal. Binding: `DB` (D1), `MEDIA` (R2).

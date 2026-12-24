@@ -1,2 +1,5 @@
 BETTER_AUTH_SECRET=replace-with-at-least-32-random-bytes
 IP_HASH_SALT=replace-with-random-string
+# Optional locally: without it, emails are printed to the dev server terminal.
+# RESEND_API_KEY=re_xxx
+# EMAIL_FROM=Sorai <halo@sorai.id>
