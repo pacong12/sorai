@@ -8,6 +8,7 @@
 @import "./party.css";
 @import "./bali.css";
 @import "./melayu.css";
+@import "./japan.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */

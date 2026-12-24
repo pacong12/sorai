@@ -122,6 +122,18 @@ describe("T-034 demo pages", () => {
     for (const part of ['class="rebana"', 'class="manggar']) expect(eid).not.toContain(part);
   });
 
+  test("the Japanese bridge carries a couple with cranes, the lucky cat, or a girl with an umbrella", async () => {
+    const wedding = await text("/demo/wedding/japan/scroll");
+    for (const part of ['data-frame="japan-window"', 'class="blade"', 'class="crane-land"', 'class="wagasa-hold"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    expect(wedding).not.toContain('class="paw"');
+    const birthday = await text("/demo/birthday/japan/story");
+    for (const part of ['class="paw"', 'class="carp']) expect(birthday).toContain(part);
+    expect(birthday).not.toContain('class="crane-land"');
+    const eid = await text("/demo/eid_fitr/japan/fold");
+    expect(eid).toContain('class="wagasa-turn"');
+    for (const part of ['class="paw"', 'class="crane-land"']) expect(eid).not.toContain(part);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

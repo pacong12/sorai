@@ -1,65 +1,6 @@
 import type { Child } from "hono/jsx";
 import { At, Both, Flower, Ground, Leaf, Marigold, range, Ridge, type Sheet } from "./kit";
 
-const sakura = <Flower petal="#f7a8bd" heart="#c93a5b" edge="#fde3ea" />;
-
-function SakuraBranch() {
-  return (
-    <>
-      <path d="M1500-420C900-190 480-20 214 22C290 26 322 42 340 68C340 40 380 26 470 10C900-70 1200-250 1500-340Z" fill="#6b3a3a" />
-      {range(9).map((i) => <At x={480 + i * 84} y={-24 - i * 34 + (i % 2) * 40} s={1.4 + (i % 3) * 0.2} r={i * 40}>{sakura}</At>)}
-      {[[214, 22, 1], [244, 6, 0.8], [262, 34, 1.15], [296, 8, 1], [318, 44, 0.9], [342, 66, 1.1], [338, -18, 1.2], [376, 18, 1.2], [404, -30, 1.1], [420, 30, 1.3]].map(([x = 0, y = 0, s = 1], i) => (
-        <At x={x} y={y} s={s * 1.15} r={i * 31}>{sakura}</At>
-      ))}
-    </>
-  );
-}
-
-/** Seigaiha: rows of overlapping wave scales. */
-function Waves({ y, colors }: { y: number; colors: readonly [string, string] }) {
-  return (
-    <>
-      {range(5).map((row) =>
-        range(43).map((i) => {
-          const x = (i - 21) * 84 + (row % 2) * 42;
-          return (
-            <>
-              <circle cx={x} cy={y + row * 21} r="42" fill={colors[0]} />
-              <circle cx={x} cy={y + row * 21} r="32" fill={colors[1]} />
-              <circle cx={x} cy={y + row * 21} r="22" fill={colors[0]} />
-              <circle cx={x} cy={y + row * 21} r="12" fill={colors[1]} />
-            </>
-          );
-        }),
-      )}
-    </>
-  );
-}
-
-/** Japan: Mount Fuji, a torii in the water and cherry branches. */
-export const japan: Sheet[] = [
-  { depth: 0, art: <circle cx="96" cy="140" r="78" fill="#e4475b" /> },
-  { depth: 1, art: <><path d="M-430 440C-260 380-150 250-66 146Q-30 132 0 142Q30 130 66 146C150 250 260 380 430 440Z" fill="#5b7aa6" /><path d="M-66 146Q-30 132 0 142Q30 130 66 146L108 200L78 190L58 222L30 192L4 228L-26 194L-52 220L-76 190L-108 200Z" fill="#fff" /><Ridge y={420} height={40} step={380} fill="#8fb39a" /></> },
-  {
-    depth: 3,
-    art: (
-      <>
-        <Both>
-          <path d="M66 236H88L98 448H72Z" fill="#c9303f" />
-          <rect x="66" y="424" width="38" height="24" fill="#2f2a33" />
-        </Both>
-        <path d="M-150 196C-80 214 80 214 150 196L156 220C90 234-90 234-156 220Z" fill="#c9303f" />
-        <path d="M-158 184C-80 204 80 204 158 184L160 198C90 216-90 216-160 198Z" fill="#2f2a33" />
-        <rect x="-122" y="266" width="244" height="18" fill="#c9303f" />
-        <rect x="-13" y="222" width="26" height="46" fill="#e9b949" />
-      </>
-    ),
-  },
-  { depth: 4, art: <Waves y={468} colors={["#3d5a80", "#e8f0f8"]} /> },
-  { depth: 5, art: <Both><g transform="translate(-34 96)"><SakuraBranch /></g></Both> },
-];
-
-/** Half of the joined 囍, built from bars so no font is needed. */
 const HAPPINESS = ["M0 0H44V8H0Z", "M18-14H27V22H18Z", "M4 16H42V24H4Z", "M6 32H40V56H6ZM14 39V49H32V39Z", "M12 60H20L23 70H15ZM30 60H38L33 70H25Z", "M0 72H46V80H0Z", "M6 88H40V114H6ZM14 95V107H32V95Z"];
 
 function DoubleHappiness({ fill }: { fill: string }) {
