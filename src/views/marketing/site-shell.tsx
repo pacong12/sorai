@@ -1,3 +1,4 @@
+import { LEGAL_PAGES, type LegalPage } from "../../i18n/legal-texts";
 import type { Child } from "hono/jsx";
 import { brand } from "../../config/brand";
 import { LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
@@ -10,15 +11,17 @@ type SiteShellProps = { title: string; description: string; children: Child; loc
 type ChromeProps = { locale: Locale; m: SiteMessages; path: string };
 
 /** Anchors on the landing page that the navigation and footer link to. */
-export const SECTIONS = { occasions: "momen", how: "cara-kerja" } as const;
+export const SECTIONS = { occasions: "occasions", how: "how-it-works" } as const;
 
 const pageLinks = (m: SiteMessages) =>
   [
     [`/#${SECTIONS.occasions}`, m.occasionsTitle],
     [`/#${SECTIONS.how}`, m.howTitle],
-    ["/katalog", m.navCatalog],
-    ["/harga", m.navPricing],
+    ["/catalog", m.navCatalog],
+    ["/pricing", m.navPricing],
   ] as const;
+
+export const LEGAL_PATHS: Record<LegalPage, string> = { terms: "/terms", privacy: "/privacy", refund: "/refund" };
 
 /** Marigold by day, deep plum by night. */
 export const BAND = "bg-secondary text-secondary-content dark:bg-base-200 dark:text-base-content";
@@ -180,8 +183,8 @@ function SiteFooter({ locale, m, path }: ChromeProps) {
             {brand.supportEmail}
           </a>
         </div>
-        <ul>
-          {[...pageLinks(m), ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const].map(([href, label]) => (
+        <ul class="grid grid-cols-2 content-start gap-x-6 md:grid-cols-1">
+          {[...pageLinks(m), ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const, ...LEGAL_PAGES.map((page) => [LEGAL_PATHS[page], m.legal[page]] as const)].map(([href, label]) => (
             <li>
               <a href={href} class={link}>
                 {label}

@@ -29,7 +29,7 @@ function OccasionLinks({ label, kind, current, m }: { label: string; kind: PageK
         {occasionsOf(kind).map((occasion) => (
           <li>
             <a
-              href={`/katalog/${occasion}`}
+              href={`/catalog/${occasion}`}
               aria-current={occasion === current ? "page" : undefined}
               class="flex min-h-11 items-center rounded-full bg-base-100 px-4 font-medium text-base-content hover:underline aria-[current]:bg-primary aria-[current]:text-primary-content"
             >
@@ -72,7 +72,7 @@ export function CatalogPage({ occasion, templates, prices, locale, m, path }: Ca
         <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
           {templates.map((template) => (
             <li>
-              <a href={`/katalog/${occasion}/${template.code}`} class="group flex min-w-0 flex-col gap-2.5">
+              <a href={`/catalog/${occasion}/${template.code}`} class="group flex min-w-0 flex-col gap-2.5">
                 <TemplateCover occasion={occasion} template={template} locale={locale} />
                 <span class="flex flex-col">
                   <span class="text-lg font-semibold">{template.name}</span>

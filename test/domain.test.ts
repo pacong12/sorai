@@ -16,7 +16,7 @@ describe("AC-01.3 slug rules", () => {
   test.each(["ab", "-budi", "budi-", "bu--di", "budi_ani", "a".repeat(41)])("rejects malformed %p", (raw) => {
     expect(validateSlug(raw)).toEqual({ ok: false, error: "invalid_format" });
   });
-  test.each(["admin", "login", "dashboard"])("rejects reserved %p", (raw) => {
+  test.each(["admin", "login", "dashboard", "terms", "pricing"])("rejects reserved %p", (raw) => {
     expect(validateSlug(raw)).toEqual({ ok: false, error: "reserved" });
   });
 });

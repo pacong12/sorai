@@ -45,6 +45,7 @@ export const zh: DashboardMessages = {
   signupTitle: "创建账户",
   signupIntro: "制作和预览免费，发布时付费。",
   haveAccount: "已有账户？",
+  agreeToTerms: "注册即表示您同意{terms}和{privacy}。",
   repeatPassword: "再次输入密码",
   passwordLength: (min) => `至少 ${min} 个字符。`,
   showPassword: "显示密码",

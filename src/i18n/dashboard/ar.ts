@@ -45,6 +45,7 @@ export const ar: DashboardMessages = {
   signupTitle: "إنشاء حساب",
   signupIntro: "الإنشاء والمعاينة مجانيان. تدفع عند النشر.",
   haveAccount: "لديك حساب بالفعل؟",
+  agreeToTerms: "بالتسجيل، فإنك توافق على {terms} و{privacy}.",
   repeatPassword: "كرر كلمة المرور",
   passwordLength: (min) => `${min} أحرف على الأقل.`,
   showPassword: "إظهار كلمة المرور",

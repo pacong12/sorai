@@ -45,6 +45,7 @@ export const ja: DashboardMessages = {
   signupTitle: "アカウントを作成",
   signupIntro: "作成とプレビューは無料です。公開するときにお支払いください。",
   haveAccount: "アカウントをお持ちの方は",
+  agreeToTerms: "登録すると、{terms}と{privacy}に同意したことになります。",
   repeatPassword: "パスワード（確認）",
   passwordLength: (min) => `${min} 文字以上。`,
   showPassword: "パスワードを表示",

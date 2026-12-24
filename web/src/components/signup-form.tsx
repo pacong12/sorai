@@ -9,9 +9,18 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input"
 import { SocialButtons } from "@/components/social-buttons"
 import { api } from "@/lib/api"
-import { m, messageText } from "@/lib/i18n"
+import { m, messageText, site } from "@/lib/i18n"
 
 const MIN_PASSWORD = 8
+
+/** The sentence with the names of both pages as links, wherever the language puts them. */
+function Agreement() {
+  return m.agreeToTerms.split(/(\{terms\}|\{privacy\})/).map((part) => {
+    if (part === "{terms}") return <a key={part} href="/terms" target="_blank">{site.legal.terms}</a>
+    if (part === "{privacy}") return <a key={part} href="/privacy" target="_blank">{site.legal.privacy}</a>
+    return part
+  })
+}
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"div">) {
   const [error, setError] = useState<string | null>(null)
@@ -77,6 +86,9 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                 <Button type="submit" size="lg" className="h-11 text-base" disabled={pending}>
                   {pending ? m.processing : m.signup}
                 </Button>
+                <FieldDescription className="text-center">
+                  <Agreement />
+                </FieldDescription>
                 <FieldDescription className="text-center">
                   {m.haveAccount} <Link to="/login">{m.login}</Link>
                 </FieldDescription>

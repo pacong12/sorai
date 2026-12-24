@@ -75,7 +75,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/api/v1/auth", authApiRoutes);
   app.route("/api/v1", apiRoutes);
   app.route("/", marketingRoutes);
-  app.route("/katalog", catalogRoutes);
+  app.route("/catalog", catalogRoutes);
   app.route("/demo", demoRoutes);
   app.route("/", authRoutes);
   app.route("/", accountRoutes);

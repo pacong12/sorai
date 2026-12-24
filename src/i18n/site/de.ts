@@ -8,6 +8,7 @@ export const de: SiteMessages = {
   darkMode: "Dunkelmodus",
   navPricing: "Preise",
   navLogin: "Anmelden",
+  legal: { terms: "Nutzungsbedingungen", privacy: "Datenschutz", refund: "Rückerstattung" },
   start: "Kostenlos starten",
   occasionsTitle: "Für jeden Anlass",
   invitations: "Einladungen",

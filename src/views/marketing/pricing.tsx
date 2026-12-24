@@ -8,7 +8,7 @@ import { BAND, ClosingBand, SiteShell } from "./site-shell";
 
 export function PricingPage({ prices, locale, m }: { prices: Prices; locale: Locale; m: SiteMessages }) {
   return (
-    <SiteShell title={`${m.pricingTitle} · ${brand.name}`} description={m.pricingDescription} locale={locale} m={m} path="/harga">
+    <SiteShell title={`${m.pricingTitle} · ${brand.name}`} description={m.pricingDescription} locale={locale} m={m} path="/pricing">
       <section class={BAND}>
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 pt-12 pb-40">
           <h1 class="font-display text-5xl font-extrabold tracking-tight sm:text-7xl dark:text-secondary">{m.pricingTitle}</h1>

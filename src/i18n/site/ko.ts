@@ -8,6 +8,7 @@ export const ko: SiteMessages = {
   darkMode: "다크 모드",
   navPricing: "요금",
   navLogin: "로그인",
+  legal: { terms: "이용약관", privacy: "개인정보 처리방침", refund: "환불" },
   start: "무료로 시작하기",
   occasionsTitle: "모든 순간을 위해",
   invitations: "초대장",

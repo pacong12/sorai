@@ -45,6 +45,7 @@ export const ko: DashboardMessages = {
   signupTitle: "계정 만들기",
   signupIntro: "만들기와 미리보기는 무료입니다. 게시할 때 결제하세요.",
   haveAccount: "이미 계정이 있으신가요?",
+  agreeToTerms: "가입하면 {terms} 및 {privacy}에 동의하게 됩니다.",
   repeatPassword: "비밀번호 확인",
   passwordLength: (min) => `${min}자 이상.`,
   showPassword: "비밀번호 표시",

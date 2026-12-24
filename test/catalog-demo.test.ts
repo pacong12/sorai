@@ -277,7 +277,7 @@ describe("T-034 demo pages", () => {
     const res = await h.request("/demo/wedding/jawa/scroll");
     expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'self'");
     expect(await res.text()).toContain("noindex");
-    expect((await h.request("/katalog")).headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+    expect((await h.request("/catalog")).headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
   });
 
   test("answers are not kept, and the visitor is told so", async () => {
@@ -293,37 +293,37 @@ describe("T-034 demo pages", () => {
 
 describe("T-034 catalog", () => {
   test("lists the active templates of an occasion with their starting price, invitations apart from cards", async () => {
-    const wedding = await text("/katalog/wedding?lang=id");
-    expect(wedding).toContain('href="/katalog/wedding/undangan-wayang"');
+    const wedding = await text("/catalog/wedding?lang=id");
+    expect(wedding).toContain('href="/catalog/wedding/undangan-wayang"');
     expect(wedding).not.toContain("/kartu-");
     expect(wedding.replace(/\s/g, "")).toMatch(/MulaiRp35\.000.*MulaiRp45\.000/s);
-    expect(await text("/katalog/eid_fitr?lang=id")).not.toContain("/undangan-");
-    expect((await h.request("/katalog/nope")).status).toBe(404);
+    expect(await text("/catalog/eid_fitr?lang=id")).not.toContain("/undangan-");
+    expect((await h.request("/catalog/nope")).status).toBe(404);
   });
 
   test("a template switched off by an admin leaves the catalog", async () => {
     await h.db.prepare("UPDATE templates SET is_active = 0 WHERE code = 'undangan-hanok'").run();
-    expect((await h.request("/katalog/wedding/undangan-hanok")).status).toBe(404);
-    expect(await text("/katalog/wedding")).not.toContain("undangan-hanok");
+    expect((await h.request("/catalog/wedding/undangan-hanok")).status).toBe(404);
+    expect(await text("/catalog/wedding")).not.toContain("undangan-hanok");
     await h.db.prepare("UPDATE templates SET is_active = 1 WHERE code = 'undangan-hanok'").run();
   });
 
   test("a template page shows the demo in the chosen format and starts a page with the same choice", async () => {
-    const html = await text("/katalog/wedding/undangan-wayang?format=book&lang=id");
+    const html = await text("/catalog/wedding/undangan-wayang?format=book&lang=id");
     expect(html).toContain('src="/demo/wedding/jawa/book"');
     expect(html).toMatch(/href="\/app\/pages\/new\?occasion=wedding&amp;template=\d+&amp;format=book"/);
     // A format of another occasion falls back to the first one.
-    expect(await text("/katalog/wedding/undangan-wayang?format=ticket")).toContain('src="/demo/wedding/jawa/scroll"');
+    expect(await text("/catalog/wedding/undangan-wayang?format=ticket")).toContain('src="/demo/wedding/jawa/scroll"');
   });
 
   test("a template page shows the demo in desktop width, or in a phone's when asked, and keeps the choice", async () => {
     expect(demoPage("wedding", "scroll", "id", NOW).content.events.map(({ title }) => title)).toEqual(["Akad nikah", "Resepsi"]);
     const m = siteMessages("id");
-    const wide = await text("/katalog/wedding/undangan-wayang?format=book&lang=id");
+    const wide = await text("/catalog/wedding/undangan-wayang?format=book&lang=id");
     expect(wide).toMatch(/aria-current="true"[^>]*>\s*Desktop/);
     // Two lazy frames: the one a window does not display never loads.
     expect(wide.match(/<iframe[^>]*loading="lazy"/g)).toHaveLength(2);
-    const phone = await text("/katalog/wedding/undangan-wayang?format=book&view=phone&lang=id");
+    const phone = await text("/catalog/wedding/undangan-wayang?format=book&view=phone&lang=id");
     expect(phone).toMatch(new RegExp(`aria-current="true"[^>]*>\\s*${m.screens.phone}`));
     expect(phone.match(/<iframe/g)).toHaveLength(1);
     expect(phone).toContain("?format=scroll&amp;view=phone");
@@ -331,7 +331,7 @@ describe("T-034 catalog", () => {
 
   test("the landing page leads to the catalog from every occasion", async () => {
     const html = await text("/?lang=id");
-    for (const occasion of occasions) expect(html).toContain(`href="/katalog/${occasion}"`);
+    for (const occasion of occasions) expect(html).toContain(`href="/catalog/${occasion}"`);
     expect(html).toContain(siteMessages("id").seeAll);
   });
 });

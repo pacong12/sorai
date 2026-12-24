@@ -45,7 +45,7 @@ describe("T-017 price and template admin", () => {
     const cookie = await account("katalog-super@example.com", "super_admin");
     const put = (code: string, body: Record<string, unknown>) => h.request(`/api/v1/admin/prices/${code}`, { method: "PUT", cookie, json: body });
     expect((await put("invitation", { amountIdr: 59_000 })).status).toBe(200);
-    expect((await (await h.request("/harga")).text()).replace(/\s/g, "")).toContain("Rp59.000");
+    expect((await (await h.request("/pricing")).text()).replace(/\s/g, "")).toContain("Rp59.000");
     const audit = await h.db.prepare("SELECT entity_id, meta_json FROM audit_logs WHERE action = 'price.update'").first<{ entity_id: string; meta_json: string }>();
     expect(audit?.entity_id).toBe("invitation");
     expect(JSON.parse(audit?.meta_json ?? "{}")).toEqual({ before: 35_000, after: 59_000 });

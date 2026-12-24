@@ -4,10 +4,13 @@ import type { AppEnv } from "../../env";
 import type { Child } from "hono/jsx";
 import type { Prices } from "../../domain/billing";
 import type { Locale } from "../../i18n/locales";
+import { LEGAL_PAGES } from "../../i18n/legal-texts";
 import { siteMessages, type SiteMessages } from "../../i18n/site-messages";
 import { edgeCachedHtml } from "../../lib/page-cache";
 import { LandingPage } from "../../views/marketing/landing";
+import { LegalPageView } from "../../views/marketing/legal-page";
 import { PricingPage } from "../../views/marketing/pricing";
+import { LEGAL_PATHS } from "../../views/marketing/site-shell";
 import { listTemplateChoices } from "../pages/template.repository";
 import { loadPrices } from "../payments/billing.repository";
 import { resolveSiteLocale } from "./site-locale";
@@ -32,4 +35,5 @@ function servePage(render: (c: Context<AppEnv>, props: PageProps) => Promise<Chi
 const revalidate = etag({ retainedHeaders: [...RETAINED_304_HEADERS, "set-cookie"] });
 
 marketingRoutes.get("/", revalidate, servePage(async (c, props) => <LandingPage {...props} templates={await listTemplateChoices(c.get("db"), "wedding")} showSamples={c.env.SAMPLE_TESTIMONIALS === "on"} />));
-marketingRoutes.get("/harga", revalidate, servePage(async (_, props) => <PricingPage {...props} />));
+marketingRoutes.get("/pricing", revalidate, servePage(async (_, props) => <PricingPage {...props} />));
+for (const page of LEGAL_PAGES) marketingRoutes.get(LEGAL_PATHS[page], revalidate, servePage(async (_, { locale, m }) => <LegalPageView page={page} locale={locale} m={m} />));
