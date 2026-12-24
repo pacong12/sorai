@@ -47,7 +47,7 @@ function Poleng({ x, y, width, rows, size }: { x: number; y: number; width: numb
 }
 
 /** One flame-shaped scroll of Balinese carving, rising to the right from 0,0. About 36 wide and 40 high. */
-const Scroll = ({ fill = PARAS, line = SHADE }: { fill?: string; line?: string }) => (
+export const Scroll = ({ fill = PARAS, line = SHADE }: { fill?: string; line?: string }) => (
   <>
     <path d="M0 0C-4-18 6-36 30-42C22-34 20-28 24-22C32-28 42-22 38-10C33-16 26-14 26-7C26-2 30 0 34 0Z" fill={fill} stroke={line} stroke-width="1.2" />
     <path d="M6-3C5-14 10-24 19-30M14-3C14-10 18-15 24-17" fill="none" stroke={line} stroke-width="1.8" stroke-linecap="round" />

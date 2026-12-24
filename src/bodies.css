@@ -85,14 +85,6 @@
 [data-body="jawa"] .page-quote {
   border: 0;
 }
-[data-body="jawa"] .page-gallery > img {
-  border-radius: 0;
-  clip-path: var(--notch);
-}
-[data-body="jawa"] .page-gallery > img:first-child:nth-last-child(odd) {
-  grid-column: 1 / -1;
-  aspect-ratio: 16 / 10;
-}
 
 .framed-photo {
   position: relative;

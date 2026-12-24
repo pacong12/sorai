@@ -154,6 +154,15 @@ export const hi: DashboardMessages = {
     book: "एल्बम की तरह पलटने वाले पन्ने",
   },
   galleryAfter: (part) => `गैलरी की फ़ोटो “${part}” के बाद दिखती हैं।`,
+  galleryLayout: "फ़ोटो का लेआउट",
+  galleryLayoutIntro: "फ़्रेम थीम के अनुसार बनते हैं। स्टोरी और किताब के फ़ोटो पेज भी यही लेआउट अपनाते हैं।",
+  galleryLayouts: {
+    grid: { name: "ग्रिड", hint: "एक ही आकार के साफ़ खाने" },
+    mosaic: { name: "मोज़ेक", hint: "बड़ी और छोटी फ़ोटो साथ-साथ" },
+    reel: { name: "बी-रोल", hint: "फ़िल्म की पट्टी की तरह चलता रहता है" },
+    spotlight: { name: "स्पॉटलाइट", hint: "एक बड़ी फ़ोटो जो धीरे-धीरे बदलती है" },
+    stack: { name: "ढेर", hint: "एक के ऊपर एक; अगली फ़ोटो के लिए टैप करें" },
+  },
   details: {
     quote: "श्लोक या उद्धरण",
     quoteSource: "उद्धरण का स्रोत",

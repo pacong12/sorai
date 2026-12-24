@@ -154,6 +154,15 @@ export const ms: DashboardMessages = {
     book: "Halaman diselak seperti album",
   },
   galleryAfter: (part) => `Foto galeri dipaparkan selepas bahagian “${part}”.`,
+  galleryLayout: "Susunan foto",
+  galleryLayoutIntro: "Bingkai mengikut tema. Story dan buku menggunakan susunan yang sama pada halaman fotonya.",
+  galleryLayouts: {
+    grid: { name: "Grid", hint: "Kotak kemas yang sama saiz" },
+    mosaic: { name: "Mozek", hint: "Foto besar dan kecil bercampur" },
+    reel: { name: "B-roll", hint: "Bergerak terus seperti jalur filem" },
+    spotlight: { name: "Sorotan", hint: "Satu foto besar, bertukar perlahan" },
+    stack: { name: "Timbunan", hint: "Bertindan, ketik untuk foto seterusnya" },
+  },
   details: {
     quote: "Ayat atau petikan",
     quoteSource: "Sumber petikan",

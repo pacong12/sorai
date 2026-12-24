@@ -154,6 +154,15 @@ export const ja: DashboardMessages = {
     book: "アルバムのようにページをめくります",
   },
   galleryAfter: (part) => `ギャラリーの写真は「${part}」の後に表示されます。`,
+  galleryLayout: "写真の並べ方",
+  galleryLayoutIntro: "フレームはテーマに合わせて変わります。ストーリーとブックの写真ページも同じ並べ方になります。",
+  galleryLayouts: {
+    grid: { name: "グリッド", hint: "同じ大きさできれいに並べる" },
+    mosaic: { name: "モザイク", hint: "大小の写真を組み合わせる" },
+    reel: { name: "Bロール", hint: "フィルムのように流れ続ける" },
+    spotlight: { name: "スポットライト", hint: "大きな1枚がゆっくり切り替わる" },
+    stack: { name: "スタック", hint: "重ねた写真をタップして次へ" },
+  },
   details: {
     quote: "聖句・引用",
     quoteSource: "引用元",

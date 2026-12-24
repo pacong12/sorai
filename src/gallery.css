@@ -1,0 +1,439 @@
+/* T-040: the photos of a gallery. First the mount every theme draws around them, then the five arrangements, then the pages of a story and a book. */
+[data-body] {
+  --mat: 0.55rem;
+  --mat-foot: var(--mat);
+  --mat-color: #fffdf9;
+  --mat-edge: var(--color-primary);
+  --mat-line: var(--color-accent);
+  --mat-radius: 0.35rem;
+  --pane: 0.1rem;
+}
+[data-body="roses"] {
+  --mat-edge: color-mix(in oklab, var(--color-secondary) 70%, transparent);
+  --mat-line: #f3a6b4;
+}
+[data-body="party"] {
+  --mat-foot: 1.75rem;
+  --mat-edge: var(--party-1);
+  --mat-line: var(--party-0);
+}
+[data-body="bali"] {
+  --mat: 0.7rem;
+  --mat-color: var(--color-primary);
+  --mat-edge: #d9a066;
+  --mat-line: var(--color-secondary);
+  --mat-radius: 0;
+  --pane: 0;
+}
+[data-body="jawa"] {
+  --mat: 0.7rem;
+  --mat-color: #3b1a0e;
+  --mat-edge: #e5a93c;
+  --mat-line: #e5a93c;
+  --mat-radius: 0;
+  --pane: 0;
+}
+.gallery {
+  container-type: inline-size;
+}
+.photo-card {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  padding: var(--mat) var(--mat) var(--mat-foot);
+  border: 2px solid var(--mat-edge);
+  border-radius: var(--mat-radius);
+  background: var(--mat-color);
+  box-shadow: 0 0.5rem 1.1rem -0.35rem rgb(20 10 30 / 0.4);
+}
+.photo-card > span {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--pane);
+}
+.photo-card > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--mat-line);
+  border-radius: inherit;
+}
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-card > svg {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--corner, 3.25rem) * -0.3);
+  left: calc(var(--corner, 3.25rem) * -0.3);
+  width: var(--corner, 3.25rem);
+  height: var(--corner, 3.25rem);
+  overflow: visible;
+  pointer-events: none;
+}
+.photo-card > svg:last-child {
+  inset: auto calc(var(--corner, 3.25rem) * -0.3) calc(var(--corner, 3.25rem) * -0.3) auto;
+  scale: -1 1;
+}
+
+/* Grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+.gallery-grid > .photo-card {
+  aspect-ratio: 4 / 5;
+}
+.gallery-grid > .photo-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  aspect-ratio: 8 / 5;
+}
+/* Garden windows, only where every photo stands upright */
+[data-body="roses"] .gallery-grid > .photo-card:not(:last-child:nth-child(odd)) {
+  --mat-radius: 50vmax 50vmax 0.35rem 0.35rem;
+  --pane: 50vmax 50vmax 0.1rem 0.1rem;
+}
+
+/* Mosaic */
+.gallery-mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 42cqw;
+  gap: 1.25rem;
+}
+.tile-big {
+  grid-area: span 2 / span 2;
+}
+.tile-wide,
+.tile-full {
+  grid-column: span 2;
+}
+
+/* B-roll: a strip of film that keeps running */
+.gallery-reel {
+  --hole: color-mix(in oklab, var(--color-base-100) 90%, transparent);
+  --holes: repeating-linear-gradient(to right, #0000 0 0.55rem, var(--hole) 0.55rem 1.35rem, #0000 1.35rem 1.9rem);
+  --corner: 2.5rem;
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--film, var(--color-neutral));
+  border-block: 3px solid var(--mat-edge);
+}
+.gallery-reel::-webkit-scrollbar {
+  display: none;
+}
+.reel-strip {
+  display: flex;
+  width: max-content;
+  padding-block: 2.1rem;
+  background:
+    var(--holes) 0 0.6rem / 1.9rem 0.65rem repeat-x,
+    var(--holes) 0 calc(100% - 0.6rem) / 1.9rem 0.65rem repeat-x;
+}
+.reel-strip > .photo-card {
+  flex: none;
+  width: calc(var(--reel, 13rem) * 0.8);
+  height: var(--reel, 13rem);
+  margin-inline: 0.7rem;
+  box-shadow: none;
+}
+.reel-strip > .photo-card:nth-child(3n + 2) {
+  width: calc(var(--reel, 13rem) * 1.35);
+}
+.gallery-reel-wide {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+}
+
+/* Spotlight and stack: a row to swipe without scripts, one photo at a time with them */
+.gallery-turns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+:is(.gallery-spotlight, .gallery-stack) {
+  display: flex;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+:is(.gallery-spotlight, .gallery-stack) > .photo-card {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+.gallery-spotlight > .photo-card {
+  aspect-ratio: 4 / 5;
+}
+.gallery-stack > .photo-card {
+  aspect-ratio: 4 / 5;
+}
+.turns-nav {
+  display: none;
+  align-items: center;
+  gap: 1rem;
+}
+[data-turns][data-live] > .turns-nav {
+  display: flex;
+}
+.turns-nav .btn {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+[dir="rtl"] .turns-nav .btn > span {
+  scale: -1 1;
+}
+[data-live] > :is(.gallery-spotlight, .gallery-stack) {
+  display: grid;
+  justify-items: center;
+  overflow: visible;
+}
+[data-live] > :is(.gallery-spotlight, .gallery-stack) > .photo-card {
+  --at: 0;
+  grid-area: 1 / 1;
+  width: 100%;
+  z-index: calc(100 - var(--at));
+}
+[data-live] > .gallery-stack {
+  padding-top: 2.5rem;
+  cursor: pointer;
+}
+[data-live] > .gallery-stack > .photo-card {
+  width: min(82%, 25rem);
+}
+[data-live] > .gallery-spotlight > .photo-card:not([data-current]) {
+  opacity: 0;
+  visibility: hidden;
+}
+/* Not drawn, so not downloaded either: a gallery can hold two hundred photos */
+[data-live] .photo-card[data-far] {
+  display: none;
+}
+/* A pile that lies a little crooked: every next photo peeks out further */
+[data-live] > .gallery-stack > .photo-card {
+  transform: translate(calc(var(--at) * 0.7rem), calc(var(--at) * -0.75rem)) rotate(calc(var(--at) * 3.2deg - 1.5deg)) scale(calc(1 - var(--at) * 0.035));
+}
+[data-live] > .gallery-stack > .photo-card[data-side="left"] {
+  transform: translate(calc(var(--at) * -0.7rem), calc(var(--at) * -0.75rem)) rotate(calc(var(--at) * -3.2deg + 1deg)) scale(calc(1 - var(--at) * 0.035));
+}
+[data-live] > .gallery-stack > .photo-card[data-deep] {
+  opacity: 0;
+}
+
+@container (width >= 40rem) {
+  .gallery-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+  }
+  .gallery-grid > .photo-card.photo-card {
+    width: calc((100% - 4rem) / 3);
+    aspect-ratio: 4 / 5;
+  }
+  /* Exactly four fit on one row better than three and one */
+  .gallery-grid > .photo-card:first-child:nth-last-child(4),
+  .gallery-grid > .photo-card:first-child:nth-last-child(4) ~ .photo-card {
+    width: calc((100% - 6rem) / 4);
+  }
+  [data-body="roses"] .gallery-grid > .photo-card.photo-card {
+    --mat-radius: 50vmax 50vmax 0.35rem 0.35rem;
+    --pane: 50vmax 50vmax 0.1rem 0.1rem;
+  }
+  .gallery-mosaic {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 21cqw;
+    gap: 1.6rem;
+  }
+  .gallery-mosaic > .tile-full {
+    grid-area: span 2 / 1 / auto / -1;
+  }
+  .gallery-spotlight > .photo-card {
+    aspect-ratio: 16 / 9;
+  }
+  .gallery-stack > .photo-card {
+    aspect-ratio: 5 / 4;
+  }
+  [data-live] > .gallery-stack > .photo-card {
+    width: min(70%, 42rem);
+  }
+  .gallery .photo-card {
+    --corner: 4.75rem;
+  }
+  .gallery-reel {
+    --reel: 20rem;
+  }
+}
+
+/* Slides and book pages */
+.photo-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.photo-page > * {
+  width: 100%;
+}
+.photo-page > .photo-card {
+  --corner: clamp(4rem, 11svh, 6.5rem);
+  --mat: 0.8rem;
+  width: min(86%, 50svh);
+  aspect-ratio: 4 / 5;
+  height: auto;
+}
+[data-body="party"] .photo-page > .photo-card {
+  --mat-foot: 2.75rem;
+}
+.photo-page-stack:nth-child(odd) > .photo-card,
+.story-slide:nth-child(odd) > .photo-page-stack > .photo-card,
+.book-page:nth-child(odd) .photo-page-stack > .photo-card {
+  rotate: 2.5deg;
+}
+.story-slide:nth-child(even) > .photo-page-stack > .photo-card,
+.book-page:nth-child(even) .photo-page-stack > .photo-card {
+  rotate: -2.5deg;
+}
+/* The rest of the pile shows from under it */
+.photo-page-stack > .photo-card::before,
+.photo-page-stack > .photo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 2px solid var(--mat-edge);
+  background: var(--mat-color);
+  rotate: 5deg;
+}
+.photo-page-stack > .photo-card::after {
+  rotate: -6deg;
+}
+.photo-page-stack {
+  isolation: isolate;
+}
+.photo-page-stack > .photo-card {
+  isolation: auto;
+  background: none;
+  border-color: transparent;
+}
+.photo-page-stack > .photo-card > span {
+  outline: var(--mat) solid var(--mat-color);
+}
+.story-slide[data-slide="photo"] > .photo-page:has(> .page-gallery) {
+  max-width: 62rem;
+}
+.story-slide[data-slide="photo"] > .photo-page:has(> .gallery-reel) {
+  width: 100vw;
+  margin-inline: -1.25rem;
+}
+.story-slide .gallery-reel {
+  --reel: 42svh;
+}
+@media (width >= 56rem) {
+  .story-slide > .photo-page > .photo-card {
+    width: min(100%, 98svh);
+    aspect-ratio: 4 / 3;
+  }
+  .story-slide > .photo-page > .page-gallery {
+    --cell: 28svh;
+    grid-auto-rows: 28svh;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-reel {
+    overflow: hidden;
+  }
+  .reel-strip {
+    animation: reel-run var(--reel-time, 60s) linear infinite;
+  }
+  [dir="rtl"] .reel-strip {
+    animation-direction: reverse;
+  }
+  .gallery-reel:is(:hover, :focus-visible, [data-paused]) .reel-strip,
+  .gallery-reel:is(:hover, :focus-visible, [data-paused]) img {
+    animation-play-state: paused;
+  }
+  /* The slow push in and out of a camera */
+  .reel-strip img,
+  [data-current] > .photo-page-spotlight img,
+  .book-page:not([inert]) .photo-page-spotlight img,
+  .gallery-spotlight > [data-current] img {
+    animation: camera-push 9s ease-in-out infinite alternate;
+  }
+  .reel-strip > :nth-child(even) img,
+  .gallery-spotlight > [data-current]:nth-child(even) img {
+    animation-name: camera-pan;
+  }
+  [data-live] > .gallery-spotlight > .photo-card {
+    transition:
+      opacity 1.2s ease-in-out,
+      visibility 1.2s;
+  }
+  [data-live] > .gallery-stack > .photo-card {
+    transition:
+      transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 400ms;
+  }
+  [data-live] > .gallery-stack > .photo-card[data-thrown] {
+    animation: photo-thrown 700ms ease-in-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-strip > [aria-hidden] {
+    display: none;
+  }
+}
+@keyframes reel-run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes camera-push {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.18);
+  }
+}
+@keyframes camera-pan {
+  from {
+    transform: scale(1.16) translateX(-4%);
+  }
+  to {
+    transform: scale(1.16) translateX(4%);
+  }
+}
+/* The top photo is drawn aside and slipped under the pile */
+@keyframes photo-thrown {
+  0% {
+    z-index: 200;
+    opacity: 1;
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    z-index: 200;
+    opacity: 1;
+    transform: translateX(-70%) rotate(-14deg);
+  }
+  51% {
+    z-index: 0;
+  }
+  100% {
+    z-index: 0;
+  }
+}

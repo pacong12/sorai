@@ -154,6 +154,15 @@ export const de: DashboardMessages = {
     book: "Seiten zum Umblättern wie im Album",
   },
   galleryAfter: (part) => `Galeriefotos erscheinen nach „${part}“.`,
+  galleryLayout: "Fotoanordnung",
+  galleryLayoutIntro: "Die Rahmen kommen vom Design. Story und Buch verwenden auf ihren Fotoseiten dieselbe Anordnung.",
+  galleryLayouts: {
+    grid: { name: "Raster", hint: "Ordentliche, gleich große Felder" },
+    mosaic: { name: "Mosaik", hint: "Große und kleine Fotos gemischt" },
+    reel: { name: "B-Roll", hint: "Läuft wie ein Filmstreifen weiter" },
+    spotlight: { name: "Rampenlicht", hint: "Ein großes Foto, das langsam wechselt" },
+    stack: { name: "Stapel", hint: "Übereinander; antippen für das nächste Foto" },
+  },
   details: {
     quote: "Vers oder Zitat",
     quoteSource: "Quelle des Zitats",

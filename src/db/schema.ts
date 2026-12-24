@@ -1,3 +1,4 @@
+import { GALLERY_LAYOUTS } from "../domain/gallery";
 import type { BillItem, BillLine, Extra, Items } from "../domain/billing";
 import type { HideablePart, OccasionDetails } from "../domain/occasion-content";
 import { PAGE_FORMATS } from "../domain/page-formats";
@@ -88,6 +89,8 @@ export const pages = sqliteTable(
     details: text("details", { mode: "json" }).$type<OccasionDetails>().notNull().default({}),
     /** T-032: parts the owner switched off; their content stays. */
     hiddenParts: text("hidden_parts", { mode: "json" }).$type<HideablePart[]>().notNull().default([]),
+    /** T-040: how the gallery photos are arranged. */
+    galleryLayout: text("gallery_layout", { enum: GALLERY_LAYOUTS }).notNull().default("grid"),
     /** T-033: switched on by the owner, and billed. */
     extras: text("extras", { mode: "json" }).$type<Extra[]>().notNull().default([]),
     /** T-033: what the page may use without a paid order: rights from before, and what was free at the time. */

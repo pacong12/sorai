@@ -5,7 +5,7 @@ import { bodyOf } from "../../scenes/body";
 import { SceneMotion } from "../../scenes/motion";
 import { CoverFrame } from "../scene-cover";
 import { type FormatProps, Greeting, pagesOf, Replies, Title, withPhotoPages } from "./kit";
-import { photoUrl } from "../../../lib/photo-url";
+import { galleryPages } from "../gallery";
 
 function Steps({ m }: { m: PublicMessages }) {
   return (
@@ -27,7 +27,7 @@ export function StoryFormat(props: FormatProps) {
   const { theme, page, cover, viewer, m, parts, galleryKeys, replies, flash, music, watermark } = props;
   const { cover: ground, title } = SCENE_LOOKS[theme];
   const canAnswer = replies.some(({ id }) => id === "rsvp");
-  const photos = galleryKeys.map((key): Slide => ({ kind: "photo", node: <img src={photoUrl(key)} alt="" loading="lazy" class="size-full object-cover" /> }));
+  const photos = galleryPages({ layout: page.galleryLayout, photos: galleryKeys, m }).map((node): Slide => ({ kind: "photo", node }));
   const slides: Slide[] = [
     {
       kind: "cover",
@@ -76,11 +76,7 @@ export function BookFormat(props: FormatProps) {
   const { theme, page, cover, viewer, m, parts, galleryKeys, flash } = props;
   const { cover: ground, title } = SCENE_LOOKS[theme];
   const { heading } = bodyOf(theme) ?? {};
-  const photos = galleryKeys.map((key) => (
-    <div class="flex h-full items-center justify-center">
-      <img src={photoUrl(key)} alt="" loading="lazy" class="book-photo" />
-    </div>
-  ));
+  const photos = galleryPages({ layout: page.galleryLayout, photos: galleryKeys, m });
   const inner = withPhotoPages<Child>(parts, pagesOf(parts), (group) => <div class="flex min-h-full flex-col justify-center gap-8">{group.map(({ node }) => node)}</div>, photos);
   return (
     <>

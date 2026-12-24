@@ -269,9 +269,6 @@
   align-items: flex-start;
   padding-top: 12svh;
 }
-.story-slide[data-slide="photo"] {
-  padding: 0;
-}
 .story-paper {
   width: min(100%, 30rem);
   max-height: 100%;
@@ -382,18 +379,6 @@
   overflow-y: auto;
   padding: 2rem 1.75rem;
 }
-.book-photo {
-  max-height: 100%;
-  width: 88%;
-  rotate: -2deg;
-  border: 0.6rem solid white;
-  border-bottom-width: 2.5rem;
-  object-fit: cover;
-  box-shadow: 0 0.5rem 1rem -0.25rem rgb(20 10 30 / 0.4);
-}
-.book-page:nth-child(even) .book-photo {
-  rotate: 2deg;
-}
 .book[data-ready] {
   position: relative;
   height: var(--book-height);
@@ -502,10 +487,6 @@
   .page-body .framed-photo:not([data-cover-photo] > *) {
     --photo: 17rem;
   }
-  .page-body .page-gallery {
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 1rem;
-  }
   /* Events and gift accounts stand side by side when there is more than one */
   :is(.page-body, .book-paper, .story-paper) :is(#events, #gifts):has(> .card ~ .card) {
     display: grid;
@@ -556,10 +537,6 @@
   }
   .sheet-text > div {
     gap: 3.5rem;
-  }
-  .sheet .page-gallery {
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
   }
   .sheet-text:has(> .sheet-facts) {
     display: grid;
@@ -686,11 +663,6 @@
   .book-paper > div {
     gap: 1.25rem;
   }
-  .book-photo {
-    width: auto;
-    max-width: 100%;
-    height: 94%;
-  }
 }
 
 /* Movement. Each format moves the way its paper would; the drawing itself moves in src/styles.css. */
@@ -752,19 +724,12 @@
     opacity: 0;
     transform: translateY(2.5rem) scale(0.94);
   }
-  .story[data-live] .story-slide[data-slide="photo"] > * {
-    transition-duration: 500ms, 7s;
-    transform: scale(1.1);
-  }
-  .story[data-live] .story-slide[data-slide="photo"]:not([data-current]) > * {
-    transform: none;
-  }
 
   /* The cover offers itself until the first page is turned. */
   .book[data-ready] .book-cover:not([data-turned]) {
     animation: book-peek 4.5s ease-in-out 1200ms infinite;
   }
-  .book[data-ready] .book-page:not([data-turned], [inert]) .book-photo {
+  .book[data-ready] .book-page:not([data-turned], [inert]) .photo-page > * {
     animation: photo-drop 700ms cubic-bezier(0.3, 1.3, 0.6, 1) 250ms backwards;
   }
 

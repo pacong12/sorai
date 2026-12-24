@@ -72,13 +72,6 @@
 [data-body="roses"] .page-menu {
   border-color: var(--line);
 }
-/* Garden windows */
-[data-body="roses"] .page-gallery > img {
-  aspect-ratio: 3 / 4;
-  border-radius: 50vmax 50vmax 0.4rem 0.4rem;
-  border: 0.35rem solid #fffdfa;
-  outline: 1.5px solid var(--line);
-}
 [data-body="roses"] .envelope {
   --paper: #f2ccd0;
 }
@@ -241,16 +234,16 @@
   [data-body="roses"] [data-seen] > .card ~ .card {
     animation-delay: 550ms;
   }
-  [data-body="roses"] [data-seen] > .page-gallery > img {
+  [data-body="roses"] [data-seen] > .page-gallery > .photo-card {
     animation: window-open 1.2s cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
   }
-  [data-body="roses"] [data-seen] > .page-gallery > img:nth-child(2) {
+  [data-body="roses"] [data-seen] > .page-gallery > .photo-card:nth-child(2) {
     animation-delay: 350ms;
   }
-  [data-body="roses"] [data-seen] > .page-gallery > img:nth-child(3) {
+  [data-body="roses"] [data-seen] > .page-gallery > .photo-card:nth-child(3) {
     animation-delay: 550ms;
   }
-  [data-body="roses"] [data-seen] > .page-gallery > img:nth-child(n + 4) {
+  [data-body="roses"] [data-seen] > .page-gallery > .photo-card:nth-child(n + 4) {
     animation-delay: 750ms;
   }
 

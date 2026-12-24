@@ -154,6 +154,15 @@ export const zh: DashboardMessages = {
     book: "像相册一样翻页",
   },
   galleryAfter: (part) => `相册照片显示在“${part}”之后。`,
+  galleryLayout: "照片排列",
+  galleryLayoutIntro: "相框由主题绘制。故事和相册书的照片页也使用相同的排列。",
+  galleryLayouts: {
+    grid: { name: "网格", hint: "大小相同，排列整齐" },
+    mosaic: { name: "马赛克", hint: "大小照片混合排列" },
+    reel: { name: "B-roll", hint: "像胶片一样持续滚动" },
+    spotlight: { name: "聚光灯", hint: "一张大照片，缓慢切换" },
+    stack: { name: "叠放", hint: "照片叠在一起，点按查看下一张" },
+  },
   details: {
     quote: "经文或引言",
     quoteSource: "引言出处",

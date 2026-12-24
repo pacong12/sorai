@@ -1,6 +1,7 @@
 import { type Context, Hono } from "hono";
 import { isOccasion } from "../../domain/occasions";
 import { formatChoices, isPageFormat } from "../../domain/page-formats";
+import { isGalleryLayout } from "../../domain/gallery";
 import { isPageTheme } from "../../domain/themes";
 import type { AppEnv } from "../../env";
 import { edgeCachedHtml } from "../../lib/page-cache";
@@ -25,9 +26,11 @@ demoRoutes.get("/:occasion/:theme/:format", async (c) => {
   if (!demo) return c.notFound();
   const locale = resolveSiteLocale(c);
   const flash = c.req.query("msg");
+  const gallery = c.req.query("gallery");
+  const layout = isGalleryLayout(gallery) ? gallery : undefined;
   const render = async () => {
     const now = c.get("now")();
-    const { page, content, media, wishes, guest } = demoPage(demo.occasion, demo.format, locale, now);
+    const { page, content, media, wishes, guest } = demoPage(demo.occasion, demo.format, locale, now, layout);
     return String(
       await (
         <PublicPageView
@@ -49,7 +52,7 @@ demoRoutes.get("/:occasion/:theme/:format", async (c) => {
   };
   c.header("Vary", "Accept-Language, Cookie");
   // The answer to a form is shown once, so only the plain page is worth keeping.
-  return c.html(flash === undefined ? await edgeCachedHtml(c, locale, render) : await render());
+  return c.html(flash === undefined ? await edgeCachedHtml(c, `${locale}-${layout ?? ""}`, render) : await render());
 });
 
 /** The forms work like the real ones, but nothing is kept and the visitor is told so. */

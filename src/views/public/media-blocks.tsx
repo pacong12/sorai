@@ -1,21 +1,5 @@
 import type { PublicMessages } from "../../i18n/public-messages";
-import { PageHeading } from "./blocks";
-import type { MediaRow, TrackRow } from "../../modules/media/media.repository";
-import { photoUrl } from "../../lib/photo-url";
-
-export function GalleryBlock({ photos, m }: { photos: MediaRow[]; m: PublicMessages }) {
-  if (photos.length === 0) return null;
-  return (
-    <section id="gallery" data-reveal class="flex flex-col gap-4">
-      <PageHeading>{m.gallery}</PageHeading>
-      <div class="page-gallery grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
-        {photos.map((photo) => (
-          <img src={photoUrl(photo.storageKey)} alt="" class="aspect-square w-full rounded-box object-cover" loading="lazy" />
-        ))}
-      </div>
-    </section>
-  );
-}
+import type { TrackRow } from "../../modules/media/media.repository";
 
 /** Never autoplays (PRD §8): the guest starts the music with the player's own button. */
 export function MusicBlock({ track }: { track: TrackRow }) {

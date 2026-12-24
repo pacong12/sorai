@@ -1,3 +1,4 @@
+import { GALLERY_LAYOUTS } from "@domain/gallery"
 import { Children, createContext, Fragment, use, type ReactNode } from "react"
 import { useOutletContext } from "react-router"
 import { z } from "zod"
@@ -28,6 +29,7 @@ const pageSchema = z.object({
   askFoodNote: z.boolean(),
   details: z.record(z.string(), z.string()),
   hiddenParts: z.array(z.string()),
+  galleryLayout: z.enum(GALLERY_LAYOUTS),
   extras: z.array(z.enum(EXTRAS)),
   format: z.enum(PAGE_FORMATS),
   lockVersion: z.number(),

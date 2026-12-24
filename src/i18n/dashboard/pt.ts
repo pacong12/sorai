@@ -154,6 +154,15 @@ export const pt: DashboardMessages = {
     book: "Páginas que viram como um álbum",
   },
   galleryAfter: (part) => `As fotos da galeria aparecem depois de “${part}”.`,
+  galleryLayout: "Disposição das fotos",
+  galleryLayoutIntro: "O tema desenha as molduras. A história e o livro usam a mesma disposição nas páginas de fotos.",
+  galleryLayouts: {
+    grid: { name: "Grade", hint: "Quadros organizados do mesmo tamanho" },
+    mosaic: { name: "Mosaico", hint: "Fotos grandes e pequenas misturadas" },
+    reel: { name: "B-roll", hint: "Passa sem parar como uma tira de filme" },
+    spotlight: { name: "Destaque", hint: "Uma foto grande que muda devagar" },
+    stack: { name: "Pilha", hint: "Fotos empilhadas; toque para ver a próxima" },
+  },
   details: {
     quote: "Versículo ou citação",
     quoteSource: "Fonte da citação",
