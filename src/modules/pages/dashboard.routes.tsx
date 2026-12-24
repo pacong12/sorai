@@ -25,6 +25,8 @@ import { listActiveTracks, loadPageMedia, planAllowance } from "../media/media.r
 import { mediaRoutes } from "../media/media.routes";
 import { checkinRoutes } from "../checkin/checkin.routes";
 import { guestDataRoutes } from "../privacy/guest-data.routes";
+import { findPlanCode, findTemplateTheme, listTemplateChoices } from "./template.repository";
+import { templateRoutes } from "./template.routes";
 import { findPlan } from "../payments/payments.repository";
 import { paymentsRoutes } from "../payments/payments.routes";
 import { recipientsRoutes } from "../recipients/recipients.routes";
@@ -60,12 +62,14 @@ async function blockersFor(c: Context<PageEnv>, page: PageRow) {
 dashboardRoutes.get("/p/:id", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [content, blockers, media, allowance, tracks] = await Promise.all([
+  const [content, blockers, media, allowance, tracks, templateChoices, planCode] = await Promise.all([
     loadPageContent(db, page.id),
     blockersFor(c, page),
     loadPageMedia(db, page),
     planAllowance(db, page.id, page.planId),
     listActiveTracks(db),
+    listTemplateChoices(db, page.occasion),
+    findPlanCode(db, page.planId),
   ]);
   const publicUrl = new URL(`/u/${page.slug}`, c.env.BASE_URL).toString();
   return c.html(
@@ -77,6 +81,7 @@ dashboardRoutes.get("/p/:id", async (c) => {
       media={media}
       allowance={allowance}
       tracks={tracks}
+      templates={{ choices: templateChoices, planCode }}
       flash={c.req.query("msg")}
     />,
   );
@@ -128,10 +133,12 @@ dashboardRoutes.post("/p/:id/duplicate", async (c) => {
 
 dashboardRoutes.get("/p/:id/preview", async (c) => {
   const page = c.get("page");
-  const [content, media, plan] = await Promise.all([loadPageContent(c.get("db"), page.id), loadPageMedia(c.get("db"), page), findPlan(c.get("db"), page.planId)]);
+  const db = c.get("db");
+  const [content, media, plan, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), findPlan(db, page.planId), findTemplateTheme(db, page.templateId)]);
   return c.html(
     <PublicPageView
       page={page}
+      theme={theme}
       content={content}
       media={media}
       wishes={[]}
@@ -150,4 +157,5 @@ dashboardRoutes.route("/p/:id", recipientsRoutes);
 dashboardRoutes.route("/p/:id", paymentsRoutes);
 dashboardRoutes.route("/p/:id", checkinRoutes);
 dashboardRoutes.route("/p/:id", guestDataRoutes);
+dashboardRoutes.route("/p/:id", templateRoutes);
 dashboardRoutes.route("/p/:id", responsesDashboardRoutes);
