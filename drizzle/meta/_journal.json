@@ -85,6 +85,48 @@
       "when": 1798098517298,
       "tag": "0011_country_templates",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798109913950,
+      "tag": "0012_country_formats",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798112422195,
+      "tag": "0013_animated_themes",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798113249331,
+      "tag": "0014_occasion_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1798114623033,
+      "tag": "0015_page_formats",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1798119536015,
+      "tag": "0016_hidden_parts",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798120522487,
+      "tag": "0017_usage_billing",
+      "breakpoints": true
     }
   ]
 }

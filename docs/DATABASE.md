@@ -12,8 +12,7 @@ erDiagram
   users ||--o{ page_members : joins
   pages ||--o{ page_members : has
   templates ||--o{ pages : styles
-  templates ||--o{ template_occasions : supports
-  plans ||--o{ pages : limits
+  templates ||--o{ template_occasions : suits
   pages ||--o{ page_people : features
   pages ||--o{ page_events : schedules
   pages ||--o{ gift_accounts : has
@@ -70,15 +69,22 @@ Index `(scope, key_hash, created_at)`. Login gagal mencatat baris `login_email` 
 | code | TEXT | UNIQUE, mis. `wedding-klasik` |
 | name | TEXT | NOT NULL |
 | kind | TEXT | `invitation` \| `card` |
-| tier | TEXT | `free` \| `basic` \| `premium`. Gratis: semua paket; basic: paket berbayar; premium: Undangan Premium |
-| theme | TEXT | Tema daisyUI di `src/themes.css` (mis. `wedding`, `garden`, `midnight`, `blush`, `sogan`); default `brand` |
+| tier | TEXT | `free` \| `premium`; premium ditagih sebagai item `theme` (T-033) |
+| theme | TEXT | Salah satu `PAGE_THEMES` di `src/domain/themes.ts` (mis. `roses`, `jawa`, `japan`); menentukan warna, gambar, dan animasi sampul |
 | is_active | INTEGER | 0/1 |
 | sort_order | INTEGER | |
 
-### `template_occasions` (P0)
-PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07). Setiap momen harus punya minimal satu template gratis yang aktif, karena halaman baru mulai di paket gratis.
+Template dibuat oleh migrasi (id di bawah 1000) atau super admin dari panel (id mulai 1000). Template bawaan juga bisa diubah atau dihapus dari panel, jadi migrasi baru tidak boleh menganggap sebuah template masih ada.
 
-### `plans` (P1; P0 memakai baris `free`)
+### `template_occasions` (P0)
+PK `(template_id, occasion)`. Momen yang paling cocok dengan template; dipakai untuk urutan di pemilih template. Setiap template bisa dipakai untuk semua momen dengan jenis yang sama (undangan atau kartu). Tiap jenis harus punya minimal satu template gratis yang aktif, karena halaman baru mulai di paket gratis.
+
+### `prices` (T-033)
+`code` PK (`invitation`, `card`, `photo`, `music`, `theme`, `recipients`, `checkin`), `amount_idr` ≥ 0. Kode item tetap di `src/domain/billing.ts`; harganya diubah super admin.
+
+### `plans` (dijual sebelum T-033)
+Disimpan untuk pesanan lama yang membeli paket. Tidak lagi membatasi halaman baru.
+
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
 | code | TEXT | UNIQUE: `free`, `card`, `invitation_basic`, `invitation_premium` |
@@ -107,6 +113,8 @@ PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07). S
 | opening_text, closing_text | TEXT | Salam, kutipan, penutup |
 | allow_wishes | INTEGER | 0/1, default 1 |
 | locale | TEXT | Bahasa halaman untuk tamu: `id`, `en`, `ms`, `es`, `pt`, `fr`, `de`, `ar` (RTL), `hi`, `zh`, `ja`, `ko`; default `id` (T-022) |
+| rsvp_deadline | TEXT | NULL; hari terakhir RSVP `YYYY-MM-DD`, sampai akhir hari di zona acara pertama (T-025) |
+| ask_food_note | INTEGER | 0/1, default 0; RSVP menanyakan catatan makanan/alergi (T-025) |
 | music_track_id | INTEGER | FK → music_tracks, NULL; foto sampul ada di `media` (`kind = cover`) |
 | checkin_pin_hash | TEXT | NULL; PIN meja penerima tamu, SHA-256 bergaram per halaman (T-007) |
 | suspended_reason | TEXT | NULL |
@@ -116,6 +124,14 @@ PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07). S
 | created_at, updated_at | TEXT | NOT NULL |
 
 Index: `pages(status)`. Aturan `kind`–`occasion` dicek di kode dengan satu tabel konstanta, bukan CHECK, agar momen baru tidak butuh migrasi.
+
+Kolom isi dan bentuk halaman:
+
+- `details` (JSON, T-030): isi khas satu momen, misalnya kampus untuk wisuda atau permohonan maaf untuk Idulfitri. Daftar dan batasnya di `src/domain/occasion-content.ts`.
+- `format` (T-031): bentuk halaman bagi tamu: `scroll`, `sheet`, `poster`, `envelope`, `fold`, `story`, `ticket`, atau `book`. Pilihan per momen ada di `src/domain/page-formats.ts`. Halaman yang dibuat sebelum T-031 tetap `scroll`.
+- `hidden_parts` (T-032): daftar JSON bagian yang dimatikan pemilik, mis. `["quote","rsvp"]`. Bagian yang boleh ada di `src/domain/occasion-content.ts`. Isi bagian itu tidak dihapus.
+- `extras` (T-033): daftar JSON tambahan yang dinyalakan pemilik: `checkin`, `recipients`.
+- `granted_items` (T-033): item yang boleh dipakai tanpa pesanan: hak halaman dari sebelum T-033 dan item yang sedang gratis saat halaman terbit.
 
 ### `page_people` (P0) — orang yang ditampilkan
 | Kolom | Tipe | Aturan |
@@ -141,10 +157,12 @@ Index: `pages(status)`. Aturan `kind`–`occasion` dicek di kode dengan satu tab
 | venue_name, address | TEXT | NOT NULL |
 | maps_url | TEXT | NULL, wajib `https://` |
 | dress_code | TEXT | NULL |
+| note | TEXT | NULL, ≤ 300, mis. "Tamu pria dan wanita terpisah" (T-025) |
+| is_private | INTEGER | 0/1, default 0; hanya tampil untuk penerima di `recipient_events` (T-025) |
 | sort_order | INTEGER | |
 
 ### `gift_accounts` (P0)
-`page_id` FK CASCADE, `kind` (`bank` \| `ewallet` \| `address`), `provider` (mis. BCA, DANA), `account_number`, `holder_name`, `sort_order`.
+`page_id` FK CASCADE, `kind` (`bank` \| `ewallet` \| `address` \| `link`), `provider` (mis. BCA, DANA), `account_number`, `holder_name`, `sort_order`. Untuk `link` (T-025), `account_number` berisi alamat `https://` (≤ 500) dan `holder_name` kosong.
 
 ### `page_stories` (P0)
 `page_id` FK CASCADE, `title`, `happened_on` NULL, `body` (≤ 1000), `media_id` NULL, `sort_order`.
@@ -160,7 +178,7 @@ Index: `pages(status)`. Aturan `kind`–`occasion` dicek di kode dengan satu tab
 | bytes | INTEGER | ≤ 5 MB |
 | created_at | TEXT | |
 
-Jumlah baris per halaman ≤ `plans.max_photos`. Foto sampul atau foto orang yang diganti dihapus dari D1 dan R2. Menghapus orang ikut menghapus fotonya. Duplikat halaman tidak menyalin foto.
+Paling banyak 200 baris per halaman. Foto sampul atau foto orang yang diganti dihapus dari D1 dan R2. Menghapus orang ikut menghapus fotonya. Duplikat halaman tidak menyalin foto.
 
 ### `music_tracks` (T-004) — pustaka musik berlisensi (F-23)
 | Kolom | Tipe | Aturan |
@@ -171,7 +189,7 @@ Jumlah baris per halaman ≤ `plans.max_photos`. Foto sampul atau foto orang yan
 | bytes | INTEGER | |
 | is_active | INTEGER | 0/1; lagu nonaktif tidak bisa dipilih atau diputar |
 
-`pages.music_track_id` → `music_tracks` (ON DELETE SET NULL). Hanya paket dengan `plans.has_music = 1`. Lagu ditambahkan admin (T-008), bukan diunggah pengguna.
+`pages.music_track_id` → `music_tracks` (ON DELETE SET NULL). Lagu ditambahkan admin (T-008), bukan diunggah pengguna.
 
 ## 5. Penerima, RSVP, ucapan
 
@@ -192,6 +210,9 @@ Jumlah baris per halaman ≤ `plans.max_photos`. Foto sampul atau foto orang yan
 
 Index: `recipients(page_id, name)`.
 
+### `recipient_events` (T-025)
+`recipient_id` FK → recipients CASCADE, `event_id` FK → page_events CASCADE, PK keduanya. Index `recipient_events(event_id)`. Isinya hanya acara dengan `is_private = 1`; acara lain terbuka untuk semua tamu.
+
 ### `rsvps` (P0, undangan saja)
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
@@ -200,6 +221,7 @@ Index: `recipients(page_id, name)`.
 | name | TEXT | 1–80 karakter |
 | attendance | TEXT | `yes` \| `no` \| `maybe` |
 | pax | INTEGER | 1–10 jika `yes`, selain itu 0 |
+| food_note | TEXT | NULL, ≤ 200; bisa memuat data kesehatan, jadi hanya terlihat anggota halaman dan ikut terhapus bersama RSVP (T-025) |
 | created_at, updated_at | TEXT | |
 
 Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
@@ -216,7 +238,9 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | user_id | TEXT | FK → users ON DELETE SET NULL (pesanan disimpan untuk pajak) |
 | page_id | INTEGER | FK → pages ON DELETE SET NULL |
 | plan_id | INTEGER | FK → plans |
-| amount_idr | INTEGER | Snapshot harga saat pesan |
+| items | TEXT | JSON rincian `{code, quantity, unitIdr}` saat pesan; `[]` untuk pesanan paket lama (T-033) |
+| invoice_number | INTEGER | UNIQUE, nomor nota menurut urutan pembayaran masuk; NULL sampai lunas |
+| amount_idr | INTEGER | Jumlah tagihan saat pesan |
 | total_idr | INTEGER | Yang ditagih Nyecan: harga + kode unik |
 | status | TEXT | Lihat §7 |
 | provider | TEXT | `nyecan` |
@@ -229,7 +253,7 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 `order_id` FK SET NULL, `provider_event_id` UNIQUE (`X-Event-Id`; webhook ganda diabaikan), `event_type`, `outcome` (`fulfilled` \| `ignored` \| `mismatch`), `payload_json`, `received_at`. Hanya event bertanda tangan valid yang disimpan.
 
 ### `audit_logs` (T-008)
-`actor_user_id` NULL (tanpa FK, supaya menghapus pengguna tidak terhalang trigger), `action` (`page.suspend`, `page.restore`, `user.role`, `order.reconcile`, `music.add`, `music.toggle`), `entity_type`, `entity_id`, `meta_json`, `created_at`. Hanya INSERT; trigger `BEFORE UPDATE` dan `BEFORE DELETE` menolak perubahan.
+`actor_user_id` NULL (tanpa FK, supaya menghapus pengguna tidak terhalang trigger), `action` (`page.suspend`, `page.restore`, `user.role`, `order.reconcile`, `music.add`, `music.toggle`, `price.update`, `template.*`), `entity_type`, `entity_id`, `meta_json`, `created_at`. Hanya INSERT; trigger `BEFORE UPDATE` dan `BEFORE DELETE` menolak perubahan.
 
 ## 7. State machine
 
@@ -259,7 +283,7 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | --- | --- |
 | Sesi kedaluwarsa | Dihapus harian |
 | `auth_attempts` | Dihapus harian setelah lewat jendela terpanjang (1 jam) |
-| `recipients`, `rsvps`, `wishes` | Dihapus cron harian 90 hari setelah `archived_at` (maks. 100 halaman per jalan), atau kapan saja oleh pemilik dengan konfirmasi; `pages.guest_data_purged_at` mencatat waktunya (T-014). Masa 90 hari masih [ASUMSI] |
+| `recipients`, `recipient_events`, `rsvps`, `wishes` | Dihapus cron harian 90 hari setelah `archived_at` (maks. 100 halaman per jalan), atau kapan saja oleh pemilik dengan konfirmasi; `pages.guest_data_purged_at` mencatat waktunya (T-014). Masa 90 hari masih [ASUMSI] |
 | Akun dihapus owner | `deleted_at` diisi; purge permanen + objek R2 dalam 30 hari |
 | `orders`, `payment_events` | 10 tahun untuk pajak/akuntansi [ASUMSI, cek dengan akuntan] |
 | `audit_logs` | 2 tahun |

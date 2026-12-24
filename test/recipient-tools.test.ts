@@ -73,6 +73,24 @@ describe("F-27 send and open status", () => {
   });
 });
 
+describe("editing a recipient", () => {
+  test("the name and number change, and a link that was already sent still opens", async () => {
+    const { cookie, editor } = await publishedWedding("ubah-tamu");
+    await h.request(`${editor}/recipients`, { cookie, json: { name: "Pak Jko", phone: "081234567890" } });
+    const { id, code } = await onlyRecipient("ubah-tamu");
+    const change = (json: unknown) => outcome(h.request(`${editor}/recipients/${id}`, { method: "PUT", cookie, json }));
+    expect(await change({ name: "Pak Joko", phone: "9123 4567", country: "SG", eventIds: [] })).toBe("ok");
+    expect(await (await h.request(`${editor}/recipients`, { cookie })).json()).toMatchObject({ recipients: [{ name: "Pak Joko", phone: "6591234567" }] });
+    const old = await h.request(`/u/ubah-tamu/pak-jko-${code.toLowerCase()}`);
+    expect([old.status, old.headers.get("Location")]).toEqual([301, `/u/ubah-tamu/pak-joko-${code.toLowerCase()}`]);
+
+    expect(await change({ name: "Pak Joko", phone: "12" })).toBe("phone_invalid");
+    expect(await change({ name: "", phone: "" })).toBe("invalid_input");
+    expect(await change({ name: "Pak Joko", phone: "" })).toBe("ok");
+    expect(await (await h.request(`${editor}/recipients`, { cookie })).json()).toMatchObject({ recipients: [{ name: "Pak Joko", phone: null }] });
+  });
+});
+
 describe("F-28 CSV export", () => {
   test("members download recipients with links and neutralised formulas", async () => {
     const { cookie, editor } = await publishedWedding("ekspor-csv");

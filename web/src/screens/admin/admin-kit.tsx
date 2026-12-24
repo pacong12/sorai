@@ -1,14 +1,11 @@
+import type { BillItem } from "@domain/billing"
 import { isStaff } from "@domain/platform-roles"
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { Navigate } from "react-router"
-import { toast } from "sonner"
-import type { z } from "zod"
 import { useSessionUser } from "@/app/session"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Input } from "@/components/ui/input"
-import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
 
 /** Non-staff never see admin screens; the API also answers them with 404. */
 export function StaffOnly({ children }: { children: ReactNode }) {
@@ -16,37 +13,10 @@ export function StaffOnly({ children }: { children: ReactNode }) {
   return isStaff(user.platformRole) ? children : <Navigate to="/" replace />
 }
 
-/** Loads an admin list; `reload` re-fetches after a change. */
-export function useAdminData<S extends z.ZodType>(path: string, schema: S) {
-  const [data, setData] = useState<z.infer<S> | null>(null)
-  const reload = useCallback(async () => {
-    const result = await api(path, schema)
-    if (result.ok) setData(result.data)
-    else toast.error(messageText(result.code))
-  }, [path, schema])
-  useEffect(() => {
-    void reload()
-  }, [reload])
-  return { data, reload }
-}
+/** The admin screens stay in Indonesian; customers read these names in their own language. */
+export const BILL_ITEM_LABEL: Record<BillItem, string> = { invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu" }
 
-export function SearchBar({ label, onSearch }: { label: string; onSearch: (query: string) => void }) {
-  const [value, setValue] = useState("")
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    onSearch(value.trim())
-  }
-  return (
-    <form onSubmit={submit} role="search" className="flex flex-wrap gap-2">
-      <Input aria-label={label} placeholder={label} value={value} maxLength={80} onChange={(event) => setValue(event.target.value)} className="min-w-0 flex-1 basis-60" />
-      <Button type="submit" variant="outline">
-        Cari
-      </Button>
-    </form>
-  )
-}
-
-export function EmptyRows({ text }: { text: string }) {
+export function EmptyList({ text }: { text: string }) {
   return (
     <Empty>
       <EmptyHeader>
@@ -56,22 +26,33 @@ export function EmptyRows({ text }: { text: string }) {
   )
 }
 
+/** Orders and the audit log arrive as the newest rows only (LIST_LIMIT in admin.repository.ts). */
+export const NEWEST_ONLY = "Menampilkan paling banyak 500 yang terbaru."
+
+export const ACTIVE_FILTER = { label: "Status", options: [["active", "Aktif"], ["inactive", "Nonaktif"]] } as const
+export const isActiveAs = (row: { isActive: boolean }, value: string) => row.isActive === (value === "active")
+
+export function ActiveBadge({ isActive }: { isActive: boolean }) {
+  return <Badge variant={isActive ? "default" : "outline"}>{isActive ? "Aktif" : "Nonaktif"}</Badge>
+}
+
+/** Opens a catalog row: to edit for a super admin, to read for support. */
+export function CatalogButton({ name, onClick }: { name: string; onClick: () => void }) {
+  const label = useIsSuperAdmin() ? "Ubah" : "Lihat"
+  return (
+    <Button size="sm" variant="outline" aria-label={`${label} ${name}`} onClick={onClick}>
+      {label}
+    </Button>
+  )
+}
+
 export const formatDate = (iso: string | number) =>
   new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso))
 
 export const formatRupiah = (amount: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount)
 
-/** Only a super admin edits the catalog; support admins see the same form read-only. */
-export function useCanEditCatalog() {
+/** Only a super admin changes roles and the catalog; support admins can look. The API enforces both. */
+export function useIsSuperAdmin() {
   return useSessionUser().platformRole === "super_admin"
-}
-
-export function CheckField({ name, label, defaultChecked, disabled }: { name: string; label: string; defaultChecked: boolean; disabled: boolean }) {
-  return (
-    <label className="flex min-h-11 items-center gap-2 text-sm">
-      <input type="checkbox" name={name} defaultChecked={defaultChecked} disabled={disabled} className="size-4 accent-primary" />
-      {label}
-    </label>
-  )
 }

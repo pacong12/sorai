@@ -7,7 +7,7 @@ import { parseForm, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { DeskGuestView, DeskSignIn, DeskView } from "../../views/checkin/desk";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
-import { findPlan } from "../payments/payments.repository";
+import { checkinPaid } from "../payments/billing.repository";
 import { findPageBySlug, type PageRow } from "../pages/pages.repository";
 import { countRecipients } from "../recipients/recipients.repository";
 import { checkInGuest, findDeskGuest, listCheckedIn, searchDeskGuests, summarize, undoCheckIn } from "./checkin.repository";
@@ -22,12 +22,11 @@ export const deskPath = (slug: string) => `/c/${slug}`;
 
 type DeskEnv = AppEnv & { Variables: AppEnv["Variables"] & { deskPage: PageRow } };
 
-/** F-26: only a published invitation whose plan includes check-in has a desk and guest QR codes. */
+/** F-26: only a published invitation that paid for check-in has a desk and guest QR codes. */
 async function checkinPage(c: Context<DeskEnv>): Promise<PageRow | undefined> {
   const page = await findPageBySlug(c.get("db"), c.req.param("slug") ?? "");
   if (!page || page.kind !== "invitation" || page.status !== "published") return undefined;
-  const plan = await findPlan(c.get("db"), page.planId);
-  return plan?.hasCheckin ? page : undefined;
+  return (await checkinPaid(c.get("db"), page)) ? page : undefined;
 }
 
 export const deskRoutes = new Hono<DeskEnv>();

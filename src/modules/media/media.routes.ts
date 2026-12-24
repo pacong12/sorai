@@ -1,14 +1,15 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { mediaKinds } from "../../db/schema";
+import { MAX_PHOTOS } from "../../domain/billing";
 import { MAX_IMAGE_BYTES, sniffImage } from "../../domain/image-sniff";
 import { apiError, apiOk, parseForm, parseId, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
 import {
+  countPhotos,
   deleteMedia,
   findTrack,
   personOnPage,
-  planAllowance,
   replacedSlotKeys,
   saveMedia,
   setPageMusic,
@@ -29,7 +30,7 @@ export const mediaObjectKey = (storageKey: string) => `media/${storageKey}`;
 
 export const mediaRoutes = new Hono<PageEnv>();
 
-/** F-22: one photo per request; the type comes from its bytes, the count from the page's plan. */
+/** F-22: one photo per request; the type comes from its bytes. Photos are billed, not limited (T-033). */
 mediaRoutes.post("/media", async (c) => {
   const page = c.get("page");
   if (Number(c.req.header("content-length") ?? 0) > MAX_UPLOAD_BODY) return apiError(c, "photo_too_large");
@@ -43,8 +44,7 @@ mediaRoutes.post("/media", async (c) => {
   const mime = sniffImage(bytes);
   if (!mime) return apiError(c, "photo_type");
   const replaced = await replacedSlotKeys(db, page.id, form.kind, personId);
-  const allowance = await planAllowance(db, page.id, page.planId);
-  if (allowance.used - replaced.length + 1 > allowance.max) return apiError(c, "photo_limit");
+  if ((await countPhotos(db, page.id)) - replaced.length >= MAX_PHOTOS) return apiError(c, "photo_limit");
 
   const storageKey = crypto.randomUUID();
   await c.env.MEDIA.put(mediaObjectKey(storageKey), bytes, { httpMetadata: { contentType: mime } });
@@ -67,17 +67,13 @@ mediaRoutes.delete("/media/:mediaId", async (c) => {
   return apiOk(c);
 });
 
-/** F-23: background music comes only from the licensed library, and only on plans that include it. */
+/** F-23: background music comes only from the licensed library. */
 mediaRoutes.put("/music", async (c) => {
   const page = c.get("page");
   const body = await parseJson(c, musicSchema);
   if (!body) return apiError(c, "invalid_input");
   const db = c.get("db");
-  if (body.trackId !== null) {
-    const { hasMusic } = await planAllowance(db, page.id, page.planId);
-    if (!hasMusic) return apiError(c, "music_not_in_plan");
-    if (!(await findTrack(db, body.trackId))) return c.notFound();
-  }
+  if (body.trackId !== null && !(await findTrack(db, body.trackId))) return c.notFound();
   await setPageMusic(db, page.id, body.trackId, c.get("now")());
   return apiOk(c);
 });

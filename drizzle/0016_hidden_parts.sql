@@ -1,0 +1,1 @@
+ALTER TABLE `pages` ADD `hidden_parts` text DEFAULT '[]' NOT NULL;

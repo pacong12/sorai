@@ -7,6 +7,8 @@ import { type Mailer, mailerFromEnv } from "./email/mailer";
 import { type Fetcher as PaymentFetch, nyecanFromEnv } from "./modules/payments/nyecan";
 import { webhookRoutes } from "./modules/payments/webhook.routes";
 import { deskRoutes } from "./modules/checkin/desk.routes";
+import { catalogRoutes } from "./modules/marketing/catalog.routes";
+import { demoRoutes } from "./modules/demo/demo.routes";
 import { marketingRoutes } from "./modules/marketing/marketing.routes";
 import type { AppEnv } from "./env";
 import { authFor } from "./auth/auth";
@@ -25,6 +27,8 @@ const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
 const PAYMENT_WEBHOOK_PREFIX = "/api/payments/webhook";
 const SIGNED_POST_PREFIXES = [OAUTH_CALLBACK_PREFIX, `${PAYMENT_WEBHOOK_PREFIX}/`];
 const STORED_FILE_PATH = /^\/(media|music)\//;
+/** Shown inside our own screens: the owner's preview and the demo pages. */
+const FRAMED_PATH = /^\/(dashboard\/p\/\d+\/preview$|demo\/)/;
 const systemClock: Clock = () => new Date().toISOString();
 
 export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFetch: PaymentFetch = fetch) {
@@ -32,20 +36,22 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   // Registered before the server-page middleware: the SPA carries its own security headers.
   app.route("/", spaRoutes);
 
-  const pageHeaders = secureHeaders({
+  const headersFramedBy = (frameAncestors: "'none'" | "'self'") => secureHeaders({
     contentSecurityPolicy: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
       imgSrc: ["'self'", "data:"],
       formAction: ["'self'"],
-      frameAncestors: ["'none'"],
+      frameAncestors: [frameAncestors],
       baseUri: ["'none'"],
     },
     referrerPolicy: "strict-origin-when-cross-origin",
   });
+  const pageHeaders = headersFramedBy("'none'");
+  const previewHeaders = headersFramedBy("'self'");
   // Stored photos and music carry their own stricter headers (CSP sandbox) from serve.routes.
-  app.use((c, next) => (STORED_FILE_PATH.test(c.req.path) ? next() : pageHeaders(c, next)));
+  app.use((c, next) => (STORED_FILE_PATH.test(c.req.path) ? next() : (FRAMED_PATH.test(c.req.path) ? previewHeaders : pageHeaders)(c, next)));
   app.use(rememberDeploy);
   // Most pages show one person's data; a route that may be cached sets its own header.
   app.use(async (c, next) => {
@@ -69,6 +75,8 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/api/v1/auth", authApiRoutes);
   app.route("/api/v1", apiRoutes);
   app.route("/", marketingRoutes);
+  app.route("/katalog", catalogRoutes);
+  app.route("/demo", demoRoutes);
   app.route("/", authRoutes);
   app.route("/", accountRoutes);
   app.route("/", publicRoutes);

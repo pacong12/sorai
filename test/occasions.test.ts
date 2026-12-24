@@ -59,7 +59,7 @@ describe("T-005 occasions", () => {
     expect(await outcome(h.request(`${anniversary}/people`, { cookie, json: { role: "partner", fullName: "Rina" } }))).toBe("ok");
     expect(await outcome(h.request(`${anniversary}/people`, { cookie, json: { role: "groom", fullName: "Budi" } }))).toBe("invalid_input");
     const christmas = await h.createPage(cookie, "christmas", "peran-natal");
-    expect(await outcome(h.request(`${christmas}/people`, { cookie, json: { role: "partner", fullName: "Rina" } }))).toBe("invalid_input");
+    expect(await outcome(h.request(`${christmas}/people`, { cookie, json: { role: "partner", fullName: "Rina" } }))).toBe("not_found");
   });
 
   test("a published card uses its occasion's theme", async () => {
@@ -72,6 +72,6 @@ describe("T-005 occasions", () => {
       json: { lockVersion: page.lockVersion, title: "Gong Xi Fa Cai", senderName: "Keluarga Tan", message: "Semoga sehat dan sejahtera.", openingText: "", closingText: "", allowWishes: true },
     });
     expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
-    expect(await (await h.request("/u/tema-imlek")).text()).toContain('data-theme="festive"');
+    expect(await (await h.request("/u/tema-imlek")).text()).toContain('data-theme="china"');
   });
 });

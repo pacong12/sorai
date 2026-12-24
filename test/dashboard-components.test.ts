@@ -1,0 +1,16 @@
+import { expect, test } from "bun:test";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const WEB = join(import.meta.dir, "..", "web", "src");
+// `render={<button …>}` hands the element to a shadcn component, which styles it.
+const RAW_CONTROL = /(?<!render=\{)<(input|select|textarea|button|label|fieldset|legend|table|dialog|details|progress)[\s>]/g;
+
+test("dashboard screens build controls from shadcn components, not raw HTML", () => {
+  const found: string[] = [];
+  for (const path of readdirSync(WEB, { recursive: true, encoding: "utf8" })) {
+    if (!path.endsWith(".tsx") || path.startsWith(join("components", "ui"))) continue;
+    for (const match of readFileSync(join(WEB, path), "utf8").matchAll(RAW_CONTROL)) found.push(`${path}: ${match[0]}`);
+  }
+  expect(found).toEqual([]);
+});

@@ -1,6 +1,6 @@
 import { and, asc, count, eq, inArray } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { media, musicTracks, pagePeople, pages, plans, type MediaKind } from "../../db/schema";
+import { media, musicTracks, pagePeople, pages, type MediaKind } from "../../db/schema";
 import type { ImageMime } from "../../domain/image-sniff";
 
 export type MediaRow = Pick<typeof media.$inferSelect, "id" | "kind" | "personId" | "storageKey">;
@@ -14,13 +14,9 @@ export async function listPageMedia(db: Db, pageId: number): Promise<MediaRow[]>
     .orderBy(asc(media.id));
 }
 
-/** Photos used on the page, and the photo and music allowance of its plan. */
-export async function planAllowance(db: Db, pageId: number, planId: number): Promise<{ used: number; max: number; hasMusic: boolean }> {
-  const [used, plan] = await db.batch([
-    db.select({ n: count() }).from(media).where(eq(media.pageId, pageId)),
-    db.select({ max: plans.maxPhotos, hasMusic: plans.hasMusic }).from(plans).where(eq(plans.id, planId)),
-  ]);
-  return { used: used[0]?.n ?? 0, max: plan[0]?.max ?? 0, hasMusic: plan[0]?.hasMusic ?? false };
+export async function countPhotos(db: Db, pageId: number): Promise<number> {
+  const row = await db.select({ n: count() }).from(media).where(eq(media.pageId, pageId)).get();
+  return row?.n ?? 0;
 }
 
 export async function personOnPage(db: Db, pageId: number, personId: number): Promise<boolean> {

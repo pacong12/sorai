@@ -1,38 +1,30 @@
-import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { orders, pages, paymentEvents, plans } from "../../db/schema";
+import { orders, pages, paymentEvents, plans, user } from "../../db/schema";
+import { publishAfterPayment } from "../pages/publish";
 
-export type PlanRow = typeof plans.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
-export type NewOrder = Omit<typeof orders.$inferInsert, "id" | "status" | "paidAt" | "updatedAt">;
+export type NewOrder = Omit<typeof orders.$inferInsert, "id" | "status" | "paidAt" | "updatedAt" | "invoiceNumber">;
 
-export async function findPlan(db: Db, planId: number): Promise<PlanRow | undefined> {
-  return db.select().from(plans).where(eq(plans.id, planId)).get();
-}
-
-/** F-20: paid plans a page of this kind can move to. */
-export async function listPaidPlans(db: Db, kind: "invitation" | "card"): Promise<PlanRow[]> {
-  return db
-    .select()
-    .from(plans)
-    .where(and(eq(plans.isActive, true), gt(plans.priceIdr, 0), inArray(plans.kind, [kind, "any"])))
-    .orderBy(asc(plans.priceIdr))
-    .all();
-}
+const ORDERS_SHOWN = 20;
 
 export async function createOrder(db: Db, order: NewOrder): Promise<void> {
   await db.insert(orders).values({ ...order, updatedAt: order.createdAt });
 }
 
 export async function listPageOrders(db: Db, pageId: number): Promise<OrderRow[]> {
-  return db.select().from(orders).where(eq(orders.pageId, pageId)).orderBy(desc(orders.createdAt)).limit(5).all();
+  return db.select().from(orders).where(eq(orders.pageId, pageId)).orderBy(desc(orders.createdAt), desc(orders.id)).limit(ORDERS_SHOWN).all();
 }
 
-export async function findPageOrder(db: Db, pageId: number, publicId: string): Promise<OrderRow | undefined> {
+/** One paid order with its buyer. Orders from before T-033 name the plan they bought. */
+export async function findReceipt(db: Db, pageId: number, publicId: string) {
   return db
-    .select()
+    .select({ order: orders, planName: plans.name, buyerName: user.name, buyerEmail: user.email, pageTitle: pages.title, pageSlug: pages.slug, occasion: pages.occasion })
     .from(orders)
-    .where(and(eq(orders.pageId, pageId), eq(orders.publicId, publicId)))
+    .innerJoin(plans, eq(plans.id, orders.planId))
+    .innerJoin(pages, eq(pages.id, orders.pageId))
+    .leftJoin(user, eq(user.id, orders.userId))
+    .where(and(eq(orders.pageId, pageId), eq(orders.publicId, publicId), eq(orders.status, "paid")))
     .get();
 }
 
@@ -54,7 +46,7 @@ export type PaymentEvent = {
   receivedAt: string;
 };
 
-/** Logs the event; for a fulfilled one also marks the order paid and moves its page to the bought plan, all at once. */
+/** Logs the event; for a fulfilled one also marks the order paid, which is what gives the page its items, and publishes a draft that is ready. */
 export async function recordPaymentEvent(db: Db, event: PaymentEvent, fulfil?: OrderRow): Promise<void> {
   const log = db.insert(paymentEvents).values(event).onConflictDoNothing({ target: paymentEvents.providerEventId });
   if (!fulfil) {
@@ -63,17 +55,8 @@ export async function recordPaymentEvent(db: Db, event: PaymentEvent, fulfil?: O
   }
   const paid = db
     .update(orders)
-    .set({ status: "paid", paidAt: event.receivedAt, updatedAt: event.receivedAt })
+    .set({ status: "paid", paidAt: event.receivedAt, updatedAt: event.receivedAt, invoiceNumber: sql`(SELECT COALESCE(MAX(invoice_number), 0) + 1 FROM orders)` })
     .where(and(eq(orders.id, fulfil.id), inArray(orders.status, ["pending", "expired"])));
-  if (fulfil.pageId === null) {
-    await db.batch([log, paid]);
-    return;
-  }
-  const upgrade = db.update(pages).set({ planId: fulfil.planId, updatedAt: event.receivedAt }).where(eq(pages.id, fulfil.pageId));
-  await db.batch([log, paid, upgrade]);
-}
-
-/** Every plan on sale, free first, for the public pricing page. */
-export async function listActivePlans(db: Db): Promise<PlanRow[]> {
-  return db.select().from(plans).where(eq(plans.isActive, true)).orderBy(asc(plans.priceIdr)).all();
+  await db.batch([log, paid]);
+  if (fulfil.pageId !== null) await publishAfterPayment(db, fulfil.pageId, event.receivedAt);
 }

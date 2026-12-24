@@ -1,19 +1,10 @@
-import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { copyLink } from "@/lib/copy-link"
 import { m } from "@/lib/i18n"
 
 export function CopyLinkButton({ value }: { value: string }) {
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value)
-      toast.success(m.copied)
-    } catch {
-      // Without clipboard permission the link is shown so it can be copied by hand.
-      toast.message(value)
-    }
-  }
   return (
-    <Button size="sm" variant="outline" onClick={() => void copy()}>
+    <Button size="sm" variant="outline" onClick={() => void copyLink(value)}>
       {m.copyLink}
     </Button>
   )

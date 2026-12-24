@@ -8,16 +8,16 @@ const UNITS = ["days", "hours", "minutes", "seconds"] as const;
 export function Countdown({ target, labels }: { target: string; labels: CountdownLabels }) {
   return (
     <section data-countdown={target} hidden class="flex flex-col items-center gap-4" aria-label={labels.title}>
-      <h2 class="text-center text-2xl font-semibold text-primary">{labels.title}</h2>
+      <h2 class="page-heading text-center text-2xl font-semibold text-primary">{labels.title}</h2>
       <div class="flex flex-wrap justify-center gap-4 text-center">
         {UNITS.map((unit) => (
-          <div class="flex min-w-16 flex-col items-center rounded-box bg-base-200 p-3">
+          <div class="flex min-w-16 flex-col items-center page-tile rounded-box bg-base-200 p-3">
             <span class="countdown font-mono text-4xl">
               <span data-unit={unit} aria-live="polite">
                 0
               </span>
             </span>
-            <span class="text-sm opacity-70">{labels[unit]}</span>
+            <span class="page-tile-label text-sm opacity-70">{labels[unit]}</span>
           </div>
         ))}
       </div>

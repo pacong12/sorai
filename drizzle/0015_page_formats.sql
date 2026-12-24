@@ -1,0 +1,1 @@
+ALTER TABLE `pages` ADD `format` text DEFAULT 'scroll' NOT NULL;

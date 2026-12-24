@@ -16,6 +16,7 @@ const pageLinks = (m: SiteMessages) =>
   [
     [`/#${SECTIONS.occasions}`, m.occasionsTitle],
     [`/#${SECTIONS.how}`, m.howTitle],
+    ["/katalog", m.navCatalog],
     ["/harga", m.navPricing],
   ] as const;
 
@@ -123,7 +124,7 @@ function SiteHeader({ locale, m, path }: ChromeProps) {
         <ul class="flex items-center max-md:hidden">
           {pageLinks(m).map(([href, label]) => (
             <li>
-              <a href={href} aria-current={href === path ? "page" : undefined} class="btn btn-ghost min-h-11 px-3 font-medium aria-[current]:border-transparent aria-[current]:bg-transparent aria-[current]:underline aria-[current]:underline-offset-4">
+              <a href={href} aria-current={href === path || path.startsWith(`${href}/`) ? "page" : undefined} class="btn btn-ghost min-h-11 px-3 font-medium aria-[current]:border-transparent aria-[current]:bg-transparent aria-[current]:underline aria-[current]:underline-offset-4">
                 {label}
               </a>
             </li>

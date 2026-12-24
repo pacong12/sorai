@@ -31,7 +31,7 @@ function fakeNyecan(invoices: Record<string, Partial<NyecanInvoice>>, asked: str
 
 async function pendingOrder(slug: string, ref: string, createdAt = CREATED, expiresAt = EXPIRES) {
   const cookie = await h.signUp(`${slug}@example.com`);
-  await h.createPage(cookie, "wedding", slug);
+  const page = await h.createPage(cookie, "wedding", slug, { isPaid: false });
   await h.db
     .prepare(
       `INSERT INTO orders (public_id, page_id, plan_id, amount_idr, total_idr, status, provider, provider_ref, checkout_url, expires_at, created_at, updated_at)
@@ -39,24 +39,28 @@ async function pendingOrder(slug: string, ref: string, createdAt = CREATED, expi
     )
     .bind(`SRI-${ref}`, ref, expiresAt, createdAt, createdAt, slug)
     .run();
+  return { cookie, page };
 }
 
 const orderState = (ref: string) =>
   h.db
-    .prepare("SELECT o.status, p.plan_id AS planId FROM orders o JOIN pages p ON p.id = o.page_id WHERE o.provider_ref = ?")
+    .prepare("SELECT status, invoice_number AS invoice FROM orders WHERE provider_ref = ?")
     .bind(ref)
-    .first<{ status: string; planId: number }>();
+    .first<{ status: string; invoice: number | null }>();
 
 describe("F-20 automatic reconcile", () => {
   test("a paid invoice whose webhook never came is fulfilled once, after the grace period", async () => {
-    await pendingOrder("rekon-otomatis", "inv_auto");
+    // An order from before T-033: no items, only the plan it bought.
+    const { cookie, page } = await pendingOrder("rekon-otomatis", "inv_auto");
     const asked: string[] = [];
     const nyecan = fakeNyecan({ inv_auto: { status: "PAID" } }, asked);
     const db = createDb(h.db);
     expect((await reconcilePendingOrders(db, nyecan, "2027-01-10T03:05:00.000Z")).checked).toBe(0);
     expect(asked).toEqual([]);
     expect(await reconcilePendingOrders(db, nyecan, "2027-01-10T03:15:00.000Z")).toEqual({ checked: 1, fulfilled: 1, expired: 0 });
-    expect(await orderState("inv_auto")).toEqual({ status: "paid", planId: 3 });
+    expect(await orderState("inv_auto")).toEqual({ status: "paid", invoice: 1 });
+    const { paid } = await (await h.request(page, { cookie })).json<{ paid: Record<string, number> }>();
+    expect(paid).toMatchObject({ invitation: 1, photo: 10, music: 1, theme: 1, recipients: 1 });
     expect((await reconcilePendingOrders(db, nyecan, "2027-01-10T03:30:00.000Z")).checked).toBe(0);
   });
 
@@ -64,7 +68,7 @@ describe("F-20 automatic reconcile", () => {
     await pendingOrder("rekon-nominal", "inv_short");
     const nyecan = fakeNyecan({ inv_short: { status: "PAID", total_amount: 1_000 } }, []);
     expect((await reconcilePendingOrders(createDb(h.db), nyecan, "2027-01-10T03:15:00.000Z")).fulfilled).toBe(0);
-    expect(await orderState("inv_short")).toEqual({ status: "pending", planId: 1 });
+    expect(await orderState("inv_short")).toEqual({ status: "pending", invoice: null });
   });
 
   test("an expired invoice is marked expired only after the late-payment day", async () => {

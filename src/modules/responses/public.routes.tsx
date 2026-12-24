@@ -1,22 +1,22 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { brand } from "../../config/brand";
-import { findPlan } from "../payments/payments.repository";
+import { paidContent } from "../payments/billing.repository";
 import type { AppEnv } from "../../env";
 import { eventInstant } from "../../domain/datetime";
 import { guestCode, guestPath } from "../../domain/guest-link";
 import { buildIcs } from "../../domain/ics";
-import { acceptsResponses, isPubliclyVisible } from "../../domain/page-rules";
+import { acceptsResponses, isPubliclyVisible, rsvpDeadlinePassed } from "../../domain/page-rules";
 import { isRecipientCode } from "../../domain/recipient-code";
 import { optionalText, requiredText } from "../../lib/form-fields";
 import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
-import { findEvent } from "../pages/page-content.repository";
+import { findEvent, listEventTimes, visibleEvents } from "../pages/page-content.repository";
 import { findPageBySlug, loadPageContent, type PageRow } from "../pages/pages.repository";
 import { loadPageMedia } from "../media/media.repository";
 import { findTemplateTheme } from "../pages/template.repository";
-import { findRecipientByCode, markOpened, type RecipientRow } from "../recipients/recipients.repository";
+import { findRecipientByCode, invitedEventIds, markOpened, type RecipientRow } from "../recipients/recipients.repository";
 import { addWish, countWishesSince, listWishes, saveRsvp } from "./responses.repository";
 
 const DEFAULT_PAX_QUOTA = 2;
@@ -30,6 +30,7 @@ const rsvpSchema = z.object({
   name: optionalText(80),
   attendance: z.enum(["yes", "no", "maybe"]),
   pax: z.coerce.number().int().min(1).max(MAX_PAX).default(1),
+  foodNote: optionalText(200),
 });
 const wishSchema = z.object({ to: optionalText(8), name: requiredText(80), message: requiredText(500) });
 
@@ -74,13 +75,16 @@ publicRoutes.get("/u/:slug/:guest", async (c) => {
 async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: RecipientRow | undefined) {
   const db = c.get("db");
   if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
-  const [content, media, wishes, plan, theme] = await Promise.all([
+  const [allContent, allMedia, wishes, theme, invitedIds] = await Promise.all([
     loadPageContent(db, page.id),
     loadPageMedia(db, page),
-    page.allowWishes ? listWishes(db, page.id, { includeHidden: false }) : Promise.resolve([]),
-    findPlan(db, page.planId),
+    page.allowWishes && page.kind === "invitation" ? listWishes(db, page.id, { includeHidden: false }) : Promise.resolve([]),
     findTemplateTheme(db, page.templateId),
+    recipient ? invitedEventIds(db, recipient.id) : [],
   ]);
+  const { media, hasCheckin } = await paidContent(db, page, allMedia);
+  const content = { ...allContent, events: visibleEvents(allContent.events, invitedIds) };
+  const now = c.get("now")();
   const viewer: Viewer = {
     recipientName: recipient?.name ?? null,
     recipientCode: recipient?.code ?? null,
@@ -95,10 +99,11 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
       wishes={wishes}
       viewer={viewer}
       acceptsResponses={acceptsResponses(page.status)}
-      showWatermark={plan?.hasWatermark ?? true}
-      checkinQr={plan?.hasCheckin && recipient && page.status === "published" ? `/c/${page.slug}/${recipient.code}/qr` : undefined}
+      rsvpOpen={!rsvpDeadlinePassed(page.rsvpDeadline, allContent.events, now)}
+      showWatermark={false}
+      checkinQr={hasCheckin && recipient && page.status === "published" ? `/c/${page.slug}/${recipient.code}/qr` : undefined}
       formAction={`/u/${page.slug}`}
-      now={c.get("now")()}
+      now={now}
       calendarBase={`/u/${page.slug}/calendar`}
       flash={c.req.query("msg")}
     />,
@@ -111,6 +116,10 @@ publicRoutes.get("/u/:slug/calendar/:eid", async (c) => {
   const eventId = parseId(c.req.param("eid"));
   if (!page || page.kind !== "invitation" || eventId === null) return c.notFound();
   const event = await findEvent(c.get("db"), page.id, eventId);
+  if (event?.isPrivate) {
+    const recipient = await resolveRecipient(c, page, c.req.query("to"));
+    if (!recipient || !(await invitedEventIds(c.get("db"), recipient.id)).includes(event.id)) return c.notFound();
+  }
   const start = event ? eventInstant(event.startsAt, event.timezone) : null;
   if (!event || !start) return c.notFound();
   const givenEnd = event.endsAt ? eventInstant(event.endsAt, event.timezone) : null;
@@ -137,11 +146,13 @@ publicRoutes.get("/u/:slug/calendar/:eid", async (c) => {
 
 publicRoutes.post("/u/:slug/rsvp", async (c) => {
   const page = await loadVisiblePage(c);
-  if (!page || page.kind !== "invitation") return c.notFound();
+  if (!page || page.kind !== "invitation" || page.hiddenParts.includes("rsvp")) return c.notFound();
   const form = await parseForm(c, rsvpSchema);
   const recipient = await resolveRecipient(c, page, form?.to);
   const back = pagePath(page, recipient);
   if (!acceptsResponses(page.status)) return redirectWithMessage(c, back, "closed");
+  const now = c.get("now")();
+  if (rsvpDeadlinePassed(page.rsvpDeadline, await listEventTimes(c.get("db"), page.id), now)) return redirectWithMessage(c, back, "rsvp_closed");
   const name = recipient?.name ?? form?.name;
   if (!form || !name) return redirectWithMessage(c, back, "invalid_input", "#rsvp");
   const quota = recipient?.paxQuota ?? DEFAULT_PAX_QUOTA;
@@ -152,7 +163,8 @@ publicRoutes.post("/u/:slug/rsvp", async (c) => {
     name,
     attendance: form.attendance,
     pax: form.attendance === "yes" ? form.pax : 0,
-    now: c.get("now")(),
+    foodNote: page.askFoodNote && form.attendance !== "no" ? form.foodNote : null,
+    now,
   });
   return redirectWithMessage(c, back, "ok_rsvp");
 });

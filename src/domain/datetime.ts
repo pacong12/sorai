@@ -93,6 +93,32 @@ export function eventInstant(local: string, timezone: string): Date | null {
   return new Date(wall - (matches ?? before));
 }
 
+/** "Sabtu, 14 Februari 2027" for a YYYY-MM-DD day, in the page's language. */
+export function formatDate(day: string, locale: string): string {
+  const date = parseLocal(`${day}T00:00`);
+  return date ? formattersFor(locale).date.format(date) : day;
+}
+
+export type DayParts = { weekday: string; day: string; month: string; year: string };
+
+/** The date of a local time in separate pieces, to set large on a poster or ticket. */
+export function dayParts(local: string, locale: string): DayParts | null {
+  const date = parseLocal(local);
+  if (!date) return null;
+  const piece = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(date);
+  return { weekday: piece({ weekday: "long" }), day: String(date.getUTCDate()), month: piece({ month: "long" }), year: String(date.getUTCFullYear()) };
+}
+
+export function isLocalDate(value: string): boolean {
+  return parseLocal(`${value}T00:00`) !== null;
+}
+
+/** The first instant after the given day has ended in the zone. */
+export function endOfDay(day: string, timezone: string): Date | null {
+  const start = parseLocal(`${day}T00:00`);
+  return start && eventInstant(new Date(start.getTime() + DAY_MS).toISOString().slice(0, 16), timezone);
+}
+
 type EventTimeOptions = { locale?: string; untilFinished?: string };
 
 /** "Sabtu, 14 Februari 2027 · 09.00 – selesai WIB", in the page's language. */

@@ -4,7 +4,7 @@ import { rsvps, wishes } from "../../db/schema";
 
 export type Attendance = "yes" | "no" | "maybe";
 export type WishRow = Pick<typeof wishes.$inferSelect, "id" | "name" | "message" | "isHidden" | "createdAt">;
-export type RsvpRow = Pick<typeof rsvps.$inferSelect, "id" | "name" | "attendance" | "pax" | "updatedAt" | "recipientId">;
+export type RsvpRow = Pick<typeof rsvps.$inferSelect, "id" | "name" | "attendance" | "pax" | "foodNote" | "updatedAt" | "recipientId">;
 
 export type RsvpInput = {
   pageId: number;
@@ -12,6 +12,7 @@ export type RsvpInput = {
   name: string;
   attendance: Attendance;
   pax: number;
+  foodNote: string | null;
   now: string;
 };
 
@@ -22,6 +23,7 @@ export async function saveRsvp(db: Db, input: RsvpInput): Promise<void> {
     name: input.name,
     attendance: input.attendance,
     pax: input.pax,
+    foodNote: input.foodNote,
     createdAt: input.now,
     updatedAt: input.now,
   };
@@ -35,7 +37,7 @@ export async function saveRsvp(db: Db, input: RsvpInput): Promise<void> {
     .onConflictDoUpdate({
       target: rsvps.recipientId,
       targetWhere: sql`recipient_id IS NOT NULL`,
-      set: { name: input.name, attendance: input.attendance, pax: input.pax, updatedAt: input.now },
+      set: { name: input.name, attendance: input.attendance, pax: input.pax, foodNote: input.foodNote, updatedAt: input.now },
     });
 }
 
@@ -87,6 +89,7 @@ export async function listRsvps(db: Db, pageId: number): Promise<RsvpRow[]> {
       name: rsvps.name,
       attendance: rsvps.attendance,
       pax: rsvps.pax,
+      foodNote: rsvps.foodNote,
       updatedAt: rsvps.updatedAt,
       recipientId: rsvps.recipientId,
     })

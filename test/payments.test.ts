@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { billablePhotos, billFor, paidPhotos, usageOf } from "../src/domain/billing";
 import { formatRupiah, paymentOutcome } from "../src/domain/payment-outcome";
 import { signWebhook, verifyWebhook } from "../src/modules/payments/nyecan";
 import { createHarness, outcome, previewOf, type Harness } from "./harness";
@@ -15,7 +16,6 @@ afterAll(async () => {
 
 const NOW = "2027-01-10T03:00:00.000Z";
 const NOW_SECONDS = String(Date.parse(NOW) / 1000);
-const PLAN = { free: 1, card: 2, basic: 3, premium: 4 } as const;
 const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http://x").searchParams.get("msg");
 
 describe("F-20 payment rules", () => {
@@ -60,15 +60,29 @@ function mockInvoices() {
   });
 }
 
-async function weddingPage(slug: string) {
+/** A wedding ready to go out: Rp35.000 for the page, Rp10.000 for the premium theme. */
+const READY_TOTAL = 45_000;
+async function readyWedding(slug: string) {
   const cookie = await h.signUp(`${slug}@example.com`);
-  const editor = await h.createPage(cookie, "wedding", slug);
+  const editor = await h.createPage(cookie, "wedding", slug, { isPaid: false });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/events`, { cookie, json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" } });
+  const sakura = await h.db.prepare("SELECT id FROM templates WHERE code = 'undangan-sakura'").first<{ id: number }>();
+  expect(await outcome(h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: sakura?.id } }))).toBe("ok");
   return { cookie, editor };
 }
 
-async function checkout(cookie: string, editor: string, planId: number) {
-  return h.request(`${editor}/checkout`, { cookie, json: { planId } });
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46]);
+async function addPhoto(cookie: string, editor: string, kind: "cover" | "gallery") {
+  const body = new FormData();
+  body.set("kind", kind);
+  body.set("file", new File([JPEG], "foto.jpg", { type: "image/jpeg" }));
+  expect(await outcome(h.request(`${editor}/media`, { cookie, multipart: body }))).toBe("ok");
 }
+
+type BillView = { lines: { code: string; quantity: number; unitIdr: number }[]; totalIdr: number; orders: { publicId: string; status: string; receipt: string | null }[]; paymentsEnabled: boolean };
+const billOf = async (cookie: string, editor: string) => (await h.request(`${editor}/bill`, { cookie })).json<BillView>();
+const checkout = (cookie: string, editor: string, totalIdr: number) => h.request(`${editor}/checkout`, { cookie, json: { totalIdr } });
 
 async function deliver(event: object, eventId: string, timestamp = NOW_SECONDS) {
   const raw = JSON.stringify(event);
@@ -82,102 +96,224 @@ async function deliver(event: object, eventId: string, timestamp = NOW_SECONDS) 
 
 async function latestOrder(slug: string) {
   return h.db
-    .prepare("SELECT o.public_id AS publicId, o.total_idr AS total, o.status, o.plan_id AS planId FROM orders o JOIN pages p ON p.id = o.page_id WHERE p.slug = ? ORDER BY o.id DESC")
+    .prepare("SELECT o.public_id AS publicId, o.total_idr AS total, o.status FROM orders o JOIN pages p ON p.id = o.page_id WHERE p.slug = ? ORDER BY o.id DESC")
     .bind(slug)
-    .first<{ publicId: string; total: number; status: string; planId: number }>();
+    .first<{ publicId: string; total: number; status: string }>();
 }
 
-const planOf = async (slug: string) => (await h.db.prepare("SELECT plan_id AS planId FROM pages WHERE slug = ?").bind(slug).first<{ planId: number }>())?.planId;
+const statusOf = async (slug: string) => (await h.db.prepare("SELECT status FROM pages WHERE slug = ?").bind(slug).first<{ status: string }>())?.status;
+
+describe("T-033 billing rules", () => {
+  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000 };
+  const wedding = { kind: "invitation", photos: 12, hasMusic: true, tier: "free", recipients: 20, extras: ["checkin"] } as const;
+
+  test("a bill lists what is used, once, and only what is not paid yet", () => {
+    const usage = usageOf(wedding);
+    expect(billFor(usage, {}, prices)).toEqual({
+      lines: [
+        { code: "invitation", quantity: 1, unitIdr: 35_000 },
+        { code: "photo", quantity: 12, unitIdr: 1_000 },
+        { code: "music", quantity: 1, unitIdr: 10_000 },
+        { code: "checkin", quantity: 1, unitIdr: 30_000 },
+      ],
+      totalIdr: 87_000,
+    });
+    expect(billFor(usage, usage, prices).totalIdr).toBe(0);
+    expect(billFor(usageOf({ ...wedding, photos: 15 }), usage, prices)).toEqual({ lines: [{ code: "photo", quantity: 3, unitIdr: 1_000 }], totalIdr: 3_000 });
+    // Taking things away never turns into a negative bill.
+    expect(billFor(usageOf({ ...wedding, photos: 0, hasMusic: false, extras: [] }), usage, prices).totalIdr).toBe(0);
+    expect(billFor(usage, {}, { ...prices, checkin: 0 }).totalIdr).toBe(57_000);
+  });
+
+  test("a card costs less, has no check-in, and the larger list counts from recipient 301", () => {
+    const card = { ...wedding, kind: "card", photos: 0, hasMusic: false, recipients: 300 } as const;
+    expect(billFor(usageOf(card), {}, prices).lines).toEqual([{ code: "card", quantity: 1, unitIdr: 15_000 }]);
+    expect(billFor(usageOf({ ...card, recipients: 301 }), {}, prices).totalIdr).toBe(30_000);
+    expect(billFor(usageOf({ ...card, recipients: 1, extras: ["recipients"] }), {}, prices).totalIdr).toBe(30_000);
+  });
+
+  test("a switched-off gallery costs nothing, and unpaid photos stay hidden behind the cover", () => {
+    const photos = [{ id: 1, kind: "gallery" }, { id: 2, kind: "cover" }, { id: 3, kind: "gallery" }] as const;
+    expect(billablePhotos(photos, ["gallery"]).map(({ id }) => id)).toEqual([2]);
+    expect(paidPhotos(photos, [], { photo: 2 }, prices).map(({ id }) => id)).toEqual([2, 1]);
+    expect(paidPhotos(photos, [], {}, prices)).toEqual([]);
+    expect(paidPhotos(photos, [], {}, { ...prices, photo: 0 }).length).toBe(3);
+  });
+});
 
 describe("F-20 checkout", () => {
-  test("the Paket tab lists paid plans for the page's kind", async () => {
-    const { cookie, editor } = await weddingPage("paket-nikah");
-    const { plans, paymentsEnabled } = await (await h.request(`${editor}/plan`, { cookie })).json<{ plans: { name: string }[]; paymentsEnabled: boolean }>();
-    expect(plans.map((plan) => plan.name)).toEqual(["Undangan Basic", "Undangan Premium"]);
-    expect(paymentsEnabled).toBe(true);
+  test("a page is free to fill in, shows its bill, and cannot go out unpaid", async () => {
+    const { cookie, editor } = await readyWedding("tagihan-nikah");
+    const bill = await billOf(cookie, editor);
+    expect(bill.lines.map(({ code }) => code)).toEqual(["invitation", "theme"]);
+    expect(bill).toMatchObject({ totalIdr: READY_TOTAL, orders: [], paymentsEnabled: true });
+    expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("needs_payment");
+    expect(await statusOf("tagihan-nikah")).toBe("draft");
+    expect(await (await h.request(previewOf(editor), { cookie })).text()).toContain("Dibuat dengan Sorai");
   });
 
-  test("checkout bills the plan price, stores the order and sends the owner to Nyecan", async () => {
+  test("checkout bills the page, stores the lines and sends the owner to Nyecan, once per bill", async () => {
     mockInvoices();
-    const { cookie, editor } = await weddingPage("bayar-basic");
-    const res = await checkout(cookie, editor, PLAN.basic);
+    const { cookie, editor } = await readyWedding("bayar-nikah");
+    const res = await checkout(cookie, editor, READY_TOTAL);
     expect(res.status).toBe(201);
-    const order = await latestOrder("bayar-basic");
-    expect(await res.json()).toEqual({ checkoutUrl: `https://pay.example.test/c/${order?.publicId}` });
-    expect(order).toMatchObject({ total: 49_123, status: "pending", planId: PLAN.basic });
+    const order = await latestOrder("bayar-nikah");
+    const answer = { checkoutUrl: `https://pay.example.test/c/${order?.publicId}` };
+    expect(await res.json()).toEqual(answer);
+    expect(order).toMatchObject({ total: READY_TOTAL + 123, status: "pending" });
     const sent = JSON.parse(String(h.paymentCalls.at(-1)?.init?.body)) as Record<string, unknown>;
-    expect(sent).toMatchObject({ amount: 49_000, external_id: order?.publicId, description: "Sorai Undangan Basic" });
-    expect(JSON.stringify(sent)).not.toContain("bayar-basic@example.com");
-    expect(String(sent.return_url)).toEndWith(`${editor.replace("/api/v1/", "/app/")}/plan`);
+    expect(sent).toMatchObject({ amount: READY_TOTAL, external_id: order?.publicId, description: "Sorai Undangan" });
+    for (const secret of ["bayar-nikah", "Budi"]) expect(JSON.stringify(sent)).not.toContain(secret);
+    expect(String(sent.return_url)).toEndWith(`${editor.replace("/api/v1/", "/app/")}/bill`);
+
+    const calls = h.paymentCalls.length;
+    expect(await (await checkout(cookie, editor, READY_TOTAL)).json()).toEqual(answer);
+    expect(h.paymentCalls.length).toBe(calls);
   });
 
-  test("a plan for another kind, the free plan or the current plan is refused", async () => {
+  test("the owner never pays another total than the one on screen, nor for a page that is not ready", async () => {
     mockInvoices();
-    const { cookie, editor } = await weddingPage("paket-salah");
-    expect(await outcome(checkout(cookie, editor, PLAN.card))).toBe("plan_invalid");
-    expect(await outcome(checkout(cookie, editor, PLAN.free))).toBe("plan_invalid");
-    await h.db.prepare("UPDATE pages SET plan_id = ? WHERE slug = ?").bind(PLAN.basic, "paket-salah").run();
-    expect(await outcome(checkout(cookie, editor, PLAN.basic))).toBe("plan_invalid");
+    const { cookie, editor } = await readyWedding("total-berubah");
+    await addPhoto(cookie, editor, "cover");
+    expect(await outcome(checkout(cookie, editor, READY_TOTAL))).toBe("bill_changed");
+    const empty = await h.createPage(cookie, "wedding", "belum-lengkap", { isPaid: false });
+    expect(await outcome(checkout(cookie, empty, 35_000))).toBe("needs_person");
+    expect(await latestOrder("total-berubah")).toBeNull();
   });
 
-  test("another user cannot buy a plan for someone else's page", async () => {
+  test("another user cannot see or pay someone else's bill", async () => {
     mockInvoices();
-    const { editor } = await weddingPage("bukan-milikmu");
+    const { editor } = await readyWedding("bukan-milikmu");
     const stranger = await h.signUp("orang-lain-bayar@example.com");
-    expect((await checkout(stranger, editor, PLAN.basic)).status).toBe(404);
+    expect((await checkout(stranger, editor, READY_TOTAL)).status).toBe(404);
+    expect((await h.request(`${editor}/bill`, { cookie: stranger })).status).toBe(404);
+    expect((await h.request(`${editor}/extras`, { method: "PUT", cookie: stranger, json: { extras: [] } })).status).toBe(404);
   });
 
   test("a full QRIS pool and a gateway error are reported without creating an order", async () => {
-    const { cookie, editor } = await weddingPage("qris-penuh");
+    const { cookie, editor } = await readyWedding("qris-penuh");
     h.respondToPayments(() => Response.json({ error: { code: "POOL_EXHAUSTED" } }, { status: 422 }));
-    expect(await outcome(checkout(cookie, editor, PLAN.basic))).toBe("payment_pool_full");
+    expect(await outcome(checkout(cookie, editor, READY_TOTAL))).toBe("payment_pool_full");
     h.respondToPayments(() => new Response("down", { status: 502 }));
-    expect(await outcome(checkout(cookie, editor, PLAN.basic))).toBe("payment_failed");
+    expect(await outcome(checkout(cookie, editor, READY_TOTAL))).toBe("payment_failed");
     expect(await latestOrder("qris-penuh")).toBeNull();
+  });
+
+  test("a card has no check-in to switch on", async () => {
+    const cookie = await h.signUp("kartu-tambahan@example.com");
+    const card = await h.createPage(cookie, "christmas", "kartu-tambahan", { isPaid: false });
+    const put = (extras: string[]) => outcome(h.request(`${card}/extras`, { method: "PUT", cookie, json: { extras } }));
+    expect(await put(["checkin"])).toBe("invalid_input");
+    expect(await put(["watermark"])).toBe("invalid_input");
+    expect(await put(["recipients"])).toBe("ok");
+    expect(await billOf(cookie, card)).toMatchObject({ totalIdr: 30_000 });
   });
 });
 
 describe("F-20 / F-21 webhook", () => {
   async function pendingOrder(slug: string) {
     mockInvoices();
-    const { cookie, editor } = await weddingPage(slug);
-    await checkout(cookie, editor, PLAN.premium);
-    const order = await latestOrder(slug);
-    if (!order) throw new Error("no order");
-    const paid = { event: "invoice.paid", data: { ...invoiceFor(order.publicId, 129_000), status: "PAID" } };
-    return { cookie, editor, order, paid };
+    const { cookie, editor } = await readyWedding(slug);
+    return { cookie, editor, ...(await openOrder(cookie, editor, slug, READY_TOTAL)) };
   }
 
-  test("a signed invoice.paid marks the order paid, upgrades the plan and removes the watermark", async () => {
-    const { cookie, editor, paid } = await pendingOrder("lunas-premium");
-    const before = await (await h.request(previewOf(editor), { cookie })).text();
-    expect(before).toContain("Dibuat dengan Sorai");
+  async function openOrder(cookie: string, editor: string, slug: string, totalIdr: number) {
+    expect((await checkout(cookie, editor, totalIdr)).status).toBe(201);
+    const order = await latestOrder(slug);
+    if (!order) throw new Error("no order");
+    return { order, paid: { event: "invoice.paid", data: { ...invoiceFor(order.publicId, totalIdr), status: "PAID" } } };
+  }
+
+  test("a signed invoice.paid publishes the page and gives a numbered receipt", async () => {
+    const { cookie, editor, order, paid } = await pendingOrder("lunas-nikah");
+    expect((await h.request(`${editor}/receipts/${order.publicId}`, { cookie })).status).toBe(404);
     const res = await deliver(paid, "evt-lunas-1");
-    expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ result: "fulfilled" });
-    expect((await latestOrder("lunas-premium"))?.status).toBe("paid");
-    expect(await planOf("lunas-premium")).toBe(PLAN.premium);
-    const after = await (await h.request(previewOf(editor), { cookie })).text();
-    expect(after).not.toContain("Dibuat dengan Sorai");
-    expect(await (await h.request(`${editor}/plan`, { cookie })).json()).toMatchObject({ current: { id: PLAN.premium }, orders: [{ status: "paid" }] });
+    expect(await statusOf("lunas-nikah")).toBe("published");
+    const html = await (await h.request("/u/lunas-nikah")).text();
+    expect(html).toContain('data-theme="japan"');
+    expect(html).not.toContain("Dibuat dengan Sorai");
+
+    const bill = await billOf(cookie, editor);
+    expect(bill).toMatchObject({ lines: [], totalIdr: 0, orders: [{ status: "paid" }] });
+    const receipt = await (await h.request(`${editor}/receipts/${order.publicId}`, { cookie })).json();
+    expect(receipt).toMatchObject({
+      number: bill.orders[0]?.receipt,
+      buyerEmail: "lunas-nikah@example.com",
+      pageSlug: "lunas-nikah",
+      planName: null,
+      amountIdr: READY_TOTAL,
+      totalIdr: READY_TOTAL + 123,
+      items: [{ code: "invitation", quantity: 1, unitIdr: 35_000 }, { code: "theme", quantity: 1, unitIdr: 10_000 }],
+    });
+    const stranger = await h.signUp("nota-asing@example.com");
+    expect((await h.request(`${editor}/receipts/${order.publicId}`, { cookie: stranger })).status).toBe(404);
+  });
+
+  test("what is added after publishing is billed on its own, and guests see it once it is paid", async () => {
+    const { cookie, editor, paid } = await pendingOrder("tambah-foto");
+    await deliver(paid, "evt-tambah-1");
+    await addPhoto(cookie, editor, "gallery");
+    await addPhoto(cookie, editor, "gallery");
+    const guests = async () => (await (await h.request("/u/tambah-foto")).text()).match(/src="\/media\//g)?.length ?? 0;
+    expect(await guests()).toBe(0);
+    expect(await billOf(cookie, editor)).toMatchObject({ lines: [{ code: "photo", quantity: 2, unitIdr: 1_000 }], totalIdr: 2_000 });
+    const more = await openOrder(cookie, editor, "tambah-foto", 2_000);
+    await deliver(more.paid, "evt-tambah-2");
+    expect(await guests()).toBe(2);
+    const { totalIdr, orders } = await billOf(cookie, editor);
+    expect(totalIdr).toBe(0);
+    const [second, first] = orders.map(({ receipt }) => Number(receipt?.split("-")[2]));
+    expect(second).toBe((first ?? 0) + 1);
+
+    // Prices may change; what is paid stays paid.
+    await h.db.prepare("UPDATE prices SET amount_idr = 5000 WHERE code = 'photo'").run();
+    expect((await billOf(cookie, editor)).totalIdr).toBe(0);
+    await h.db.prepare("UPDATE prices SET amount_idr = 1000 WHERE code = 'photo'").run();
+  });
+
+  test("something added while the payment is under way keeps the page a draft until it is paid too", async () => {
+    const { cookie, editor, paid } = await pendingOrder("sambil-bayar");
+    await addPhoto(cookie, editor, "cover");
+    await deliver(paid, "evt-sambil");
+    expect(await statusOf("sambil-bayar")).toBe("draft");
+    expect(await billOf(cookie, editor)).toMatchObject({ totalIdr: 1_000 });
+  });
+
+  test("what was free when the page went out stays free for it", async () => {
+    await h.db.prepare("UPDATE prices SET amount_idr = 0").run();
+    const { cookie, editor } = await readyWedding("masa-gratis");
+    expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
+    await h.db.batch([
+      h.db.prepare("UPDATE prices SET amount_idr = CASE code WHEN 'invitation' THEN 35000 WHEN 'card' THEN 15000 WHEN 'photo' THEN 1000 WHEN 'recipients' THEN 15000 WHEN 'checkin' THEN 30000 ELSE 10000 END"),
+    ]);
+    expect((await billOf(cookie, editor)).totalIdr).toBe(0);
+  });
+
+  test("a copy of a paid page is not paid", async () => {
+    const { cookie, editor, paid } = await pendingOrder("salin-lunas");
+    await deliver(paid, "evt-salin");
+    const { id } = await (await h.request(`${editor}/duplicate`, { cookie, json: { slug: "salin-lunas-2" } })).json<{ id: number }>();
+    expect(await billOf(cookie, `/api/v1/pages/${id}`)).toMatchObject({ totalIdr: READY_TOTAL, orders: [] });
   });
 
   test("a redelivered event is acknowledged once and not applied twice", async () => {
     const { paid } = await pendingOrder("dobel-kirim");
     expect(await (await deliver(paid, "evt-dobel")).json()).toEqual({ result: "fulfilled" });
     expect(await (await deliver(paid, "evt-dobel")).json()).toEqual({ result: "duplicate" });
+    expect(await (await deliver(paid, "evt-dobel-lain")).json()).toEqual({ result: "ignored" });
     const events = await h.db.prepare("SELECT COUNT(*) AS n FROM payment_events WHERE provider_event_id = 'evt-dobel'").first<{ n: number }>();
     expect(events?.n).toBe(1);
   });
 
-  test("a wrong amount or foreign invoice id never upgrades the page", async () => {
+  test("a wrong amount or foreign invoice id never pays for the page", async () => {
     const { paid } = await pendingOrder("nominal-salah");
     const short = { ...paid, data: { ...paid.data, total_amount: 1_000 } };
     expect(await (await deliver(short, "evt-kurang")).json()).toEqual({ result: "mismatch" });
     const foreign = { ...paid, data: { ...paid.data, id: "inv_lain" } };
     expect(await (await deliver(foreign, "evt-asing")).json()).toEqual({ result: "mismatch" });
     expect((await latestOrder("nominal-salah"))?.status).toBe("pending");
-    expect(await planOf("nominal-salah")).toBe(PLAN.free);
+    expect(await statusOf("nominal-salah")).toBe("draft");
   });
 
   test("a bad signature or a replayed old timestamp is rejected with 401", async () => {
@@ -190,7 +326,7 @@ describe("F-20 / F-21 webhook", () => {
     });
     expect(forged.status).toBe(401);
     expect((await deliver(paid, "evt-lama", String(Number(NOW_SECONDS) - 3600))).status).toBe(401);
-    expect(await planOf("tanda-tangan")).toBe(PLAN.free);
+    expect(await statusOf("tanda-tangan")).toBe("draft");
   });
 
   test("other events such as ping are logged and ignored", async () => {

@@ -1,0 +1,90 @@
+import { brand } from "../../config/brand";
+import type { Prices } from "../../domain/billing";
+import { OCCASIONS, isOccasion, type Occasion, type PageKind } from "../../domain/occasions";
+import { scenePicture } from "../../domain/themes";
+import type { Locale } from "../../i18n/locales";
+import type { SiteMessages } from "../../i18n/site-messages";
+import { assetUrl } from "../../lib/assets";
+import { demoTitle } from "../../modules/demo/demo-page";
+import type { TemplateChoice } from "../../modules/pages/template.repository";
+import { SCENE_LOOKS } from "../scenes";
+import { BAND, ClosingBand, SiteShell } from "./site-shell";
+
+type CatalogProps = { occasion: Occasion; templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages; path: string };
+
+const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasion).filter((occasion) => OCCASIONS[occasion].kind === kind);
+
+/** The least a page with this template costs: the page itself, plus the theme when it is premium. */
+export function startingPrice({ tier }: Pick<TemplateChoice, "tier">, kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
+  const total = prices[kind] + (tier === "premium" ? prices.theme : 0);
+  return total === 0 ? m.free : m.priceFrom(new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(total));
+}
+
+/** The occasions of one product; invitations and cards never share a row. */
+function OccasionLinks({ label, kind, current, m }: { label: string; kind: PageKind; current: Occasion; m: SiteMessages }) {
+  return (
+    <nav aria-label={label} class="flex flex-col gap-2">
+      <h2 class="font-semibold">{label}</h2>
+      <ul class="flex flex-wrap gap-2">
+        {occasionsOf(kind).map((occasion) => (
+          <li>
+            <a
+              href={`/katalog/${occasion}`}
+              aria-current={occasion === current ? "page" : undefined}
+              class="flex min-h-11 items-center rounded-full bg-base-100 px-4 font-medium text-base-content hover:underline aria-[current]:bg-primary aria-[current]:text-primary-content"
+            >
+              {m.occasions[occasion]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** A still cover with the occasion's own sample title, so each picture reads as a finished page. */
+export function TemplateCover({ occasion, template, locale }: { occasion: Occasion; template: TemplateChoice; locale: Locale }) {
+  const { cover, title } = SCENE_LOOKS[template.theme];
+  return (
+    <div data-theme={template.theme} aria-hidden="true" class={`relative aspect-4/5 overflow-hidden rounded-2xl ${cover}`}>
+      <img src={assetUrl(`/assets/scenes/${scenePicture(template.theme, occasion)}.svg`)} alt="" loading="lazy" width="520" height="650" class="absolute inset-x-0 bottom-0 size-full translate-y-[12%] object-cover" />
+      <p class={`absolute inset-x-0 top-[7%] px-4 text-center font-card text-2xl leading-tight text-balance ${title}`}>{demoTitle(occasion, locale)}</p>
+    </div>
+  );
+}
+
+export function CatalogPage({ occasion, templates, prices, locale, m, path }: CatalogProps) {
+  const { kind } = OCCASIONS[occasion];
+  return (
+    <SiteShell title={`${m.catalogTitle}: ${m.occasions[occasion]} · ${brand.name}`} description={m.catalogIntro} locale={locale} m={m} path={path}>
+      <section class={BAND}>
+        <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pt-12 pb-14">
+          <div class="flex flex-col gap-4">
+            <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-7xl dark:text-secondary">{m.catalogTitle}</h1>
+            <p class="max-w-2xl text-lg leading-relaxed">{m.catalogIntro}</p>
+          </div>
+          <OccasionLinks label={m.invitations} kind="invitation" current={occasion} m={m} />
+          <OccasionLinks label={m.cards} kind="card" current={occasion} m={m} />
+        </div>
+      </section>
+      <section class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-14">
+        <h2 class="font-display text-4xl font-bold tracking-tight">{m.occasions[occasion]}</h2>
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+          {templates.map((template) => (
+            <li>
+              <a href={`/katalog/${occasion}/${template.code}`} class="group flex min-w-0 flex-col gap-2.5">
+                <TemplateCover occasion={occasion} template={template} locale={locale} />
+                <span class="flex flex-col">
+                  <span class="text-lg font-semibold">{template.name}</span>
+                  <span class="tabular-nums opacity-80">{startingPrice(template, kind, prices, m, locale)}</span>
+                  <span class="font-medium text-primary underline-offset-4 group-hover:underline">{m.seeDemo}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <ClosingBand m={m} />
+    </SiteShell>
+  );
+}

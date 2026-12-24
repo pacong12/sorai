@@ -1,19 +1,28 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { api } from "@/lib/api"
-import { messageText } from "@/lib/i18n"
+import { messageText } from "@/lib/messages"
 
-/** Loads one resource; `reload` fetches it again after a change. */
+/** Loads one resource; `reload` fetches it again after a change. A failed refresh keeps the old data and says so. */
 export function useApi<S extends z.ZodType>(path: string, schema: S) {
   const [data, setData] = useState<z.infer<S> | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const requests = useRef(0)
+  const loaded = useRef(false)
   const reload = useCallback(async () => {
+    const request = ++requests.current
     const result = await api(path, schema)
+    // A slower answer to an earlier request (an older search text) must not replace a newer one.
+    if (request !== requests.current) return
     if (result.ok) {
+      loaded.current = true
       setData(result.data)
       setError(null)
-    } else setError(result.code)
+    } else {
+      setError(result.code)
+      if (loaded.current) toast.error(messageText(result.code))
+    }
   }, [path, schema])
   useEffect(() => {
     void reload()

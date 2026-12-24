@@ -4,7 +4,8 @@ import { OCCASIONS, type PageKind } from "../../domain/occasions";
 import { textDirection, type Locale } from "../../i18n/locales";
 import { publicMessages } from "../../i18n/public-messages";
 import { siteMessages, type SiteMessages } from "../../i18n/site-messages";
-import { SCENES, SCENE_THEMES } from "../../domain/themes";
+import type { TemplateChoice } from "../../modules/pages/template.repository";
+import { scenePicture, themeSpec } from "../../domain/themes";
 import { assetUrl } from "../../lib/assets";
 import { SCENE_LOOKS, SceneStage } from "../scenes";
 import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "./motifs";
@@ -92,7 +93,7 @@ export function CardFan({ locale, m }: { locale: Locale; m: SiteMessages }) {
 const isOccasionKey = (key: string): key is OccasionKey => Object.hasOwn(OCCASION_LOOKS, key);
 const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasionKey).filter((key) => OCCASIONS[key]?.kind === kind);
 
-/** Every occasion Sorai supports, drawn in the theme its page starts with. */
+/** Every occasion Sorai supports. */
 export function OccasionGallery({ m }: { m: SiteMessages }) {
   const groups = [["invitation", m.invitations], ["card", m.cards]] as const;
   return (
@@ -102,11 +103,13 @@ export function OccasionGallery({ m }: { m: SiteMessages }) {
           <h3 class="text-xl font-semibold">{label}</h3>
           <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
             {occasionsOf(kind).map((key) => (
-              <li class="flex min-w-0 flex-col gap-2.5">
-                <div data-theme={OCCASION_LOOKS[key].theme} class="overflow-hidden rounded-2xl">
-                  <OccasionArt occasion={key} />
-                </div>
-                <span class="font-medium">{m.occasions[key]}</span>
+              <li>
+                <a href={`/katalog/${key}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
+                  <div data-theme={OCCASION_LOOKS[key].theme} class="overflow-hidden rounded-2xl">
+                    <OccasionArt occasion={key} />
+                  </div>
+                  <span class="font-medium">{m.occasions[key]}</span>
+                </a>
               </li>
             ))}
           </ul>
@@ -116,26 +119,29 @@ export function OccasionGallery({ m }: { m: SiteMessages }) {
   );
 }
 
-/** Covers of the country templates; the 3D ones stand up here just like on an invitation. */
-export function SceneGallery({ locale }: { locale: Locale }) {
+/** Covers of the country templates, each leading to its demo; the 3D ones stand up here just like on an invitation. */
+export function SceneGallery({ templates, locale }: { templates: readonly TemplateChoice[]; locale: Locale }) {
   const countries = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
-      {SCENE_THEMES.map((theme) => {
-        const { country, depth } = SCENES[theme];
+      {templates.map(({ code, theme }) => {
+        const { country, depth } = themeSpec(theme);
+        if (!country) return null;
         return (
-          <li class="flex min-w-0 flex-col gap-2.5">
-            <div data-theme={theme} class={`flex aspect-4/5 items-end overflow-hidden rounded-2xl ${SCENE_LOOKS[theme].cover}`}>
-              {depth === "3d" ? (
-                <SceneStage theme={theme} class="[--scene-height:88%]" />
-              ) : (
-                <img src={assetUrl(`/assets/scenes/${theme}.svg`)} alt="" loading="lazy" width="520" height="650" class="size-full object-cover" />
-              )}
-            </div>
-            <span class="flex items-center justify-between gap-2 font-medium">
-              {countries.of(country)}
-              <span class="rounded-full bg-base-200 px-2.5 py-0.5 text-sm">{depth.toUpperCase()}</span>
-            </span>
+          <li>
+            <a href={`/katalog/wedding/${code}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
+              <div data-theme={theme} class={`flex aspect-4/5 items-end overflow-hidden rounded-2xl ${SCENE_LOOKS[theme].cover}`}>
+                {depth === "3d" ? (
+                  <SceneStage theme={theme} occasion="wedding" class="[--scene-height:88%]" />
+                ) : (
+                  <img src={assetUrl(`/assets/scenes/${scenePicture(theme, "wedding")}.svg`)} alt="" loading="lazy" width="520" height="650" class="size-full object-cover" />
+                )}
+              </div>
+              <span class="flex items-center justify-between gap-2 font-medium">
+                {countries.of(country)}
+                <span class="rounded-full bg-base-200 px-2.5 py-0.5 text-sm">{depth.toUpperCase()}</span>
+              </span>
+            </a>
           </li>
         );
       })}

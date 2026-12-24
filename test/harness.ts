@@ -98,11 +98,12 @@ export async function createHarness() {
       .join("; ");
   }
 
-  /** Returns the page's API address; its editor, recipients and other tabs hang below it. */
-  async function createPage(cookie: string, occasion: string, slug: string): Promise<string> {
+  /** Returns the page's API address; its editor, recipients and other tabs hang below it. Everything on it counts as paid, unless the test is about paying. */
+  async function createPage(cookie: string, occasion: string, slug: string, { isPaid = true } = {}): Promise<string> {
     const res = await request("/api/v1/pages", { cookie, json: { occasion, slug } });
     if (res.status !== 201) throw new Error(`create page failed: ${res.status}`);
     const { id } = await res.json<{ id: number }>();
+    if (isPaid) await db.prepare("UPDATE pages SET granted_items = json_object(kind, 1, 'photo', 200, 'music', 1, 'theme', 1, 'recipients', 1, 'checkin', 1) WHERE id = ?").bind(id).run();
     return `/api/v1/pages/${id}`;
   }
 

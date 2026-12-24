@@ -14,15 +14,15 @@ afterAll(async () => {
 }, SLOW_MS);
 
 describe("T-016 landing and pricing pages", () => {
-  test("the landing page is indexable, lists every active plan from the database and loads the hero script", async () => {
+  test("the landing page is indexable, lists the prices from the database and loads the hero script", async () => {
     const res = await h.request("/");
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('<meta name="description"');
     expect(html).not.toContain("noindex");
-    for (const name of ["Gratis", "Kartu", "Undangan Basic", "Undangan Premium"]) expect(html).toContain(name);
+    for (const name of Object.values(siteMessages("id").billItems).slice(2)) expect(html).toContain(name);
     // ICU puts a no-break space after "Rp" on Linux but not on macOS.
-    expect(html.replace(/\s/g, "")).toContain("Rp49.000");
+    expect(html.replace(/\s/g, "")).toMatch(/Rp35\.000.*Rp87\.000/s);
     expect(html).toContain('src="/assets/landing.js"');
     expect(html).toContain("data-phone");
   });
@@ -49,13 +49,12 @@ describe("T-016 landing and pricing pages", () => {
     for (const anchor of anchors) expect(html).toContain(`id="${anchor}"`);
   });
 
-  test("a deactivated plan disappears from the pricing page", async () => {
-    await h.env.DB.prepare("UPDATE plans SET is_active = 0 WHERE code = 'card'").run();
+  test("an item that costs nothing is called free on the pricing page", async () => {
+    await h.env.DB.prepare("UPDATE prices SET amount_idr = 0 WHERE code = 'card'").run();
     const html = await (await h.request("/harga")).text();
-    await h.env.DB.prepare("UPDATE plans SET is_active = 1 WHERE code = 'card'").run();
+    await h.env.DB.prepare("UPDATE prices SET amount_idr = 15000 WHERE code = 'card'").run();
     expect(html).toContain("Pertanyaan umum");
-    expect(html).toContain("Undangan Premium");
-    expect(html).not.toMatch(/>Kartu</);
+    expect(html).toMatch(/>Gratis</);
     expect(html).not.toContain("/assets/landing.js");
   });
 

@@ -13,36 +13,53 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AccountScreen } from "@/screens/account-screen"
 import { PageLayout } from "@/screens/page/page-layout"
+import { isStaff } from "@domain/platform-roles"
+import { ShellSkeleton } from "@/components/loading"
+import { useSessionUser } from "@/app/session"
 import { PagesScreen } from "@/screens/pages-screen"
+
+/** Admin accounts start at the admin overview; everyone else at their own pages. */
+function HomeScreen() {
+  return isStaff(useSessionUser().platformRole) ? <Navigate to="/admin" replace /> : <PagesScreen />
+}
 
 const router = createBrowserRouter(
   [
     { path: "login", element: <AuthLayout><LoginForm /></AuthLayout> },
     { path: "register", element: <AuthLayout><SignupForm /></AuthLayout> },
+    { path: "pages/:id/receipts/:publicId", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/receipt-screen")).ReceiptScreen }) },
     {
       element: <DashboardLayout />,
       errorElement: <ScreenError />,
-      HydrateFallback: () => null,
+      HydrateFallback: ShellSkeleton,
       children: [
-        { index: true, element: <PagesScreen /> },
+        { index: true, element: <HomeScreen /> },
         { path: "account", element: <AccountScreen /> },
+        { path: "catalog", lazy: async () => ({ Component: (await import("@/screens/catalog-screen")).CatalogScreen }) },
+        { path: "pages/new", lazy: async () => ({ Component: (await import("@/screens/new-page-screen")).NewPageScreen }) },
+        { path: "pages/:id/setup/:step?", lazy: async () => ({ Component: (await import("@/screens/page/setup-screen")).SetupScreen }) },
         {
           path: "pages/:id",
           element: <PageLayout />,
           children: [
             { index: true, lazy: async () => ({ Component: (await import("@/screens/page/content-tab")).ContentTab }) },
+            { path: "look", lazy: async () => ({ Component: (await import("@/screens/page/look-tab")).LookTab }) },
             { path: "recipients", lazy: async () => ({ Component: (await import("@/screens/page/recipients-tab")).RecipientsTab }) },
             { path: "responses", lazy: async () => ({ Component: (await import("@/screens/page/responses-tab")).ResponsesTab }) },
             { path: "checkin", lazy: async () => ({ Component: (await import("@/screens/page/checkin-tab")).CheckinTab }) },
-            { path: "plan", lazy: async () => ({ Component: (await import("@/screens/page/plan-tab")).PlanTab }) },
+            { path: "bill", lazy: async () => ({ Component: (await import("@/screens/page/bill-tab")).BillTab }) },
+            // Payment return links from before the bill replaced the plans.
+            { path: "plan", element: <Navigate to="../bill" replace /> },
           ],
         },
         { path: "admin", lazy: async () => ({ Component: (await import("@/screens/admin-screen")).AdminScreen }) },
         { path: "admin/pages", lazy: async () => ({ Component: (await import("@/screens/admin/admin-pages-screen")).AdminPagesScreen }) },
         { path: "admin/users", lazy: async () => ({ Component: (await import("@/screens/admin/admin-users-screen")).AdminUsersScreen }) },
         { path: "admin/orders", lazy: async () => ({ Component: (await import("@/screens/admin/admin-orders-screen")).AdminOrdersScreen }) },
-        { path: "admin/plans", lazy: async () => ({ Component: (await import("@/screens/admin/admin-plans-screen")).AdminPlansScreen }) },
+        { path: "admin/prices", lazy: async () => ({ Component: (await import("@/screens/admin/admin-prices-screen")).AdminPricesScreen }) },
         { path: "admin/templates", lazy: async () => ({ Component: (await import("@/screens/admin/admin-templates-screen")).AdminTemplatesScreen }) },
+        { path: "admin/themes", lazy: async () => ({ Component: (await import("@/screens/admin/admin-themes-screen")).AdminThemesScreen }) },
+        { path: "admin/occasions", lazy: async () => ({ Component: (await import("@/screens/admin/admin-occasions-screen")).AdminOccasionsScreen }) },
         { path: "admin/music", lazy: async () => ({ Component: (await import("@/screens/admin/admin-music-screen")).AdminMusicScreen }) },
         { path: "admin/audit", lazy: async () => ({ Component: (await import("@/screens/admin/admin-audit-screen")).AdminAuditScreen }) },
       ],

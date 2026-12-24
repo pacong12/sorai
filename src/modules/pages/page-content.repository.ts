@@ -72,6 +72,15 @@ export async function deleteContent(db: Db, section: ContentSection, pageId: num
   await db.delete(table).where(and(eq(table.id, rowId), eq(table.pageId, pageId)));
 }
 
+/** Private events only for the recipients invited to them; everyone else gets the open ones. */
+export function visibleEvents(events: EventRow[], invitedIds: readonly number[]): EventRow[] {
+  return events.filter((event) => !event.isPrivate || invitedIds.includes(event.id));
+}
+
+export async function listEventTimes(db: Db, pageId: number): Promise<Pick<EventRow, "startsAt" | "timezone">[]> {
+  return db.select({ startsAt: pageEvents.startsAt, timezone: pageEvents.timezone }).from(pageEvents).where(eq(pageEvents.pageId, pageId));
+}
+
 export async function findEvent(db: Db, pageId: number, eventId: number): Promise<EventRow | undefined> {
   return db
     .select()

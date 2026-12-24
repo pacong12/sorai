@@ -21,7 +21,7 @@ responsesDashboardRoutes.get("/responses", async (c) => {
   return c.json({
     summary: summarizeRsvps(rsvps, recipientCount),
     recipientCount,
-    rsvps: rsvps.map(({ id, name, attendance, pax }) => ({ id, name, attendance, pax })),
+    rsvps: rsvps.map(({ id, name, attendance, pax, foodNote }) => ({ id, name, attendance, pax, foodNote })),
     wishes: wishes.map(({ id, name, message, isHidden }) => ({ id, name, message, isHidden })),
   });
 });

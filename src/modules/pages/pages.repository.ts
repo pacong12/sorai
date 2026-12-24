@@ -1,27 +1,17 @@
-import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { pageEvents, pageMembers, pagePeople, pages, templateOccasions, templates } from "../../db/schema";
+import { pageEvents, pageMembers, pagePeople, pages } from "../../db/schema";
+import { type HideablePart, type OccasionDetails, wishesByDefault } from "../../domain/occasion-content";
 import type { PageKind } from "../../domain/occasions";
+import type { PageFormat } from "../../domain/page-formats";
 import type { PageStatus } from "../../domain/page-rules";
 import { err, ok, type Result } from "../../lib/result";
 import { loadPageContent } from "./page-content.repository";
 
 export type PageRow = typeof pages.$inferSelect;
-export type PageSummary = Pick<PageRow, "id" | "slug" | "kind" | "occasion" | "status" | "title" | "updatedAt">;
+export type PageSummary = Pick<PageRow, "id" | "slug" | "kind" | "occasion" | "status" | "title" | "publishedAt" | "updatedAt">;
 
 export const FREE_PLAN_ID = 1;
-
-/** New pages start on the free plan, so they get the first active free template for the occasion. */
-export async function findTemplateId(db: Db, occasion: string): Promise<number | undefined> {
-  const row = await db
-    .select({ id: templates.id })
-    .from(templates)
-    .innerJoin(templateOccasions, eq(templateOccasions.templateId, templates.id))
-    .where(and(eq(templateOccasions.occasion, occasion), eq(templates.isActive, true), eq(templates.tier, "free")))
-    .orderBy(asc(templates.sortOrder))
-    .get();
-  return row?.id;
-}
 
 export type NewPage = {
   userId: string;
@@ -29,6 +19,7 @@ export type NewPage = {
   kind: PageKind;
   occasion: string;
   templateId: number;
+  format: PageFormat;
   title: string;
   now: string;
 };
@@ -45,6 +36,8 @@ export async function createPage(db: Db, input: NewPage): Promise<Result<number,
           kind: input.kind,
           occasion: input.occasion,
           templateId: input.templateId,
+          format: input.format,
+          allowWishes: wishesByDefault(input.occasion),
           planId: FREE_PLAN_ID,
           title: input.title,
           createdAt: input.now,
@@ -80,6 +73,7 @@ export async function listPagesForUser(db: Db, userId: string): Promise<PageSumm
       occasion: pages.occasion,
       status: pages.status,
       title: pages.title,
+      publishedAt: pages.publishedAt,
       updatedAt: pages.updatedAt,
     })
     .from(pages)
@@ -103,13 +97,13 @@ export async function findPageBySlug(db: Db, slug: string): Promise<PageRow | un
   return db.select().from(pages).where(eq(pages.slug, slug)).get();
 }
 
-export type PageDetails = Pick<PageRow, "title" | "senderName" | "message" | "openingText" | "closingText" | "allowWishes" | "locale">;
+export type PageDetails = Pick<PageRow, "title" | "senderName" | "message" | "openingText" | "closingText" | "locale">;
 
 export async function updateDetails(
   db: Db,
   pageId: number,
   lockVersion: number,
-  details: PageDetails,
+  details: PageDetails & Partial<Pick<PageRow, "allowWishes">>,
   now: string,
 ): Promise<Result<void, "conflict">> {
   const updated = await db
@@ -118,6 +112,18 @@ export async function updateDetails(
     .where(and(eq(pages.id, pageId), eq(pages.lockVersion, lockVersion)))
     .returning({ id: pages.id });
   return updated.length === 1 ? ok(undefined) : err("conflict");
+}
+
+export async function setOccasionDetails(db: Db, pageId: number, details: OccasionDetails, now: string): Promise<void> {
+  await db.update(pages).set({ details, updatedAt: now }).where(eq(pages.id, pageId));
+}
+
+export async function setParts(db: Db, pageId: number, hiddenParts: HideablePart[], allowWishes: boolean, now: string): Promise<void> {
+  await db.update(pages).set({ hiddenParts, allowWishes, updatedAt: now }).where(eq(pages.id, pageId));
+}
+
+export async function setFormat(db: Db, pageId: number, format: PageFormat, now: string): Promise<void> {
+  await db.update(pages).set({ format, updatedAt: now }).where(eq(pages.id, pageId));
 }
 
 export async function setStatus(db: Db, pageId: number, status: PageStatus, now: string, expiresAt?: string): Promise<void> {

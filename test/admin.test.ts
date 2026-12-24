@@ -143,19 +143,21 @@ describe("F-20 reconcile", () => {
     const support = await account("admin-rekon@example.com", "super_admin");
     const owner = await account("pemilik-rekon@example.com");
     const { editor } = await publishedPage(owner.cookie, "halaman-rekon");
+    await h.request(`${editor}/extras`, { method: "PUT", cookie: owner.cookie, json: { extras: ["checkin"] } });
+    await h.db.prepare("UPDATE pages SET granted_items = json_remove(granted_items, '$.checkin') WHERE slug = 'halaman-rekon'").run();
     h.respondToPayments(({ url, init }) => {
       if (init?.method === "POST") {
         const body = JSON.parse(String(init.body)) as { external_id: string };
-        return Response.json({ id: "inv_rekon", external_id: body.external_id, status: "PENDING", total_amount: 49_321, checkout_url: "https://pay.example.test/c/rekon", expires_at: "2027-01-10T04:00:00.000Z" });
+        return Response.json({ id: "inv_rekon", external_id: body.external_id, status: "PENDING", total_amount: 30_321, checkout_url: "https://pay.example.test/c/rekon", expires_at: "2027-01-10T04:00:00.000Z" });
       }
       expect(url).toEndWith("/api/v1/invoices/inv_rekon");
-      return Response.json({ id: "inv_rekon", external_id: "SRI-REKON", status: "PAID", total_amount: 49_321, checkout_url: "https://pay.example.test/c/rekon", expires_at: "2027-01-10T04:00:00.000Z" });
+      return Response.json({ id: "inv_rekon", external_id: "SRI-REKON", status: "PAID", total_amount: 30_321, checkout_url: "https://pay.example.test/c/rekon", expires_at: "2027-01-10T04:00:00.000Z" });
     });
-    await h.request(`${editor}/checkout`, { cookie: owner.cookie, json: { planId: 3 } });
+    await h.request(`${editor}/checkout`, { cookie: owner.cookie, json: { totalIdr: 30_000 } });
     const order = await h.db.prepare("SELECT public_id AS publicId FROM orders WHERE provider_ref = 'inv_rekon'").first<{ publicId: string }>();
     const res = await h.request(`/api/v1/admin/orders/${order?.publicId}/reconcile`, { cookie: support.cookie, json: {} });
     expect(await res.json()).toEqual({ providerStatus: "PAID", outcome: "fulfilled" });
-    expect((await h.db.prepare("SELECT plan_id AS planId FROM pages WHERE slug = 'halaman-rekon'").first<{ planId: number }>())?.planId).toBe(3);
+    expect(await (await h.request(`${editor}/checkin`, { cookie: owner.cookie })).json()).toMatchObject({ isPaid: true });
     const orders = await (await h.request("/api/v1/admin/orders", { cookie: support.cookie })).json<{ orders: { publicId: string; status: string }[] }>();
     expect(orders.orders.find((row) => row.publicId === order?.publicId)?.status).toBe("paid");
     expect(await auditCount("order.reconcile")).toBe(1);

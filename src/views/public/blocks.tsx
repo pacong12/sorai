@@ -1,15 +1,33 @@
-import type { Child } from "hono/jsx";
-import { formatEventTime } from "../../domain/datetime";
+import { type Child, createContext, useContext } from "hono/jsx";
+import { formatDate, formatEventTime } from "../../domain/datetime";
 import type { EventRow, GiftRow, PersonRow, StoryRow } from "../../modules/pages/page-content.repository";
 import type { WishRow } from "../../modules/responses/responses.repository";
 import { Button, Card, CopyButton, Field, Form, HiddenField, LinkButton, RadioGroup, TextArea, type Option } from "../ui";
 import type { PublicMessages } from "../../i18n/public-messages";
+import { bodyOf, FramedPhoto } from "../scenes/body";
+import type { CoverPhoto } from "../../domain/occasion-content";
+import type { PageTheme } from "../../domain/themes";
 import type { Viewer } from "./page-view";
+import { photoUrl } from "../../lib/photo-url";
 
-function Block({ title, children }: { title: string; children: Child }) {
+/** The theme draws its ornament above it; PublicPageView provides which. */
+export const ThemeContext = createContext<PageTheme>("roses");
+
+export function PageHeading({ children }: { children: Child }) {
+  const ornament = bodyOf(useContext(ThemeContext))?.heading;
   return (
-    <section data-reveal class="flex flex-col gap-4">
-      <h2 class="text-center text-2xl font-semibold text-primary">{title}</h2>
+    <div class="flex flex-col items-center gap-2">
+      {ornament && <span aria-hidden="true">{ornament}</span>}
+      <h2 class="page-heading text-center text-2xl font-semibold text-primary">{children}</h2>
+    </div>
+  );
+}
+
+/** `id` lets the menu at the bottom of the page jump here. */
+export function Block({ id, title, children }: { id?: string; title: string; children: Child }) {
+  return (
+    <section id={id} data-reveal {...(id === "events" ? { "data-page-events": true } : {})} class="flex flex-col gap-4">
+      <PageHeading>{title}</PageHeading>
       {children}
     </section>
   );
@@ -24,28 +42,51 @@ export function TextBlock({ text, emphasis = false }: { text: string; emphasis?:
   );
 }
 
-export function PeopleBlock({ people, photos, m }: { people: PersonRow[]; photos: ReadonlyMap<number, string>; m: PublicMessages }) {
+type PeoplePhotos = "pair" | "overlap" | "single" | "none";
+
+const PEOPLE_LAYOUT: Record<PeoplePhotos, { list: string; /** The plain shape, the theme's own frame and its size. */ photo: string; shape: CoverPhoto["frame"]; size: string }> = {
+  pair: { list: "grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] items-start gap-6", photo: "h-44 w-32 rounded-t-full", shape: "arch", size: "[--photo:8.5rem]" },
+  overlap: { list: "flex flex-wrap items-start justify-center gap-6", photo: "", shape: "circle", size: "[--photo:10.5rem]" },
+  single: { list: "flex flex-col gap-8", photo: "size-52 rounded-full ring-4 ring-secondary ring-offset-4 ring-offset-base-100", shape: "portrait", size: "[--photo:12rem]" },
+  none: { list: "flex flex-col gap-8", photo: "size-28 rounded-full", shape: "circle", size: "[--photo:8.5rem]" },
+};
+
+type PeopleBlockProps = { people: PersonRow[]; photos: ReadonlyMap<number, string>; layout: PeoplePhotos; m: PublicMessages };
+
+export function PeopleBlock({ people, photos, layout, m }: PeopleBlockProps) {
   if (people.length === 0) return null;
+  const theme = useContext(ThemeContext);
+  const { list, photo, shape, size } = PEOPLE_LAYOUT[layout];
+  const framed = (person: PersonRow, plain: string) => <FramedPhoto theme={theme} shape={shape} src={photoUrl(photos.get(person.id) ?? "")} alt={person.fullName} size={size} plain={plain} lazy />;
+  const joined = layout === "overlap" ? people.filter((person) => photos.has(person.id)) : [];
   return (
-    <div data-reveal class="flex flex-col gap-8 text-center">
-      {people.map((person) => (
-        <div class="flex flex-col items-center">
-          {photos.has(person.id) && (
-            <img src={`/media/${photos.get(person.id)}`} alt={person.fullName} class="mb-3 size-32 rounded-full object-cover" loading="lazy" />
-          )}
-          <p class="text-2xl font-semibold [overflow-wrap:anywhere]">{person.fullName}</p>
-          {person.age !== null && <p class="opacity-70">{m.age(person.age)}</p>}
-          {person.parentsText && <p class="mt-1 text-sm opacity-70 [overflow-wrap:anywhere]">{person.parentsText}</p>}
+    <div data-reveal class="flex flex-col gap-6 text-center">
+      {joined.length > 0 && (
+        <div class="flex justify-center -space-x-6 rtl:space-x-reverse">
+          {joined.map((person) => framed(person, "size-36 rounded-full ring-4 ring-base-100"))}
         </div>
-      ))}
+      )}
+      <div class={list}>
+        {people.map((person) => (
+          <div class="flex flex-col items-center">
+            {photo && photos.has(person.id) && <div class="mb-4">{framed(person, photo)}</div>}
+            <p class="text-2xl font-semibold [overflow-wrap:anywhere]">{person.fullName}</p>
+            {person.age !== null && <p class="opacity-70">{m.age(person.age)}</p>}
+            {person.parentsText && <p class="mt-1 text-sm opacity-70 [overflow-wrap:anywhere]">{person.parentsText}</p>}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-export function EventsBlock({ events, calendarBase, m, locale }: { events: EventRow[]; calendarBase?: string | undefined; m: PublicMessages; locale: string }) {
+/** A private event only opens with the code of a guest invited to it. */
+export const calendarLink = (base: string, event: EventRow, viewer: Viewer) => `${base}/${event.id}${event.isPrivate && viewer.recipientCode ? `?to=${viewer.recipientCode}` : ""}`;
+
+export function EventsBlock({ events, calendarBase, viewer, m, locale }: { events: EventRow[]; calendarBase?: string | undefined; viewer: Viewer; m: PublicMessages; locale: string }) {
   if (events.length === 0) return null;
   return (
-    <Block title={m.events}>
+    <Block id="events" title={m.events}>
       {events.map((event) => (
         <Card>
           <h3 class="text-lg font-semibold">{event.title}</h3>
@@ -53,6 +94,7 @@ export function EventsBlock({ events, calendarBase, m, locale }: { events: Event
           <p class="font-medium [overflow-wrap:anywhere]">{event.venueName}</p>
           <p class="text-sm whitespace-pre-line opacity-70 [overflow-wrap:anywhere]">{event.address}</p>
           {event.dressCode && <p class="text-sm">{m.dressCode(event.dressCode)}</p>}
+          {event.note && <p class="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{event.note}</p>}
           <div class="flex flex-wrap gap-2">
             {event.mapsUrl && (
               <LinkButton href={event.mapsUrl} variant="secondary" external>
@@ -60,7 +102,7 @@ export function EventsBlock({ events, calendarBase, m, locale }: { events: Event
               </LinkButton>
             )}
             {calendarBase && (
-              <LinkButton href={`${calendarBase}/${event.id}`} variant="secondary">
+              <LinkButton href={calendarLink(calendarBase, event, viewer)} variant="secondary">
                 {m.addToCalendar}
               </LinkButton>
             )}
@@ -71,7 +113,7 @@ export function EventsBlock({ events, calendarBase, m, locale }: { events: Event
   );
 }
 
-export function StoriesBlock({ stories, m }: { stories: StoryRow[]; m: PublicMessages }) {
+export function StoriesBlock({ stories, m, locale }: { stories: StoryRow[]; m: PublicMessages; locale: string }) {
   if (stories.length === 0) return null;
   return (
     <Block title={m.stories}>
@@ -80,7 +122,7 @@ export function StoriesBlock({ stories, m }: { stories: StoryRow[]; m: PublicMes
           <li>
             <div class="timeline-middle size-3 rounded-full bg-primary"></div>
             <div class="timeline-end mb-6">
-              {story.happenedOn && <time class="text-sm opacity-60">{story.happenedOn}</time>}
+              {story.happenedOn && <time class="text-sm opacity-60">{formatDate(story.happenedOn, locale) ?? story.happenedOn}</time>}
               <p class="font-semibold">{story.title}</p>
               <p class="whitespace-pre-line opacity-80 [overflow-wrap:anywhere]">{story.body}</p>
             </div>
@@ -92,11 +134,28 @@ export function StoriesBlock({ stories, m }: { stories: StoryRow[]; m: PublicMes
   );
 }
 
+/** The host name is shown so guests know which site the button opens. */
+function GiftLink({ gift, m }: { gift: GiftRow; m: PublicMessages }) {
+  return (
+    <Card>
+      <p class="text-lg font-semibold [overflow-wrap:anywhere]">{gift.provider}</p>
+      <p class="text-sm opacity-70 [overflow-wrap:anywhere]">
+        <bdi dir="ltr">{new URL(gift.accountNumber).hostname}</bdi>
+      </p>
+      <div>
+        <LinkButton href={gift.accountNumber} variant="secondary" external>
+          {m.openGiftLink}
+        </LinkButton>
+      </div>
+    </Card>
+  );
+}
+
 export function GiftsBlock({ gifts, m }: { gifts: GiftRow[]; m: PublicMessages }) {
   if (gifts.length === 0) return null;
   return (
-    <Block title={m.gifts}>
-      {gifts.map((gift) => (
+    <Block id="gifts" title={m.gifts}>
+      {gifts.map((gift) => gift.kind === "link" ? <GiftLink gift={gift} m={m} /> : (
         <Card>
           <p class="text-sm opacity-70">{gift.provider}</p>
           <p class="text-lg font-semibold tabular-nums [overflow-wrap:anywhere]">{gift.accountNumber}</p>
@@ -110,19 +169,31 @@ export function GiftsBlock({ gifts, m }: { gifts: GiftRow[]; m: PublicMessages }
   );
 }
 
-export function RsvpBlock({ action, viewer, m }: { action: string; viewer: Viewer; m: PublicMessages }) {
+type RsvpBlockProps = { action: string; viewer: Viewer; open: boolean; deadline: string | null; askFoodNote: boolean; m: PublicMessages; locale: string };
+
+export function RsvpBlock({ action, viewer, open, deadline, askFoodNote, m, locale }: RsvpBlockProps) {
   const attendance: Option[] = [
     ["yes", m.attending],
     ["no", m.notAttending],
     ["maybe", m.unsure],
   ];
+  const day = deadline ? formatDate(deadline, locale) : null;
+  if (!open) {
+    return (
+      <Block id="rsvp" title={m.rsvp}>
+        <p class="text-center opacity-80">{day ? m.rsvpClosedOn(day) : m.rsvp_closed}</p>
+      </Block>
+    );
+  }
   return (
-    <Block title={m.rsvp}>
+    <Block id="rsvp" title={m.rsvp}>
+      {day && <p class="text-center opacity-80">{m.rsvpBefore(day)}</p>}
       <Card>
         <Form action={action}>
           {viewer.recipientCode ? <HiddenField name="to" value={viewer.recipientCode} /> : <Field label={m.name} name="name" required maxLength={80} />}
           <RadioGroup legend={m.attendance} name="attendance" options={attendance} />
           <Field label={m.guests} name="pax" type="number" min={1} max={viewer.paxQuota} value={1} />
+          {askFoodNote && <TextArea label={m.foodNote} name="foodNote" maxLength={200} rows={2} placeholder={m.foodNoteExample} />}
           <Button>{m.send}</Button>
         </Form>
       </Card>
@@ -130,19 +201,34 @@ export function RsvpBlock({ action, viewer, m }: { action: string; viewer: Viewe
   );
 }
 
+type WishFormProps = { action: string; viewer: Viewer; label: string; submit: string; m: PublicMessages };
+
+function WishForm({ action, viewer, label, submit, m }: WishFormProps) {
+  return (
+    <Card>
+      <Form action={action}>
+        {viewer.recipientCode && <HiddenField name="to" value={viewer.recipientCode} />}
+        <Field label={m.name} name="name" value={viewer.recipientName} required maxLength={80} />
+        <TextArea label={label} name="message" required maxLength={500} rows={3} />
+        <Button>{submit}</Button>
+      </Form>
+    </Card>
+  );
+}
+
+/** The answer to a greeting card. It reaches the sender only. */
+export function ReplyBlock({ action, viewer, m }: { action: string; viewer: Viewer; m: PublicMessages }) {
+  return (
+    <Block id="wishes" title={m.reply}>
+      <WishForm action={action} viewer={viewer} label={m.replyText} submit={m.sendReply} m={m} />
+    </Block>
+  );
+}
+
 export function WishesBlock({ action, wishes, viewer, open, m }: { action: string; wishes: WishRow[]; viewer: Viewer; open: boolean; m: PublicMessages }) {
   return (
-    <Block title={m.wishes}>
-      {open && (
-        <Card>
-          <Form action={action}>
-            {viewer.recipientCode && <HiddenField name="to" value={viewer.recipientCode} />}
-            <Field label={m.name} name="name" value={viewer.recipientName} required maxLength={80} />
-            <TextArea label={m.wish} name="message" required maxLength={500} rows={3} />
-            <Button>{m.sendWish}</Button>
-          </Form>
-        </Card>
-      )}
+    <Block id="wishes" title={m.wishes}>
+      {open && <WishForm action={action} viewer={viewer} label={m.wish} submit={m.sendWish} m={m} />}
       <ul class="flex flex-col gap-3">
         {wishes.map((wish) => (
           <li class="rounded-box bg-base-200 p-4">

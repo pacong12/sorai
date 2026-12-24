@@ -1,20 +1,15 @@
-import { useState, type ReactElement, type ReactNode } from "react"
+import { Children, createContext, Fragment, use, type ReactNode } from "react"
 import { useOutletContext } from "react-router"
 import { z } from "zod"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
+import { BILL_ITEMS, EXTRAS } from "@domain/billing"
+import { PAGE_FORMATS } from "@domain/page-formats"
+import { PAGE_THEME_NAMES, TEMPLATE_TIERS } from "@domain/themes"
+import { billLineSchema } from "@/components/bill-lines"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { m, messageText } from "@/lib/i18n"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item"
+import { CardsSkeleton, LoadError } from "@/components/loading"
+
+export const pricesSchema = z.record(z.enum(BILL_ITEMS), z.number())
 
 const pageSchema = z.object({
   id: z.number(),
@@ -29,9 +24,16 @@ const pageSchema = z.object({
   closingText: z.string(),
   allowWishes: z.boolean(),
   locale: z.string(),
+  rsvpDeadline: z.string().nullable(),
+  askFoodNote: z.boolean(),
+  details: z.record(z.string(), z.string()),
+  hiddenParts: z.array(z.string()),
+  extras: z.array(z.enum(EXTRAS)),
+  format: z.enum(PAGE_FORMATS),
   lockVersion: z.number(),
   templateId: z.number(),
   suspendedReason: z.string().nullable(),
+  publishedAt: z.string().nullable(),
   publicUrl: z.string(),
 })
 const personSchema = z.object({
@@ -52,8 +54,10 @@ const eventSchema = z.object({
   address: z.string(),
   mapsUrl: z.string().nullable(),
   dressCode: z.string().nullable(),
+  note: z.string().nullable(),
+  isPrivate: z.boolean(),
 })
-const giftSchema = z.object({ id: z.number(), kind: z.enum(["bank", "ewallet", "address"]), provider: z.string(), accountNumber: z.string(), holderName: z.string() })
+const giftSchema = z.object({ id: z.number(), kind: z.enum(["bank", "ewallet", "address", "link"]), provider: z.string(), accountNumber: z.string(), holderName: z.string() })
 const storySchema = z.object({ id: z.number(), title: z.string(), happenedOn: z.string().nullable(), body: z.string() })
 
 export const pageDataSchema = z.object({
@@ -62,16 +66,26 @@ export const pageDataSchema = z.object({
   blockers: z.array(z.string()),
   photos: z.array(z.object({ id: z.number(), kind: z.enum(["cover", "person", "gallery"]), personId: z.number().nullable(), storageKey: z.string() })),
   musicTrackId: z.number().nullable(),
-  allowance: z.object({ used: z.number(), max: z.number(), hasMusic: z.boolean() }),
+  /** What the page still has to pay for. */
+  bill: z.object({ lines: z.array(billLineSchema), totalIdr: z.number() }),
+  prices: pricesSchema,
   tracks: z.array(z.object({ id: z.number(), title: z.string(), artist: z.string() })),
-  templates: z.array(z.object({ id: z.number(), name: z.string(), tier: z.enum(["free", "basic", "premium"]), theme: z.string(), allowed: z.boolean() })),
+  templates: z.array(z.object({ id: z.number(), name: z.string(), tier: z.enum(TEMPLATE_TIERS), theme: z.enum(PAGE_THEME_NAMES), suits: z.boolean() })),
+  /** Example texts in the language of the page. */
+  starter: z.object({ opening: z.string(), closing: z.string(), message: z.string(), events: z.array(z.string()) }),
 })
 export type PageData = z.infer<typeof pageDataSchema>
 export type Page = PageData["page"]
 
 export type PageContext = { data: PageData; reload: () => Promise<void>; base: string }
-/** The page this tab belongs to, loaded once by PageLayout. */
-export const usePage = () => useOutletContext<PageContext>()
+const SetupContext = createContext<PageContext | null>(null)
+export const PageContextProvider = SetupContext.Provider
+
+/** The page this section belongs to, loaded once by PageLayout or by the setup steps. */
+export function usePage(): PageContext {
+  const outlet = useOutletContext<PageContext>()
+  return use(SetupContext) ?? outlet
+}
 
 type SectionProps = { title: string; description?: ReactNode; action?: ReactNode; children?: ReactNode }
 
@@ -91,23 +105,32 @@ export function Section({ title, description, action, children }: SectionProps) 
 }
 
 export function Rows({ children }: { children: ReactNode }) {
-  return <ul className="divide-y">{children}</ul>
+  return (
+    <ItemGroup className="gap-0">
+      {Children.toArray(children).map((row, index) => (
+        <Fragment key={index}>
+          {index > 0 && <ItemSeparator className="my-0" />}
+          {row}
+        </Fragment>
+      ))}
+    </ItemGroup>
+  )
 }
 
 type RowProps = { title: string; detail?: ReactNode; badges?: ReactNode; actions?: ReactNode }
 
 export function Row({ title, detail, badges, actions }: RowProps) {
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-      <div className="min-w-0 flex-1 basis-48">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium [overflow-wrap:anywhere]">{title}</span>
+    <Item role="listitem" className="px-0">
+      <ItemContent className="min-w-0 basis-48">
+        <ItemTitle className="line-clamp-none flex w-auto flex-wrap">
+          <span className="[overflow-wrap:anywhere]">{title}</span>
           {badges}
-        </div>
-        {detail && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{detail}</p>}
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </li>
+        </ItemTitle>
+        {detail && <ItemDescription className="line-clamp-none text-start [overflow-wrap:anywhere]">{detail}</ItemDescription>}
+      </ItemContent>
+      {actions && <ItemActions className="flex-wrap">{actions}</ItemActions>}
+    </Item>
   )
 }
 
@@ -117,54 +140,20 @@ export function Hint({ children }: { children: ReactNode }) {
 
 export function Stats({ items }: { items: readonly (readonly [label: string, value: number])[] }) {
   return (
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3">
+    <ItemGroup className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3">
       {items.map(([label, value]) => (
-        <div key={label} className="flex flex-col-reverse rounded-lg border p-3">
-          <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
-        </div>
+        <Item key={label} role="listitem" variant="outline">
+          <ItemContent>
+            <ItemTitle className="text-2xl font-semibold tabular-nums">{value}</ItemTitle>
+            <ItemDescription className="text-start">{label}</ItemDescription>
+          </ItemContent>
+        </Item>
       ))}
-    </dl>
+    </ItemGroup>
   )
 }
 
 /** What a tab shows until its own data arrives. */
 export function TabState({ error, onRetry }: { error: string | null; onRetry: () => Promise<void> }) {
-  if (!error) return <Hint>{m.loading}</Hint>
-  return (
-    <div role="alert" className="flex flex-col items-start gap-3">
-      <p>{messageText(error)}</p>
-      <Button variant="outline" onClick={() => void onRetry()}>
-        {m.retry}
-      </Button>
-    </div>
-  )
-}
-
-export function ConfirmDelete({ name, trigger, onConfirm }: { name: string; trigger: ReactElement; onConfirm: () => Promise<boolean> }) {
-  const [open, setOpen] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const confirm = async () => {
-    setBusy(true)
-    const done = await onConfirm()
-    setBusy(false)
-    if (done) setOpen(false)
-  }
-  return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={trigger} />
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="[overflow-wrap:anywhere]">{m.deleteTitle(name)}</AlertDialogTitle>
-          <AlertDialogDescription>{m.deleteIntro}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{m.cancel}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={busy} onClick={() => void confirm()}>
-            {m.delete}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
+  return error ? <LoadError error={error} onRetry={onRetry} /> : <CardsSkeleton />
 }

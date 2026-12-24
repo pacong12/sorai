@@ -1,19 +1,26 @@
+import type { FC } from "hono/jsx";
 import { brand } from "../../config/brand";
-import { eventInstant } from "../../domain/datetime";
+import type { HideablePart } from "../../domain/occasion-content";
 import { occasionSpec } from "../../domain/occasions";
+import type { PageFormat } from "../../domain/page-formats";
+import type { PageTheme } from "../../domain/themes";
+import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
+import { publicFlash, publicMessages } from "../../i18n/public-messages";
 import type { PageMedia } from "../../modules/media/media.repository";
-import type { EventRow } from "../../modules/pages/page-content.repository";
 import type { PageContent } from "../../modules/pages/page-content.repository";
 import type { PageRow } from "../../modules/pages/pages.repository";
 import type { WishRow } from "../../modules/responses/responses.repository";
-import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
-import { publicFlash, publicMessages } from "../../i18n/public-messages";
 import { Document } from "../layout";
-import { Countdown, Flash } from "../ui";
-import { EventsBlock, GiftsBlock, PeopleBlock, RsvpBlock, StoriesBlock, TextBlock, WishesBlock } from "./blocks";
-import { isSceneTheme, type PageTheme, type SceneTheme } from "../../domain/themes";
-import { SCENE_LOOKS, SceneHangings, SceneStage } from "../scenes";
-import { GalleryBlock, MusicBlock, CheckinQrBlock } from "./media-blocks";
+import { bodyOf } from "../scenes/body";
+import { Flash } from "../ui";
+import { calendarLink, ReplyBlock, RsvpBlock, TextBlock, ThemeContext, WishesBlock } from "./blocks";
+import { PosterFormat, SheetFormat, TicketFormat } from "./formats/flat";
+import type { FormatProps } from "./formats/kit";
+import { EnvelopeFormat, FoldFormat } from "./formats/opening";
+import { BookFormat, StoryFormat } from "./formats/paged";
+import { CheckinQrBlock, MusicBlock } from "./media-blocks";
+import { shownParts } from "./page-parts";
+import { SceneCover } from "./scene-cover";
 
 export type Viewer = { recipientName: string | null; recipientCode: string | null; paxQuota: number };
 
@@ -25,6 +32,8 @@ type PublicPageProps = {
   wishes: WishRow[];
   viewer: Viewer;
   acceptsResponses: boolean;
+  /** false once the RSVP deadline has passed. */
+  rsvpOpen: boolean;
   showWatermark: boolean;
   formAction: string;
   now: string;
@@ -33,102 +42,97 @@ type PublicPageProps = {
   flash?: string | undefined;
 };
 
-/** ISO instant of the first event that has not started yet. */
-function nextEventInstant(events: EventRow[], now: string): string | null {
-  const nowMs = Date.parse(now);
-  const upcoming = events
-    .map((event) => eventInstant(event.startsAt, event.timezone))
-    .filter((instant): instant is Date => instant !== null && instant.getTime() > nowMs)
-    .sort((a, b) => a.getTime() - b.getTime());
-  return upcoming[0]?.toISOString() ?? null;
+/** Stays at the bottom of the screen, so a guest finds the time or the RSVP form without scrolling through everything. */
+function SectionMenu({ sections, label }: { sections: readonly (readonly [id: string, name: string])[]; label: string }) {
+  if (sections.length < 2) return null;
+  return (
+    <nav aria-label={label} class="page-menu sticky bottom-0 z-20 overflow-x-auto border-t border-base-content/10 bg-base-100">
+      <ul class="mx-auto flex w-max gap-1 px-3 py-1">
+        {sections.map(([id, name]) => (
+          <li>
+            <a href={`#${id}`} class="btn h-11 px-3 font-medium btn-ghost">
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
-type CoverProps = { page: PageRow; viewer: Viewer; greeting: { before: string; after: string }; from: string; photoKey: string | undefined };
-
-function CoverText({ page, viewer, greeting, from, title }: Omit<CoverProps, "photoKey"> & { title: string }) {
-  const names = page.kind === "card" ? page.senderName : page.title;
+/** The long page: a cover, a button into it and every part below, with a menu that stays in reach. */
+function ScrollFormat({ theme, page, cover, m, parts, replies, flash, music, watermark }: FormatProps) {
+  const jumps = parts.flatMap(({ name }): (readonly [string, string])[] => (name === "events" || name === "gallery" || name === "gifts" ? [[name, m[name]]] : []));
+  const sections = [...jumps, ...replies.flatMap(({ id }): (readonly [string, string])[] => (id === "rsvp" || id === "wishes" ? [[id, m[id]]] : []))];
+  const ending = bodyOf(theme)?.ending;
   return (
     <>
-      {viewer.recipientName && (
-        <div>
-          {greeting.before && <p class="text-sm opacity-80">{greeting.before}</p>}
-          <p class="text-xl font-semibold [overflow-wrap:anywhere]">
-            {viewer.recipientName}
-            {greeting.after && <span class="text-base font-normal opacity-80"> {greeting.after}</span>}
-          </p>
-        </div>
-      )}
-      <h1 class={`text-balance [overflow-wrap:anywhere] ${title}`}>{page.title || names}</h1>
-      {page.kind === "card" && page.senderName && <p class="opacity-80">{from}</p>}
+      <SceneCover theme={theme} {...cover} />
+      <div id="inside" class="page-body mx-auto flex max-w-xl flex-col gap-12 px-5 py-12">
+        {flash}
+        {music}
+        {parts.map(({ node }) => node)}
+        {replies.map(({ node }) => node)}
+      </div>
+      {ending && <div aria-hidden="true" data-reveal>{ending}</div>}
+      {watermark}
+      {page.kind === "invitation" && <SectionMenu sections={sections} label={m.menu} />}
     </>
   );
 }
 
-function Cover({ photoKey, ...text }: CoverProps) {
-  return (
-    <header class="hero relative min-h-[70dvh] overflow-hidden bg-base-200">
-      {photoKey && (
-        <>
-          <img src={`/media/${photoKey}`} alt="" class="absolute inset-0 size-full object-cover" />
-          <div class="absolute inset-0 bg-base-100/70" />
-        </>
-      )}
-      <div data-cover class="hero-content relative flex-col gap-6 text-center">
-        <CoverText {...text} title="text-4xl font-semibold text-primary" />
-      </div>
-    </header>
-  );
-}
-
-/** Country templates: the text on the sky, the scene standing below it. A cover photo hangs in an arch above the title. */
-function SceneCover({ theme, photoKey, ...text }: CoverProps & { theme: SceneTheme }) {
-  const { cover, title } = SCENE_LOOKS[theme];
-  return (
-    <header class={`relative flex min-h-svh flex-col overflow-hidden ${cover}`}>
-      <SceneHangings theme={theme} />
-      <div data-cover class="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-6 pt-28 pb-6 text-center">
-        {photoKey && <img src={`/media/${photoKey}`} alt="" class="h-36 w-28 rounded-t-full object-cover ring-4 ring-secondary ring-offset-4 ring-offset-base-100" />}
-        <CoverText {...text} title={`font-card text-5xl leading-tight sm:text-6xl ${title}`} />
-      </div>
-      <SceneStage theme={theme} class={`shrink-0 ${photoKey ? "[--scene-height:clamp(16rem,44svh,32rem)]" : ""}`} />
-    </header>
-  );
-}
+const FORMATS: Record<PageFormat, FC<FormatProps>> = {
+  scroll: ScrollFormat,
+  sheet: SheetFormat,
+  poster: PosterFormat,
+  envelope: EnvelopeFormat,
+  fold: FoldFormat,
+  story: StoryFormat,
+  ticket: TicketFormat,
+  book: BookFormat,
+};
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, theme, content, media, wishes, viewer, acceptsResponses, showWatermark, formAction, now, calendarBase, checkinQr, flash } = props;
-  const coverKey = media.photos.find((photo) => photo.kind === "cover")?.storageKey;
-  const personPhotos = new Map(media.photos.flatMap((photo) => (photo.personId === null ? [] : [[photo.personId, photo.storageKey] as const])));
-  const spec = occasionSpec(page.occasion);
+  const { page, theme, content, media, wishes, viewer, acceptsResponses, rsvpOpen, showWatermark, formAction, now, calendarBase, checkinQr, flash } = props;
   const locale = isLocale(page.locale) ? page.locale : DEFAULT_LOCALE;
   const m = publicMessages(locale);
-  const formal = spec?.register === "formal";
+  const formal = occasionSpec(page.occasion)?.register === "formal";
   const greeting = { before: formal ? m.greetingFormal : m.greetingCasual, after: formal ? m.nameSuffixFormal : m.nameSuffixCasual };
   const isInvitation = page.kind === "invitation";
-  const countdownTarget = isInvitation ? nextEventInstant(content.events, now) : null;
-  const cover = { page, viewer, greeting, from: m.from(page.senderName), photoKey: coverKey };
+  const qr = isInvitation ? checkinQr : undefined;
+  const replies: FormatProps["replies"] = [];
+  // A ticket carries the code itself.
+  if (qr && page.format !== "ticket") replies.push({ id: "checkin", node: <CheckinQrBlock src={qr} m={m} /> });
+  const isShown = (part: HideablePart) => !page.hiddenParts.includes(part);
+  if (isInvitation && acceptsResponses && isShown("rsvp")) replies.push({ id: "rsvp", node: <RsvpBlock action={`${formAction}/rsvp`} viewer={viewer} open={rsvpOpen} deadline={page.rsvpDeadline} askFoodNote={page.askFoodNote} m={m} locale={locale} /> });
+  // A card's replies are for its sender, so guests never see each other's.
+  if (page.allowWishes && isInvitation) replies.push({ id: "wishes", node: <WishesBlock action={`${formAction}/wishes`} wishes={wishes} viewer={viewer} open={acceptsResponses} m={m} /> });
+  if (page.allowWishes && !isInvitation && acceptsResponses) replies.push({ id: "wishes", node: <ReplyBlock action={`${formAction}/wishes`} viewer={viewer} m={m} /> });
+  if (page.closingText.trim() && isShown("closing")) replies.push({ id: "closing", node: <TextBlock text={page.closingText} /> });
+  const Format = FORMATS[page.format];
   return (
     <Document title={page.title || brand.name} theme={theme} lang={locale} noindex>
-      <main class="bg-base-100">
-        {isSceneTheme(theme) ? <SceneCover theme={theme} {...cover} /> : <Cover {...cover} />}
-        <div class="mx-auto flex max-w-xl flex-col gap-12 px-5 py-12">
-          {flash && <Flash code={flash} text={publicFlash(m, flash)} />}
-          {media.music && <MusicBlock track={media.music} />}
-          <TextBlock text={page.openingText} />
-          {page.kind === "card" && <TextBlock text={page.message} emphasis />}
-          {isInvitation && <PeopleBlock people={content.people} photos={personPhotos} m={m} />}
-          {countdownTarget && <Countdown target={countdownTarget} labels={{ title: m.countdown, days: m.days, hours: m.hours, minutes: m.minutes, seconds: m.seconds }} />}
-          {isInvitation && <EventsBlock events={content.events} calendarBase={calendarBase} m={m} locale={locale} />}
-          {isInvitation && <StoriesBlock stories={content.stories} m={m} />}
-          {isInvitation && <GalleryBlock photos={media.photos.filter((photo) => photo.kind === "gallery")} m={m} />}
-          <GiftsBlock gifts={content.gifts} m={m} />
-          {isInvitation && checkinQr && <CheckinQrBlock src={checkinQr} m={m} />}
-          {isInvitation && acceptsResponses && <RsvpBlock action={`${formAction}/rsvp`} viewer={viewer} m={m} />}
-          {page.allowWishes && <WishesBlock action={`${formAction}/wishes`} wishes={wishes} viewer={viewer} open={acceptsResponses} m={m} />}
-          <TextBlock text={page.closingText} />
-        </div>
-        {showWatermark && <footer class="pb-8 text-center text-xs opacity-60">{m.watermark}</footer>}
-      </main>
+      <ThemeContext.Provider value={theme}>
+        <main class="overflow-x-clip bg-base-100" data-body={theme} data-occasion={page.occasion} data-format={page.format} data-answered={flash ? true : undefined}>
+          <Format
+            theme={theme}
+            page={page}
+            cover={{ page, viewer, greeting, from: m.from(page.senderName), open: isInvitation ? m.openInvitation : m.openCard, photoKey: media.photos.find((photo) => photo.kind === "cover")?.storageKey }}
+            viewer={viewer}
+            m={m}
+            locale={locale}
+            events={content.events}
+            parts={shownParts({ page, content, media, viewer, calendarBase, now, m, locale, isWide: page.format === "scroll" || page.format === "envelope" || page.format === "poster" })}
+            galleryKeys={media.photos.flatMap((photo) => (photo.kind === "gallery" ? [photo.storageKey] : []))}
+            calendarHref={calendarBase ? (event) => calendarLink(calendarBase, event, viewer) : undefined}
+            checkinQr={qr}
+            replies={replies}
+            flash={flash ? <Flash code={flash} text={!isInvitation && flash === "ok_wish" ? m.replySent : publicFlash(m, flash)} /> : null}
+            music={media.music ? <MusicBlock track={media.music} /> : null}
+            watermark={showWatermark ? <footer class="pb-8 text-center text-xs opacity-60">{m.watermark}</footer> : null}
+          />
+        </main>
+      </ThemeContext.Provider>
     </Document>
   );
 }
