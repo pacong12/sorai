@@ -1,7 +1,7 @@
 import { OCCASIONS, type Occasion, occasionSpec } from "../../domain/occasions";
 import type { PageSummary } from "../../modules/pages/pages.repository";
 import { AppShell } from "../layout";
-import { Button, Card, EmptyState, Field, Flash, Form, List, ListItem, PageHeader, Section, Select, type Option } from "../ui";
+import { ActionForm, Button, Card, EmptyState, Field, Flash, Form, List, ListItem, PageHeader, Section, Select, type Option } from "../ui";
 import { StatusBadge } from "./status-badge";
 
 const OCCASION_OPTIONS: Option[] = (Object.keys(OCCASIONS) as Occasion[]).map((key) => {
@@ -9,13 +9,30 @@ const OCCASION_OPTIONS: Option[] = (Object.keys(OCCASIONS) as Occasion[]).map((k
   return [key, `${spec.label} (${spec.kind === "card" ? "kartu ucapan" : "undangan"})`];
 });
 
-type PageListProps = { pages: PageSummary[]; flash?: string | undefined; form?: { occasion?: string; slug?: string } };
+type PageListProps = {
+  pages: PageSummary[];
+  emailVerified: boolean;
+  flash?: string | undefined;
+  form?: { occasion?: string; slug?: string };
+};
 
-export function PageListView({ pages, flash, form = {} }: PageListProps) {
+function VerifyEmailNotice() {
+  return (
+    <div role="status" class="alert alert-soft alert-warning mb-4 flex-wrap text-sm">
+      <span class="min-w-0 flex-1">Email Anda belum dikonfirmasi. Buka link yang kami kirim saat pendaftaran.</span>
+      <ActionForm action="/verify-email/resend">
+        <Button variant="secondary">Kirim ulang link</Button>
+      </ActionForm>
+    </div>
+  );
+}
+
+export function PageListView({ pages, emailVerified, flash, form = {} }: PageListProps) {
   return (
     <AppShell title="Halaman saya">
       <PageHeader title="Halaman saya" subtitle="Undangan dan kartu ucapan yang Anda kelola." />
       <Flash code={flash} />
+      {emailVerified ? null : <VerifyEmailNotice />}
 
       <Section title="Daftar halaman">
         {pages.length === 0 ? (

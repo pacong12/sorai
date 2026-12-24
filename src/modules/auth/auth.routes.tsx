@@ -1,6 +1,6 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
-import { createAuth } from "../../auth/auth";
+import { authFor } from "../../auth/auth";
 import type { AppEnv } from "../../env";
 import { parseForm, redirectWithCookies } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
@@ -12,10 +12,10 @@ const registerSchema = loginSchema.extend({ name: z.string().trim().min(1).max(8
 
 export const authRoutes = new Hono<AppEnv>();
 
-const clientIp = (c: Context<AppEnv>) => c.req.header("cf-connecting-ip") ?? "unknown";
+export const clientIp = (c: Context<AppEnv>) => c.req.header("cf-connecting-ip") ?? "unknown";
 
 authRoutes.get("/", (c) => c.html(<LandingPage />));
-authRoutes.get("/login", (c) => c.html(<LoginPage />));
+authRoutes.get("/login", (c) => c.html(<LoginPage error={c.req.query("msg")} />));
 authRoutes.get("/register", (c) => c.html(<RegisterPage />));
 
 authRoutes.post("/login", async (c) => {
@@ -29,7 +29,7 @@ authRoutes.post("/login", async (c) => {
     { scope: "login_ip", keyHash: await saltedHash(clientIp(c), salt) },
   ];
   if (await isThrottled(db, keys, now)) return c.html(<LoginPage error="login_locked" email={form.email} />, 429);
-  const auth = createAuth(db, c.env);
+  const auth = authFor(c);
   const response = await auth.api.signInEmail({ body: form, headers: c.req.raw.headers, asResponse: true });
   if (!response.ok) {
     await recordAttempts(db, keys, now);
@@ -46,7 +46,7 @@ authRoutes.post("/register", async (c) => {
   const keys: ThrottleKey[] = [{ scope: "register_ip", keyHash: await saltedHash(clientIp(c), c.env.IP_HASH_SALT) }];
   if (await isThrottled(db, keys, now)) return c.html(<RegisterPage error="register_locked" email={form.email} name={form.name} />, 429);
   await recordAttempts(db, keys, now);
-  const auth = createAuth(db, c.env);
+  const auth = authFor(c);
   const response = await auth.api.signUpEmail({ body: form, headers: c.req.raw.headers, asResponse: true });
   if (!response.ok) {
     const body = await response.text();
@@ -57,7 +57,7 @@ authRoutes.post("/register", async (c) => {
 });
 
 authRoutes.post("/logout", async (c) => {
-  const auth = createAuth(c.get("db"), c.env);
+  const auth = authFor(c);
   const response = await auth.api.signOut({ headers: c.req.raw.headers, asResponse: true });
   return redirectWithCookies(response, "/");
 });

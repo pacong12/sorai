@@ -215,7 +215,7 @@ export const authAttempts = sqliteTable(
   "auth_attempts",
   {
     id: integer("id").primaryKey(),
-    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip"] }).notNull(),
+    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip", "reset_email", "reset_ip", "verify_user"] }).notNull(),
     keyHash: text("key_hash").notNull(),
     createdAt: createdAt(),
   },

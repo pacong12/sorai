@@ -103,6 +103,54 @@ describe("Sprint 1 auth throttling", () => {
   });
 });
 
+describe("F-31 password reset and email verification", () => {
+  test("sign-up mails a verification link that confirms the email", async () => {
+    const cookie = await h.signUp("verif@example.com");
+    expect(await (await h.request("/dashboard", { cookie })).text()).toContain("Email Anda belum dikonfirmasi");
+    const link = h.mailedLink("verif@example.com", "/verify-email");
+    const res = await h.request(link, { cookie });
+    expect(res.headers.get("Location")).toBe("/dashboard?msg=ok_email_verified");
+    expect(await (await h.request("/dashboard", { cookie })).text()).not.toContain("Email Anda belum dikonfirmasi");
+  });
+
+  test("a forged verification token is refused", async () => {
+    expect(msg(await h.request("/verify-email?token=palsu"))).toBe("token_invalid");
+  });
+
+  test("an unknown email gets the same answer and no mail", async () => {
+    const before = h.outbox.length;
+    const res = await h.request("/forgot-password", { form: { email: "tidak-terdaftar@example.com" }, ip: "192.0.2.1" });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("Kalau email itu terdaftar");
+    expect(h.outbox.length).toBe(before);
+  });
+
+  test("a reset link sets a new password once and signs out old sessions", async () => {
+    const oldCookie = await h.signUp("lupa@example.com");
+    const sent = await h.request("/forgot-password", { form: { email: "LUPA@example.com" }, ip: "192.0.2.2" });
+    expect(await sent.text()).toContain("Kalau email itu terdaftar");
+    const link = h.mailedLink("lupa@example.com", "/reset-password");
+    expect((await h.request(link)).status).toBe(200);
+    const token = new URL(link, "http://x").searchParams.get("token") ?? "";
+    expect(msg(await h.request("/reset-password", { form: { token, password: "sandi-baru-123" } }))).toBe("ok_password_reset");
+    expect((await h.request("/dashboard", { cookie: oldCookie })).status).toBe(302);
+    expect((await h.request("/login", { form: { email: "lupa@example.com", password: "rahasia-123" }, ip: "192.0.2.3" })).status).toBe(401);
+    expect((await h.request("/login", { form: { email: "lupa@example.com", password: "sandi-baru-123" }, ip: "192.0.2.3" })).status).toBe(303);
+    expect((await h.request("/reset-password", { form: { token, password: "sandi-lain-123" } })).status).toBe(400);
+  });
+
+  test("reset requests are limited to three per email per hour", async () => {
+    for (let i = 1; i <= 3; i++) expect((await h.request("/forgot-password", { form: { email: "batas-reset@example.com" }, ip: `192.0.2.${10 + i}` })).status).toBe(200);
+    expect((await h.request("/forgot-password", { form: { email: "batas-reset@example.com" }, ip: "192.0.2.20" })).status).toBe(429);
+  });
+
+  test("verification resends are limited to three per hour", async () => {
+    const cookie = await h.signUp("kirim-ulang@example.com");
+    for (let i = 1; i <= 3; i++) expect(msg(await h.request("/verify-email/resend", { cookie, form: {} }))).toBe("ok_verification_sent");
+    expect(msg(await h.request("/verify-email/resend", { cookie, form: {} }))).toBe("verify_locked");
+  });
+});
+
 describe("security", () => {
   test("POST from another origin is rejected (CSRF)", async () => {
     const res = await h.request("/register", { form: { name: "X", email: "csrf@example.com", password: "rahasia-123" }, origin: "https://evil.test" });

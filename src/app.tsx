@@ -2,7 +2,9 @@ import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
 import { createDb } from "./db/client";
+import { type Mailer, mailerFromEnv } from "./email/mailer";
 import type { AppEnv } from "./env";
+import { accountRoutes } from "./modules/auth/account.routes";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { dashboardRoutes } from "./modules/pages/dashboard.routes";
 import { publicRoutes } from "./modules/responses/public.routes";
@@ -11,7 +13,7 @@ import { NotFoundPage } from "./views/not-found";
 export type Clock = () => string;
 const systemClock: Clock = () => new Date().toISOString();
 
-export function createApp(clock: Clock = systemClock) {
+export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
   const app = new Hono<AppEnv>();
 
   app.use(
@@ -32,11 +34,13 @@ export function createApp(clock: Clock = systemClock) {
   app.use(async (c, next) => {
     c.set("db", createDb(c.env.DB));
     c.set("now", clock);
+    c.set("mailer", mailer ?? mailerFromEnv(c.env));
     await next();
   });
 
   app.get("/health", (c) => c.text("ok"));
   app.route("/", authRoutes);
+  app.route("/", accountRoutes);
   app.route("/", publicRoutes);
   app.route("/dashboard", dashboardRoutes);
   app.notFound((c) => c.html(<NotFoundPage />, 404));
