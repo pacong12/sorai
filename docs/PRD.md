@@ -1,0 +1,182 @@
+# PRD — Sorai
+
+## 1. Masalah dan tujuan
+
+Orang Indonesia mengabarkan momen bahagia lewat WhatsApp: undangan nikah, ulang tahun anak, aqiqah, sampai ucapan Lebaran. Gambar atau PDF tidak bisa dipersonalisasi per penerima, tidak mencatat siapa yang hadir, dan tidak mengumpulkan balasan di satu tempat. Undangan cetak mahal.
+
+Sorai memberi:
+
+- Halaman web yang rapi di HP, dengan nama penerima tercetak per link.
+- RSVP untuk undangan dan ucapan balasan untuk semua halaman, langsung terekap.
+- Pengiriman lewat WhatsApp yang praktis: teks + link personal siap kirim.
+
+**Metrik keberhasilan [ASUMSI]:**
+
+| Metrik | Target awal |
+| --- | --- |
+| Pendaftar yang menerbitkan halaman | ≥ 40% |
+| Waktu dari daftar sampai terbit | ≤ 30 menit untuk undangan, ≤ 10 menit untuk kartu |
+| Konversi gratis ke berbayar | ≥ 10% |
+| Penerima undangan yang mengisi RSVP | ≥ 35% |
+| Pemilik yang membuat halaman kedua dalam 12 bulan | ≥ 20% |
+
+## 2. Jenis halaman dan momen
+
+| Momen (`occasion`) | Jenis | Fase | Isi khas |
+| --- | --- | --- | --- |
+| `wedding` — Pernikahan | undangan | P0 | 2 mempelai + orang tua, akad/pemberkatan + resepsi, cerita, amplop digital |
+| `birthday` — Ulang tahun | undangan | P0 | 1 orang (sering anak) + usia, 1 acara, tema/dress code |
+| `eid_fitr` — Idulfitri | kartu | P0 | Pengirim (keluarga), pesan, mohon maaf lahir batin, THR digital opsional |
+| `aqiqah`, `khitanan` | undangan | P1 | 1 anak + orang tua, 1 acara |
+| `syukuran`, `graduation`, `gathering` | undangan | P1 | Tuan rumah, 1 acara |
+| `anniversary` | undangan / kartu | P1 | 2 orang, tahun ke-N |
+| `christmas`, `lunar_new_year`, `new_year` | kartu | P1 | Pengirim, pesan |
+| `thank_you`, `congratulations`, `birthday_card` | kartu | P1 | Pengirim, penerima, pesan |
+| `corporate` | undangan | P2 | Perusahaan sebagai tuan rumah, banyak sesi |
+
+**Perbedaan undangan dan kartu:**
+
+| | Undangan | Kartu |
+| --- | --- | --- |
+| Acara (waktu, tempat, peta) | Wajib ≥ 1 | Tidak ada |
+| RSVP | Ya | Tidak |
+| Ucapan balasan | Ya | Ya (bisa dimatikan) |
+| Amplop / THR digital | Opsional | Opsional |
+| Link personal | Ya | Ya |
+| QR check-in | P1 | Tidak |
+
+## 3. Fase rilis
+
+| Fase | Cakupan | Tujuan |
+| --- | --- | --- |
+| **P0 (MVP)** | Akun, 3 momen (nikah, ultah, Idulfitri), 1 template per momen, editor, halaman publik, link personal, RSVP, ucapan, daftar penerima, teks WhatsApp | Membuktikan model data generik dan alur kirim, tanpa pembayaran |
+| **P1** | Pembayaran, paket & watermark, upload foto, musik, momen tambahan, lebih banyak template, QR check-in, panel admin | Mulai menghasilkan uang |
+| **P2** | Kolaborator, partner/WO, domain kustom, multi-bahasa, undangan perusahaan | Skala lewat partner |
+
+**Target peluncuran:** menjelang Idulfitri 2027 (sekitar 10 Maret 2027 — tanggal pastinya menunggu penetapan pemerintah). Kartu Idulfitri gratis atau murah menjadi pintu masuk; pengguna kartu dikenalkan ke undangan. P0 harus siap dipakai publik paling lambat 4 minggu sebelum Idulfitri, dan pembayaran (P1) idealnya sudah aktif saat itu.
+
+## 4. Fitur
+
+### P0
+
+| ID | Fitur | Role |
+| --- | --- | --- |
+| F-01 | Daftar, masuk, keluar dengan email + kata sandi | Pemilik |
+| F-02 | Buat halaman: pilih jenis → momen → template; atur slug (`/u/budi-ani`) | Pemilik |
+| F-03 | Satu akun bisa punya banyak halaman; dashboard menampilkan daftarnya | Pemilik |
+| F-04 | Isi orang yang ditampilkan (mempelai, yang berulang tahun, keluarga pengirim): nama, panggilan, keterangan orang tua | Pemilik |
+| F-05 | Undangan: isi acara (waktu, zona WIB/WITA/WIT, tempat, alamat, link Google Maps) | Pemilik |
+| F-06 | Kartu: isi nama pengirim dan pesan | Pemilik |
+| F-07 | Isi cerita (opsional) dan teks pembuka/penutup | Pemilik |
+| F-08 | Rekening/e-wallet untuk amplop atau THR digital, tombol salin nomor | Pemilik, Penerima |
+| F-09 | Pratinjau, terbitkan, batalkan terbit | Pemilik |
+| F-10 | Tambah penerima satu per satu atau tempel daftar (`nama,nomor HP` per baris) | Pemilik |
+| F-11 | Link personal + tombol "Kirim via WhatsApp" dengan teks sesuai momen | Pemilik |
+| F-12 | Halaman menampilkan "Kepada Yth. {nama}" (undangan) atau "Untuk {nama}" (kartu) | Penerima |
+| F-13 | RSVP: hadir / tidak hadir / ragu, jumlah orang (undangan) | Penerima |
+| F-14 | Kirim ucapan balasan, tampil di halaman | Penerima |
+| F-15 | Rekap RSVP dan daftar ucapan; sembunyikan ucapan | Pemilik |
+
+### P1
+
+| ID | Fitur | Role |
+| --- | --- | --- |
+| F-20 | Pilih paket per halaman, bayar via QRIS / VA / e-wallet | Pemilik |
+| F-21 | Watermark di paket gratis, batas penerima per paket | Sistem |
+| F-22 | Upload foto sampul, foto orang, galeri | Pemilik |
+| F-23 | Musik latar dari pustaka berlisensi | Pemilik |
+| F-24 | Ganti template tanpa kehilangan data | Pemilik |
+| F-25 | Hitung mundur dan file kalender `.ics` (undangan) | Penerima |
+| F-26 | QR per tamu; penerima tamu memindai untuk check-in | Penerima tamu |
+| F-27 | Status kirim dan buka per penerima | Pemilik |
+| F-28 | Ekspor penerima + RSVP ke CSV | Pemilik |
+| F-29 | Duplikat halaman (mis. kartu Lebaran tahun lalu → tahun ini) | Pemilik |
+| F-30 | Panel admin: pengguna, halaman, pesanan, template, moderasi | Admin |
+| F-31 | Lupa kata sandi, verifikasi email | Pemilik |
+
+### P2
+
+| ID | Fitur | Role |
+| --- | --- | --- |
+| F-40 | Undang kolaborator untuk mengelola penerima | Pemilik, Kolaborator |
+| F-41 | Akun partner (WO/reseller) mengelola halaman klien, harga grosir | Partner |
+| F-42 | Domain kustom | Pemilik |
+| F-43 | Bahasa halaman ID/EN/Jawa | Pemilik |
+
+## 5. User story dan acceptance criteria (P0)
+
+**US-01 — Daftar dan buat halaman.**
+- AC-01.1: Email unik tanpa beda huruf besar/kecil; kata sandi minimal 8 karakter.
+- AC-01.2: Setelah daftar, pengguna masuk dan diarahkan ke pilihan jenis dan momen.
+- AC-01.3: Slug hanya `a-z`, `0-9`, `-`; panjang 3–40; unik; kata terlarang (`admin`, `api`, `login`, `u`, dll.) ditolak.
+
+**US-02 — Terbitkan.**
+- AC-02.1: Undangan terbit hanya jika ≥ 1 orang dan ≥ 1 acara terisi. Kartu terbit hanya jika nama pengirim dan pesan terisi.
+- AC-02.2: Halaman yang belum terbit mengembalikan 404 di URL publik.
+- AC-02.3: Pemilik selalu bisa melihat pratinjau dari dashboard.
+
+**US-03 — Kirim ke penerima.**
+- AC-03.1: Tiap penerima mendapat kode acak 8 karakter yang tidak bisa ditebak.
+- AC-03.2: Nomor `08…` dinormalisasi ke `628…`; tombol membuka `wa.me/628…?text=…`.
+- AC-03.3: Teks WhatsApp memakai templat per momen dan bisa diedit pemilik sebelum dikirim.
+- AC-03.4: Tempel 500 baris selesai dalam satu kali simpan; baris invalid dilaporkan tanpa membatalkan baris valid.
+
+**US-04 — RSVP (undangan).**
+- AC-04.1: Penerima dengan link personal: satu RSVP; kirim ulang memperbarui RSVP lama.
+- AC-04.2: Tanpa link personal, penerima tetap bisa RSVP dengan mengetik nama.
+- AC-04.3: Jumlah orang 1–10 dan tidak melebihi kuota penerima jika kuota diatur.
+- AC-04.4: Kartu tidak menampilkan form RSVP, dan server menolak RSVP ke kartu (404).
+
+**US-05 — Ucapan.**
+- AC-05.1: Nama 1–80 karakter, ucapan 1–500 karakter; ditampilkan ter-escape.
+- AC-05.2: Maksimal 5 ucapan per IP per 10 menit.
+- AC-05.3: Ucapan tersembunyi hilang dari halaman publik.
+- AC-05.4: Jika pemilik mematikan ucapan, form dan daftar ucapan tidak tampil.
+
+**US-06 — Rekap.**
+- AC-06.1: Undangan: total hadir, tidak hadir, ragu, belum menjawab, total orang hadir.
+- AC-06.2: Kartu: jumlah penerima dan jumlah ucapan.
+
+## 6. Aturan bisnis
+
+- BR-01: Satu akun bisa memiliki banyak halaman. Paket melekat pada halaman, bukan akun.
+- BR-02: Waktu acara disimpan sebagai waktu lokal + zona (`Asia/Jakarta`, `Asia/Makassar`, `Asia/Jayapura`) dan ditampilkan apa adanya: "Sabtu, 14 Februari 2027 · 09.00 WIB".
+- BR-03: Semua link dari pengguna (Maps, musik) wajib `https://`.
+- BR-04: Halaman bisa dibuka selamanya. Masa interaktif (RSVP dan ucapan terbuka) berlangsung sampai 1 tahun setelah acara terakhir (undangan) atau 90 hari setelah terbit (kartu) [ASUMSI]. Setelah itu halaman `archived`: tetap tampil dalam mode baca, form RSVP dan ucapan ditutup, dan nama penerima tidak lagi tampil di link personal.
+- BR-05: Nama dan nomor HP penerima adalah data pribadi menurut UU PDP No. 27/2022. Data ini dihapus 90 hari setelah halaman diarsipkan [ASUMSI], atau lebih awal atas permintaan pemilik.
+- BR-06: Admin bisa menangguhkan halaman yang melanggar ketentuan, dengan alasan yang terlihat oleh pemilik.
+- BR-07: Template hanya bisa dipakai untuk momen yang didukungnya.
+
+## 7. Paket
+
+Harga awal disetujui 24 Des 2026, berdasarkan COMPETITORS.md. Angka pasti di dalam rentang ditentukan sebelum P1.
+
+| | Gratis | Kartu | Undangan Basic | Undangan Premium |
+| --- | --- | --- | --- | --- |
+| Berlaku untuk | Semua | Kartu | Undangan | Undangan |
+| Harga (sekali bayar) | Rp0 | Rp15.000–Rp25.000 | Rp49.000 | Rp99.000–Rp149.000 |
+| Halaman bisa dibuka | Selamanya | Selamanya | Selamanya | Selamanya |
+| Watermark | Ya | Tidak | Tidak | Tidak |
+| Maks. penerima personal | 30 | 500 | 300 | Tanpa batas |
+| Foto | 0 | 1 | 10 | 30 |
+| Musik | Tidak | Ya | Ya | Ya |
+| QR check-in | Tidak | – | Tidak | Ya |
+
+Kartu dijual murah karena musiman dan dikirim ke banyak orang; undangan adalah transaksi besar yang jarang terjadi.
+
+## 8. Kebutuhan non-fungsional
+
+| Area | Kebutuhan |
+| --- | --- |
+| Performa | Halaman publik LCP < 1,5 detik di 4G; < 300 KB tanpa foto |
+| Lonjakan musiman | Tahan 20× trafik normal pada H-7 sampai H+3 Lebaran |
+| Perangkat | Mobile-first, lebar 360 px sampai desktop |
+| Aksesibilitas | Kontras WCAG AA, musik tidak autoplay bersuara, dukung `prefers-reduced-motion` |
+| Ketersediaan | 99,5% bulanan untuk halaman publik |
+| Privasi | Halaman `noindex`; daftar penerima tidak pernah tampil publik |
+| Bahasa UI | Bahasa Indonesia |
+| Rebranding | Nama, domain, warna, logo, dan tagline diganti dari satu konfigurasi (ARCHITECTURE.md §5) |
+
+## 9. Di luar cakupan
+
+Kartu duka cita dan belasungkawa (tidak cocok dengan merek), aplikasi mobile native, editor drag-and-drop bebas, undangan video, siaran langsung, pengiriman WhatsApp otomatis lewat API resmi (dipertimbangkan setelah P2).

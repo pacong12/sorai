@@ -1,0 +1,158 @@
+# Arsitektur
+
+## 1. Teknologi
+
+Pilihan utama: **semua berjalan di Cloudflare** (Workers + D1 + R2). Alasannya ada di §2.
+
+| Lapisan | Pilihan | Fungsi |
+| --- | --- | --- |
+| Hosting | Cloudflare Workers | Menjalankan aplikasi di edge, termasuk server di Jakarta |
+| Database | Cloudflare D1 (SQLite) | Data utama |
+| ORM & migrasi | Drizzle ORM + drizzle-kit | Skema bertipe, migrasi SQL |
+| Penyimpanan file | Cloudflare R2 | Foto dan musik (P1) |
+| Cache | Cloudflare Cache API | Cache halaman publik yang sudah terbit |
+| Job terjadwal | Workers Cron Triggers | Arsip halaman kedaluwarsa, purge data, hapus sesi |
+| Anti-spam | Cloudflare Turnstile | Form ucapan dan RSVP, tanpa CAPTCHA yang mengganggu |
+| Framework HTTP | Hono | Routing, middleware; jalan di Workers dan Bun |
+| Tampilan | `hono/jsx` (render di server) | Halaman publik dan dashboard tanpa bundle React |
+| CSS | Tailwind CSS v4 (CLI build) | Satu file CSS kecil |
+| Komponen UI | daisyUI 5 (MIT, CSS saja) dibungkus komponen di `src/views/ui/` | Tombol, form, kartu, list, badge, statistik; tema merek dan tema per momen |
+| Animasi | Motion (motion.dev, MIT), versi `motion/mini` + `inView` | Animasi sampul dan bagian yang muncul saat di-scroll di halaman publik; mati bila `prefers-reduced-motion` |
+| JS di browser | Satu bundle `src/client/app.ts` (~12 KB) | Animasi, salin rekening |
+| Validasi | Zod | Form, query, webhook |
+| Auth | Better Auth (email + kata sandi, adapter Drizzle/D1) | Sesi, reset kata sandi, verifikasi email |
+| Pembayaran | Midtrans atau Xendit lewat REST API | QRIS, VA, e-wallet (P1) |
+| Email | Resend | Verifikasi dan reset (P1) |
+| Tooling | Bun (install, script, test), TypeScript strict | |
+| Test | `bun test`: logika domain diuji murni; alur HTTP diuji end-to-end dengan D1 asli (Miniflare in-memory lewat `getPlatformProxy`) | |
+| CI/CD | GitHub Actions: `CI` di setiap PR dan push ke `main`; `Deploy` manual per lingkungan | |
+| Lint & format | oxlint + oxfmt | |
+
+Semua versi dikunci persis di `package.json` (tanpa `^`).
+
+## 2. Alasan memilih Cloudflare
+
+| Kebutuhan | Kenapa Cloudflare cocok |
+| --- | --- |
+| Lonjakan Lebaran 20× (PRD §8) | Workers menyesuaikan kapasitas sendiri; halaman terbit disajikan dari cache edge |
+| Penerima di seluruh Indonesia memakai 4G | Cloudflare punya PoP di Jakarta, jadi latensi rendah |
+| Biaya awal mendekati nol | Paket gratis dan paket berbayar $5/bulan cukup untuk P0–P1 (keyakinan sedang; cek harga terbaru) |
+| Tanpa mengurus server | Tidak ada VM, OS patch, atau backup manual; D1 punya Time Travel untuk pemulihan 30 hari |
+
+**Keberatan terkuat:** D1 adalah SQLite dengan satu penulis per database dan tanpa transaksi interaktif. Penulisan berat bisa menjadi hambatan. Untuk produk ini hal itu tidak menjadi masalah, karena beban terbesar adalah membaca halaman (dilayani cache), sedangkan penulisan (RSVP, ucapan) kecil dan tersebar. Kalau suatu saat D1 tidak cukup, Drizzle memudahkan pindah ke PostgreSQL (mis. Neon lewat Hyperdrive) tanpa menulis ulang query.
+
+**Alternatif yang dipertimbangkan:**
+- **Next.js + Vercel + PostgreSQL:** ekosistem besar, tetapi lebih mahal saat lonjakan dan lebih berat untuk halaman yang seharusnya sangat ringan.
+- **VPS + Bun + SQLite:** paling murah dan sederhana, tetapi kapasitasnya harus diatur sendiri menjelang Lebaran.
+
+## 3. Struktur kode
+
+```
+src/
+  index.ts              entry Worker: fetch + scheduled
+  app.ts                susun Hono app + middleware
+  config/brand.ts       nama, domain, warna, tagline (lihat §5)
+  db/schema.ts          skema Drizzle
+  auth/                 Better Auth, middleware role
+  domain/               aturan murni: state machine, slug, nomor HP, teks WA (tanpa I/O)
+  modules/
+    pages/              buat, edit, terbit, halaman publik
+    recipients/         CRUD, impor, link WA
+    responses/          RSVP & ucapan
+    billing/            pesanan, webhook (P1)
+    admin/              panel admin (P1)
+  views/
+    layout.tsx
+    templates/<kode>/   satu folder per template
+public/                 CSS hasil build, gambar statis
+drizzle/                migrasi SQL hasil generate
+docs/
+```
+
+## 4. Route
+
+### Publik
+| Metode | Path | Fungsi |
+| --- | --- | --- |
+| GET | `/` | Landing + contoh per momen |
+| GET | `/u/:slug` | Halaman publik; `?to=KODE` untuk penerima personal |
+| POST | `/u/:slug/rsvp` | Kirim / perbarui RSVP (undangan saja) |
+| POST | `/u/:slug/wishes` | Kirim ucapan |
+| GET | `/u/:slug/calendar.ics` | File kalender (P1) |
+
+### Akun
+| Metode | Path | Fungsi |
+| --- | --- | --- |
+| GET/POST | `/register`, `/login` | Daftar, masuk |
+| POST | `/logout` | Keluar |
+| * | `/api/auth/*` | Endpoint Better Auth |
+
+### Dashboard (wajib login, role halaman dicek)
+| Metode | Path | Fungsi |
+| --- | --- | --- |
+| GET | `/dashboard` | Daftar halaman milik pengguna |
+| GET/POST | `/dashboard/new` | Pilih jenis, momen, template, slug |
+| GET/POST | `/dashboard/p/:id` | Editor (orang, acara/pesan, cerita, rekening) |
+| GET | `/dashboard/p/:id/preview` | Pratinjau |
+| POST | `/dashboard/p/:id/publish`, `/unpublish` | Ubah status |
+| GET/POST | `/dashboard/p/:id/recipients` | Daftar & tambah penerima |
+| POST | `/dashboard/p/:id/recipients/import` | Tempel daftar |
+| POST | `/dashboard/p/:id/recipients/:rid/delete` | Hapus penerima |
+| GET | `/dashboard/p/:id/responses` | Rekap RSVP & ucapan |
+| POST | `/dashboard/p/:id/wishes/:wid/hide` | Sembunyikan ucapan |
+| POST | `/dashboard/p/:id/checkout` | Buat pesanan (P1) |
+
+### Lain
+| Metode | Path | Fungsi |
+| --- | --- | --- |
+| POST | `/webhooks/payment` | Notifikasi gateway (P1) |
+| GET | `/checkin/:slug` | Aplikasi penerima tamu (P1) |
+| GET | `/admin/*` | Panel admin (P1) |
+| GET | `/health` | Cek hidup |
+
+## 5. Konfigurasi merek (rebranding)
+
+Nama produk boleh berganti. Supaya rebranding murah:
+
+- Nama, domain, tagline, warna utama, logo, alamat email pengirim, dan teks WhatsApp default hanya didefinisikan di `src/config/brand.ts` (dan `public/brand/` untuk logo).
+- Kode, nama tabel, route, dan nama paket tidak memakai kata "sorai".
+- Domain dibaca dari variabel lingkungan `BASE_URL`.
+- Teks UI yang menyebut nama produk memanggil `brand.name`.
+
+Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke domain baru dengan redirect 301 supaya link yang sudah tersebar tetap jalan.
+
+## 6. Keamanan
+
+| Ancaman | Kontrol |
+| --- | --- |
+| Pencurian sesi | Cookie `HttpOnly`, `Secure`, `SameSite=Lax` dari Better Auth |
+| CSRF | Cek header `Origin` pada semua POST (`hono/csrf`) |
+| XSS | JSX meng-escape semua teks; tanpa `dangerouslySetInnerHTML`; URL pengguna hanya `https://`; header CSP |
+| Tebak link penerima | Kode 8 karakter dari 31 simbol ≈ 8,5 × 10¹¹ kombinasi |
+| Spam ucapan / RSVP | Turnstile + rate limit per IP-hash + batas panjang teks |
+| Brute-force login | Rate limit Better Auth; pesan error sama untuk email dan kata sandi salah |
+| Akses halaman orang lain | Query selalu difilter keanggotaan; selain itu 404 |
+| Webhook palsu | Verifikasi tanda tangan; status order hanya berubah dari webhook |
+| Upload berbahaya | Cek magic bytes, hanya JPEG/PNG/WebP/MP3, nama acak, `nosniff` |
+| Indeks mesin pencari | `noindex` di halaman publik |
+| Cache bocor | Hanya halaman terbit tanpa `?to=` yang di-cache; versi personal dirender per request |
+
+## 7. Pembayaran (P1)
+
+1. Owner memilih paket; server membuat `orders` berstatus `pending` dengan harga snapshot.
+2. Server meminta link pembayaran ke gateway dan mengarahkan owner ke sana.
+3. Webhook masuk: server memverifikasi tanda tangan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan `pages.plan_id` dalam satu `db.batch`.
+4. Halaman "kembali dari pembayaran" hanya membaca status.
+
+## 8. Lingkungan dan deploy
+
+| Lingkungan | Database | Perintah |
+| --- | --- | --- |
+| local | D1 lokal (Miniflare) | `bun run dev` → `wrangler dev` |
+| test | SQLite sementara per test | `bun test` |
+| staging | D1 `sorai-staging` | Manual: Actions → Deploy → `staging` |
+| production | D1 `sorai-prod` + R2 | Manual: Actions → Deploy → `production`, dengan persetujuan reviewer |
+
+Rahasia lokal disimpan di `.dev.vars` (tidak di-commit; contoh di `.dev.vars.example`).
+
+Variabel lingkungan dan secret: `BASE_URL`, `BETTER_AUTH_SECRET` (≥ 32 byte), `IP_HASH_SALT`, `TURNSTILE_SECRET` (P1), `PAYMENT_PROVIDER`, `PAYMENT_SERVER_KEY`, `PAYMENT_WEBHOOK_SECRET`, `RESEND_API_KEY`. Binding: `DB` (D1), `MEDIA` (R2).

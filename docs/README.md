@@ -1,0 +1,40 @@
+# Dokumentasi Sorai
+
+Sorai adalah SaaS halaman digital untuk momen bahagia di Indonesia. Pengguna membuat **undangan acara** (pernikahan, ulang tahun, aqiqah, khitanan, syukuran, wisuda) atau **kartu ucapan** (Lebaran, Natal, Imlek, terima kasih, selamat), lalu membagikan link personal ke tiap penerima lewat WhatsApp.
+
+Tagline kerja: **"Undangan & ucapan penuh suka cita."**
+
+| Dokumen | Isi |
+| --- | --- |
+| [PRD.md](PRD.md) | Tujuan, fase rilis, jenis halaman dan momen, fitur, user story, acceptance criteria, aturan bisnis |
+| [ROLES.md](ROLES.md) | Semua role, kebutuhan tiap role, matriks izin |
+| [DATABASE.md](DATABASE.md) | ERD, tabel, constraint, index, state machine, retensi data |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Teknologi, struktur kode, route, konfigurasi merek, keamanan, pembayaran, deploy |
+| [COMPETITORS.md](COMPETITORS.md) | Peta pasar, cara kerja pesaing, harga, celah, ancaman, usulan perubahan PRD |
+
+## Istilah
+
+| Istilah | Arti |
+| --- | --- |
+| Halaman (`page`) | Satu undangan atau satu kartu ucapan yang punya link sendiri |
+| Jenis (`kind`) | `invitation` (undangan acara) atau `card` (kartu ucapan) |
+| Momen (`occasion`) | Alasan halaman dibuat: `wedding`, `birthday`, `eid_fitr`, dll. |
+| Pemilik | Akun yang membuat dan mengelola halaman |
+| Penerima (`recipient`) | Orang yang dikirimi link personal: tamu (undangan) atau penerima kartu |
+| Ucapan (`wish`) | Pesan balasan dari penerima yang tampil di halaman |
+
+## Keputusan
+
+| Keputusan | Status |
+| --- | --- |
+| Nama produk: Sorai | Diputuskan 24 Des 2026. Nama boleh berganti; lihat ARCHITECTURE.md §5 |
+| Fokus momen bahagia; kartu duka cita di luar cakupan | Diputuskan bersama nama |
+| Teknologi: Cloudflare Workers + D1 + R2, Hono, Drizzle | Usulan, lihat ARCHITECTURE.md §1 |
+| Domain `sorai.id` | Masih kosong per 24 Des 2026, belum didaftarkan |
+| Merek di PDKI (kelas 9, 35, 42) | **Belum dicek** |
+| Harga paket: Kartu Rp15–25rb, Basic Rp49rb, Premium Rp99–149rb | Diputuskan 24 Des 2026 (rentang), PRD §7 |
+| Halaman bisa dibuka selamanya; interaksi ditutup setelah masa aktif | Diputuskan 24 Des 2026, PRD BR-04 |
+| Peluncuran menjelang Idulfitri 2027 lewat kartu ucapan | Diputuskan 24 Des 2026, PRD §3 |
+| Midtrans atau Xendit | **Terbuka** |
+| P2 (partner/WO, kolaborator) masuk roadmap | **Terbuka** |
+| Masa simpan data penerima | **[ASUMSI]** 90 hari setelah arsip |
