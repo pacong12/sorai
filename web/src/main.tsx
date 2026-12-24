@@ -1,4 +1,5 @@
 import { StrictMode } from "react"
+import { ThemeProvider } from "next-themes"
 import { createRoot } from "react-dom/client"
 import { createBrowserRouter, RouterProvider } from "react-router"
 import { DashboardLayout } from "@/app/dashboard-layout"
@@ -32,9 +33,11 @@ const root = document.getElementById("root")
 if (!root) throw new Error("missing #root")
 createRoot(root).render(
   <StrictMode>
-    <TooltipProvider>
-      <RouterProvider router={router} />
-      <Toaster richColors position="top-center" />
-    </TooltipProvider>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <TooltipProvider>
+        <RouterProvider router={router} />
+        <Toaster richColors position="top-center" />
+      </TooltipProvider>
+    </ThemeProvider>
   </StrictMode>,
 )
