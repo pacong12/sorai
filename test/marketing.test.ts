@@ -23,7 +23,7 @@ describe("T-016 landing and pricing pages", () => {
     // ICU puts a no-break space after "Rp" on Linux but not on macOS.
     expect(html.replace(/\s/g, "")).toContain("Rp49.000");
     expect(html).toContain('src="/assets/landing.js"');
-    expect(html).toContain("data-hero-canvas");
+    expect(html).toContain("data-phone");
   });
 
   test("a deactivated plan disappears from the pricing page", async () => {
@@ -44,5 +44,37 @@ describe("T-016 landing and pricing pages", () => {
 
   test("harga cannot be taken as a page slug", () => {
     expect(validateSlug("harga").ok).toBe(false);
+  });
+});
+
+describe("T-023 landing and pricing in the visitor's language", () => {
+  test("?lang= switches the language and remembers it in a cookie", async () => {
+    const res = await h.request("/?lang=en");
+    const html = await res.text();
+    expect(html).toContain('<html lang="en" dir="ltr"');
+    expect(html).toContain("Start free");
+    expect(res.headers.get("set-cookie") ?? "").toContain("sorai_lang=en");
+    expect(res.headers.get("vary") ?? "").toContain("Accept-Language");
+  });
+
+  test("the cookie wins over Accept-Language and an unknown ?lang= is ignored", async () => {
+    const html = await (await h.request("/harga?lang=xx", { headers: { cookie: "sorai_lang=fr", "accept-language": "de" } })).text();
+    expect(html).toContain('lang="fr"');
+  });
+
+  test("without a choice the browser language is used, and Arabic renders right to left", async () => {
+    const html = await (await h.request("/", { headers: { "accept-language": "ar-SA,ar;q=0.9" } })).text();
+    expect(html).toContain('<html lang="ar" dir="rtl"');
+  });
+
+  test("every language is offered as a crawlable link", async () => {
+    const html = await (await h.request("/")).text();
+    for (const code of ["id", "en", "ms", "es", "pt", "fr", "de", "ar", "hi", "zh", "ja", "ko"]) expect(html).toContain(`hreflang="${code}"`);
+  });
+
+  test("the hero shows a sample invitation whose guest name rotates through the locale's sample names", async () => {
+    const html = await (await h.request("/?lang=ja")).text();
+    expect(html).toContain("data-guest-name");
+    expect(html).toContain("様");
   });
 });

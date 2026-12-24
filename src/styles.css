@@ -2,6 +2,19 @@
 @import "./themes.css";
 @source "./";
 
+/* Self-hosted display face (OFL); scripts outside Latin fall back to the system font. */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@theme {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
 @plugin "daisyui" {
   themes: false;
 }
