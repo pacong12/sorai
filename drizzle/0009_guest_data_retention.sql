@@ -1,0 +1,1 @@
+ALTER TABLE `pages` ADD `guest_data_purged_at` text;

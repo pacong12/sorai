@@ -31,6 +31,8 @@ const MESSAGES: Record<string, string> = {
   photo_type: "Foto harus JPG, PNG, atau WebP.",
   photo_limit: "Jumlah foto sudah mencapai batas paket.",
   music_not_in_plan: "Paket ini belum termasuk musik.",
+  ok_guest_data_deleted: "Data tamu sudah dihapus.",
+  guest_data_confirm: "Centang konfirmasi dulu sebelum menghapus data tamu.",
   ok_checked_in: "Tamu ditandai hadir.",
   ok_checkin_undone: "Check-in dibatalkan.",
   checkin_pin_wrong: "PIN salah.",
