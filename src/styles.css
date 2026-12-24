@@ -18,6 +18,7 @@
 @import "./france.css";
 @import "./alpine.css";
 @import "./campus.css";
+@import "./fireworks.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */

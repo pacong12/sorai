@@ -249,6 +249,20 @@ describe("T-034 demo pages", () => {
     for (const other of [wedding, graduation, eid]) expect(other).not.toContain(rocket);
   });
 
+  test("the fuse is lit on merry occasions only", async () => {
+    const newYear = await text("/demo/new_year/fireworks/story");
+    const wedding = await text("/demo/wedding/fireworks/scroll");
+    const eid = await text("/demo/eid_fitr/fireworks/fold");
+    for (const part of ['data-frame="malam-gerbang"', 'class="bianglala"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const fuse = 'class="sumbu-malam"';
+    const boat = 'class="perahu-malam"';
+    expect(newYear).toContain(fuse);
+    expect(wedding).toContain(boat);
+    expect(eid).toContain('class="lampion-lepas"');
+    for (const other of [wedding, eid]) expect(other).not.toContain(fuse);
+    for (const other of [newYear, eid]) expect(other).not.toContain(boat);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

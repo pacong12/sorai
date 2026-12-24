@@ -3,7 +3,8 @@ import { hasSign, PAGE_THEMES, type PageTheme } from "../../domain/themes";
 import { alpine, alpineProps, alpineValance } from "./alpine";
 import { arab, arabProps, arabValance } from "./arab";
 import { campus, campusProps, campusValance } from "./campus";
-import { fireworks, roses } from "./celebrations";
+import { roses } from "./celebrations";
+import { fireworks, fireworksProps, fireworksValance } from "./fireworks";
 import type { Sheet } from "./kit";
 import { bali, baliProps, baliValance } from "./bali";
 import { party, partyProps } from "./party";
@@ -39,7 +40,7 @@ export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   roses: { ...LIGHT, sheets: roses, props: rosesProps, propsDepth: 3 },
   party: { ...LIGHT, sheets: party, props: partyProps, propsDepth: 3 },
   campus: { ...LIGHT, sheets: campus, props: campusProps, propsDepth: 4, valance: campusValance },
-  fireworks: { ...LIGHT, sheets: fireworks },
+  fireworks: { ...LIGHT, sheets: fireworks, props: fireworksProps, propsDepth: 4, valance: fireworksValance },
   jawa: { ...LIGHT, sheets: jawa, props: jawaProps },
   bali: { ...LIGHT, sheets: bali, props: baliProps, propsDepth: 5, valance: baliValance },
   melayu: { ...LIGHT, sheets: melayu, props: melayuProps, propsDepth: 3 },

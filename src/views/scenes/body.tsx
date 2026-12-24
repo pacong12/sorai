@@ -3,6 +3,7 @@ import type { CoverPhoto } from "../../domain/occasion-content";
 import type { PageTheme } from "../../domain/themes";
 import { ALPINE_BODY } from "./alpine";
 import { ARAB_BODY } from "./arab";
+import { FIREWORKS_BODY } from "./fireworks";
 import { CAMPUS_BODY } from "./campus";
 import { At, Both, Leaf, range } from "./kit";
 import { BALI_BODY } from "./bali";
@@ -93,6 +94,7 @@ const BODIES: Partial<Record<PageTheme, BodyLook>> = {
   france: FRANCE_BODY,
   alpine: ALPINE_BODY,
   campus: CAMPUS_BODY,
+  fireworks: FIREWORKS_BODY,
   jawa: {
     heading: (
       <svg viewBox="-120 0 240 56" class="h-14">

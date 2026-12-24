@@ -12,6 +12,7 @@ import { Sakura } from "./japan";
 import { Hibiscus } from "./melayu";
 import { MOTION_LOOKS } from "./motion";
 import { Garland } from "./party";
+import { Star } from "./fireworks";
 import { Lavender } from "./france";
 import { Dahlia } from "./mexico";
 import { Azulejo } from "./portugal";
@@ -25,6 +26,7 @@ const CORNERS: Partial<Record<PageTheme, Child>> = {
   bali: <><At x={-10} y={6} r={-90} s={0.9}><Scroll fill="#f6c445" line="#b9801c" /></At><At x={-6} y={10} s={0.9}><Scroll fill="#f6c445" line="#b9801c" /></At><At x={-8} y={8} s={1.15}><Frangipani /></At></>,
   jawa: <><At x={0} y={0} s={1.5}><circle r="21" fill="#3b1a0e" stroke="#e5a93c" stroke-width="2" /><Kawung /></At></>,
   campus: <Emblem />,
+  fireworks: <><At x={-4} y={-2} s={1.7}><Star /></At><At x={26} y={22} r={16} s={0.9}><Star fill="#fff6df" /></At></>,
   alpine: <At x={0} y={0} s={2}><Edelweiss /></At>,
   portugal: <At x={0} y={0} s={1.7}><Azulejo /></At>,
   melayu: <>{[-50, 40, 150].map((r) => <g transform={`rotate(${r})`}><Leaf fill="#2f9f80" /></g>)}<At x={0} y={0} s={1.35}><Hibiscus /></At></>,
