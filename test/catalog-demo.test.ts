@@ -75,6 +75,17 @@ describe("T-034 demo pages", () => {
     expect(await text("/demo/birthday/jawa/poster")).toContain('data-motion="glow"');
   });
 
+  test("the rose gate has its own inside, with doves for a couple and butterflies for everyone else", async () => {
+    const wedding = await text("/demo/wedding/roses/scroll");
+    expect(wedding.match(/class="dove"/g)?.length).toBe(2);
+    expect(wedding).not.toContain('class="butterfly');
+    for (const part of ['data-frame="rose-arch"', "page-stage", 'class="vine"', "bloom-6"]) expect(wedding).toContain(part);
+    const birthday = await text("/demo/birthday/roses/poster");
+    expect(birthday).toContain('class="butterfly');
+    expect(birthday).not.toContain('class="dove"');
+    expect(birthday).toContain('data-frame="rose-');
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

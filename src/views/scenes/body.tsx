@@ -2,10 +2,11 @@ import type { Child } from "hono/jsx";
 import type { CoverPhoto } from "../../domain/occasion-content";
 import type { PageTheme } from "../../domain/themes";
 import { At, Both, Leaf, range } from "./kit";
+import { ROSE_BODY } from "./rose-garden";
 import { Puppets } from "./wayang";
 import { GUNUNGAN, Gunungan, Kawung } from "./southeast-asia";
 
-type Frame = { name: string; /** Drawn over a box of 300 by the frame's own height, under the photo. */ art?: Child; box?: string };
+type Frame = { name: string; /** Drawn over a box of 300 by the frame's own height, under the photo. */ art?: Child; /** Drawn over the photo, in the same box. */ over?: Child; box?: string };
 
 /** How a theme draws the inside of a page. The shapes that need no drawing are in src/bodies.css under the theme's name. */
 type BodyLook = {
@@ -63,6 +64,7 @@ const jawaBand = (
 );
 
 const BODIES: Partial<Record<PageTheme, BodyLook>> = {
+  roses: ROSE_BODY,
   jawa: {
     heading: (
       <svg viewBox="-120 0 240 56" class="h-14">
@@ -113,6 +115,11 @@ export function FramedPhoto({ theme, shape, src, alt, size, plain, lazy = false 
         </svg>
       )}
       <img src={src} alt={alt} loading={loading} />
+      {frame.over && (
+        <svg viewBox={frame.box} aria-hidden="true">
+          {frame.over}
+        </svg>
+      )}
     </span>
   );
 }

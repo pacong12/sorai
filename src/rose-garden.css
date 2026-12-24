@@ -1,0 +1,398 @@
+/* Gerbang Mawar: a garden on botanical paper. Shapes first, then what moves (drawings in src/views/scenes/rose-garden.tsx). */
+[data-body="roses"] {
+  --line: color-mix(in oklab, var(--color-secondary) 55%, transparent);
+  --scoop: 1.1rem;
+  --label: radial-gradient(circle var(--scoop) at 0 0, #0000 98%, #000) 0 0 / 51% 51% no-repeat, radial-gradient(circle var(--scoop) at 100% 0, #0000 98%, #000) 100% 0 / 51% 51% no-repeat, radial-gradient(circle var(--scoop) at 0 100%, #0000 98%, #000) 0 100% / 51% 51% no-repeat, radial-gradient(circle var(--scoop) at 100% 100%, #0000 98%, #000) 100% 100% / 51% 51% no-repeat;
+}
+[data-body="roses"] .page-heading {
+  font-family: var(--font-card);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* A seed packet label: scooped corners and a thin green line */
+[data-body="roses"] .card {
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in oklab, var(--color-base-200) 70%, white);
+  mask: var(--label);
+}
+[data-body="roses"] .card > .card-body {
+  padding: 2rem 1.75rem;
+  border: 1.5px solid var(--line);
+  margin: 0.55rem;
+}
+[data-body="roses"] [data-page-events] .card {
+  background: var(--color-base-100);
+}
+[data-body="roses"] [data-page-events] .card-body {
+  align-items: center;
+  text-align: center;
+}
+[data-body="roses"] [data-page-events] .card-body h3 {
+  font-family: var(--font-card);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-primary);
+}
+/* The events stand in a rose-tinted bed between two garlands */
+[data-body="roses"] .page-stage {
+  position: relative;
+  background: #f3d9d6;
+  box-shadow: 0 0 0 100vmax #f3d9d6;
+  clip-path: inset(0 -100vmax);
+  padding-block: 7rem 4rem;
+  margin-top: -5.75rem;
+}
+[data-body="roses"] .page-tile {
+  border: 1.5px solid var(--line);
+  border-radius: 5rem 5rem 0.4rem 0.4rem;
+  background: var(--color-base-100);
+  padding-top: 1.1rem;
+}
+[data-body="roses"] .page-lines {
+  border-radius: 0;
+  background: none;
+  border-block: 1.5px solid var(--line);
+}
+[data-body="roses"] .page-lines > li {
+  text-align: center;
+  border-color: var(--line);
+  border-style: dashed;
+}
+[data-body="roses"] .page-quote {
+  border: 0;
+}
+/* Shaped like a leaf */
+[data-body="roses"] .page-open {
+  border: 0;
+  border-radius: 1.6rem 0.2rem;
+  padding-inline: 1.75rem;
+}
+[data-body="roses"] .page-menu {
+  border-color: var(--line);
+}
+/* Garden windows */
+[data-body="roses"] .page-gallery > img {
+  aspect-ratio: 3 / 4;
+  border-radius: 50vmax 50vmax 0.4rem 0.4rem;
+  border: 0.35rem solid #fffdfa;
+  outline: 1.5px solid var(--line);
+}
+[data-body="roses"] .envelope {
+  --paper: #f2ccd0;
+}
+[data-body="roses"] .envelope-back {
+  background: var(--color-secondary);
+}
+[data-body="roses"] .envelope-back > svg {
+  display: none;
+}
+[data-body="roses"] .ticket-seal {
+  color: var(--color-primary);
+}
+[data-body="roses"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 1.5px solid var(--line);
+  outline-offset: -0.6rem;
+}
+
+/* Light behind the gate must not cast a shadow */
+[data-body="roses"] .scene .scene-sheet:has(.gate-light) {
+  filter: none;
+}
+
+.framed-photo[data-frame^="rose-"] {
+  width: var(--photo, 9rem);
+}
+.framed-photo[data-frame^="rose-"] > svg {
+  overflow: visible;
+}
+.framed-photo[data-frame="rose-arch"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="rose-arch"] > img {
+  inset: 3% 4% 1%;
+  width: 92%;
+  height: 96%;
+  border-radius: 50vmax 50vmax 0 0;
+}
+.framed-photo[data-frame="rose-wreath"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="rose-wreath"] > img {
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="rose-mount"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="rose-mount"] > img {
+  inset: 6.5% 8%;
+  width: 84%;
+  height: 87%;
+}
+.framed-photo[data-frame="rose-wide"] {
+  width: min(100%, var(--photo, 18rem));
+  aspect-ratio: 300 / 210;
+}
+.framed-photo[data-frame="rose-wide"] > img {
+  inset: 10% 7%;
+  width: 86%;
+  height: 80%;
+}
+@media (width < 56rem) {
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame^="rose-"] {
+    --photo: clamp(6rem, 17svh, 11rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="rose-wide"] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="roses"][data-format="scroll"] {
+    --cover-wait: 0.9;
+  }
+  .bloom-1 {
+    --bloom: 160ms;
+  }
+  .bloom-2 {
+    --bloom: 320ms;
+  }
+  .bloom-3 {
+    --bloom: 480ms;
+  }
+  .bloom-4 {
+    --bloom: 640ms;
+  }
+  .bloom-5 {
+    --bloom: 800ms;
+  }
+  .bloom-6 {
+    --bloom: 960ms;
+  }
+  .bloom-7 {
+    --bloom: 1120ms;
+  }
+  .bloom-8 {
+    --bloom: 1280ms;
+  }
+  .bloom-9 {
+    --bloom: 1440ms;
+  }
+  .bloom-10 {
+    --bloom: 1600ms;
+  }
+
+  /* The gate grows from the ground, then its roses open one by one up to the top */
+  [data-body="roses"] .gate {
+    stroke-dasharray: 1;
+    animation: vine-grow 2.2s ease-in-out 500ms backwards;
+  }
+  [data-body="roses"] .scene .bloom {
+    animation:
+      bloom 1s cubic-bezier(0.3, 1.5, 0.5, 1) calc(1s + var(--bloom, 0ms)) backwards,
+      bloom-breathe 5s ease-in-out calc(3s + var(--bloom, 0ms)) infinite alternate;
+  }
+  [data-body="roses"] .gate-light {
+    animation: gate-light 6s ease-in-out infinite alternate;
+  }
+
+  .dove {
+    animation: dove-land 3.2s cubic-bezier(0.25, 0.6, 0.3, 1) 2.6s backwards;
+  }
+  .dove-wing {
+    animation:
+      dove-flap 260ms ease-in-out 2.6s 12 alternate backwards,
+      dove-rest 6s ease-in-out 5.8s infinite;
+  }
+  .butterfly {
+    animation:
+      butterfly-in 1.2s ease-out 2.2s backwards,
+      butterfly-roam 11s ease-in-out infinite;
+  }
+  .butterfly-1 {
+    animation-delay: 2.6s, -4s;
+  }
+  .butterfly-2 {
+    animation-delay: 3s, -8s;
+  }
+  .wing {
+    animation: wing-beat 420ms ease-in-out infinite alternate;
+  }
+  .butterfly-1 .wing {
+    animation-duration: 520ms;
+  }
+
+  /* Inside the page */
+  [data-body="roses"] [data-seen] .vine {
+    stroke-dasharray: 1;
+    animation: vine-grow 1.8s ease-in-out backwards;
+  }
+  [data-body="roses"] [data-seen] .bloom {
+    animation: bloom 900ms cubic-bezier(0.3, 1.5, 0.5, 1) calc(500ms + var(--bloom, 0ms)) backwards;
+  }
+  [data-body="roses"] [data-seen] > .card {
+    transform-origin: 50% 0;
+    animation: label-open 1.1s cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards;
+  }
+  [data-body="roses"] [data-seen] > .card ~ .card {
+    animation-delay: 550ms;
+  }
+  [data-body="roses"] [data-seen] > .page-gallery > img {
+    animation: window-open 1.2s cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
+  }
+  [data-body="roses"] [data-seen] > .page-gallery > img:nth-child(2) {
+    animation-delay: 350ms;
+  }
+  [data-body="roses"] [data-seen] > .page-gallery > img:nth-child(3) {
+    animation-delay: 550ms;
+  }
+  [data-body="roses"] [data-seen] > .page-gallery > img:nth-child(n + 4) {
+    animation-delay: 750ms;
+  }
+
+  /* A wedding takes its time: slower growth, fewer petals, nothing springs */
+  [data-body="roses"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 1.6;
+  }
+  [data-body="roses"][data-occasion="wedding"] .gate {
+    animation-duration: 3.4s;
+  }
+  [data-body="roses"][data-occasion="wedding"] .scene .bloom {
+    animation:
+      bloom 2.2s ease-out calc(1.6s + var(--bloom, 0ms) * 1.7) backwards,
+      bloom-breathe 7s ease-in-out calc(6s + var(--bloom, 0ms)) infinite alternate;
+  }
+  [data-body="roses"][data-occasion="wedding"] .dove {
+    animation-duration: 4.6s;
+    animation-delay: 4.2s;
+  }
+  [data-body="roses"][data-occasion="wedding"] .dove-wing {
+    animation:
+      dove-flap 330ms ease-in-out 4.2s 14 alternate backwards,
+      dove-rest 8s ease-in-out 8.9s infinite;
+  }
+  [data-body="roses"][data-occasion="wedding"] .motion > svg {
+    animation-duration: calc(28s * var(--pace)), calc(22s * var(--pace));
+  }
+  [data-body="roses"][data-occasion="wedding"] .motion > :nth-child(n + 11) {
+    display: none;
+  }
+  [data-body="roses"][data-occasion="wedding"] [data-seen] .bloom {
+    animation-duration: 1.8s;
+    animation-timing-function: ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .butterfly {
+    display: none;
+  }
+}
+
+@keyframes vine-grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bloom {
+  from {
+    transform: scale(0) rotate(-70deg);
+  }
+}
+@keyframes bloom-breathe {
+  to {
+    transform: scale(1.05) rotate(3deg);
+  }
+}
+@keyframes gate-light {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dove-land {
+  0% {
+    opacity: 0;
+    transform: translate(-260px, -190px) rotate(18deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-14px, -20px) rotate(-10deg);
+  }
+}
+@keyframes dove-flap {
+  from {
+    transform: rotate(70deg) scaleY(1.1);
+  }
+  to {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes dove-rest {
+  0%,
+  84%,
+  100% {
+    transform: none;
+  }
+  88%,
+  94% {
+    transform: rotate(16deg);
+  }
+  91% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes butterfly-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes butterfly-roam {
+  0%,
+  100% {
+    transform: rotate(12deg);
+  }
+  20% {
+    transform: translate(46px, -38px) rotate(32deg);
+  }
+  40% {
+    transform: translate(84px, 14px) rotate(-6deg);
+  }
+  60% {
+    transform: translate(24px, 44px) rotate(-34deg);
+  }
+  80% {
+    transform: translate(-42px, 4px) rotate(-12deg);
+  }
+}
+@keyframes wing-beat {
+  to {
+    transform: scaleX(0.3);
+  }
+}
+@keyframes label-open {
+  from {
+    opacity: 0;
+    transform: perspective(60rem) rotateX(-60deg);
+  }
+}
+@keyframes window-open {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(1.5rem);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

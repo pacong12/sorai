@@ -26,7 +26,7 @@ function nextEventInstant(events: EventRow[], now: string): string | null {
 function Stage({ isWide, children }: { isWide: boolean; children: Child }) {
   const band = bodyOf(useContext(ThemeContext))?.band;
   if (!band || !isWide) return children;
-  const across = <div aria-hidden="true" class="relative left-1/2 w-screen -translate-x-1/2">{band}</div>;
+  const across = <div aria-hidden="true" class="page-band relative left-1/2 z-1 w-screen -translate-x-1/2">{band}</div>;
   return (
     <div>
       {across}
