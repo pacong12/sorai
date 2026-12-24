@@ -5,6 +5,7 @@ export const zh: SiteMessages = {
   description: "制作电子请柬和贺卡，再通过 WhatsApp 给每位宾客发送专属链接。",
   pricingDescription: "Sorai 电子请柬与贺卡价格：免费开始，每个页面只需付一次。",
   language: "语言",
+  darkMode: "深色模式",
   navPricing: "价格",
   navLogin: "登录",
   start: "免费开始",

@@ -13,13 +13,15 @@
       "migrations_dir": "drizzle"
     }
   ],
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media-local" }],
   "triggers": { "crons": ["0 18 * * *", "*/15 * * * *"] },
-  "vars": { "BASE_URL": "http://localhost:8787" },
+  "vars": { "BASE_URL": "http://localhost:8787", "SAMPLE_TESTIMONIALS": "on" },
   "env": {
     "staging": {
       "name": "sorai-staging",
-      "vars": { "BASE_URL": "https://sorai-staging.mutingudin12.workers.dev" },
+      "vars": { "BASE_URL": "https://sorai-staging.mutingudin12.workers.dev", "SAMPLE_TESTIMONIALS": "on" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media-staging" }],
       "d1_databases": [
         {
@@ -33,6 +35,7 @@
     "production": {
       "name": "sorai",
       "vars": { "BASE_URL": "https://sorai.id" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media" }],
       "d1_databases": [
         {

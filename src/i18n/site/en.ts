@@ -5,6 +5,7 @@ export const en: SiteMessages = {
   description: "Create digital invitations and greeting cards, then send every guest a personal link on WhatsApp.",
   pricingDescription: "Sorai pricing for digital invitations and greeting cards: start free, pay once per page.",
   language: "Language",
+  darkMode: "Dark mode",
   navPricing: "Pricing",
   navLogin: "Log in",
   start: "Start free",

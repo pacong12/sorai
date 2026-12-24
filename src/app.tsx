@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
+import { rememberDeploy } from "./lib/assets";
 import { createDb } from "./db/client";
 import { type Mailer, mailerFromEnv } from "./email/mailer";
 import { type Fetcher as PaymentFetch, nyecanFromEnv } from "./modules/payments/nyecan";
@@ -46,6 +47,12 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   });
   // Stored photos and music carry their own stricter headers (CSP sandbox) from serve.routes.
   app.use((c, next) => (STORED_FILE_PATH.test(c.req.path) ? next() : pageHeaders(c, next)));
+  app.use(rememberDeploy);
+  // Most pages show one person's data; a route that may be cached sets its own header.
+  app.use(async (c, next) => {
+    await next();
+    if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "private, no-cache");
+  });
   const sameOriginForms = csrf({ origin: (origin, c) => origin === new URL(c.env.BASE_URL).origin });
   // Apple posts the OAuth callback cross-site, and Nyecan posts webhooks server-to-server; both are verified by signature instead.
   app.use((c, next) => (SIGNED_POST_PREFIXES.some((prefix) => c.req.path.startsWith(prefix)) ? next() : sameOriginForms(c, next)));

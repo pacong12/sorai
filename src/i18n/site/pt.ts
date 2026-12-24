@@ -5,6 +5,7 @@ export const pt: SiteMessages = {
   description: "Crie convites digitais e cartões de felicitações e envie a cada convidado um link pessoal pelo WhatsApp.",
   pricingDescription: "Preços da Sorai para convites digitais e cartões: comece grátis, pague uma vez por página.",
   language: "Idioma",
+  darkMode: "Modo escuro",
   navPricing: "Preços",
   navLogin: "Entrar",
   start: "Comece grátis",

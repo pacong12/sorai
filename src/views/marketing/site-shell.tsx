@@ -3,22 +3,110 @@ import { brand } from "../../config/brand";
 import { LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
 import { Document } from "../layout";
+import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "./motifs";
+import { StartButtons } from "./pricing-table";
 
 type SiteShellProps = { title: string; description: string; children: Child; locale: Locale; m: SiteMessages; path: string; scripts?: string[] };
+type ChromeProps = { locale: Locale; m: SiteMessages; path: string };
+
+/** Anchors on the landing page that the navigation and footer link to. */
+export const SECTIONS = { occasions: "momen", how: "cara-kerja" } as const;
+
+const pageLinks = (m: SiteMessages) =>
+  [
+    [`/#${SECTIONS.occasions}`, m.occasionsTitle],
+    [`/#${SECTIONS.how}`, m.howTitle],
+    ["/harga", m.navPricing],
+  ] as const;
+
+/** Marigold by day, deep plum by night. */
+export const BAND = "bg-secondary text-secondary-content dark:bg-base-200 dark:text-base-content";
+
+const popover = "dropdown-content z-10 mt-2 rounded-2xl bg-base-100 p-2 text-base-content shadow-xl dark:bg-base-300";
+
+export function Wordmark() {
+  return (
+    <a href="/" class="flex min-h-11 items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
+      {/* An open envelope with a card coming out. */}
+      <svg viewBox="0 0 32 32" aria-hidden="true" class="size-8">
+        <path d="M3 13L16 3L29 13V27Q29 29 27 29H5Q3 29 3 27Z" class="fill-current opacity-40" />
+        <rect x="7" y="7" width="18" height="16" rx="1.5" class="fill-neutral-content" />
+        <path d="M16 18.5C10.5 14.5 11.8 10.5 14 10.5C15.2 10.5 16 11.5 16 12.3C16 11.5 16.8 10.5 18 10.5C20.2 10.5 21.5 14.5 16 18.5Z" class="fill-primary" />
+        <path d="M3 14L16 23L29 14V27Q29 29 27 29H5Q3 29 3 27Z" class="fill-primary" />
+      </svg>
+      {brand.name}
+    </a>
+  );
+}
+
+function LanguageLinks({ locale, path }: { locale: Locale; path: string }) {
+  return (
+    <>
+      {LOCALE_CODES.map((code) => (
+        <li>
+          <a
+            href={`${path}?lang=${code}`}
+            lang={code}
+            hreflang={code}
+            aria-current={code === locale ? "true" : undefined}
+            class="flex min-h-11 items-center rounded-xl px-3 whitespace-nowrap hover:underline aria-[current]:font-bold"
+          >
+            {LOCALES[code]}
+          </a>
+        </li>
+      ))}
+    </>
+  );
+}
 
 /** No-JS language menu: each option is a link that sets the remembered language. */
-function LanguageMenu({ locale, m, path }: { locale: Locale; m: SiteMessages; path: string }) {
+function LanguageMenu({ locale, m, path }: ChromeProps) {
   return (
-    <details class="dropdown dropdown-end">
-      <summary class="btn btn-ghost btn-sm min-h-11 font-normal">
-        <span class="sr-only">{m.language}: </span>
-        {LOCALES[locale]}
+    <details name="site-nav" class="dropdown dropdown-end max-md:static">
+      <summary class="btn btn-ghost btn-square min-h-11 min-w-11">
+        <svg viewBox="0 0 20 20" aria-hidden="true" class="size-5 fill-none stroke-current" stroke-width="1.6">
+          <circle cx="10" cy="10" r="7.5" />
+          <path d="M2.5 10H17.500M10 2.5C5.5 7 5.5 13 10 17.5C14.5 13 14.5 7 10 2.5Z" />
+        </svg>
+        <span class="sr-only">
+          {m.language}: {LOCALES[locale]}
+        </span>
       </summary>
-      <ul class="menu dropdown-content z-10 mt-2 w-56 rounded-box border border-base-300 bg-base-100 p-2 text-base-content shadow-sm">
-        {LOCALE_CODES.map((code) => (
+      <ul class={`${popover} grid w-80 max-w-[calc(100vw-2.5rem)] grid-cols-2`}>
+        <LanguageLinks locale={locale} path={path} />
+      </ul>
+    </details>
+  );
+}
+
+/** Hidden until src/client/site-theme.ts runs, because it does nothing without it. */
+function ThemeToggle({ m }: { m: SiteMessages }) {
+  return (
+    <button type="button" hidden data-theme-toggle aria-pressed="false" aria-label={m.darkMode} class="btn btn-ghost btn-square aria-pressed:border-transparent aria-pressed:bg-transparent min-h-11 min-w-11">
+      <svg viewBox="0 0 20 20" aria-hidden="true" class="size-5 fill-none stroke-current" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path class="hidden dark:inline" d="M16.5 12A7 7 0 0 1 8 3.5A7 7 0 1 0 16.5 12Z" />
+        <g class="dark:hidden">
+          <circle cx="10" cy="10" r="3.5" />
+          <path d="M10 1.5V3M10 17V18.5M1.5 10H3M17 10H18.5M4 4L5 5M15 15L16 16M4 16L5 15M15 5L16 4" />
+        </g>
+      </svg>
+    </button>
+  );
+}
+
+function SmallScreenMenu({ m }: { m: SiteMessages }) {
+  return (
+    <details name="site-nav" class="dropdown dropdown-end max-md:static md:hidden">
+      <summary class="btn btn-ghost btn-square min-h-11 min-w-11" aria-label="Menu">
+        <svg viewBox="0 0 20 20" aria-hidden="true" class="size-6 fill-none stroke-current" stroke-width="2" stroke-linecap="round">
+          <path d="M3 6H17M3 10H17M3 14H17" />
+        </svg>
+      </summary>
+      <ul class={`${popover} w-60`}>
+        {[...pageLinks(m), ["/app/login", m.navLogin] as const].map(([href, label]) => (
           <li>
-            <a href={`${path}?lang=${code}`} lang={code} hreflang={code} aria-current={code === locale ? "true" : undefined}>
-              {LOCALES[code]}
+            <a href={href} class="flex min-h-11 items-center rounded-xl px-3 font-medium">
+              {label}
             </a>
           </li>
         ))}
@@ -27,35 +115,98 @@ function LanguageMenu({ locale, m, path }: { locale: Locale; m: SiteMessages; pa
   );
 }
 
-/** Public marketing pages: indexable, translated, sharing the app's brand theme. */
-export function SiteShell({ title, description, children, locale, m, path, scripts = [] }: SiteShellProps) {
+function SiteHeader({ locale, m, path }: ChromeProps) {
   return (
-    <Document title={title} description={description} scripts={scripts} lang={locale}>
-      <header class="sticky top-0 z-20 border-b border-base-300 bg-base-100/95 backdrop-blur">
-        <nav class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-2">
-          <a href="/" class="font-display text-2xl font-bold tracking-tight text-primary">
-            {brand.name}
+    <header class={`sticky top-0 z-20 ${BAND}`}>
+      <nav class="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-5 py-3">
+        <Wordmark />
+        <ul class="flex items-center max-md:hidden">
+          {pageLinks(m).map(([href, label]) => (
+            <li>
+              <a href={href} aria-current={href === path ? "page" : undefined} class="btn btn-ghost min-h-11 px-3 font-medium aria-[current]:border-transparent aria-[current]:bg-transparent aria-[current]:underline aria-[current]:underline-offset-4">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="relative flex items-center gap-1">
+          <a href="/app/login" class="btn btn-ghost min-h-11 px-3 font-medium max-md:hidden">
+            {m.navLogin}
           </a>
-          <div class="flex flex-wrap items-center gap-1 text-sm">
-            <LanguageMenu locale={locale} m={m} path={path} />
-            <a href="/harga" class="btn btn-ghost btn-sm min-h-11 font-normal">
-              {m.navPricing}
-            </a>
-            <a href="/app/login" class="btn btn-ghost btn-sm min-h-11 font-normal">
-              {m.navLogin}
-            </a>
+          <a href="/app/register" class="btn btn-neutral min-h-11 max-sm:hidden dark:btn-secondary">
+            {m.start}
+          </a>
+          <LanguageMenu locale={locale} m={m} path={path} />
+          <ThemeToggle m={m} />
+          <SmallScreenMenu m={m} />
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+const CLOSING_ART: readonly OccasionKey[] = ["birthday_card", "eid_fitr", "wedding", "lunar_new_year", "thank_you", "new_year"];
+
+/** Last call to action, on every marketing page right above the footer. */
+export function ClosingBand({ m }: { m: SiteMessages }) {
+  return (
+    <section class={`overflow-hidden ${BAND}`}>
+      <div class="mx-auto flex w-full max-w-4xl flex-col items-center gap-8 px-5 py-20 text-center">
+        <h2 class="font-display text-4xl font-extrabold tracking-tight text-balance sm:text-6xl dark:text-secondary">{m.closingTitle}</h2>
+        <StartButtons m={m} />
+      </div>
+      <div aria-hidden="true" class="grid grid-cols-3 md:grid-cols-6">
+        {CLOSING_ART.map((key) => (
+          <div data-theme={OCCASION_LOOKS[key].theme}>
+            <OccasionArt occasion={key} />
           </div>
-        </nav>
-      </header>
-      <main>{children}</main>
-      <footer class="border-t border-base-300 bg-base-100">
-        <div class="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-3 px-5 py-8 text-sm opacity-70">
-          <span>{brand.name}</span>
-          <a href={`mailto:${brand.supportEmail}`} class="link-hover">
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SiteFooter({ locale, m, path }: ChromeProps) {
+  const link = "flex min-h-11 items-center hover:underline";
+  return (
+    <footer class="bg-neutral text-neutral-content">
+      <div class="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 md:grid-cols-[2fr_1fr] lg:grid-cols-[2fr_1fr_3fr]">
+        <div class="flex flex-col gap-3">
+          <Wordmark />
+          <p class="max-w-xs leading-relaxed opacity-90">{m.description}</p>
+          <a href={`mailto:${brand.supportEmail}`} class={`${link} self-start text-secondary`}>
             {brand.supportEmail}
           </a>
         </div>
-      </footer>
+        <ul>
+          {[...pageLinks(m), ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const].map(([href, label]) => (
+            <li>
+              <a href={href} class={link}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="flex flex-col gap-1">
+          <h2 class="flex min-h-11 items-center font-semibold">{m.language}</h2>
+          <ul class="-mx-3 grid grid-cols-2 sm:grid-cols-3">
+            <LanguageLinks locale={locale} path={path} />
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/** Public marketing pages: indexable, translated, in their own colorful theme. */
+export function SiteShell({ title, description, children, locale, m, path, scripts = [] }: SiteShellProps) {
+  return (
+    <Document title={title} description={description} scripts={scripts} headScript="/assets/site-theme.js" shareImage="/brand/share.png" lang={locale} theme="site">
+      <div class="bg-base-100">
+        <SiteHeader locale={locale} m={m} path={path} />
+        <main>{children}</main>
+        <SiteFooter locale={locale} m={m} path={path} />
+      </div>
     </Document>
   );
 }

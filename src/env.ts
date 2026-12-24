@@ -11,6 +11,10 @@ export type Bindings = SocialEnv &
   MEDIA: R2Bucket;
   /** Static assets; absent in tests, where the SPA is not built. */
   ASSETS?: Fetcher;
+  /** Id of the running deploy; versions the asset URLs. */
+  CF_VERSION_METADATA?: { id: string };
+  /** "on" shows placeholder testimonials on the landing page; never set in production. */
+  SAMPLE_TESTIMONIALS?: string;
   BASE_URL: string;
   BETTER_AUTH_SECRET: string;
   IP_HASH_SALT: string;

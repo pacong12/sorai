@@ -29,6 +29,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 16 | T-024 | Zona waktu dan nomor global | — | Rencana: semua zona IANA (dengan DST), nomor WhatsApp dengan kode negara |
 | 17 | T-025 | Format undangan per negara | — | Rencana dari riset `docs/GLOBAL-FORMATS.md`: tenggat RSVP, catatan makanan, hadiah berupa link (registry), tamu per acara |
 | 18 | T-026 | Dashboard multibahasa | — | Rencana: dashboard dan editor di React dengan katalog yang sama |
+| 19 | T-027 | Desain ulang landing dan masuk | — | Selesai: tema `site` (marigold, magenta, plum) dengan mode gelap yang pilihannya sama dengan dashboard; kipas 5 kartu undangan dalam 5 bahasa, galeri 15 momen berilustrasi SVG, contoh tiap langkah, FAQ, nav dan footer lengkap. Halaman masuk, daftar, lupa sandi, dan 404 memakai gaya yang sama. Favicon, ikon aplikasi, gambar pratinjau link, dan aturan cache. Testimoni masih contoh (`SAMPLE_TESTIMONIALS`, hanya lokal dan staging) sampai ada testimoni asli |
 
 ## Definisi selesai (setiap sprint)
 

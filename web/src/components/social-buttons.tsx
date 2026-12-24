@@ -48,7 +48,7 @@ export function SocialButtons({ verb }: { verb: "Masuk" | "Daftar" }) {
     <>
       <Field>
         {shown.map((provider) => (
-          <Button key={provider.id} variant="outline" type="button" disabled={pending !== null} onClick={() => void start(provider.id)}>
+          <Button key={provider.id} variant="outline" type="button" className="h-11" disabled={pending !== null} onClick={() => void start(provider.id)}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
               <path d={provider.mark} fill="currentColor" />
             </svg>
@@ -56,7 +56,7 @@ export function SocialButtons({ verb }: { verb: "Masuk" | "Daftar" }) {
           </Button>
         ))}
       </Field>
-      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">atau dengan email</FieldSeparator>
+      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">atau dengan email</FieldSeparator>
     </>
   )
 }

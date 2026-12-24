@@ -1,17 +1,15 @@
 import type { Child } from "hono/jsx";
-import { brand } from "../config/brand";
-import { AppShell } from "./layout";
-import { Button, Card, Field, Flash, Form, HiddenField, PageHeader } from "./ui";
+import { AccountLayout } from "./account-layout";
+import { Button, Field, Flash, Form, HiddenField } from "./ui";
 
 function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle: string; children: Child; footer: Child }) {
   return (
-    <AppShell title={title} signedIn={false}>
-      <div class="mx-auto max-w-sm">
-        <PageHeader title={title} subtitle={subtitle} />
-        <Card>{children}</Card>
-        <p class="mt-6 text-sm opacity-70">{footer}</p>
+    <AccountLayout title={title} subtitle={subtitle}>
+      <div class="flex flex-col gap-6">
+        {children}
+        <p class="text-sm">{footer}</p>
       </div>
-    </AppShell>
+    </AccountLayout>
   );
 }
 

@@ -1,21 +1,25 @@
-import type { PageTheme } from "../../domain/themes";
+import type { Child } from "hono/jsx";
+import { guestPath } from "../../domain/guest-link";
+import { OCCASIONS, type PageKind } from "../../domain/occasions";
 import { textDirection, type Locale } from "../../i18n/locales";
 import { publicMessages } from "../../i18n/public-messages";
 import { siteMessages, type SiteMessages } from "../../i18n/site-messages";
+import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "./motifs";
 
-type OccasionKey = keyof SiteMessages["occasions"];
-type Sample = { occasion: OccasionKey; theme: PageTheme; locale: Locale; host: string };
+type Sample = { occasion: OccasionKey; locale: Locale; host: string; tilt: string };
 
 const SAMPLE_DATE = new Date(Date.UTC(2027, 5, 12, 10));
+const SAMPLE_SLUG = "budi-ani";
+const SAMPLE_CODES = ["K7P2Q9XA", "M4T8W3HC", "R6N9J2VE"];
 
-/** One sample per culture so visitors see their own language and customs before signing up. */
-const WALL: readonly Sample[] = [
-  { occasion: "wedding", theme: "wedding", locale: "id", host: "Budi & Ani" },
-  { occasion: "birthday", theme: "blush", locale: "en", host: "Lily" },
-  { occasion: "eid_fitr", theme: "eid", locale: "ms", host: "Keluarga Aminah" },
-  { occasion: "lunar_new_year", theme: "festive", locale: "zh", host: "陈家" },
-  { occasion: "anniversary", theme: "midnight", locale: "fr", host: "Camille & Hugo" },
-  { occasion: "graduation", theme: "garden", locale: "ja", host: "佐藤 さくら" },
+/** Cards on both sides of the hero card, outermost first; each speaks another language. */
+const LEFT: readonly Sample[] = [
+  { occasion: "graduation", locale: "ja", host: "佐藤 さくら", tilt: "hidden lg:block -me-10 translate-y-28 -rotate-14" },
+  { occasion: "lunar_new_year", locale: "zh", host: "陈家", tilt: "-me-10 translate-y-12 -rotate-7" },
+];
+const RIGHT: readonly Sample[] = [
+  { occasion: "eid_fitr", locale: "ms", host: "Keluarga Aminah", tilt: "-ms-10 translate-y-12 rotate-7" },
+  { occasion: "birthday", locale: "en", host: "Lily", tilt: "hidden lg:block -ms-10 translate-y-28 rotate-14" },
 ];
 
 const longDate = (locale: Locale) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(SAMPLE_DATE);
@@ -23,60 +27,151 @@ const longDate = (locale: Locale) => new Intl.DateTimeFormat(locale, { dateStyle
 function Greeting({ locale, guest, cycle }: { locale: Locale; guest: string; cycle?: readonly string[] }) {
   const m = publicMessages(locale);
   return (
-    <div class="flex min-w-0 flex-col gap-1">
-      {m.greetingFormal && <p class="text-sm opacity-70">{m.greetingFormal}</p>}
+    <div>
+      {m.greetingFormal && <p class="text-sm opacity-75">{m.greetingFormal}</p>}
       <p class="text-lg font-semibold [overflow-wrap:anywhere]">
-        <span data-guest-name data-names={cycle ? JSON.stringify(cycle) : undefined} class="inline-block">
+        <span data-guest-name={cycle ? "" : undefined} data-names={cycle ? JSON.stringify(cycle) : undefined} class="inline-block">
           {guest}
         </span>
-        {m.nameSuffixFormal && <span class="text-base font-normal opacity-70"> {m.nameSuffixFormal}</span>}
+        {m.nameSuffixFormal && <span class="text-base font-normal"> {m.nameSuffixFormal}</span>}
       </p>
     </div>
   );
 }
 
-/** The hero's product shot: a real-looking invitation whose guest name changes, showing what "personal link" means. */
-export function PhoneMock({ locale, m }: { locale: Locale; m: SiteMessages }) {
-  const guests = m.sampleGuests;
+type CardProps = { occasion: OccasionKey; locale: Locale; host: string; class: string; children: Child; main?: boolean };
+
+function InvitationCard({ occasion, locale, host, class: extra, children, main = false }: CardProps) {
   return (
-    <div data-phone aria-hidden="true" class="w-full max-w-[19rem] shrink-0 justify-self-center rounded-[2.75rem] bg-neutral-content/10 p-2.5 shadow-2xl ring-1 ring-neutral-content/20">
-      <div data-theme="wedding" lang={locale} dir={textDirection(locale)} class="flex min-h-[32rem] flex-col items-center justify-between gap-8 rounded-[2.25rem] bg-base-100 px-6 py-10 text-center text-base-content">
-        <p class="text-sm tracking-wide opacity-70">{m.occasions.wedding}</p>
-        <div class="flex flex-col items-center gap-3">
-          <p class="font-display text-4xl font-semibold text-balance text-primary">Budi &amp; Ani</p>
-          <p class="text-sm opacity-70">{longDate(locale)}</p>
+    <div
+      data-theme={OCCASION_LOOKS[occasion].theme}
+      data-card
+      data-phone={main ? "" : undefined}
+      lang={locale}
+      dir={textDirection(locale)}
+      class={`shrink-0 overflow-hidden rounded-2xl bg-base-100 text-center text-base-content shadow-xl ${extra}`}
+    >
+      <OccasionArt occasion={occasion} />
+      <div class={`flex flex-col items-center px-5 ${main ? "gap-5 py-7" : "gap-3 pt-5 pb-24"}`}>
+        <div class="flex flex-col gap-1">
+          <p class="text-sm opacity-75">{siteMessages(locale).occasions[occasion]}</p>
+          <p class={`font-card text-balance text-primary [overflow-wrap:anywhere] ${main ? "text-5xl" : "text-3xl"}`}>{host}</p>
+          <p class="text-sm opacity-75">{longDate(locale)}</p>
         </div>
-        <div class="flex w-full flex-col items-center gap-4 rounded-box bg-base-200 px-4 py-5">
-          <Greeting locale={locale} guest={guests[0] ?? ""} cycle={guests} />
-          <span class="btn btn-primary btn-sm pointer-events-none min-h-10 px-5">RSVP</span>
-        </div>
+        {children}
       </div>
     </div>
   );
 }
 
-/** Six invitations in six languages and themes, rendered with the same catalogs the public pages use. */
-export function InvitationWall() {
+function SideCard({ occasion, locale, host, tilt }: Sample) {
   return (
-    <ul data-wall class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-4">
-      {WALL.map((sample) => {
-        const site = siteMessages(sample.locale);
-        return (
-          <li
-            data-theme={sample.theme}
-            lang={sample.locale}
-            dir={textDirection(sample.locale)}
-            class="flex min-h-64 min-w-0 flex-col justify-between gap-6 rounded-box bg-base-100 p-6 text-base-content"
-          >
-            <p class="text-sm opacity-70">{site.occasions[sample.occasion]}</p>
-            <p class="font-display text-3xl font-semibold text-balance text-primary [overflow-wrap:anywhere]">{sample.host}</p>
-            <div class="flex flex-col gap-3">
-              <Greeting locale={sample.locale} guest={site.sampleGuests[1] ?? ""} />
-              <p class="text-sm opacity-70">{longDate(sample.locale)}</p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <InvitationCard occasion={occasion} locale={locale} host={host} class={`w-60 ${tilt}`}>
+      <Greeting locale={locale} guest={siteMessages(locale).sampleGuests[1] ?? ""} />
+    </InvitationCard>
+  );
+}
+
+/** Five invitations held like a hand of cards; the front one greets a new guest every few seconds. */
+export function CardFan({ locale, m }: { locale: Locale; m: SiteMessages }) {
+  return (
+    <div data-fan aria-hidden="true" dir="ltr" class="flex items-start justify-center">
+      {LEFT.map((sample) => <SideCard {...sample} />)}
+      <InvitationCard main occasion="wedding" locale={locale} host="Budi & Ani" class="relative z-10 w-76">
+        <Greeting locale={locale} guest={m.sampleGuests[0] ?? ""} cycle={m.sampleGuests} />
+        <span class="btn btn-primary pointer-events-none px-8">RSVP</span>
+      </InvitationCard>
+      {RIGHT.map((sample) => <SideCard {...sample} />)}
+    </div>
+  );
+}
+
+const isOccasionKey = (key: string): key is OccasionKey => Object.hasOwn(OCCASION_LOOKS, key);
+const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasionKey).filter((key) => OCCASIONS[key]?.kind === kind);
+
+/** Every occasion Sorai supports, drawn in the theme its page starts with. */
+export function OccasionGallery({ m }: { m: SiteMessages }) {
+  const groups = [["invitation", m.invitations], ["card", m.cards]] as const;
+  return (
+    <div class="flex flex-col gap-12">
+      {groups.map(([kind, label]) => (
+        <div class="flex flex-col gap-5">
+          <h3 class="text-xl font-semibold">{label}</h3>
+          <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+            {occasionsOf(kind).map((key) => (
+              <li class="flex min-w-0 flex-col gap-2.5">
+                <div data-theme={OCCASION_LOOKS[key].theme} class="overflow-hidden rounded-2xl">
+                  <OccasionArt occasion={key} />
+                </div>
+                <span class="font-medium">{m.occasions[key]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const panel = "flex min-h-66 flex-col justify-center gap-2.5 rounded-2xl bg-base-200 p-5";
+
+function PickMoment({ m }: { m: SiteMessages }) {
+  const shown: OccasionKey[] = ["wedding", "birthday", "eid_fitr", "graduation", "christmas", "thank_you"];
+  return (
+    <div class={`${panel} content-center`}>
+      <div class="flex flex-wrap justify-center gap-2">
+        {shown.map((key, index) => (
+          <span class={`rounded-full px-4 py-2 text-sm font-medium ${index === 0 ? "bg-primary text-primary-content" : "bg-base-100"}`}>{m.occasions[key]}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PersonalLinks({ m }: { m: SiteMessages }) {
+  return (
+    <div class={panel}>
+      {SAMPLE_CODES.map((code, index) => (
+        <div class="min-w-0 rounded-xl bg-base-100 px-4 py-2.5">
+          <p class="font-semibold">{m.sampleGuests[index]}</p>
+          <p dir="ltr" class="truncate text-sm text-primary rtl:text-right">{decodeURI(guestPath(SAMPLE_SLUG, m.sampleGuests[index] ?? "", code))}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Replies({ locale, m }: { locale: Locale; m: SiteMessages }) {
+  const p = publicMessages(locale);
+  const replies = [[p.attending, "bg-accent text-accent-content"], [p.unsure, "bg-secondary text-secondary-content"], [p.attending, "bg-accent text-accent-content"]];
+  return (
+    <div class={panel}>
+      {replies.map(([label, tone], index) => (
+        <div class="flex min-w-0 items-center justify-between gap-3 rounded-xl bg-base-100 px-4 py-3">
+          <span class="min-w-0 truncate font-semibold">{m.sampleGuests[index]}</span>
+          <span class={`shrink-0 rounded-full px-3 py-1 text-sm font-medium ${tone}`}>{label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Each step next to a small piece of the screen it describes. */
+export function Steps({ locale, m }: { locale: Locale; m: SiteMessages }) {
+  const demos = [<PickMoment m={m} />, <PersonalLinks m={m} />, <Replies locale={locale} m={m} />];
+  return (
+    <ol class="grid gap-10 md:grid-cols-3 md:gap-6">
+      {m.steps.map(([title, text], index) => (
+        <li class="flex min-w-0 flex-col gap-5">
+          <div aria-hidden="true">{demos[index]}</div>
+          <div class="flex flex-col gap-1.5">
+            <h3 class="text-xl font-semibold">
+              {index + 1}. {title}
+            </h3>
+            <p class="leading-relaxed opacity-80">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

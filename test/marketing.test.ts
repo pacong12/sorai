@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { validateSlug } from "../src/domain/slug";
+import { siteMessages } from "../src/i18n/site-messages";
 import { createHarness, type Harness } from "./harness";
 
 let h: Harness;
@@ -24,6 +25,28 @@ describe("T-016 landing and pricing pages", () => {
     expect(html.replace(/\s/g, "")).toContain("Rp49.000");
     expect(html).toContain('src="/assets/landing.js"');
     expect(html).toContain("data-phone");
+  });
+
+  test("the landing page shows every occasion and answers the FAQ", async () => {
+    const html = await (await h.request("/?lang=id")).text();
+    const m = siteMessages("id");
+    for (const name of Object.values(m.occasions)) expect(html).toContain(`<span class="font-medium">${name}</span>`);
+    for (const [question] of m.faq) expect(html).toContain(question ?? "missing question");
+  });
+
+  test("both marketing pages pick the theme before painting and offer a dark mode button", async () => {
+    for (const path of ["/?lang=en", "/harga?lang=en"]) {
+      const html = await (await h.request(path)).text();
+      expect(html).toContain('<script src="/assets/site-theme.js"></script>');
+      expect(html).toMatch(/<button[^>]*data-theme-toggle[^>]*aria-label="Dark mode"/);
+    }
+  });
+
+  test("navigation anchors point at sections that exist", async () => {
+    const html = await (await h.request("/")).text();
+    const anchors = [...html.matchAll(/href="\/#([a-z-]+)"/g)].map((match) => match[1]);
+    expect(anchors.length).toBeGreaterThan(0);
+    for (const anchor of anchors) expect(html).toContain(`id="${anchor}"`);
   });
 
   test("a deactivated plan disappears from the pricing page", async () => {
@@ -76,5 +99,51 @@ describe("T-023 landing and pricing in the visitor's language", () => {
     const html = await (await h.request("/?lang=ja")).text();
     expect(html).toContain("data-guest-name");
     expect(html).toContain("様");
+  });
+});
+
+describe("caching", () => {
+  test("an unchanged page answers 304 and still remembers the chosen language", async () => {
+    const first = await h.request("/?lang=fr");
+    expect(first.headers.get("cache-control")).toBe("private, no-cache");
+    const tag = first.headers.get("etag") ?? "";
+    expect(tag).not.toBe("");
+    const again = await h.request("/?lang=fr", { headers: { "if-none-match": tag } });
+    expect(again.status).toBe(304);
+    expect(again.headers.get("set-cookie") ?? "").toContain("sorai_lang=fr");
+    // Another language is another page, so the French tag must not match it.
+    expect((await h.request("/?lang=de", { headers: { "if-none-match": tag } })).status).toBe(200);
+  });
+
+  test("pages with personal data are never stored by shared caches", async () => {
+    const cookie = await h.signUp("cache@example.com");
+    const editor = await h.createPage(cookie, "wedding", "cache-pribadi");
+    expect((await h.request(editor, { cookie })).headers.get("cache-control")).toBe("private, no-cache");
+  });
+});
+
+describe("brand assets and placeholder content", () => {
+  test("placeholder testimonials need the switch and are labelled as samples", async () => {
+    expect(await (await h.request("/?lang=id")).text()).not.toContain("Kata mereka");
+    h.env.SAMPLE_TESTIMONIALS = "on";
+    const html = await (await h.request("/?lang=id")).text();
+    delete h.env.SAMPLE_TESTIMONIALS;
+    expect(html).toContain("Kata mereka");
+    expect(html).toContain(">Contoh<");
+  });
+
+  test("production never switches placeholder testimonials on", async () => {
+    const config = await Bun.file(new URL("../wrangler.jsonc", import.meta.url)).text();
+    const production = config.slice(config.indexOf('"production"'));
+    expect(production).toContain("https://sorai.id");
+    expect(production).not.toContain("SAMPLE_TESTIMONIALS");
+  });
+
+  test("every icon and share image a page points at exists", async () => {
+    const html = await (await h.request("/")).text();
+    expect(html).toContain('property="og:image" content="http://localhost:8787/brand/share.png"');
+    const paths = [...html.matchAll(/(?:href|content)="(?:http:\/\/localhost:8787)?(\/(?:brand\/|favicon|site\.)[^"]+)"/g)].map((match) => match[1]);
+    expect(paths.length).toBe(5);
+    for (const path of paths) expect(await Bun.file(new URL(`../public${path}`, import.meta.url)).exists()).toBe(true);
   });
 });
