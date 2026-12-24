@@ -1,7 +1,7 @@
 import type { Child } from "hono/jsx";
 import { hasSign, type PageTheme } from "../../domain/themes";
 import { Frangipani } from "./bali";
-import { MortarBoard } from "./celebrations";
+import { MortarBoard } from "./campus";
 import { At, Flower, Leaf, Marigold, range } from "./kit";
 import { Balloon, tone } from "./party";
 

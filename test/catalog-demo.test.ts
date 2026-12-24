@@ -233,6 +233,22 @@ describe("T-034 demo pages", () => {
     expect([wedding, christmas, eid].map(deer)).toEqual([1, 1, 3]);
   });
 
+  test("caps are thrown at a graduation only", async () => {
+    const graduation = await text("/demo/graduation/campus/story");
+    for (const part of ['data-frame="kampus-ijazah"', 'class="buka-buku"', 'class="gedung-pop"', 'class="valance"']) expect(graduation).toContain(part);
+    const wedding = await text("/demo/wedding/campus/scroll");
+    const birthday = await text("/demo/birthday/campus/story");
+    const eid = await text("/demo/eid_fitr/campus/fold");
+    const caps = 'class="toga-lempar';
+    const rocket = 'class="roket-pensil"';
+    expect(graduation).toContain(caps);
+    expect(birthday).toContain(rocket);
+    expect(wedding).toContain('class="hati-buku');
+    expect(wedding).toContain("page-stage");
+    for (const other of [wedding, birthday, eid]) expect(other).not.toContain(caps);
+    for (const other of [wedding, graduation, eid]) expect(other).not.toContain(rocket);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

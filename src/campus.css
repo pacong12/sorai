@@ -1,0 +1,474 @@
+/* Graduation: exercise books, certificates and a pop-up campus. Shapes first, then what moves (drawings in src/views/scenes/campus.tsx). */
+[data-body="campus"] {
+  --stage: #22304f;
+  --mat: 0.9rem;
+  --mat-color: #fffaf0;
+  --mat-edge: #27457f;
+  --mat-line: #f3b83f;
+  --mat-radius: 0.2rem;
+  --pane: 0.1rem;
+}
+[data-body="campus"] .page-heading {
+  font-family: var(--font-card);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* A certificate: two lines, the inner one golden */
+[data-body="campus"] .card {
+  border: 0.3rem solid var(--color-primary);
+  border-radius: 0.2rem;
+  background: #fffaf0;
+  outline: 0.12rem solid #c98a1f;
+  outline-offset: -0.75rem;
+}
+[data-body="campus"] .card > .card-body {
+  padding: 2rem 1.7rem;
+}
+/* Squared paper in white pencil */
+[data-body="campus"] .page-stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: -1rem;
+  padding-block: 4rem;
+  background: var(--stage);
+  box-shadow: 0 0 0 100vmax var(--stage);
+  clip-path: inset(0 -100vmax);
+}
+[data-body="campus"] .page-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background:
+    linear-gradient(#fff 0.08rem, #0000 0) 0 0 / 100% 7.5rem,
+    linear-gradient(90deg, #fff 0.08rem, #0000 0) 50% 0 / 7.5rem 100%,
+    linear-gradient(#fff 0.05rem, #0000 0) 0 0 / 100% 1.5rem,
+    linear-gradient(90deg, #fff 0.05rem, #0000 0) 50% 0 / 1.5rem 100%;
+  opacity: 0.11;
+}
+[data-body="campus"] .page-stage .page-heading {
+  color: #f3b83f;
+}
+/* Every event is a page torn from an exercise book */
+[data-body="campus"] [data-page-events] .card {
+  overflow: visible;
+  margin-top: 1rem;
+  border: 0;
+  border-radius: 0.3rem 0.3rem 0.8rem 0.3rem;
+  background:
+    linear-gradient(90deg, #0000 2.4rem, #c8443f88 0 2.52rem, #0000 0),
+    repeating-linear-gradient(#0000 0 1.9rem, #e2ecf5 0 1.98rem) 0 1.4rem,
+    #fffdf7;
+  outline: 0;
+}
+/* The wire that held it */
+[data-body="campus"] [data-page-events] .card::before {
+  content: "";
+  position: absolute;
+  inset: -0.8rem 0.7rem auto;
+  height: 1.7rem;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 78%, #22304f 0.24rem, #0000 0.28rem) 50% 0 / 1.6rem 100% round,
+    linear-gradient(90deg, #0000 calc(50% - 0.12rem), #aab6c6 0 calc(50% + 0.12rem), #0000 0) 50% 0 / 1.6rem 78% round;
+  background-repeat: round no-repeat;
+}
+[data-body="campus"] [data-page-events] .card-body {
+  align-items: center;
+  padding: 2.6rem 1.5rem 2rem 3.3rem;
+  text-align: center;
+}
+[data-body="campus"] [data-page-events] .card-body h3 {
+  font-family: var(--font-card);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-accent);
+}
+/* Book covers with a spine */
+[data-body="campus"] .page-tile {
+  border: 0;
+  border-inline-start: 0.5rem solid #1a2f5a;
+  border-radius: 0.2rem 0.5rem 0.5rem 0.2rem;
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0.2rem 0.2rem 0 #fffaf0, 0.28rem 0.28rem 0 #c9b893;
+}
+[data-body="campus"] .page-tile:nth-child(even) {
+  border-color: #8c2b27;
+  background: #b93a35;
+}
+[data-body="campus"] .page-tile > * {
+  color: inherit;
+}
+[data-body="campus"] .page-lines {
+  border: 0;
+  border-inline-start: 0.35rem solid #f3b83f;
+  border-radius: 0.2rem;
+  background: var(--color-base-200);
+}
+[data-body="campus"] .page-quote {
+  border: 0;
+}
+[data-body="campus"] .page-open {
+  border: 0;
+  padding-inline: 1.9rem;
+  border-radius: 0.3rem;
+  box-shadow: 0 0 0 0.2rem #fffaf0, 0 0 0 0.35rem var(--color-primary);
+}
+[data-body="campus"] .envelope {
+  --paper: #27457f;
+}
+[data-body="campus"] .envelope-back {
+  background: #1a2f5a;
+}
+[data-body="campus"] .envelope-back > svg {
+  display: none;
+}
+[data-body="campus"] .ticket-seal {
+  color: var(--color-primary);
+}
+[data-body="campus"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 0.14rem solid #c98a1f;
+  outline-offset: -0.8rem;
+}
+[data-body="campus"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+
+/* The cap belongs to graduates; other occasions carry an open book in its place */
+[data-body="campus"]:not([data-occasion="graduation"], [data-occasion="congratulations"]) .lambang-toga {
+  display: none;
+}
+[data-body="campus"]:not([data-occasion="graduation"], [data-occasion="congratulations"]) .lambang-buku {
+  display: inline;
+}
+
+.framed-photo[data-frame^="kampus-"] {
+  width: var(--photo, 10rem);
+}
+.framed-photo[data-frame^="kampus-"] > svg {
+  overflow: visible;
+}
+.framed-photo:is([data-frame="kampus-toga"], [data-frame="kampus-ijazah"]) {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="kampus-toga"] > img {
+  inset: 29% 21.4% auto;
+  width: 57.2%;
+  height: 56%;
+}
+.framed-photo[data-frame="kampus-ijazah"] > img {
+  inset: 13.7% 17.4% auto;
+  width: 65.2%;
+  height: 65%;
+}
+.framed-photo:is([data-frame="kampus-laurel"], [data-frame="kampus-catatan"]) {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="kampus-laurel"] > img {
+  inset: 17%;
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="kampus-catatan"] > img {
+  inset: 17% 14% auto 27%;
+  width: 57%;
+  height: 65%;
+  rotate: 2deg;
+  border: 0.3rem solid #fff;
+}
+.framed-photo[data-frame="kampus-papan"] {
+  width: min(100%, var(--photo, 19rem));
+  aspect-ratio: 300 / 230;
+}
+.framed-photo[data-frame="kampus-papan"] > img {
+  inset: 15.6% 7.7% auto;
+  width: 84.6%;
+  height: 66%;
+}
+/* The hall stays under the name on a wide story */
+@media (width >= 56rem) {
+  [data-body="campus"][data-format="story"] .scene {
+    --scene-height: clamp(9rem, 29svh, 26rem);
+  }
+  [data-body="campus"][data-format="story"] .story-slide[data-slide="cover"] .framed-photo:not([data-frame="kampus-papan"]) {
+    --photo: clamp(6.5rem, 23svh, 17rem);
+  }
+}
+@media (width < 56rem) {
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame^="kampus-"] {
+    --photo: clamp(5.25rem, 15svh, 10rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="kampus-papan"] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="campus"][data-format="scroll"] {
+    --cover-wait: 1;
+  }
+
+  /* The book opens, three leaves turn, and the campus stands up out of it */
+  .buka-buku {
+    animation: buka-buku var(--open-book, 800ms) ease-in-out 300ms backwards;
+  }
+  .balik-halaman {
+    visibility: visible;
+    animation: balik-halaman var(--open-book, 800ms) ease-in-out calc(600ms + var(--step, 0ms)) both;
+  }
+  .gedung-pop {
+    animation: gedung-pop var(--stand-up, 1.1s) cubic-bezier(0.3, 1.35, 0.5, 1) calc(var(--open-at, 1.7s) - 300ms) backwards;
+  }
+  .berdiri-buku {
+    animation: gedung-pop 900ms cubic-bezier(0.3, 1.2, 0.5, 1) calc(300ms + var(--step, 0ms)) backwards;
+  }
+  .tokoh-kampus {
+    transform-origin: 0 488px;
+    animation: gedung-pop var(--stand-up, 900ms) cubic-bezier(0.3, 1.2, 0.5, 1) var(--open-at, 1.7s) backwards;
+  }
+  .hati-buku {
+    transform-origin: 0 66px;
+    animation: hati-buku 1.3s cubic-bezier(0.3, 1.1, 0.5, 1) calc(var(--open-at, 1.7s) + var(--step, 0ms)) backwards;
+  }
+  .toga-lempar {
+    animation: toga-lempar 3.2s cubic-bezier(0.3, 0, 0.7, 1) calc(var(--open-at, 1.7s) + 700ms + var(--step, 0ms)) infinite backwards;
+  }
+  .jumbai-toga {
+    animation: jumbai-toga 1.7s ease-in-out infinite alternate;
+  }
+  .lambai-wisuda {
+    transform-origin: 12px -72px;
+    animation: lambai-wisuda 520ms ease-in-out infinite alternate;
+  }
+  .loncat-wisuda {
+    animation: loncat-wisuda 1.1s ease-in-out calc(var(--step, 0ms) * -2) infinite;
+  }
+  .roket-pensil {
+    animation: roket-pensil 3.4s ease-in-out infinite alternate;
+  }
+  .api-roket {
+    animation: api-roket 170ms ease-in-out infinite alternate;
+  }
+  .pesawat-kertas {
+    animation: pesawat-kertas 7s ease-in-out infinite;
+  }
+  .ekor-kucing {
+    transform-origin: 18px -4px;
+    animation: jumbai-toga 1.4s ease-in-out infinite alternate;
+  }
+  .pohon-kampus {
+    transform-origin: 0 -50px;
+    animation: pohon-kampus 3.6s ease-in-out infinite alternate;
+  }
+  .awan-kampus {
+    animation: awan-kampus 14s ease-in-out calc(var(--step, 0ms) * -12) infinite alternate;
+  }
+  .tirai-wisuda {
+    animation: tirai-wisuda 1.3s cubic-bezier(0.3, 0.8, 0.4, 1) calc(150ms + var(--step, 0ms)) backwards;
+  }
+
+  /* Inside the page */
+  [data-body="campus"] [data-seen] {
+    --open-at: 500ms;
+  }
+  [data-body="campus"] :is(.scene, [data-cover], [data-seen]) .daun-salam {
+    animation: daun-salam 800ms cubic-bezier(0.25, 1.2, 0.4, 1) calc(var(--open-at, 1.7s) + var(--step, 0ms)) backwards;
+  }
+  [data-body="campus"] [data-seen] .tangkai-salam {
+    stroke-dasharray: 1;
+    animation: tangkai-salam 1.2s ease-in-out 200ms backwards;
+  }
+  [data-body="campus"] [data-seen] .toga-tiba {
+    animation: toga-tiba 1.1s cubic-bezier(0.3, 1.1, 0.5, 1) 250ms backwards;
+  }
+  /* Cards and photos turn in like leaves of a book */
+  [data-body="campus"] [data-seen] > .card,
+  [data-body="campus"] [data-seen] > .page-gallery > .photo-card {
+    transform-origin: 0 50%;
+    animation: lembar-buku 1s cubic-bezier(0.25, 0.9, 0.4, 1) 150ms backwards;
+  }
+  [data-body="campus"] [data-seen] > .card:nth-of-type(even),
+  [data-body="campus"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 400ms;
+  }
+
+  /* A wedding: the pages turn slowly and nobody jumps */
+  [data-body="campus"][data-occasion="wedding"] {
+    --open-book: 1.7s;
+    --stand-up: 2.4s;
+  }
+  [data-body="campus"][data-occasion="wedding"] :is(.gedung-pop, .berdiri-buku, .tokoh-kampus) {
+    animation-timing-function: ease-out;
+  }
+  [data-body="campus"][data-occasion="wedding"] .hati-buku {
+    animation-duration: 2.6s;
+    animation-timing-function: ease-out;
+  }
+  [data-body="campus"][data-occasion="wedding"] .motion > svg {
+    animation-duration: 20s;
+  }
+  [data-body="campus"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 1.7;
+  }
+  [data-body="campus"][data-occasion="wedding"] .scene {
+    --open-at: 2.6s;
+  }
+  [data-body="campus"][data-occasion="wedding"] [data-seen] > .card,
+  [data-body="campus"][data-occasion="wedding"] [data-seen] > .page-gallery > .photo-card {
+    animation-duration: 1.8s;
+  }
+}
+
+@keyframes buka-buku {
+  from {
+    transform: scaleX(-1);
+  }
+}
+@keyframes balik-halaman {
+  from {
+    transform: none;
+  }
+  50% {
+    transform: scaleX(0.04) skewY(-24deg) translateY(-14px);
+  }
+  96% {
+    visibility: visible;
+  }
+  to {
+    transform: scaleX(-1);
+    visibility: hidden;
+  }
+}
+@keyframes gedung-pop {
+  from {
+    transform: scaleY(0) skewX(-14deg);
+  }
+}
+@keyframes hati-buku {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes toga-lempar {
+  0% {
+    opacity: 0;
+    transform: translateY(70px) rotate(-30deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  45%,
+  52% {
+    opacity: 1;
+    transform: translateY(-50px) rotate(170deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(70px) rotate(360deg);
+  }
+}
+@keyframes jumbai-toga {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+@keyframes lambai-wisuda {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes loncat-wisuda {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes roket-pensil {
+  from {
+    transform: translateY(4px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(-26px) rotate(2deg);
+  }
+}
+@keyframes api-roket {
+  from {
+    transform: scale(1, 0.82);
+  }
+  to {
+    transform: scale(0.9, 1.1);
+  }
+}
+@keyframes pesawat-kertas {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-6deg);
+  }
+  30% {
+    transform: translate(-120px, -34px) rotate(4deg);
+  }
+  60% {
+    transform: translate(-210px, 12px) rotate(-12deg);
+  }
+  80% {
+    transform: translate(-90px, 40px) rotate(-2deg);
+  }
+}
+@keyframes pohon-kampus {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes awan-kampus {
+  from {
+    transform: translateX(-24px);
+  }
+  to {
+    transform: translateX(24px);
+  }
+}
+@keyframes tirai-wisuda {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes daun-salam {
+  from {
+    transform: scale(0) rotate(40deg);
+  }
+}
+@keyframes tangkai-salam {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes toga-tiba {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) rotate(-200deg);
+  }
+}
+@keyframes lembar-buku {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-75deg);
+  }
+}

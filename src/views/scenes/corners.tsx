@@ -1,7 +1,7 @@
 import type { Child } from "hono/jsx";
 import type { PageTheme } from "../../domain/themes";
 import { Frangipani, Scroll } from "./bali";
-import { MortarBoard } from "./celebrations";
+import { Emblem } from "./campus";
 import { At, Leaf, range } from "./kit";
 import { Peony } from "./china";
 import { Edelweiss } from "./alpine";
@@ -24,7 +24,7 @@ const CORNERS: Partial<Record<PageTheme, Child>> = {
   party: <Garland at={[[-8, -6, 25], [22, 8, 18], [-2, 26, 15], [-34, 14, 13], [16, -24, 11]]} />,
   bali: <><At x={-10} y={6} r={-90} s={0.9}><Scroll fill="#f6c445" line="#b9801c" /></At><At x={-6} y={10} s={0.9}><Scroll fill="#f6c445" line="#b9801c" /></At><At x={-8} y={8} s={1.15}><Frangipani /></At></>,
   jawa: <><At x={0} y={0} s={1.5}><circle r="21" fill="#3b1a0e" stroke="#e5a93c" stroke-width="2" /><Kawung /></At></>,
-  campus: <MortarBoard />,
+  campus: <Emblem />,
   alpine: <At x={0} y={0} s={2}><Edelweiss /></At>,
   portugal: <At x={0} y={0} s={1.7}><Azulejo /></At>,
   melayu: <>{[-50, 40, 150].map((r) => <g transform={`rotate(${r})`}><Leaf fill="#2f9f80" /></g>)}<At x={0} y={0} s={1.35}><Hibiscus /></At></>,

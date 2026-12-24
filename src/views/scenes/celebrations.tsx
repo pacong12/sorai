@@ -58,62 +58,6 @@ export const roses: Sheet[] = [
   },
 ];
 
-export function MortarBoard() {
-  return (
-    <>
-      <path d="M-20-2V14Q0 26 20 14V-2Z" fill="#22304f" />
-      <path d="M0-18L42 0L0 18L-42 0Z" fill="#31446e" />
-      <path d="M0 0L30 6V24" fill="none" stroke="#f3b83f" stroke-width="3" />
-      <path d="M26 22H34L36 36H24Z" fill="#f3b83f" />
-    </>
-  );
-}
-
-function CampusTree({ s }: { s: number }) {
-  return (
-    <g transform={`scale(${s})`}>
-      <path d="M-6 0V-70H6V0Z" fill="#8a6547" />
-      <ellipse cx="0" cy="-112" rx="46" ry="62" fill="#5d9a70" />
-      <ellipse cx="-12" cy="-124" rx="26" ry="38" fill="#74b187" />
-    </g>
-  );
-}
-
-function Hall() {
-  return (
-    <>
-      <path d="M-70 236C-70 150 70 150 70 236Z" fill="#5a86c4" />
-      <path d="M-14 164V136H14V164Z" fill="#fffaf0" />
-      <path d="M0 136V96L34 108L0 120" fill="#f3b83f" stroke="#22304f" stroke-width="3" />
-      <rect x="-84" y="232" width="168" height="18" fill="#efe3cc" />
-      <path d="M-196 292L0 222L196 292Z" fill="#fffaf0" />
-      <path d="M-150 284L0 232L150 284Z" fill="#efe3cc" />
-      <circle cx="0" cy="264" r="15" fill="#5a86c4" />
-      <rect x="-204" y="290" width="408" height="16" fill="#efe3cc" />
-      <rect x="-190" y="306" width="380" height="132" fill="#f4e8d2" />
-      <path d="M-26 438V356C-26 322 26 322 26 356V438Z" fill="#22304f" />
-      {[-172, -118, -64, 64, 118, 172].map((x) => (
-        <>
-          <rect x={x - 13} y="306" width="26" height="132" fill="#fffdf7" />
-          <path d={`M${x - 4} 312V432M${x + 5} 312V432`} stroke="#e5d8bd" stroke-width="2.5" />
-          <rect x={x - 18} y="304" width="36" height="9" fill="#efe3cc" />
-          <rect x={x - 18} y="431" width="36" height="9" fill="#efe3cc" />
-        </>
-      ))}
-      {range(3).map((i) => <rect x={-210 - i * 16} y={438 + i * 13} width={420 + i * 32} height="14" fill={i % 2 ? "#efe3cc" : "#fffaf0"} />)}
-    </>
-  );
-}
-
-/** Graduation day in front of the university hall. */
-export const campus: Sheet[] = [
-  { depth: 0, art: <><Ridge y={350} height={70} step={760} fill="#c3dcf2" /></> },
-  { depth: 1, art: <Both>{range(5).map((i) => <><rect x={250 + i * 210} y={310 - (i % 2) * 26} width="180" height="180" fill="#e8d3bd" /><path d={`M${240 + i * 210} ${312 - (i % 2) * 26}l28-34h144l28 34Z`} fill="#b9654f" />{range(3).map((w) => range(2).map((r) => <rect x={272 + i * 210 + w * 50} y={334 - (i % 2) * 26 + r * 52} width="26" height="34" rx="13" fill="#5a86c4" />))}</>)}</Both> },
-  { depth: 2, art: <Ground y={436} fill="#8cc08f" /> },
-  { depth: 3, art: <Hall /> },
-  { depth: 4, art: <><path d="M-110 478H110L240 1300H-240Z" fill="#f4e8d2" /><Both>{range(6).map((i) => <At x={262 + i * 118} y={486}><CampusTree s={i % 2 ? 0.85 : 1.05} /></At>)}{range(2).map((i) => <At x={150 + i * 50} y={506}><path d="M0 0V-88" stroke="#22304f" stroke-width="4" /><path d="M0-88H30V-34L15-46L0-34Z" fill={i ? "#f3b83f" : "#c8443f"} /></At>)}</Both></> },
-];
-
 function Tower({ x, width, height, fill, seed }: { x: number; width: number; height: number; fill: string; seed: number }) {
   const top = 440 - height;
   return (
