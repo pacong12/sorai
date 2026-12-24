@@ -1,0 +1,75 @@
+/* The still picture an owner saves (src/views/public/card-image.tsx). Sizes are fixed: src/client/card-image.ts multiplies them for the file. */
+.card-image {
+  position: relative;
+  overflow: hidden;
+  width: 360px;
+  height: 640px;
+}
+.card-image[data-shape="square"] {
+  width: 540px;
+  height: 540px;
+}
+.card-image *,
+.card-image *::before {
+  animation: none !important;
+  transition: none !important;
+}
+.card-image-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Everything in it is measured in em, so one font size makes a long text fit */
+.card-image-words {
+  position: absolute;
+  z-index: 6;
+  inset: 58px 24px 268px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  font-size: 16px;
+  text-align: center;
+}
+.card-image-words .framed-photo {
+  --photo: 6.6em;
+}
+.card-image-words .card-image-wide {
+  --photo: 11.5em;
+}
+.card-image-words h1 {
+  font-size: 2.35em;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.card-image-words p {
+  margin-top: 0.65em;
+  line-height: 1.4;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.card-image-words:lang(ko) {
+  word-break: keep-all;
+}
+.card-image-text {
+  white-space: pre-line;
+}
+.card-image-link {
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+.card-image[data-shape="square"] .card-image-words {
+  inset: 62px 36px 212px;
+  flex-direction: row;
+  gap: 2em;
+  font-size: 17px;
+}
+.card-image[data-shape="square"] .framed-photo {
+  --photo: 9.5em;
+}
+.card-image[data-shape="square"] .card-image-wide {
+  --photo: 13em;
+}

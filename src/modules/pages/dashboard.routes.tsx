@@ -3,11 +3,15 @@ import { requireUser } from "../../auth/middleware";
 import { isStaff } from "../../domain/platform-roles";
 import { formatChoices, isPageFormat } from "../../domain/page-formats";
 import { isPageTheme } from "../../domain/themes";
+import { isImageShape } from "../../domain/card-image";
+import { isPubliclyVisible } from "../../domain/page-rules";
+import { CardImage } from "../../views/public/card-image";
 import { PublicPageView } from "../../views/public/page-view";
 import { ThemePreview } from "../../views/public/theme-preview";
 import { loadPageMedia } from "../media/media.repository";
 import { loadBill } from "../payments/billing.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
+import { visibleEvents } from "./page-content.repository";
 import { loadPageContent } from "./pages.repository";
 import { findOfferedTheme, findTemplateTheme } from "./template.repository";
 
@@ -48,6 +52,27 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
       showWatermark={bill.totalIdr > 0}
       formAction="#"
       now={c.get("now")()}
+    />,
+  );
+});
+
+/** The card that the browser turns into a picture. Only for a page that is out, since a draft may not be paid for yet. */
+dashboardRoutes.get("/p/:id/image", loadMemberPage, async (c) => {
+  const page = c.get("page");
+  if (!isPubliclyVisible(page.status)) return c.notFound();
+  const db = c.get("db");
+  const [content, media, bill, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page), findTemplateTheme(db, page.templateId)]);
+  const shape = c.req.query("shape");
+  return c.html(
+    <CardImage
+      page={page}
+      theme={theme}
+      shape={isImageShape(shape) ? shape : "story"}
+      photoKey={media.photos.find((photo) => photo.kind === "cover")?.storageKey}
+      // Anyone may see the picture, so an event for invited guests only stays out of it.
+      event={visibleEvents(content.events, [])[0]}
+      address={new URL(`/u/${page.slug}`, c.env.BASE_URL).href.replace(/^https?:\/\//, "")}
+      showWatermark={bill.totalIdr > 0}
     />,
   );
 });

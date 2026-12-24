@@ -19,6 +19,7 @@ import { COUNTRY_OPTIONS } from "@/lib/country-options"
 import { formatDay, m, messageText } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
+import { ImageSection } from "./image-section"
 import { Section, Stats, TabState, usePage } from "./page-kit"
 
 const recipientSchema = z.object({
@@ -327,12 +328,13 @@ function GuestDataSection({ guestData, reload }: { guestData: RecipientList["gue
 }
 
 export function RecipientsTab() {
-  const { base } = usePage()
+  const { base, data: pageData } = usePage()
   const { data, error, reload } = useApi(`${base}/recipients`, listSchema)
   if (!data) return <TabState error={error} onRetry={reload} />
   return (
     <>
       <ListSection data={data} reload={reload} />
+      {(pageData.page.status === "published" || pageData.page.status === "archived") && <ImageSection />}
       <GuestDataSection guestData={data.guestData} reload={reload} />
     </>
   )

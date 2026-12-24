@@ -19,6 +19,7 @@
 @import "./alpine.css";
 @import "./campus.css";
 @import "./fireworks.css";
+@import "./card-image.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */

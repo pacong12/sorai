@@ -27,8 +27,8 @@ const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
 const PAYMENT_WEBHOOK_PREFIX = "/api/payments/webhook";
 const SIGNED_POST_PREFIXES = [OAUTH_CALLBACK_PREFIX, `${PAYMENT_WEBHOOK_PREFIX}/`];
 const STORED_FILE_PATH = /^\/(media|music)\//;
-/** Shown inside our own screens: the owner's preview and the demo pages. */
-const FRAMED_PATH = /^\/(dashboard\/p\/\d+\/preview$|demo\/)/;
+/** Shown inside our own screens: the owner's preview, the picture to save and the demo pages. */
+const FRAMED_PATH = /^\/(dashboard\/p\/\d+\/(preview|image)$|demo\/)/;
 const systemClock: Clock = () => new Date().toISOString();
 
 export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFetch: PaymentFetch = fetch) {
