@@ -98,6 +98,17 @@ describe("T-034 demo pages", () => {
     expect(await text("/demo/wedding/roses/scroll")).not.toContain('class="burst"');
   });
 
+  test("the Balinese gate has dancers with offerings for a couple, and the Barong only on merry days", async () => {
+    const wedding = await text("/demo/wedding/bali/scroll");
+    expect(wedding.match(/class="gate-half"/g)?.length).toBe(2);
+    for (const part of ['data-frame="bali-gate"', 'class="dancer"', 'class="smoke"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    expect(wedding).not.toContain('class="barong"');
+    expect(await text("/demo/birthday/bali/poster")).toContain('class="barong"');
+    const eid = await text("/demo/eid_fitr/bali/fold");
+    expect(eid).toContain('class="fan"');
+    for (const part of ['class="barong"', 'class="smoke"']) expect(eid).not.toContain(part);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

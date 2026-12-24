@@ -41,6 +41,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 28 | T-036 | Pertunjukan Wayang Jawa dan foto demo | F-02 | Selesai: tema Wayang Jawa punya tokoh bersendi dengan pembuka dan penutup, versi khidmat untuk pernikahan; halaman panjang, amplop, dan kartu lipat terkunci sampai dibuka; sampul pas satu layar; buku mengikuti ukuran perangkat; demo memakai foto CC0 |
 | 29 | T-037 | Tema Gerbang Mawar | F-02 | Selesai: gerbang tumbuh dan mawar mekar berurutan, merpati untuk pasangan dan kupu-kupu untuk momen lain, versi khidmat untuk pernikahan; bingkai foto bunga, segel mawar, kartu acara, dan penutup taman sendiri |
 | 30 | T-038 | Tema Pesta Balon | F-02 | Selesai: balon ditiup, kue bersusun, dan konfeti saat dibuka; pernikahan putih-emas dengan gerak pelan; bingkai foto balon, kartu acara berbentuk bendera, dan penutup pesta sendiri |
+| 31 | T-039 | Tema Gapura Bali | F-02 | Selesai: gapura membelah saat matahari terbit, penjor, sawah, dan payung tedung; sepasang penari bersendi, dengan Barong untuk momen meriah; versi khidmat untuk pernikahan; bingkai foto, kartu acara, dan penutup pura di danau sendiri |
 
 ## Definisi selesai (setiap sprint)
 

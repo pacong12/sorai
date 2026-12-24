@@ -4,9 +4,10 @@ import { arab, china, chinaSign, india, japan, korea } from "./asia";
 import { campus, fireworks, roses } from "./celebrations";
 import { alpine, alpineSign, france, mexico, portugal } from "./europe-americas";
 import { Honeycomb, type Hanging, type Sheet } from "./kit";
+import { bali, baliProps, baliValance } from "./bali";
 import { party, partyProps } from "./party";
 import { rosesProps } from "./rose-garden";
-import { bali, jawa, jawaProps, melayu } from "./southeast-asia";
+import { jawa, jawaProps, melayu } from "./southeast-asia";
 
 type SceneLook = {
   sheets: Sheet[];
@@ -20,6 +21,8 @@ type SceneLook = {
   cover: string;
   title: string;
   hanging?: Hanging;
+  /** Cloth hung across the top of a cover. */
+  valance?: Child;
 };
 
 const LIGHT = { cover: "bg-base-200 text-base-content", title: "text-primary" };
@@ -30,7 +33,7 @@ export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   campus: { ...LIGHT, sheets: campus },
   fireworks: { ...LIGHT, sheets: fireworks },
   jawa: { ...LIGHT, sheets: jawa, props: jawaProps },
-  bali: { ...LIGHT, sheets: bali, hanging: { shape: "ball", fills: ["#fff3d6", "#f6c445"], cap: "#8f3a2b" } },
+  bali: { ...LIGHT, sheets: bali, props: baliProps, propsDepth: 5, valance: baliValance },
   melayu: { ...LIGHT, sheets: melayu },
   japan: { ...LIGHT, sheets: japan, hanging: { shape: "lantern", fills: ["#e4475b", "#c9303f"], cap: "#2f2a33" } },
   china: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: china, signSheets: chinaSign, hanging: { shape: "lantern", fills: ["#ff5a45", "#e23a2e"], cap: "#f2c14e" } },
@@ -67,9 +70,10 @@ export function SceneStage({ theme, occasion, class: extra = "" }: { theme: Page
   );
 }
 
-/** Two honeycomb paper decorations in the upper corners of a 3D cover. */
+/** What hangs over a cover: two honeycomb paper decorations, or a cloth. */
 export function SceneHangings({ theme }: { theme: PageTheme }) {
-  const { hanging } = SCENE_LOOKS[theme];
+  const { hanging, valance } = SCENE_LOOKS[theme];
+  if (valance) return <div aria-hidden="true" class="valance">{valance}</div>;
   if (!hanging) return null;
   return (
     <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 flex justify-between px-[4%] md:px-[12%]">

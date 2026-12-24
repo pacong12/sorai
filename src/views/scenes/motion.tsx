@@ -1,5 +1,6 @@
 import type { Child } from "hono/jsx";
 import { hasSign, type PageTheme } from "../../domain/themes";
+import { Frangipani } from "./bali";
 import { MortarBoard } from "./celebrations";
 import { At, Flower, Leaf, Marigold, range } from "./kit";
 import { Balloon, tone } from "./party";
@@ -57,7 +58,7 @@ export const MOTION_LOOKS: Record<PageTheme, MotionLook> = {
   campus: { move: "fall", pieces: [paper("#f3b83f"), paper("#c8443f"), paper("#5a86c4")], sign: <At x={0} y={0} s={0.45}><MortarBoard /></At> },
   fireworks: { move: "burst", pieces: [spark("#ff7fa2", "#ffd5df"), spark("#7ad7f0", "#e3f8ff"), spark("#b79bff", "#ece4ff")] },
   jawa: { move: "glow", pieces: [glow("#fffbe3")] },
-  bali: { move: "fall", pieces: [<At x={0} y={0} s={0.85}><Flower petal="#ffffff" heart="#f6c445" edge="#eadfc9" /></At>] },
+  bali: { move: "fall", pieces: [<At x={0} y={0} s={0.8}><Frangipani /></At>] },
   melayu: { move: "fall", pieces: [<At x={0} y={16} s={0.7}><Leaf fill="#4f8f5b" /></At>, <At x={0} y={16} s={0.6}><Leaf fill="#d9a441" /></At>] },
   japan: { move: "fall", pieces: [petal("#ffc4d6", "#f49ab8"), <At x={0} y={0} s={0.8}><Flower petal="#ffd5e2" heart="#e4668c" /></At>] },
   china: { move: "rise", pieces: [skyLantern] },

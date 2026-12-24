@@ -142,61 +142,6 @@ export const jawa: Sheet[] = [
   },
 ];
 
-function SplitGate() {
-  const steps = [[20, 118, 46], [20, 106, 44], [20, 94, 40], [20, 80, 38], [20, 66, 34], [20, 52, 32], [20, 40, 30]];
-  let y = 440;
-  return (
-    <>
-      {steps.map(([x = 0, width = 0, height = 0], i) => {
-        y -= height;
-        return (
-          <>
-            <rect x={x} y={y} width={width} height={height} fill={i % 2 ? "#b5533c" : "#8f3a2b"} />
-            <path d={`M${x} ${y}H${x + width + 12}L${x + width + 16} ${y - 9}L${x + width} ${y + 8}H${x}Z`} fill="#d9a066" />
-            {width > 60 && <rect x={x + 16} y={y + 12} width={width - 34} height={height - 20} fill="#d9a066" />}
-          </>
-        );
-      })}
-      <path d={`M20 ${y}V${y - 44}C36 ${y - 30} 46 ${y - 12} 48 ${y}Z`} fill="#8f3a2b" />
-    </>
-  );
-}
-
-function Penjor() {
-  return (
-    <>
-      <path d="M0 0C-4-150 0-270 34-322C54-352 84-346 92-310" fill="none" stroke="#e9c46a" stroke-width="6" stroke-linecap="round" />
-      {range(7).map((i) => <At x={-2 + i * 1.4} y={-60 - i * 34} r={i % 2 ? 62 : -62} s={0.62}><Leaf fill={i % 2 ? "#3f8f6b" : "#f4d58d"} /></At>)}
-      <path d="M92-310V-282" stroke="#e9c46a" stroke-width="3" />
-      <path d="M92-288L104-266L92-226L80-266Z" fill="#f7e3a8" />
-      <circle cx="92" cy="-262" r="6" fill="#c8453a" />
-    </>
-  );
-}
-
-/** Bali: a split gate, penjor poles and Mount Agung at sunset. */
-export const bali: Sheet[] = [
-  { depth: 0, art: <circle cx="0" cy="218" r="124" fill="#ffe08a" /> },
-  { depth: 1, art: <><path d="M-420 440L-60 214Q-30 196-12 206Q8 216 34 202Q52 196 78 218L420 440Z" fill="#b87a96" /><Ridge y={424} height={52} step={420} fill="#8f6a8c" /></> },
-  { depth: 2, art: <><Both><At x={196} y={442}><Penjor /></At></Both><Ridge y={432} height={36} step={260} fill="#4f7a63" /></> },
-  { depth: 3, art: <Both><SplitGate /></Both> },
-  { depth: 4, art: <><Ground y={440} fill="#6b2a22" /><path d="M-20 440H20L64 700H-64Z" fill="#e6b98a" /></> },
-  {
-    depth: 5,
-    art: (
-      <Both>
-        {[[150, 470, 1.7, -30], [206, 452, 1.4, 12], [262, 482, 1.8, 40], [340, 462, 1.6, 0], [430, 484, 2, 20]].map(([x = 0, y = 0, s = 1, r = 0]) => (
-          <At x={x} y={y} s={s} r={r}>
-            <At x={0} y={6} r={-120} s={0.8}><Leaf fill="#2f6f55" /></At>
-            <At x={0} y={6} r={110} s={0.8}><Leaf fill="#3f8f6b" /></At>
-            <Flower petal="#fffaf0" heart="#f6c445" edge="#f2dcb5" />
-          </At>
-        ))}
-      </Both>
-    ),
-  },
-];
-
 function Palm() {
   return (
     <>
