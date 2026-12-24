@@ -1,5 +1,5 @@
 import type { Child } from "hono/jsx";
-import { At, Both, Flower, Ground, Leaf, range, Ridge, type Sheet } from "./kit";
+import { At, Both, Ground, Leaf, range, type Sheet } from "./kit";
 import { Puppets } from "./wayang";
 
 export const GUNUNGAN = "M0 40C34 116 132 190 122 296C117 346 74 366 74 440H-74C-74 366-117 346-122 296C-132 190-34 116 0 40Z";
@@ -137,73 +137,6 @@ export const jawa: Sheet[] = [
             <Kawung />
           </At>
         ))}
-      </>
-    ),
-  },
-];
-
-function Palm() {
-  return (
-    <>
-      <path d="M-6 0C-2-70 2-130 18-186L26-184C12-130 8-70 8 0Z" fill="#8a5a3a" />
-      {[-150, -112, -74, -36, 0, 34].map((angle) => (
-        <g transform={`translate(22 -186) rotate(${angle})`}><path d="M0 0C30-26 66-22 92 8C60-2 34 2 0 0Z" fill={angle % 4 ? "#17826a" : "#0f6b57"} /></g>
-      ))}
-    </>
-  );
-}
-
-function WauBulan() {
-  return (
-    <>
-      <path d="M-3 24H3V322H-3Z" fill="#7a4a24" />
-      <path d="M0 62C58 62 132 96 176 140C128 158 60 178 0 178C-60 178-128 158-176 140C-132 96-58 62 0 62Z" fill="#d4417a" />
-      <path d="M0 74C50 76 108 102 146 138C104 150 50 166 0 166C-50 166-104 150-146 138C-108 102-50 76 0 74Z" fill="#fff4d6" />
-      <path d="M0 178C14 190 14 206 0 220C-14 206-14 190 0 178Z" fill="#f4b63f" />
-      <path d="M-104 206C-92 326 92 326 104 206C78 270-78 270-104 206Z" fill="#0e6b57" />
-      <path d="M-88 238C-64 304 64 304 88 238C56 278-56 278-88 238Z" fill="#f4b63f" />
-      <At x={0} y={120} s={1.9}><Flower petals={8} petal="#d4417a" heart="#f4b63f" /></At>
-      <Both>
-        <At x={62} y={124} s={1.05}><Flower petal="#0e6b57" heart="#f4b63f" /></At>
-        <At x={104} y={132} s={0.7}><Flower petal="#d4417a" heart="#f4b63f" /></At>
-        <path d="M38 104C54 90 72 96 84 104M38 146C54 156 70 154 84 150" fill="none" stroke="#0e6b57" stroke-width="3" stroke-linecap="round" />
-        <path d="M176 140L190 176L170 170Z" fill="#f4b63f" />
-      </Both>
-      <circle cx="0" cy="40" r="11" fill="#f4b63f" />
-    </>
-  );
-}
-
-/** Malaysia: a moon kite over the palms, with hibiscus in front. */
-export const melayu: Sheet[] = [
-  {
-    depth: 0,
-    art: (
-      <Both>
-        {[[250, 120, 1], [360, 230, 1.3], [700, 150, 1.4]].map(([x = 0, y = 0, s = 1]) => (
-          <At x={x} y={y} s={s}><path d="M-60 20C-66-4-34-12-26 0C-18-28 22-26 26-2C46-10 64 4 58 20Z" fill="#fff" /></At>
-        ))}
-      </Both>
-    ),
-  },
-  { depth: 1, art: <Ridge y={400} height={70} step={520} fill="#8fd0b5" /> },
-  { depth: 2, art: <><WauBulan /><path d="M0 322C10 370-30 400-10 460" fill="none" stroke="#7a4a24" stroke-width="2" /></> },
-  { depth: 3, art: <><Both><At x={236} y={436} s={1.1}><Palm /></At><At x={420} y={430} s={1.35}><Palm /></At></Both><Ridge y={420} height={40} step={340} fill="#2f9f80" /></> },
-  {
-    depth: 5,
-    art: (
-      <>
-        <Ground y={470} fill="#0e6b57" />
-        <Both>
-          {[[34, 470, 2, 10], [112, 452, 2.5, -20], [198, 476, 2.1, 30], [290, 456, 2.6, 0], [390, 474, 2.3, 40], [500, 460, 2.4, 15]].map(([x = 0, y = 0, s = 1, r = 0]) => (
-            <At x={x} y={y} s={s} r={r}>
-              <At x={0} y={4} r={-80} s={0.7}><Leaf fill="#17826a" /></At>
-              <At x={0} y={4} r={80} s={0.7}><Leaf fill="#17826a" /></At>
-              <Flower petal="#e0364f" heart="#a31832" />
-              <path d="M0 0L15-15" stroke="#f4b63f" stroke-width="3" stroke-linecap="round" />
-            </At>
-          ))}
-        </Both>
       </>
     ),
   },

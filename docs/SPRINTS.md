@@ -43,6 +43,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 30 | T-038 | Tema Pesta Balon | F-02 | Selesai: balon ditiup, kue bersusun, dan konfeti saat dibuka; pernikahan putih-emas dengan gerak pelan; bingkai foto balon, kartu acara berbentuk bendera, dan penutup pesta sendiri |
 | 31 | T-039 | Tema Gapura Bali | F-02 | Selesai: gapura membelah saat matahari terbit, penjor, sawah, dan payung tedung; sepasang penari bersendi, dengan Barong untuk momen meriah; versi khidmat untuk pernikahan; bingkai foto, kartu acara, dan penutup pura di danau sendiri |
 | 32 | T-040 | Susunan dan bingkai foto | F-02, F-22 | Selesai: pemilik memilih grid, mozaik, b-roll, sorotan, atau tumpukan di dashboard; setiap foto galeri memakai bingkai dan hiasan sudut dari temanya, juga di story dan buku; halaman lama tetap memakai grid |
+| 33 | T-041 | Tema Wau Melayu | F-02 | Selesai: wau bulan diterbangkan sampai naik di pantai Kelantan saat fajar; dua wau bertemu dan bunga manggar untuk pasangan, rebana ubi untuk momen meriah, pelita untuk Lebaran; versi khidmat untuk pernikahan; bingkai foto, kartu acara berbentuk rumah, dan penutup sendiri |
 
 ## Definisi selesai (setiap sprint)
 

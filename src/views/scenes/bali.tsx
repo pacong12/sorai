@@ -198,7 +198,7 @@ function Barong() {
   );
 }
 
-function Coconut({ lean }: { lean: number }) {
+export function Coconut({ lean }: { lean: number }) {
   return (
     <>
       <path d={`M-6 0Q${lean * 0.2} -120 ${lean} -210`} fill="none" stroke="#8a6547" stroke-width="10" stroke-linecap="round" />
