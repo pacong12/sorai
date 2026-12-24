@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { templateAllowed } from "../src/domain/themes";
+import { isOccasion, OCCASIONS } from "../src/domain/occasions";
+import { SCENE_THEMES, templateAllowed } from "../src/domain/themes";
 import { createHarness, outcome, previewOf, type Harness } from "./harness";
 
 let h: Harness;
@@ -12,7 +13,6 @@ afterAll(async () => {
   await h.dispose();
 }, SLOW_MS);
 
-const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http://x").searchParams.get("msg");
 const templateId = async (code: string) => (await h.db.prepare("SELECT id FROM templates WHERE code = ?").bind(code).first<{ id: number }>())?.id ?? 0;
 
 async function publishedWedding(slug: string) {
@@ -71,5 +71,41 @@ describe("T-018 templates and themes", () => {
     expect((await h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: card } })).status).toBe(404);
     const stranger = await h.signUp("tema-orang-lain@example.com");
     expect((await h.request(`${editor}/template`, { method: "PUT", cookie: stranger, json: { templateId: await templateId("undangan-pastel") } })).status).toBe(404);
+  });
+});
+
+describe("T-028 country templates", () => {
+  test("every country scene has an active template, offered only for occasions of its kind", async () => {
+    const { results } = await h.db
+      .prepare("SELECT t.code, t.kind, t.theme, o.occasion FROM templates t JOIN template_occasions o ON o.template_id = t.id WHERE t.is_active = 1")
+      .all<{ code: string; kind: string; theme: string; occasion: string }>();
+    expect([...SCENE_THEMES].filter((theme) => !results.some((row) => row.theme === theme))).toEqual([]);
+    for (const { kind, occasion } of results) expect(isOccasion(occasion) && OCCASIONS[occasion].kind).toBe(kind as "invitation" | "card");
+  });
+
+  test("the preview tries a template without saving it, even one above the plan", async () => {
+    const { cookie, editor } = await publishedWedding("coba-template");
+    const tried = await (await h.request(`${previewOf(editor)}?template=${await templateId("undangan-sakura")}`, { cookie })).text();
+    expect(tried).toContain('data-theme="japan"');
+    expect(tried).toContain('data-scene="3d"');
+    expect(await (await h.request("/u/coba-template")).text()).toContain('data-theme="wedding"');
+  });
+
+  test("the preview ignores templates of another occasion and nonsense ids", async () => {
+    const { cookie, editor } = await publishedWedding("coba-salah");
+    for (const id of [await templateId("kartu-winterdorf"), "abc", "999"]) {
+      const html = await (await h.request(`${previewOf(editor)}?template=${id}`, { cookie })).text();
+      expect(html).toContain('data-theme="wedding"');
+      expect(html).not.toContain("data-scene");
+    }
+  });
+
+  test("a free country template styles the public page, and its text stays readable without the drawing", async () => {
+    const { cookie, editor } = await publishedWedding("wayang-gratis");
+    expect(await outcome(await h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: await templateId("undangan-wayang") } }))).toBe("ok");
+    const html = await (await h.request("/u/wayang-gratis")).text();
+    expect(html).toContain('data-scene="2d"');
+    expect(html).toMatch(/aria-hidden="true" data-scene/);
+    expect(html).not.toContain("style=");
   });
 });

@@ -11,7 +11,8 @@ import { publicFlash, publicMessages } from "../../i18n/public-messages";
 import { Document } from "../layout";
 import { Countdown, Flash } from "../ui";
 import { EventsBlock, GiftsBlock, PeopleBlock, RsvpBlock, StoriesBlock, TextBlock, WishesBlock } from "./blocks";
-import type { PageTheme } from "../../domain/themes";
+import { isSceneTheme, type PageTheme, type SceneTheme } from "../../domain/themes";
+import { SCENE_LOOKS, SceneHangings, SceneStage } from "../scenes";
 import { GalleryBlock, MusicBlock, CheckinQrBlock } from "./media-blocks";
 
 export type Viewer = { recipientName: string | null; recipientCode: string | null; paxQuota: number };
@@ -44,8 +45,26 @@ function nextEventInstant(events: EventRow[], now: string): string | null {
 
 type CoverProps = { page: PageRow; viewer: Viewer; greeting: { before: string; after: string }; from: string; photoKey: string | undefined };
 
-function Cover({ page, viewer, greeting, from, photoKey }: CoverProps) {
+function CoverText({ page, viewer, greeting, from, title }: Omit<CoverProps, "photoKey"> & { title: string }) {
   const names = page.kind === "card" ? page.senderName : page.title;
+  return (
+    <>
+      {viewer.recipientName && (
+        <div>
+          {greeting.before && <p class="text-sm opacity-80">{greeting.before}</p>}
+          <p class="text-xl font-semibold [overflow-wrap:anywhere]">
+            {viewer.recipientName}
+            {greeting.after && <span class="text-base font-normal opacity-80"> {greeting.after}</span>}
+          </p>
+        </div>
+      )}
+      <h1 class={`text-balance [overflow-wrap:anywhere] ${title}`}>{page.title || names}</h1>
+      {page.kind === "card" && page.senderName && <p class="opacity-80">{from}</p>}
+    </>
+  );
+}
+
+function Cover({ photoKey, ...text }: CoverProps) {
   return (
     <header class="hero relative min-h-[70dvh] overflow-hidden bg-base-200">
       {photoKey && (
@@ -55,18 +74,23 @@ function Cover({ page, viewer, greeting, from, photoKey }: CoverProps) {
         </>
       )}
       <div data-cover class="hero-content relative flex-col gap-6 text-center">
-        {viewer.recipientName && (
-          <div>
-            {greeting.before && <p class="text-sm opacity-70">{greeting.before}</p>}
-            <p class="text-xl font-semibold [overflow-wrap:anywhere]">
-              {viewer.recipientName}
-              {greeting.after && <span class="text-base font-normal opacity-70"> {greeting.after}</span>}
-            </p>
-          </div>
-        )}
-        <h1 class="text-4xl font-semibold text-balance text-primary [overflow-wrap:anywhere]">{page.title || names}</h1>
-        {page.kind === "card" && page.senderName && <p class="opacity-80">{from}</p>}
+        <CoverText {...text} title="text-4xl font-semibold text-primary" />
       </div>
+    </header>
+  );
+}
+
+/** Country templates: the text on the sky, the scene standing below it. A cover photo hangs in an arch above the title. */
+function SceneCover({ theme, photoKey, ...text }: CoverProps & { theme: SceneTheme }) {
+  const { cover, title } = SCENE_LOOKS[theme];
+  return (
+    <header class={`relative flex min-h-svh flex-col overflow-hidden ${cover}`}>
+      <SceneHangings theme={theme} />
+      <div data-cover class="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-6 pt-28 pb-6 text-center">
+        {photoKey && <img src={`/media/${photoKey}`} alt="" class="h-36 w-28 rounded-t-full object-cover ring-4 ring-secondary ring-offset-4 ring-offset-base-100" />}
+        <CoverText {...text} title={`font-card text-5xl leading-tight sm:text-6xl ${title}`} />
+      </div>
+      <SceneStage theme={theme} class={`shrink-0 ${photoKey ? "[--scene-height:clamp(16rem,44svh,32rem)]" : ""}`} />
     </header>
   );
 }
@@ -82,10 +106,11 @@ export function PublicPageView(props: PublicPageProps) {
   const greeting = { before: formal ? m.greetingFormal : m.greetingCasual, after: formal ? m.nameSuffixFormal : m.nameSuffixCasual };
   const isInvitation = page.kind === "invitation";
   const countdownTarget = isInvitation ? nextEventInstant(content.events, now) : null;
+  const cover = { page, viewer, greeting, from: m.from(page.senderName), photoKey: coverKey };
   return (
     <Document title={page.title || brand.name} theme={theme} lang={locale} noindex>
       <main class="bg-base-100">
-        <Cover page={page} viewer={viewer} greeting={greeting} from={m.from(page.senderName)} photoKey={coverKey} />
+        {isSceneTheme(theme) ? <SceneCover theme={theme} {...cover} /> : <Cover {...cover} />}
         <div class="mx-auto flex max-w-xl flex-col gap-12 px-5 py-12">
           {flash && <Flash code={flash} text={publicFlash(m, flash)} />}
           {media.music && <MusicBlock track={media.music} />}

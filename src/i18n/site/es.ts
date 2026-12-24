@@ -12,6 +12,7 @@ export const es: SiteMessages = {
   occasionsTitle: "Para cada momento",
   invitations: "Invitaciones",
   cards: "Tarjetas de felicitación",
+  scenesTitle: "Plantillas de distintos países",
   howTitle: "Cómo funciona",
   steps: [
     ["Elige el momento", "Bodas, cumpleaños, fiestas y más. Añade nombres, eventos, fotos y música."],

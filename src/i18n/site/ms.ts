@@ -12,6 +12,7 @@ export const ms: SiteMessages = {
   occasionsTitle: "Untuk setiap detik",
   invitations: "Jemputan",
   cards: "Kad ucapan",
+  scenesTitle: "Templat dari pelbagai negara",
   howTitle: "Cara ia berfungsi",
   steps: [
     ["Pilih majlis", "Perkahwinan, hari jadi, hari raya dan banyak lagi. Isi nama, majlis, foto dan muzik."],

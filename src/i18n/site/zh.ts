@@ -12,6 +12,7 @@ export const zh: SiteMessages = {
   occasionsTitle: "适合每个时刻",
   invitations: "请柬",
   cards: "贺卡",
+  scenesTitle: "来自世界各地的模板",
   howTitle: "使用方式",
   steps: [
     ["选择场合", "婚礼、生日、节日等。填写姓名、活动、照片和音乐。"],

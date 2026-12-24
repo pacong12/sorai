@@ -97,6 +97,8 @@ describe("T-017 plan and template admin", () => {
 
   test("template edits keep every occasion covered and occasions matching the template kind", async () => {
     const cookie = await account("katalog-super3@example.com", "super_admin");
+    // Leaves Klasik as the only free wedding template.
+    await h.db.prepare("UPDATE templates SET is_active = 0 WHERE code IN ('undangan-wayang', 'undangan-wau')").run();
     const off = await h.request("/api/v1/admin/templates/1", { method: "PUT", cookie, json: templateBody({ isActive: false }) });
     expect(off.status).toBe(422);
     expect(await off.json()).toEqual({ error: "occasion_uncovered", occasions: ["wedding"] });

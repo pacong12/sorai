@@ -12,6 +12,7 @@ export const ja: SiteMessages = {
   occasionsTitle: "あらゆる場面に",
   invitations: "招待状",
   cards: "グリーティングカード",
+  scenesTitle: "世界各地のテンプレート",
   howTitle: "使い方",
   steps: [
     ["場面を選ぶ", "結婚式、誕生日、祝日など。名前、日程、写真、音楽を入力します。"],

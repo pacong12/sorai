@@ -5,7 +5,7 @@ import { loadPageMedia } from "../media/media.repository";
 import { findPlan } from "../payments/payments.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
 import { loadPageContent } from "./pages.repository";
-import { findTemplateTheme } from "./template.repository";
+import { findOfferedTheme, findTemplateTheme } from "./template.repository";
 
 const PREVIEW_VIEWER = { recipientName: "Nama Penerima", recipientCode: null, paxQuota: 2 };
 
@@ -15,10 +15,12 @@ dashboardRoutes.use("*", requireUser);
 
 dashboardRoutes.get("/", (c) => c.redirect("/app/", 302));
 
+/** `?template=` shows another template before it is chosen; nothing is saved. */
 dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [content, media, plan, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), findPlan(db, page.planId), findTemplateTheme(db, page.templateId)]);
+  const tried = await findOfferedTheme(db, Number(c.req.query("template")), page.occasion);
+  const [content, media, plan, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), findPlan(db, page.planId), tried ?? findTemplateTheme(db, page.templateId)]);
   return c.html(
     <PublicPageView
       page={page}

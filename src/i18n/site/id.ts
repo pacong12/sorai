@@ -10,6 +10,7 @@ export const id = {
   occasionsTitle: "Untuk setiap momen",
   invitations: "Undangan",
   cards: "Kartu ucapan",
+  scenesTitle: "Template dari berbagai negara",
   howTitle: "Cara kerja",
   steps: [
     ["Pilih momen", "Pernikahan, ulang tahun, hari raya, dan momen lain. Isi nama, acara, foto, dan musik."],

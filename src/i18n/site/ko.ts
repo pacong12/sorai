@@ -12,6 +12,7 @@ export const ko: SiteMessages = {
   occasionsTitle: "모든 순간을 위해",
   invitations: "초대장",
   cards: "축하 카드",
+  scenesTitle: "세계 여러 나라의 템플릿",
   howTitle: "이용 방법",
   steps: [
     ["행사 선택", "결혼식, 생일, 명절 등. 이름, 일정, 사진, 음악을 입력하세요."],
