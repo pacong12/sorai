@@ -2,7 +2,6 @@ import { inView, stagger } from "motion";
 import { animate } from "motion/mini";
 import { countdownParts, type CountdownParts } from "../domain/countdown";
 
-const COPIED_LABEL = "Tersalin";
 const COPY_RESET_MS = 1500;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
@@ -19,7 +18,7 @@ function setupCopyButtons(): void {
     if (!button || !value) return;
     await navigator.clipboard.writeText(value);
     const original = button.textContent;
-    button.textContent = COPIED_LABEL;
+    button.textContent = button.dataset.copied ?? value;
     if (!prefersReducedMotion()) animate(button, { scale: [1, 1.08, 1] }, { duration: 0.3 });
     window.setTimeout(() => {
       button.textContent = original;

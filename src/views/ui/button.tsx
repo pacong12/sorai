@@ -28,9 +28,9 @@ export function LinkButton({ href, children, variant = "primary", external = fal
 }
 
 /** Copies `value` to the clipboard via public/assets/app.js. */
-export function CopyButton({ value, label = "Salin" }: { value: string; label?: string }) {
+export function CopyButton({ value, label = "Salin", copiedLabel = "Tersalin" }: { value: string; label?: string; copiedLabel?: string }) {
   return (
-    <button type="button" data-copy={value} class="btn btn-sm btn-outline">
+    <button type="button" data-copy={value} data-copied={copiedLabel} class="btn btn-sm btn-outline">
       {label}
     </button>
   );

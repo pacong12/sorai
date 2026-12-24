@@ -14,13 +14,28 @@ const ZONE_OFFSET_HOURS: Record<string, number> = {
 
 const HOUR_MS = 3_600_000;
 
-const DATE_FORMAT = new Intl.DateTimeFormat("id-ID", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+/** Indonesian readers expect WIB/WITA/WIT; every other language gets the zone's own short name. */
+const INDONESIAN_ZONE_LABEL_LOCALES = new Set(["id", "ms"]);
+
+const formatters = new Map<string, { date: Intl.DateTimeFormat; time: Intl.DateTimeFormat }>();
+
+function formattersFor(locale: string) {
+  const cached = formatters.get(locale);
+  if (cached) return cached;
+  const created = {
+    date: new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+    time: new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }),
+  };
+  formatters.set(locale, created);
+  return created;
+}
+
+function zoneLabel(timezone: string, locale: string, instant: Date | null): string {
+  if (INDONESIAN_ZONE_LABEL_LOCALES.has(locale)) return ZONE_LABELS[timezone] ?? "";
+  if (!instant) return "";
+  const parts = new Intl.DateTimeFormat(locale, { timeZone: timezone, timeZoneName: "short" }).formatToParts(instant);
+  return parts.find((part) => part.type === "timeZoneName")?.value ?? "";
+}
 
 export function isLocalDateTime(value: string): boolean {
   return parseLocal(value) !== null;
@@ -45,17 +60,15 @@ export function eventInstant(local: string, timezone: string): Date | null {
   return new Date(wall.getTime() - offset * HOUR_MS);
 }
 
-/** "Sabtu, 14 Februari 2027 · 09.00 WIB" */
-export function formatEventTime(startsAt: string, timezone: string, endsAt?: string | null): string {
+type EventTimeOptions = { locale?: string; untilFinished?: string };
+
+/** "Sabtu, 14 Februari 2027 · 09.00 – selesai WIB", in the page's language. */
+export function formatEventTime(startsAt: string, timezone: string, endsAt?: string | null, options: EventTimeOptions = {}): string {
+  const { locale = "id", untilFinished = "selesai" } = options;
   const start = parseLocal(startsAt);
   if (!start) return startsAt;
-  const zone = ZONE_LABELS[timezone] ?? "";
+  const { date, time } = formattersFor(locale);
   const end = endsAt ? parseLocal(endsAt) : null;
-  const time = end ? `${clock(start)}–${clock(end)}` : `${clock(start)} – selesai`;
-  return `${DATE_FORMAT.format(start)} · ${time} ${zone}`.trim();
-}
-
-function clock(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(date.getUTCHours())}.${pad(date.getUTCMinutes())}`;
+  const range = end ? `${time.format(start)}–${time.format(end)}` : `${time.format(start)} – ${untilFinished}`;
+  return `${date.format(start)} · ${range} ${zoneLabel(timezone, locale, eventInstant(startsAt, timezone))}`.trim();
 }

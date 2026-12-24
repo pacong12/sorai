@@ -24,6 +24,7 @@ import {
 import { listActiveTracks, loadPageMedia, planAllowance } from "../media/media.repository";
 import { mediaRoutes } from "../media/media.routes";
 import { checkinRoutes } from "../checkin/checkin.routes";
+import { DEFAULT_LOCALE, LOCALE_CODES } from "../../i18n/locales";
 import { guestDataRoutes } from "../privacy/guest-data.routes";
 import { findPlanCode, findTemplateTheme, listTemplateChoices } from "./template.repository";
 import { templateRoutes } from "./template.routes";
@@ -41,6 +42,7 @@ const detailsSchema = z.object({
   openingText: z.string().trim().max(1000),
   closingText: z.string().trim().max(1000),
   allowWishes: checkbox,
+  locale: z.enum(LOCALE_CODES).default(DEFAULT_LOCALE),
 });
 
 const PREVIEW_VIEWER = { recipientName: "Nama Penerima", recipientCode: null, paxQuota: 2 };

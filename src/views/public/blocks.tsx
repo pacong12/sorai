@@ -3,6 +3,7 @@ import { formatEventTime } from "../../domain/datetime";
 import type { EventRow, GiftRow, PersonRow, StoryRow } from "../../modules/pages/page-content.repository";
 import type { WishRow } from "../../modules/responses/responses.repository";
 import { Button, Card, CopyButton, Field, Form, HiddenField, LinkButton, RadioGroup, TextArea, type Option } from "../ui";
+import type { PublicMessages } from "../../i18n/public-messages";
 import type { Viewer } from "./page-view";
 
 function Block({ title, children }: { title: string; children: Child }) {
@@ -23,7 +24,7 @@ export function TextBlock({ text, emphasis = false }: { text: string; emphasis?:
   );
 }
 
-export function PeopleBlock({ people, photos }: { people: PersonRow[]; photos: ReadonlyMap<number, string> }) {
+export function PeopleBlock({ people, photos, m }: { people: PersonRow[]; photos: ReadonlyMap<number, string>; m: PublicMessages }) {
   if (people.length === 0) return null;
   return (
     <div data-reveal class="flex flex-col gap-8 text-center">
@@ -33,7 +34,7 @@ export function PeopleBlock({ people, photos }: { people: PersonRow[]; photos: R
             <img src={`/media/${photos.get(person.id)}`} alt={person.fullName} class="mb-3 size-32 rounded-full object-cover" loading="lazy" />
           )}
           <p class="text-2xl font-semibold [overflow-wrap:anywhere]">{person.fullName}</p>
-          {person.age !== null && <p class="opacity-70">{person.age} tahun</p>}
+          {person.age !== null && <p class="opacity-70">{m.age(person.age)}</p>}
           {person.parentsText && <p class="mt-1 text-sm opacity-70 [overflow-wrap:anywhere]">{person.parentsText}</p>}
         </div>
       ))}
@@ -41,26 +42,26 @@ export function PeopleBlock({ people, photos }: { people: PersonRow[]; photos: R
   );
 }
 
-export function EventsBlock({ events, calendarBase }: { events: EventRow[]; calendarBase?: string | undefined }) {
+export function EventsBlock({ events, calendarBase, m, locale }: { events: EventRow[]; calendarBase?: string | undefined; m: PublicMessages; locale: string }) {
   if (events.length === 0) return null;
   return (
-    <Block title="Acara">
+    <Block title={m.events}>
       {events.map((event) => (
         <Card>
           <h3 class="text-lg font-semibold">{event.title}</h3>
-          <p>{formatEventTime(event.startsAt, event.timezone, event.endsAt)}</p>
+          <p>{formatEventTime(event.startsAt, event.timezone, event.endsAt, { locale, untilFinished: m.untilFinished })}</p>
           <p class="font-medium [overflow-wrap:anywhere]">{event.venueName}</p>
           <p class="text-sm whitespace-pre-line opacity-70 [overflow-wrap:anywhere]">{event.address}</p>
-          {event.dressCode && <p class="text-sm">Dress code: {event.dressCode}</p>}
+          {event.dressCode && <p class="text-sm">{m.dressCode(event.dressCode)}</p>}
           <div class="flex flex-wrap gap-2">
             {event.mapsUrl && (
               <LinkButton href={event.mapsUrl} variant="secondary" external>
-                Buka peta
+                {m.openMap}
               </LinkButton>
             )}
             {calendarBase && (
               <LinkButton href={`${calendarBase}/${event.id}`} variant="secondary">
-                Simpan ke kalender
+                {m.addToCalendar}
               </LinkButton>
             )}
           </div>
@@ -70,10 +71,10 @@ export function EventsBlock({ events, calendarBase }: { events: EventRow[]; cale
   );
 }
 
-export function StoriesBlock({ stories }: { stories: StoryRow[] }) {
+export function StoriesBlock({ stories, m }: { stories: StoryRow[]; m: PublicMessages }) {
   if (stories.length === 0) return null;
   return (
-    <Block title="Cerita">
+    <Block title={m.stories}>
       <ul class="timeline timeline-vertical timeline-compact">
         {stories.map((story) => (
           <li>
@@ -91,17 +92,17 @@ export function StoriesBlock({ stories }: { stories: StoryRow[] }) {
   );
 }
 
-export function GiftsBlock({ gifts }: { gifts: GiftRow[] }) {
+export function GiftsBlock({ gifts, m }: { gifts: GiftRow[]; m: PublicMessages }) {
   if (gifts.length === 0) return null;
   return (
-    <Block title="Tanda kasih">
+    <Block title={m.gifts}>
       {gifts.map((gift) => (
         <Card>
           <p class="text-sm opacity-70">{gift.provider}</p>
           <p class="text-lg font-semibold tabular-nums [overflow-wrap:anywhere]">{gift.accountNumber}</p>
-          <p class="text-sm">a.n. {gift.holderName}</p>
+          <p class="text-sm">{m.accountHolder(gift.holderName)}</p>
           <div>
-            <CopyButton value={gift.accountNumber} />
+            <CopyButton value={gift.accountNumber} label={m.copy} copiedLabel={m.copied} />
           </div>
         </Card>
       ))}
@@ -109,37 +110,36 @@ export function GiftsBlock({ gifts }: { gifts: GiftRow[] }) {
   );
 }
 
-const ATTENDANCE_OPTIONS: Option[] = [
-  ["yes", "Hadir"],
-  ["no", "Tidak hadir"],
-  ["maybe", "Ragu"],
-];
-
-export function RsvpBlock({ action, viewer }: { action: string; viewer: Viewer }) {
+export function RsvpBlock({ action, viewer, m }: { action: string; viewer: Viewer; m: PublicMessages }) {
+  const attendance: Option[] = [
+    ["yes", m.attending],
+    ["no", m.notAttending],
+    ["maybe", m.unsure],
+  ];
   return (
-    <Block title="Konfirmasi kehadiran">
+    <Block title={m.rsvp}>
       <Card>
         <Form action={action}>
-          {viewer.recipientCode ? <HiddenField name="to" value={viewer.recipientCode} /> : <Field label="Nama" name="name" required maxLength={80} />}
-          <RadioGroup legend="Kehadiran" name="attendance" options={ATTENDANCE_OPTIONS} />
-          <Field label="Jumlah orang" name="pax" type="number" min={1} max={viewer.paxQuota} value={1} />
-          <Button>Kirim</Button>
+          {viewer.recipientCode ? <HiddenField name="to" value={viewer.recipientCode} /> : <Field label={m.name} name="name" required maxLength={80} />}
+          <RadioGroup legend={m.attendance} name="attendance" options={attendance} />
+          <Field label={m.guests} name="pax" type="number" min={1} max={viewer.paxQuota} value={1} />
+          <Button>{m.send}</Button>
         </Form>
       </Card>
     </Block>
   );
 }
 
-export function WishesBlock({ action, wishes, viewer, open }: { action: string; wishes: WishRow[]; viewer: Viewer; open: boolean }) {
+export function WishesBlock({ action, wishes, viewer, open, m }: { action: string; wishes: WishRow[]; viewer: Viewer; open: boolean; m: PublicMessages }) {
   return (
-    <Block title="Ucapan & doa">
+    <Block title={m.wishes}>
       {open && (
         <Card>
           <Form action={action}>
             {viewer.recipientCode && <HiddenField name="to" value={viewer.recipientCode} />}
-            <Field label="Nama" name="name" value={viewer.recipientName} required maxLength={80} />
-            <TextArea label="Ucapan" name="message" required maxLength={500} rows={3} />
-            <Button>Kirim ucapan</Button>
+            <Field label={m.name} name="name" value={viewer.recipientName} required maxLength={80} />
+            <TextArea label={m.wish} name="message" required maxLength={500} rows={3} />
+            <Button>{m.sendWish}</Button>
           </Form>
         </Card>
       )}

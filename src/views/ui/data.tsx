@@ -68,8 +68,9 @@ export function Stat({ label, value }: { label: string; value: number }) {
 }
 
 /** Shows a message by code; codes starting with "ok_" are confirmations. */
-export function Flash({ code }: { code: string | undefined }) {
-  const text = code ? messageText(code) : undefined;
+/** `text` overrides the dashboard catalogue, e.g. for public pages shown in the guest's language. */
+export function Flash({ code, text: override }: { code: string | undefined; text?: string | undefined }) {
+  const text = override ?? (code ? messageText(code) : undefined);
   if (!code || !text) return null;
   const isError = !code.startsWith("ok_");
   return (
