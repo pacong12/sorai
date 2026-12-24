@@ -194,6 +194,19 @@ describe("T-034 demo pages", () => {
     for (const other of [wedding, birthday]) expect(other).not.toContain(cockerel);
   });
 
+  test("the Mexican gate has hummingbirds, a piñata or a dancer under its paper", async () => {
+    const wedding = await text("/demo/wedding/mexico/scroll");
+    for (const part of ['data-frame="mexico-gate"', 'visibility="hidden" class="guntingan"', 'class="kolibri"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const birthday = await text("/demo/birthday/mexico/story");
+    const eid = await text("/demo/eid_fitr/mexico/fold");
+    const pinata = 'class="pinata"';
+    const dancer = 'class="penari-jalisco"';
+    expect(birthday).toContain(pinata);
+    expect(eid).toContain(dancer);
+    for (const other of [wedding, eid]) expect(other).not.toContain(pinata);
+    for (const other of [wedding, birthday]) expect(other).not.toContain(dancer);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));
