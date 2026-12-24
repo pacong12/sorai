@@ -16,7 +16,7 @@ Pilihan utama: **semua berjalan di Cloudflare** (Workers + D1 + R2). Alasannya a
 | Framework HTTP | Hono | Routing, middleware; jalan di Workers dan Bun |
 | Tampilan publik | `hono/jsx` (render di server) | Halaman undangan/kartu, login, daftar: cepat dibuka dari WhatsApp, tanpa bundle React |
 | Dashboard | React 19 + Vite + React Router, disajikan di `/app` dari Workers Static Assets | Sidebar per role, layar interaktif; memanggil `/api/v1` |
-| Komponen dashboard | shadcn/ui (Base UI, MIT), kode disalin ke `web/src/components/ui/`; blok `sidebar-07` dan `dashboard-01` | Sidebar, tabel, dialog, kartu, toast |
+| Komponen dashboard | shadcn/ui (Base UI, MIT), kode disalin ke `web/src/components/ui/`; blok `sidebar-07` dan `dashboard-01` | Sidebar, tabel, dialog, kartu, toast. Mode gelap shadcn (`next-themes`, kelas `.dark`): Terang, Gelap, atau Ikuti sistem; `public/theme-init.js` memasang tema sebelum render agar tidak berkedip (CSP melarang skrip inline) |
 | CSS | Tailwind CSS v4 (CLI build) | Satu file CSS kecil |
 | Komponen UI server | daisyUI 5 (MIT, CSS saja) dibungkus komponen di `src/views/ui/` | Tombol, form, kartu, list, badge, statistik; tema merek dan tema per momen |
 | Animasi | Motion (motion.dev, MIT), versi `motion/mini` + `inView` | Animasi sampul dan bagian yang muncul saat di-scroll di halaman publik; mati bila `prefers-reduced-motion` |
