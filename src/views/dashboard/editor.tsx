@@ -1,0 +1,87 @@
+import { occasionSpec } from "../../domain/occasions";
+import type { PublishBlocker } from "../../domain/page-rules";
+import type { PageContent } from "../../modules/pages/page-content.repository";
+import type { PageRow } from "../../modules/pages/pages.repository";
+import { AppShell } from "../layout";
+import { messageText } from "../messages";
+import { ActionForm, Button, Card, Checkbox, Field, Flash, Form, HiddenField, LinkButton, Section, Stack, TextArea } from "../ui";
+import { EventsSection, GiftsSection, PeopleSection, StoriesSection } from "./editor-sections";
+import { PageNav } from "./page-nav";
+
+type EditorProps = {
+  page: PageRow;
+  content: PageContent;
+  blockers: PublishBlocker[];
+  publicUrl: string;
+  flash?: string | undefined;
+};
+
+function StatusPanel({ page, blockers, publicUrl, base }: Omit<EditorProps, "content" | "flash"> & { base: string }) {
+  return (
+    <Card>
+      <Stack>
+        <LinkButton href={`${base}/preview`} variant="secondary" external>
+          Pratinjau
+        </LinkButton>
+        {page.status === "draft" && (
+          <ActionForm action={`${base}/publish`}>
+            <Button>Terbitkan</Button>
+          </ActionForm>
+        )}
+        {page.status === "published" && (
+          <ActionForm action={`${base}/unpublish`}>
+            <Button variant="secondary">Batalkan terbit</Button>
+          </ActionForm>
+        )}
+      </Stack>
+      {page.status === "published" && (
+        <a href={publicUrl} class="link link-primary text-sm [overflow-wrap:anywhere]" target="_blank" rel="noopener noreferrer">
+          {publicUrl}
+        </a>
+      )}
+      {page.status === "draft" && blockers.length > 0 && (
+        <ul class="list-disc ps-5 text-sm opacity-70">
+          {blockers.map((blocker) => (
+            <li>{messageText(blocker)}</li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+export function EditorView({ page, content, blockers, publicUrl, flash }: EditorProps) {
+  const spec = occasionSpec(page.occasion);
+  const base = `/dashboard/p/${page.id}`;
+  const isCard = page.kind === "card";
+  return (
+    <AppShell title={page.title || page.slug}>
+      <PageNav page={page} active="editor" />
+      <Flash code={flash} />
+
+      <Section title="Status">
+        <StatusPanel page={page} blockers={blockers} publicUrl={publicUrl} base={base} />
+      </Section>
+
+      <Section title="Teks utama">
+        <Card>
+          <Form action={`${base}/details`}>
+            <HiddenField name="lockVersion" value={page.lockVersion} />
+            <Field label="Judul sampul" name="title" value={page.title} maxLength={120} placeholder={spec?.defaultTitle} />
+            <Field label={isCard ? "Nama pengirim" : "Nama yang mengundang"} name="senderName" value={page.senderName} maxLength={120} />
+            {isCard && <TextArea label="Pesan ucapan" name="message" value={page.message} rows={5} maxLength={1000} />}
+            <TextArea label="Teks pembuka" name="openingText" value={page.openingText} maxLength={1000} />
+            <TextArea label="Teks penutup" name="closingText" value={page.closingText} maxLength={1000} />
+            <Checkbox label="Tampilkan form ucapan" name="allowWishes" checked={page.allowWishes} />
+            <Button>Simpan</Button>
+          </Form>
+        </Card>
+      </Section>
+
+      <PeopleSection base={base} people={content.people} roles={spec?.personRoles ?? []} />
+      {!isCard && <EventsSection base={base} events={content.events} />}
+      {!isCard && <StoriesSection base={base} stories={content.stories} />}
+      <GiftsSection base={base} gifts={content.gifts} />
+    </AppShell>
+  );
+}
