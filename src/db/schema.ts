@@ -1,0 +1,212 @@
+import { sql } from "drizzle-orm";
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+export * from "./auth-schema";
+import { user } from "./auth-schema";
+
+const createdAt = () => text("created_at").notNull();
+const updatedAt = () => text("updated_at").notNull();
+
+export const templates = sqliteTable("templates", {
+  id: integer("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  kind: text("kind", { enum: ["invitation", "card"] }).notNull(),
+  tier: text("tier", { enum: ["free", "basic", "premium"] }).notNull(),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const templateOccasions = sqliteTable(
+  "template_occasions",
+  {
+    templateId: integer("template_id")
+      .notNull()
+      .references(() => templates.id, { onDelete: "cascade" }),
+    occasion: text("occasion").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.templateId, t.occasion] })],
+);
+
+export const plans = sqliteTable("plans", {
+  id: integer("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  kind: text("kind", { enum: ["invitation", "card", "any"] }).notNull(),
+  priceIdr: integer("price_idr").notNull(),
+  maxRecipients: integer("max_recipients"),
+  maxPhotos: integer("max_photos").notNull(),
+  hasWatermark: integer("has_watermark", { mode: "boolean" }).notNull(),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+});
+
+export const pageStatuses = ["draft", "published", "archived", "suspended"] as const;
+export type PageStatus = (typeof pageStatuses)[number];
+
+export const pages = sqliteTable(
+  "pages",
+  {
+    id: integer("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    kind: text("kind", { enum: ["invitation", "card"] }).notNull(),
+    occasion: text("occasion").notNull(),
+    templateId: integer("template_id")
+      .notNull()
+      .references(() => templates.id),
+    planId: integer("plan_id")
+      .notNull()
+      .references(() => plans.id),
+    status: text("status", { enum: pageStatuses }).notNull().default("draft"),
+    title: text("title").notNull().default(""),
+    senderName: text("sender_name").notNull().default(""),
+    message: text("message").notNull().default(""),
+    openingText: text("opening_text").notNull().default(""),
+    closingText: text("closing_text").notNull().default(""),
+    allowWishes: integer("allow_wishes", { mode: "boolean" }).notNull().default(true),
+    locale: text("locale").notNull().default("id"),
+    suspendedReason: text("suspended_reason"),
+    publishedAt: text("published_at"),
+    expiresAt: text("expires_at"),
+    archivedAt: text("archived_at"),
+    lockVersion: integer("lock_version").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("pages_status_idx").on(t.status)],
+);
+
+export const pageMembers = sqliteTable(
+  "page_members",
+  {
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["owner", "collaborator", "receptionist"] }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.userId] }),
+    uniqueIndex("page_members_one_owner").on(t.pageId).where(sql`role = 'owner'`),
+    index("page_members_user_idx").on(t.userId),
+  ],
+);
+
+export const personRoles = ["groom", "bride", "celebrant", "child", "host", "sender"] as const;
+
+export const pagePeople = sqliteTable("page_people", {
+  id: integer("id").primaryKey(),
+  pageId: integer("page_id")
+    .notNull()
+    .references(() => pages.id, { onDelete: "cascade" }),
+  role: text("role", { enum: personRoles }).notNull(),
+  fullName: text("full_name").notNull(),
+  nickname: text("nickname"),
+  parentsText: text("parents_text"),
+  age: integer("age"),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const timezones = ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"] as const;
+
+export const pageEvents = sqliteTable("page_events", {
+  id: integer("id").primaryKey(),
+  pageId: integer("page_id")
+    .notNull()
+    .references(() => pages.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  startsAt: text("starts_at").notNull(),
+  endsAt: text("ends_at"),
+  timezone: text("timezone", { enum: timezones }).notNull(),
+  venueName: text("venue_name").notNull(),
+  address: text("address").notNull(),
+  mapsUrl: text("maps_url"),
+  dressCode: text("dress_code"),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const giftAccounts = sqliteTable("gift_accounts", {
+  id: integer("id").primaryKey(),
+  pageId: integer("page_id")
+    .notNull()
+    .references(() => pages.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["bank", "ewallet", "address"] }).notNull(),
+  provider: text("provider").notNull(),
+  accountNumber: text("account_number").notNull(),
+  holderName: text("holder_name").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const pageStories = sqliteTable("page_stories", {
+  id: integer("id").primaryKey(),
+  pageId: integer("page_id")
+    .notNull()
+    .references(() => pages.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  happenedOn: text("happened_on"),
+  body: text("body").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const recipients = sqliteTable(
+  "recipients",
+  {
+    id: integer("id").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    phone: text("phone"),
+    groupLabel: text("group_label"),
+    code: text("code").notNull().unique(),
+    paxQuota: integer("pax_quota"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("recipients_page_name_idx").on(t.pageId, t.name)],
+);
+
+export const attendances = ["yes", "no", "maybe"] as const;
+
+export const rsvps = sqliteTable(
+  "rsvps",
+  {
+    id: integer("id").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    recipientId: integer("recipient_id").references(() => recipients.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    attendance: text("attendance", { enum: attendances }).notNull(),
+    pax: integer("pax").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("rsvps_one_per_recipient")
+      .on(t.recipientId)
+      .where(sql`recipient_id IS NOT NULL`),
+    index("rsvps_page_idx").on(t.pageId),
+  ],
+);
+
+export const wishes = sqliteTable(
+  "wishes",
+  {
+    id: integer("id").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    recipientId: integer("recipient_id").references(() => recipients.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    message: text("message").notNull(),
+    isHidden: integer("is_hidden", { mode: "boolean" }).notNull().default(false),
+    ipHash: text("ip_hash").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("wishes_page_created_idx").on(t.pageId, t.createdAt),
+    index("wishes_ip_created_idx").on(t.ipHash, t.createdAt),
+  ],
+);
