@@ -27,11 +27,11 @@ Sorai memberi:
 | `wedding` — Pernikahan | undangan | P0 | 2 mempelai + orang tua, akad/pemberkatan + resepsi, cerita, amplop digital |
 | `birthday` — Ulang tahun | undangan | P0 | 1 orang (sering anak) + usia, 1 acara, tema/dress code |
 | `eid_fitr` — Idulfitri | kartu | P0 | Pengirim (keluarga), pesan, mohon maaf lahir batin, THR digital opsional |
-| `aqiqah`, `khitanan` | undangan | P1 | 1 anak + orang tua, 1 acara |
-| `syukuran`, `graduation`, `gathering` | undangan | P1 | Tuan rumah, 1 acara |
-| `anniversary` | undangan / kartu | P1 | 2 orang, tahun ke-N |
-| `christmas`, `lunar_new_year`, `new_year` | kartu | P1 | Pengirim, pesan |
-| `thank_you`, `congratulations`, `birthday_card` | kartu | P1 | Pengirim, penerima, pesan |
+| `aqiqah`, `khitanan` | undangan | P1 (T-005) | 1 anak + orang tua, 1 acara |
+| `syukuran`, `graduation`, `gathering` | undangan | P1 (T-005) | Tuan rumah (wisuda: wisudawan/wati + tuan rumah), 1 acara |
+| `anniversary` | undangan | P1 (T-005) | 2 orang (peran "Pasangan"), tahun ke-N di judul. Versi kartu memakai `congratulations` |
+| `christmas`, `lunar_new_year`, `new_year` | kartu | P1 (T-005) | Pengirim, pesan |
+| `thank_you`, `congratulations`, `birthday_card` | kartu | P1 (T-005) | Pengirim, penerima (link personal), pesan |
 | `corporate` | undangan | P2 | Perusahaan sebagai tuan rumah, banyak sesi |
 
 **Perbedaan undangan dan kartu:**
