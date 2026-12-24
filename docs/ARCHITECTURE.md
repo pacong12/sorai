@@ -81,7 +81,8 @@ docs/
 | Metode | Path | Fungsi |
 | --- | --- | --- |
 | GET | `/` | Landing + contoh per momen |
-| GET | `/u/:slug` | Halaman publik; `?to=KODE` untuk penerima personal |
+| GET | `/u/:slug` | Halaman publik tanpa nama penerima. Link lama `?to=KODE` dialihkan (301) ke link nama + kode |
+| GET | `/u/:slug/:nama-kode` | Halaman personal, mis. `/u/budi-ani/pak-joko-k7p2q9xa`. Hanya 8 karakter terakhir (kode) yang menentukan penerima; nama hanya tampilan. Nama yang tidak cocok dialihkan (301) ke alamat yang benar; kode tidak dikenal dialihkan (302) ke `/u/:slug` |
 | POST | `/u/:slug/rsvp` | Kirim / perbarui RSVP (undangan saja) |
 | POST | `/u/:slug/wishes` | Kirim ucapan |
 | GET | `/u/:slug/calendar.ics` | File kalender (P1) |
@@ -152,7 +153,8 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 | Webhook palsu | Verifikasi tanda tangan; status order hanya berubah dari webhook |
 | Upload berbahaya | Cek magic bytes, hanya JPEG/PNG/WebP/MP3, nama acak, `nosniff` |
 | Indeks mesin pencari | `noindex` di halaman publik |
-| Cache bocor | Hanya halaman terbit tanpa `?to=` yang di-cache; versi personal dirender per request |
+| Cache bocor | Hanya `/u/:slug` (tanpa segmen penerima) yang boleh di-cache; halaman personal dirender per request |
+| Nama tamu dipalsukan di link | Nama di link tidak dipercaya: sapaan dan RSVP selalu memakai nama dari database untuk kode itu, dan alamat dengan nama lain dialihkan ke nama yang benar |
 
 ## 7. Pembayaran (P1)
 
