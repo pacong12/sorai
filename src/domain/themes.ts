@@ -20,7 +20,7 @@ export const PAGE_THEMES = {
   fireworks: { label: "Kembang Api", depth: "3d", motion: "Kembang api meletup" },
   jawa: { label: "Wayang Jawa", country: "ID", depth: "2d", motion: "Pertunjukan wayang dan kunang-kunang" },
   bali: { label: "Gapura Bali", country: "ID", depth: "3d", motion: "Gapura terbuka, penari dan Barong" },
-  melayu: { label: "Wau Melayu", country: "MY", depth: "2d", motion: "Daun melayang" },
+  melayu: { label: "Wau Melayu", country: "MY", depth: "2d", motion: "Wau naik ke langit, pemain rebana ubi" },
   japan: { label: "Jepang", country: "JP", depth: "3d", motion: "Kelopak sakura jatuh" },
   china: { label: "Tiongkok", country: "CN", depth: "3d", motion: "Lampion terbang" },
   korea: { label: "Korea", country: "KR", depth: "2d", motion: "Daun maple gugur" },

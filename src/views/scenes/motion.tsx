@@ -59,7 +59,7 @@ export const MOTION_LOOKS: Record<PageTheme, MotionLook> = {
   fireworks: { move: "burst", pieces: [spark("#ff7fa2", "#ffd5df"), spark("#7ad7f0", "#e3f8ff"), spark("#b79bff", "#ece4ff")] },
   jawa: { move: "glow", pieces: [glow("#fffbe3")] },
   bali: { move: "fall", pieces: [<At x={0} y={0} s={0.8}><Frangipani /></At>] },
-  melayu: { move: "fall", pieces: [<At x={0} y={16} s={0.7}><Leaf fill="#4f8f5b" /></At>, <At x={0} y={16} s={0.6}><Leaf fill="#d9a441" /></At>] },
+  melayu: { move: "fall", pieces: [petal("#f58aa6", "#d95f82"), <At x={0} y={16} s={0.6}><Leaf fill="#4f8f5b" /></At>, petal("#e0566b", "#b93850")] },
   japan: { move: "fall", pieces: [petal("#ffc4d6", "#f49ab8"), <At x={0} y={0} s={0.8}><Flower petal="#ffd5e2" heart="#e4668c" /></At>] },
   china: { move: "rise", pieces: [skyLantern] },
   korea: { move: "fall", pieces: [maple("#d8573c"), maple("#eba13a")] },

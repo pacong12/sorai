@@ -7,7 +7,8 @@ import { Honeycomb, type Hanging, type Sheet } from "./kit";
 import { bali, baliProps, baliValance } from "./bali";
 import { party, partyProps } from "./party";
 import { rosesProps } from "./rose-garden";
-import { jawa, jawaProps, melayu } from "./southeast-asia";
+import { melayu, melayuProps } from "./melayu";
+import { jawa, jawaProps } from "./southeast-asia";
 
 type SceneLook = {
   sheets: Sheet[];
@@ -34,7 +35,7 @@ export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   fireworks: { ...LIGHT, sheets: fireworks },
   jawa: { ...LIGHT, sheets: jawa, props: jawaProps },
   bali: { ...LIGHT, sheets: bali, props: baliProps, propsDepth: 5, valance: baliValance },
-  melayu: { ...LIGHT, sheets: melayu },
+  melayu: { ...LIGHT, sheets: melayu, props: melayuProps, propsDepth: 3 },
   japan: { ...LIGHT, sheets: japan, hanging: { shape: "lantern", fills: ["#e4475b", "#c9303f"], cap: "#2f2a33" } },
   china: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: china, signSheets: chinaSign, hanging: { shape: "lantern", fills: ["#ff5a45", "#e23a2e"], cap: "#f2c14e" } },
   korea: { ...LIGHT, sheets: korea },

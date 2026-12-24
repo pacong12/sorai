@@ -109,6 +109,19 @@ describe("T-034 demo pages", () => {
     for (const part of ['class="barong"', 'class="smoke"']) expect(eid).not.toContain(part);
   });
 
+  test("two Malay kites meet over a couple; others get one great kite with a drummer or, for Eid, oil lamps", async () => {
+    const scene = async (path: string) => (await text(path)).split('id="inside"')[0] ?? "";
+    const kites = (html: string) => html.match(/class="wau step-/g)?.length;
+    const wedding = await scene("/demo/wedding/melayu/scroll");
+    expect(kites(wedding)).toBe(2);
+    for (const part of ['data-frame="melayu-gate"', 'class="manggar', 'class="flyer"']) expect(wedding).toContain(part);
+    expect(wedding).not.toContain('class="rebana"');
+    expect(await text("/demo/birthday/melayu/poster")).toContain('class="rebana"');
+    const eid = await text("/demo/eid_fitr/melayu/fold");
+    expect(eid).toContain('class="pelita');
+    for (const part of ['class="rebana"', 'class="manggar']) expect(eid).not.toContain(part);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

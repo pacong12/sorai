@@ -3,6 +3,7 @@ import type { PageTheme } from "../../domain/themes";
 import { Frangipani, Scroll } from "./bali";
 import { MortarBoard } from "./celebrations";
 import { At, Flower, Leaf, range } from "./kit";
+import { Hibiscus } from "./melayu";
 import { MOTION_LOOKS } from "./motion";
 import { Garland } from "./party";
 import { RoseCluster } from "./rose-garden";
@@ -31,7 +32,7 @@ const CORNERS: Partial<Record<PageTheme, Child>> = {
   campus: <MortarBoard />,
   alpine: <><circle r="38" fill="#ffffff" />{snowflake}</>,
   portugal: azulejo,
-  melayu: <>{[-50, 40, 150].map((r) => <g transform={`rotate(${r})`}><Leaf fill="#4f8f5b" /></g>)}<At x={0} y={0} s={1.5}><Flower petal="#e0453f" heart="#ffd25e" /></At></>,
+  melayu: <>{[-50, 40, 150].map((r) => <g transform={`rotate(${r})`}><Leaf fill="#2f9f80" /></g>)}<At x={0} y={0} s={1.35}><Hibiscus /></At></>,
   mexico: <><At x={-6} y={-4} s={1.6}><Flower petals={8} petal="#e6317e" heart="#ffd25e" /></At><At x={26} y={20} s={0.95}><Flower petals={8} petal="#f7a21b" heart="#6a3fa0" /></At></>,
   france: <>{range(5).map((i) => <g transform={`translate(0 34) rotate(${(i - 2) * 22})`}><path d="M0 0V-44" stroke="#6f9a62" stroke-width="3" />{range(5).map((n) => <ellipse cx={n % 2 ? 4 : -4} cy={-36 - n * 7} rx="5.5" ry="6.5" fill={n % 2 ? "#9b7fd1" : "#c3aeea"} />)}</g>)}</>,
 };
