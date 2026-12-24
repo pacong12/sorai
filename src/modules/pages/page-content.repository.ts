@@ -24,25 +24,34 @@ export async function loadPageContent(db: Db, pageId: number): Promise<PageConte
   return { people, events, gifts, stories };
 }
 
-export type NewPerson = Omit<typeof pagePeople.$inferInsert, "id">;
-export type NewEvent = Omit<typeof pageEvents.$inferInsert, "id">;
-export type NewGift = Omit<typeof giftAccounts.$inferInsert, "id">;
-export type NewStory = Omit<typeof pageStories.$inferInsert, "id">;
+export type PersonValues = Omit<typeof pagePeople.$inferInsert, "id" | "pageId">;
+export type EventValues = Omit<typeof pageEvents.$inferInsert, "id" | "pageId">;
+export type GiftValues = Omit<typeof giftAccounts.$inferInsert, "id" | "pageId">;
+export type StoryValues = Omit<typeof pageStories.$inferInsert, "id" | "pageId">;
 
-export async function addPerson(db: Db, row: NewPerson): Promise<void> {
-  await db.insert(pagePeople).values(row);
+/** Each save* inserts when rowId is null, otherwise updates that row of this page; false = no such row. */
+export async function savePerson(db: Db, pageId: number, values: PersonValues, rowId: number | null): Promise<boolean> {
+  if (rowId === null) return (await db.insert(pagePeople).values({ ...values, pageId })).success;
+  const updated = await db.update(pagePeople).set(values).where(and(eq(pagePeople.id, rowId), eq(pagePeople.pageId, pageId))).returning({ id: pagePeople.id });
+  return updated.length === 1;
 }
 
-export async function addEvent(db: Db, row: NewEvent): Promise<void> {
-  await db.insert(pageEvents).values(row);
+export async function saveEvent(db: Db, pageId: number, values: EventValues, rowId: number | null): Promise<boolean> {
+  if (rowId === null) return (await db.insert(pageEvents).values({ ...values, pageId })).success;
+  const updated = await db.update(pageEvents).set(values).where(and(eq(pageEvents.id, rowId), eq(pageEvents.pageId, pageId))).returning({ id: pageEvents.id });
+  return updated.length === 1;
 }
 
-export async function addGift(db: Db, row: NewGift): Promise<void> {
-  await db.insert(giftAccounts).values(row);
+export async function saveGift(db: Db, pageId: number, values: GiftValues, rowId: number | null): Promise<boolean> {
+  if (rowId === null) return (await db.insert(giftAccounts).values({ ...values, pageId })).success;
+  const updated = await db.update(giftAccounts).set(values).where(and(eq(giftAccounts.id, rowId), eq(giftAccounts.pageId, pageId))).returning({ id: giftAccounts.id });
+  return updated.length === 1;
 }
 
-export async function addStory(db: Db, row: NewStory): Promise<void> {
-  await db.insert(pageStories).values(row);
+export async function saveStory(db: Db, pageId: number, values: StoryValues, rowId: number | null): Promise<boolean> {
+  if (rowId === null) return (await db.insert(pageStories).values({ ...values, pageId })).success;
+  const updated = await db.update(pageStories).set(values).where(and(eq(pageStories.id, rowId), eq(pageStories.pageId, pageId))).returning({ id: pageStories.id });
+  return updated.length === 1;
 }
 
 const CONTENT_TABLES = {

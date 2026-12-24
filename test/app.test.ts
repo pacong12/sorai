@@ -88,6 +88,19 @@ describe("AC-02 publishing", () => {
     expect(html).toContain("Sabtu, 13 Februari 2027 · 19.00 – selesai WIB");
     expect(html).toContain('name="robots" content="noindex, nofollow"');
   });
+  test("F-04 an existing row can be edited, but not another page's row", async () => {
+    const { cookie, editor } = await publishedWedding("nikah-ubah");
+    const row = await h.db
+      .prepare("SELECT p.id FROM page_people p JOIN pages g ON g.id = p.page_id WHERE g.slug = 'nikah-ubah'")
+      .first<{ id: number }>();
+    const edited = await h.request(`${editor}/people/${row?.id}`, { cookie, form: { role: "groom", fullName: "Budi S. Wijaya" } });
+    expect(msg(edited)).toBe("ok_saved");
+    expect(await (await h.request("/u/nikah-ubah")).text()).toContain("Budi S. Wijaya");
+
+    const other = await publishedWedding("nikah-lain");
+    const foreign = await h.request(`${other.editor}/people/${row?.id}`, { cookie: other.cookie, form: { role: "groom", fullName: "Penyusup" } });
+    expect(foreign.status).toBe(404);
+  });
   test("javascript: map links are refused", async () => {
     const cookie = await h.signUp("peta@example.com");
     const editor = await h.createPage(cookie, "wedding", "peta-jahat");

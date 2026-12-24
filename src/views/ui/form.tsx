@@ -16,7 +16,7 @@ type FieldProps = {
   label: string;
   name: string;
   type?: "text" | "email" | "password" | "number" | "url" | "date" | "datetime-local" | "tel";
-  value?: string | number | null;
+  value?: string | number | null | undefined;
   required?: boolean;
   maxLength?: number;
   min?: number;
@@ -36,7 +36,7 @@ export function Field({ label, name, type = "text", value, ...rest }: FieldProps
 type TextAreaProps = {
   label: string;
   name: string;
-  value?: string | null;
+  value?: string | null | undefined;
   rows?: number;
   maxLength?: number;
   required?: boolean;

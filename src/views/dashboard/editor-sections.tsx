@@ -16,10 +16,12 @@ const GIFT_KIND_OPTIONS: Option[] = [
   ["address", "Alamat kirim hadiah"],
 ];
 
-type Row = { id: number; title: string; detail?: string | null };
+type Row = { id: number; title: string; detail?: string | null; fields: Child };
 
-/** Shared shape of every editor section: a deletable list plus a collapsible add form. */
-function ContentSection({ title, base, path, rows, addLabel, children }: { title: string; base: string; path: string; rows: Row[]; addLabel: string; children: Child }) {
+type ContentSectionProps = { title: string; base: string; path: string; rows: Row[]; addLabel: string; children: Child };
+
+/** Shared shape of every editor section: rows with edit/delete plus a collapsible add form. */
+function ContentSection({ title, base, path, rows, addLabel, children }: ContentSectionProps) {
   return (
     <Section title={title}>
       {rows.length > 0 && (
@@ -33,7 +35,14 @@ function ContentSection({ title, base, path, rows, addLabel, children }: { title
                   <Button variant="danger">Hapus</Button>
                 </ActionForm>
               }
-            />
+            >
+              <Disclosure summary="Ubah">
+                <Form action={`${base}/${path}/${row.id}`}>
+                  {row.fields}
+                  <Button>Simpan</Button>
+                </Form>
+              </Disclosure>
+            </ListItem>
           ))}
         </List>
       )}
@@ -47,54 +56,101 @@ function ContentSection({ title, base, path, rows, addLabel, children }: { title
   );
 }
 
+function PersonFields({ roles, value }: { roles: readonly PersonRole[]; value?: PersonRow }) {
+  return (
+    <>
+      <Select label="Peran" name="role" value={value?.role} options={roles.map((role) => [role, PERSON_ROLE_LABELS[role]] as const)} />
+      <Field label="Nama lengkap" name="fullName" value={value?.fullName} required maxLength={120} />
+      <Field label="Nama panggilan" name="nickname" value={value?.nickname} maxLength={40} />
+      <Field label="Keterangan orang tua" name="parentsText" value={value?.parentsText} maxLength={200} placeholder="Putra pertama Bpk. Ahmad & Ibu Siti" />
+      <Field label="Usia" name="age" type="number" value={value?.age} min={0} max={150} />
+    </>
+  );
+}
+
+function EventFields({ value }: { value?: EventRow }) {
+  return (
+    <>
+      <Field label="Nama acara" name="title" value={value?.title} required maxLength={80} placeholder="Resepsi" />
+      <Field label="Mulai" name="startsAt" type="datetime-local" value={value?.startsAt} required />
+      <Field label="Selesai" name="endsAt" type="datetime-local" value={value?.endsAt} />
+      <Select label="Zona waktu" name="timezone" value={value?.timezone} options={TIMEZONE_OPTIONS} />
+      <Field label="Nama tempat" name="venueName" value={value?.venueName} required maxLength={120} />
+      <TextArea label="Alamat" name="address" value={value?.address} required maxLength={300} rows={2} />
+      <Field label="Link Google Maps" name="mapsUrl" type="url" value={value?.mapsUrl} maxLength={500} placeholder="https://maps.app.goo.gl/…" />
+      <Field label="Dress code" name="dressCode" value={value?.dressCode} maxLength={80} />
+    </>
+  );
+}
+
+function StoryFields({ value }: { value?: StoryRow }) {
+  return (
+    <>
+      <Field label="Judul" name="title" value={value?.title} required maxLength={80} placeholder="Pertama bertemu" />
+      <Field label="Tanggal" name="happenedOn" type="date" value={value?.happenedOn} />
+      <TextArea label="Cerita" name="body" value={value?.body} required maxLength={1000} rows={4} />
+    </>
+  );
+}
+
+function GiftFields({ value }: { value?: GiftRow }) {
+  return (
+    <>
+      <Select label="Jenis" name="kind" value={value?.kind} options={GIFT_KIND_OPTIONS} />
+      <Field label="Bank / e-wallet" name="provider" value={value?.provider} required maxLength={40} placeholder="BCA" />
+      <Field label="Nomor rekening / alamat" name="accountNumber" value={value?.accountNumber} required maxLength={200} />
+      <Field label="Atas nama" name="holderName" value={value?.holderName} required maxLength={80} />
+    </>
+  );
+}
+
 export function PeopleSection({ base, people, roles }: { base: string; people: PersonRow[]; roles: readonly PersonRole[] }) {
-  const rows = people.map((p) => ({ id: p.id, title: `${PERSON_ROLE_LABELS[p.role]}: ${p.fullName}`, detail: p.parentsText }));
+  const rows = people.map((p) => ({
+    id: p.id,
+    title: `${PERSON_ROLE_LABELS[p.role]}: ${p.fullName}`,
+    detail: p.parentsText,
+    fields: <PersonFields roles={roles} value={p} />,
+  }));
   return (
     <ContentSection title="Orang yang ditampilkan" base={base} path="people" rows={rows} addLabel="Tambah orang">
-      <Select label="Peran" name="role" options={roles.map((role) => [role, PERSON_ROLE_LABELS[role]] as const)} />
-      <Field label="Nama lengkap" name="fullName" required maxLength={120} />
-      <Field label="Nama panggilan" name="nickname" maxLength={40} />
-      <Field label="Keterangan orang tua" name="parentsText" maxLength={200} placeholder="Putra pertama Bpk. Ahmad & Ibu Siti" />
-      <Field label="Usia" name="age" type="number" min={0} max={150} />
+      <PersonFields roles={roles} />
     </ContentSection>
   );
 }
 
 export function EventsSection({ base, events }: { base: string; events: EventRow[] }) {
-  const rows = events.map((e) => ({ id: e.id, title: e.title, detail: `${formatEventTime(e.startsAt, e.timezone, e.endsAt)} · ${e.venueName}` }));
+  const rows = events.map((e) => ({
+    id: e.id,
+    title: e.title,
+    detail: `${formatEventTime(e.startsAt, e.timezone, e.endsAt)} · ${e.venueName}`,
+    fields: <EventFields value={e} />,
+  }));
   return (
     <ContentSection title="Acara" base={base} path="events" rows={rows} addLabel="Tambah acara">
-      <Field label="Nama acara" name="title" required maxLength={80} placeholder="Resepsi" />
-      <Field label="Mulai" name="startsAt" type="datetime-local" required />
-      <Field label="Selesai" name="endsAt" type="datetime-local" />
-      <Select label="Zona waktu" name="timezone" options={TIMEZONE_OPTIONS} />
-      <Field label="Nama tempat" name="venueName" required maxLength={120} />
-      <TextArea label="Alamat" name="address" required maxLength={300} rows={2} />
-      <Field label="Link Google Maps" name="mapsUrl" type="url" maxLength={500} placeholder="https://maps.app.goo.gl/…" />
-      <Field label="Dress code" name="dressCode" maxLength={80} />
+      <EventFields />
     </ContentSection>
   );
 }
 
 export function StoriesSection({ base, stories }: { base: string; stories: StoryRow[] }) {
-  const rows = stories.map((s) => ({ id: s.id, title: s.title, detail: s.happenedOn }));
+  const rows = stories.map((s) => ({ id: s.id, title: s.title, detail: s.happenedOn, fields: <StoryFields value={s} /> }));
   return (
     <ContentSection title="Cerita" base={base} path="stories" rows={rows} addLabel="Tambah cerita">
-      <Field label="Judul" name="title" required maxLength={80} placeholder="Pertama bertemu" />
-      <Field label="Tanggal" name="happenedOn" type="date" />
-      <TextArea label="Cerita" name="body" required maxLength={1000} rows={4} />
+      <StoryFields />
     </ContentSection>
   );
 }
 
 export function GiftsSection({ base, gifts }: { base: string; gifts: GiftRow[] }) {
-  const rows = gifts.map((g) => ({ id: g.id, title: `${g.provider} · ${g.accountNumber}`, detail: `a.n. ${g.holderName}` }));
+  const rows = gifts.map((g) => ({
+    id: g.id,
+    title: `${g.provider} · ${g.accountNumber}`,
+    detail: `a.n. ${g.holderName}`,
+    fields: <GiftFields value={g} />,
+  }));
   return (
     <ContentSection title="Amplop digital" base={base} path="gifts" rows={rows} addLabel="Tambah rekening">
-      <Select label="Jenis" name="kind" options={GIFT_KIND_OPTIONS} />
-      <Field label="Bank / e-wallet" name="provider" required maxLength={40} placeholder="BCA" />
-      <Field label="Nomor rekening / alamat" name="accountNumber" required maxLength={200} />
-      <Field label="Atas nama" name="holderName" required maxLength={80} />
+      <GiftFields />
     </ContentSection>
   );
 }
