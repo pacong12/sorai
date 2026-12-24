@@ -1,9 +1,11 @@
-import { IMAGE_SIZES, isImageShape, type ImageMessage } from "../domain/card-image";
+import { IMAGE_SIZES, isImageShape, PAPER_SIZES, type ImageMessage } from "../domain/card-image";
+import { BLEED_MM, picturePdf, rgbRows } from "../domain/pdf";
 
 /** Paints the card on this page on a canvas and hands the file to the dashboard around it. The browser does the work, so a picture costs the server nothing. */
 const SMALLEST_TEXT = 8;
 /** Frames draw stars and flowers outside their own box. */
 const BLEED = 0.4;
+const PREVIEW_WIDTH = 840;
 
 type Box = { x: number; y: number; width: number; height: number };
 type Painter = { ctx: CanvasRenderingContext2D; scale: number };
@@ -171,7 +173,28 @@ function fitWords(words: HTMLElement): void {
   for (let size = Number.parseFloat(getComputedStyle(words).fontSize); size > SMALLEST_TEXT && isTooBig(); size -= 0.5) words.style.fontSize = `${size}px`;
 }
 
-async function draw(card: HTMLElement): Promise<Blob | null> {
+const pngOf = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The browser gave no picture"))), "image/png"));
+
+async function pdfOf(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, paper: { width: number; height: number }): Promise<Blob> {
+  const { width, height } = canvas;
+  const rows = rgbRows(ctx.getImageData(0, 0, width, height).data, width, height);
+  const packed = new Blob([rows]).stream().pipeThrough(new CompressionStream("deflate"));
+  return picturePdf({ data: new Uint8Array(await new Response(packed).arrayBuffer()), width, height, paper });
+}
+
+/** The paper as it looks once cut, for the dashboard: an <img> cannot show a PDF. */
+function trimmed(canvas: HTMLCanvasElement, paper: { width: number; height: number }): HTMLCanvasElement {
+  const across = (canvas.width * BLEED_MM) / (paper.width + BLEED_MM * 2);
+  const down = (canvas.height * BLEED_MM) / (paper.height + BLEED_MM * 2);
+  const copy = document.createElement("canvas");
+  copy.width = PREVIEW_WIDTH;
+  copy.height = Math.round((PREVIEW_WIDTH * paper.height) / paper.width);
+  copy.getContext("2d")?.drawImage(canvas, across, down, canvas.width - across * 2, canvas.height - down * 2, 0, 0, copy.width, copy.height);
+  return copy;
+}
+
+async function draw(card: HTMLElement): Promise<{ file: Blob; preview: Blob } | null> {
   const { shape } = card.dataset;
   if (!isImageShape(shape)) return null;
   const { width, height, scale } = IMAGE_SIZES[shape];
@@ -185,13 +208,16 @@ async function draw(card: HTMLElement): Promise<Blob | null> {
   if (!ctx) return null;
   ctx.scale(scale, scale);
   await paint({ ctx, scale }, card, card.getBoundingClientRect());
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  const paper = PAPER_SIZES[shape];
+  if (paper) return { file: await pdfOf(canvas, ctx, paper), preview: await pngOf(trimmed(canvas, paper)) };
+  const file = await pngOf(canvas);
+  return { file, preview: file };
 }
 
 const card = document.querySelector<HTMLElement>(".card-image");
 const shape = card?.dataset.shape;
 if (card && isImageShape(shape)) {
-  const send = (file: Blob | null) => window.parent.postMessage({ type: "card-image", shape, file } satisfies ImageMessage, window.location.origin);
+  const send = (files: { file: Blob; preview: Blob } | null) => window.parent.postMessage({ type: "card-image", shape, ...(files ?? { file: null }) } satisfies ImageMessage, window.location.origin);
   draw(card).then(send, (error: unknown) => {
     console.error("The card could not be drawn", error);
     send(null);

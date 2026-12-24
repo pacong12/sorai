@@ -88,7 +88,7 @@ export function SceneHangings({ theme }: { theme: PageTheme }) {
 /** All sheets flat on one drawing that fills its box, for the picture an owner saves. */
 export function SceneStill({ theme, occasion, view, class: extra }: { theme: PageTheme; occasion: string; view: string; class: string }) {
   return (
-    <svg viewBox={view} aria-hidden="true" class={extra}>
+    <svg viewBox={view} preserveAspectRatio="xMidYMax slice" aria-hidden="true" class={extra}>
       {sheetsFor(theme, occasion).map(({ art }) => art)}
     </svg>
   );

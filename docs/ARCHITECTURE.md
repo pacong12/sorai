@@ -108,7 +108,7 @@ docs/
 | --- | --- | --- |
 | GET | `/dashboard` | Dialihkan ke `/app/` |
 | GET | `/dashboard/p/:id/preview` | Pratinjau. `?template=<id>` mencoba template lain dan `?format=<nama>` mencoba format lain untuk momen yang sama tanpa menyimpan (T-028) |
-| GET | `/dashboard/p/:id/image` | Kartu diam untuk disimpan sebagai gambar, `?shape=story` atau `square`. Hanya anggota halaman; draft → 404 (T-053) |
+| GET | `/dashboard/p/:id/image` | Kartu diam untuk disimpan sebagai gambar, `?shape=story`, `square`, `a5`, atau `a6`. Hanya anggota halaman; draft → 404 (T-053) |
 | GET | `/dashboard/p/:id` dan tab lamanya | Dialihkan ke `/app/pages/:id[/recipients\|responses\|checkin\|bill]` |
 
 ### Dashboard SPA dan API JSON (T-009)
@@ -229,6 +229,8 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 **Kembang Api.** Gambarnya di `src/views/scenes/fireworks.tsx`, gaya dan gerakannya di `src/fireworks.css`. Percik api menyusuri sumbu (`.sumbu-malam`, `.percik-malam`), tiga roket melesat (`.roket-malam`), lalu letupan (`.letus-malam`) berulang di atas bianglala. Sumbu dan roket hanya ada untuk momen `MERRY` dan tersembunyi pada gambar diam. Bianglala (`.bianglala`) dan kabinnya (`.kabin-malam`) berputar berlawanan arah dengan lama yang sama (`--ride`), sehingga kabin tetap tegak; `--burst` mengatur jeda letupan. Pasangan berada di perahu berlampu, momen lain melepas lampion dari dermaga.
 
 **Kartu sebagai gambar (T-053).** Browser pemilik yang menggambar, jadi server tidak menanggung biaya. `GET /dashboard/p/:id/image` (`src/views/public/card-image.tsx`, `src/card-image.css`) berisi satu kartu diam berukuran tetap. `src/client/card-image.ts` menyalinnya ke canvas: SVG dengan warna hasil hitungan, foto menurut bentuk bingkainya, lalu teks baris demi baris; berkas PNG dikirim ke dashboard dengan `postMessage`. `web/src/screens/page/image-section.tsx` memuat halaman itu dalam iframe tersembunyi dan menampilkan hasilnya (`blob:`, hanya diizinkan di CSP dashboard). Kartu hanya boleh memakai yang bisa disalin skrip itu: SVG, foto, warna latar, dan teks; gradien atau bayangan CSS tidak ikut. Acara khusus tamu undangan tidak pernah tampil di gambar.
+
+**PDF cetak (T-054).** Bentuk `a5` dan `a6` memakai kartu dan canvas yang sama, lalu `src/domain/pdf.ts` membungkus pikselnya (RGB, tanpa kompresi yang merusak) menjadi PDF satu halaman tanpa pustaka tambahan. Ukuran di `IMAGE_SIZES` sudah termasuk lebihan 3 mm (`BLEED_MM`); `CropBox` dan `TrimBox` menandai kertas setelah dipotong, jadi pembaca PDF menampilkan ukuran jadi. Karena `<img>` tidak bisa menampilkan PDF, iframe juga mengirim PNG `preview`. Kode QR hanya ada di undangan cetak.
 
 **Susunan foto.** Lima susunan galeri ada di `src/domain/gallery.ts` dan disimpan di `pages.gallery_layout` (halaman lama `grid`, halaman baru mengikuti jenis momen). `src/views/public/gallery.tsx` menggambar setiap foto sebagai `.photo-card`: alas, garis dalam, dan dua hiasan sudut dari `src/views/scenes/corners.tsx`; tema tanpa hiasan sendiri memakai benda yang bergerak di sampulnya. Warna alas per tema adalah variabel `--mat-*` di `src/gallery.css`. Story dan buku memakai susunan yang sama: grid dan mozaik sampai empat foto per halaman, b-roll satu halaman, sorotan dan tumpukan satu foto per halaman. `src/client/gallery.ts` menggerakkan sorotan dan tumpukan; tanpa skrip fotonya berderet dan bisa digeser. Contoh: `/demo/wedding/bali/scroll?gallery=reel`.
 

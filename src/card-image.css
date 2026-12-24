@@ -73,3 +73,38 @@
 .card-image[data-shape="square"] .card-image-wide {
   --photo: 13em;
 }
+/* Paper: 7px on every side is the bleed that gets cut off */
+.card-image[data-shape="a5"] {
+  width: 375px;
+  height: 526px;
+}
+.card-image[data-shape="a6"] {
+  width: 375px;
+  height: 520px;
+}
+.card-image:is([data-shape="a5"], [data-shape="a6"]) .card-image-words {
+  inset: 48px 32px 200px;
+  gap: 0.6em;
+}
+.card-image:is([data-shape="a5"], [data-shape="a6"]) .framed-photo {
+  --photo: 7.6em;
+}
+.card-image:is([data-shape="a5"], [data-shape="a6"]) .card-image-wide {
+  --photo: 12em;
+}
+.card-image-details:has(.card-image-code) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 0.8em;
+  text-align: start;
+}
+.card-image-details:has(.card-image-code) p:first-child {
+  margin-top: 0;
+}
+.card-image-code {
+  flex: none;
+  width: 66px;
+  height: 66px;
+}
