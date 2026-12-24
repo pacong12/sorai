@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { sniffImage } from "../src/domain/image-sniff";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, outcome, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -36,7 +36,7 @@ async function pageOnPlan(slug: string, planId: number) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug);
   await h.db.prepare("UPDATE pages SET plan_id = ? WHERE slug = ?").bind(planId, slug).run();
-  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   return { cookie, editor };
 }
 
@@ -59,13 +59,13 @@ async function mediaRows(slug: string) {
 describe("F-22 photo upload", () => {
   test("the free plan has no photos", async () => {
     const { cookie, editor } = await pageOnPlan("foto-gratis", PLAN.free);
-    expect(msg(await upload(cookie, editor, "cover", JPEG))).toBe("photo_limit");
+    expect(await outcome(upload(cookie, editor, "cover", JPEG))).toBe("photo_limit");
     expect(await mediaRows("foto-gratis")).toEqual([]);
   });
 
   test("a paid page stores the photo in R2 under a random key with the sniffed type", async () => {
     const { cookie, editor } = await pageOnPlan("foto-sampul", PLAN.premium);
-    expect(msg(await upload(cookie, editor, "cover", PNG))).toBe("ok_saved");
+    expect(await outcome(upload(cookie, editor, "cover", PNG))).toBe("ok");
     const [row] = await mediaRows("foto-sampul");
     expect(row?.mime).toBe("image/png");
     const object = await h.media.get(`media/${row?.storage_key}`);
@@ -74,11 +74,11 @@ describe("F-22 photo upload", () => {
 
   test("other types and oversized files are refused", async () => {
     const { cookie, editor } = await pageOnPlan("foto-tolak", PLAN.premium);
-    expect(msg(await upload(cookie, editor, "gallery", GIF))).toBe("photo_type");
-    expect(msg(await upload(cookie, editor, "gallery", HTML))).toBe("photo_type");
+    expect(await outcome(upload(cookie, editor, "gallery", GIF))).toBe("photo_type");
+    expect(await outcome(upload(cookie, editor, "gallery", HTML))).toBe("photo_type");
     const big = new Uint8Array(5 * 1024 * 1024 + 1);
     big.set(JPEG);
-    expect(msg(await upload(cookie, editor, "gallery", big))).toBe("photo_too_large");
+    expect(await outcome(upload(cookie, editor, "gallery", big))).toBe("photo_too_large");
     expect(await mediaRows("foto-tolak")).toEqual([]);
   });
 
@@ -86,7 +86,7 @@ describe("F-22 photo upload", () => {
     const { cookie, editor } = await pageOnPlan("foto-ganti", PLAN.card);
     await upload(cookie, editor, "cover", JPEG);
     const [first] = await mediaRows("foto-ganti");
-    expect(msg(await upload(cookie, editor, "cover", PNG))).toBe("ok_saved");
+    expect(await outcome(upload(cookie, editor, "cover", PNG))).toBe("ok");
     const rows = await mediaRows("foto-ganti");
     expect(rows.length).toBe(1);
     expect(rows[0]?.mime).toBe("image/png");
@@ -95,8 +95,8 @@ describe("F-22 photo upload", () => {
 
   test("the plan's photo count is enforced", async () => {
     const { cookie, editor } = await pageOnPlan("foto-batas", PLAN.card);
-    expect(msg(await upload(cookie, editor, "cover", JPEG))).toBe("ok_saved");
-    expect(msg(await upload(cookie, editor, "gallery", JPEG))).toBe("photo_limit");
+    expect(await outcome(upload(cookie, editor, "cover", JPEG))).toBe("ok");
+    expect(await outcome(upload(cookie, editor, "gallery", JPEG))).toBe("photo_limit");
   });
 
   test("person photos need a person of this page, and go when the person is deleted", async () => {
@@ -107,9 +107,9 @@ describe("F-22 photo upload", () => {
       .prepare("SELECT pp.id FROM page_people pp JOIN pages p ON p.id = pp.page_id WHERE p.slug = 'foto-orang-lain'")
       .first<{ id: number }>();
     expect((await upload(cookie, editor, "person", JPEG, { personId: String(foreign?.id) })).status).toBe(404);
-    expect(msg(await upload(cookie, editor, "person", JPEG, { personId: String(person?.id) }))).toBe("ok_saved");
+    expect(await outcome(upload(cookie, editor, "person", JPEG, { personId: String(person?.id) }))).toBe("ok");
     const [row] = await mediaRows("foto-orang");
-    await h.request(`${editor}/people/${person?.id}/delete`, { cookie, form: {} });
+    await h.request(`${editor}/people/${person?.id}`, { method: "DELETE", cookie });
     expect(await mediaRows("foto-orang")).toEqual([]);
     expect(await h.media.get(`media/${row?.storage_key}`)).toBeNull();
     expect(other.editor).not.toBe(editor);
@@ -121,7 +121,7 @@ describe("F-22 photo upload", () => {
     const [row] = await mediaRows("foto-milik");
     const stranger = await h.signUp("foto-asing@example.com");
     expect((await upload(stranger, owner.editor, "gallery", JPEG)).status).toBe(404);
-    expect((await h.request(`${owner.editor}/media/${row?.id}/delete`, { cookie: stranger, form: {} })).status).toBe(404);
+    expect((await h.request(`${owner.editor}/media/${row?.id}`, { method: "DELETE", cookie: stranger })).status).toBe(404);
     expect((await mediaRows("foto-milik")).length).toBe(1);
   });
 });
@@ -145,10 +145,10 @@ describe("F-22 photo serving", () => {
     const { cookie, editor } = await pageOnPlan("foto-terbit", PLAN.premium);
     await h.request(`${editor}/events`, {
       cookie,
-      form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
+      json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
     });
     await upload(cookie, editor, "gallery", WEBP);
-    await h.request(`${editor}/publish`, { cookie, form: {} });
+    await h.request(`${editor}/publish`, { cookie, json: {} });
     const [row] = await mediaRows("foto-terbit");
     const res = await h.request(`/media/${row?.storage_key}`);
     expect(res.status).toBe(200);
@@ -176,12 +176,12 @@ describe("F-23 music library", () => {
   test("paid pages pick a library track; the public page plays it without autoplay", async () => {
     const track = await addTrack();
     const { cookie, editor } = await pageOnPlan("musik-ok", PLAN.basic);
-    expect(msg(await h.request(`${editor}/music`, { cookie, form: { trackId: String(track.id) } }))).toBe("ok_saved");
+    expect(await outcome(h.request(`${editor}/music`, { method: "PUT", cookie, json: { trackId: track.id } }))).toBe("ok");
     await h.request(`${editor}/events`, {
       cookie,
-      form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
+      json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
     });
-    await h.request(`${editor}/publish`, { cookie, form: {} });
+    await h.request(`${editor}/publish`, { cookie, json: {} });
     const html = await (await h.request("/u/musik-ok")).text();
     expect(html).toContain(`/music/${track.key}`);
     expect(html).not.toContain("autoplay");
@@ -192,10 +192,10 @@ describe("F-23 music library", () => {
   test("the free plan has no music, and inactive tracks cannot be picked or played", async () => {
     const track = await addTrack();
     const free = await pageOnPlan("musik-gratis", PLAN.free);
-    expect(msg(await h.request(`${free.editor}/music`, { cookie: free.cookie, form: { trackId: String(track.id) } }))).toBe("music_not_in_plan");
+    expect(await outcome(h.request(`${free.editor}/music`, { method: "PUT", cookie: free.cookie, json: { trackId: track.id } }))).toBe("music_not_in_plan");
     const inactive = await addTrack(false);
     const paid = await pageOnPlan("musik-nonaktif", PLAN.basic);
-    expect((await h.request(`${paid.editor}/music`, { cookie: paid.cookie, form: { trackId: String(inactive.id) } })).status).toBe(404);
+    expect((await h.request(`${paid.editor}/music`, { method: "PUT", cookie: paid.cookie, json: { trackId: inactive.id } })).status).toBe(404);
     expect((await h.request(`/music/${inactive.key}`)).status).toBe(404);
   });
 });

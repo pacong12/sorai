@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { createDb } from "../src/db/client";
 import { runDailyJobs } from "../src/modules/pages/archive.job";
 import { guestDataPurgeDate, retentionCutoff } from "../src/modules/privacy/guest-data.repository";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, outcome, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -19,13 +19,13 @@ const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http:
 async function pageWithGuests(slug: string) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug);
-  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   await h.request(`${editor}/events`, {
     cookie,
-    form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
+    json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
   });
-  await h.request(`${editor}/publish`, { cookie, form: {} });
-  await h.request(`${editor}/recipients`, { cookie, form: { name: "Pak Joko", phone: "08123456789" } });
+  await h.request(`${editor}/publish`, { cookie, json: {} });
+  await h.request(`${editor}/recipients`, { cookie, json: { name: "Pak Joko", phone: "08123456789" } });
   await h.request(`/u/${slug}/rsvp`, { form: { name: "Tamu Umum", attendance: "yes", pax: "2" } });
   await h.request(`/u/${slug}/wishes`, { form: { name: "Tamu Umum", message: "Selamat menempuh hidup baru" } });
   return { cookie, editor };
@@ -73,18 +73,19 @@ describe("BR-05 guest data retention", () => {
   test("the owner sees the deadline and can delete guest data early after confirming", async () => {
     const { cookie, editor } = await pageWithGuests("retensi-pemilik");
     await archive("retensi-pemilik", "2027-01-05T00:00:00.000Z");
-    expect(await (await h.request(`${editor}/recipients`, { cookie })).text()).toContain("dihapus otomatis pada 5 April 2027");
-    expect(msg(await h.request(`${editor}/guest-data/delete`, { cookie, form: {} }))).toBe("guest_data_confirm");
+    const guestData = async () => (await (await h.request(`${editor}/recipients`, { cookie })).json<{ guestData: { purgedAt: string | null; purgeOn: string | null } }>()).guestData;
+    expect(await guestData()).toEqual({ purgedAt: null, purgeOn: "2027-04-05T00:00:00.000Z" });
+    expect(await outcome(h.request(`${editor}/guest-data/delete`, { cookie, json: {} }))).toBe("guest_data_confirm");
     expect((await guestRows("retensi-pemilik"))?.recipients).toBe(1);
-    expect(msg(await h.request(`${editor}/guest-data/delete`, { cookie, form: { confirm: "on" } }))).toBe("ok_guest_data_deleted");
+    expect(await outcome(h.request(`${editor}/guest-data/delete`, { cookie, json: { confirm: true } }))).toBe("ok");
     expect(await guestRows("retensi-pemilik")).toMatchObject({ recipients: 0, rsvps: 0, wishes: 0 });
-    expect(await (await h.request(`${editor}/recipients`, { cookie })).text()).toContain("Data tamu dihapus pada");
+    expect((await guestData()).purgedAt).not.toBeNull();
   });
 
   test("another user cannot delete someone else's guest data", async () => {
     const { editor } = await pageWithGuests("retensi-asing");
     const stranger = await h.signUp("orang-lain-retensi@example.com");
-    expect((await h.request(`${editor}/guest-data/delete`, { cookie: stranger, form: { confirm: "on" } })).status).toBe(404);
+    expect((await h.request(`${editor}/guest-data/delete`, { cookie: stranger, json: { confirm: true } })).status).toBe(404);
     expect((await guestRows("retensi-asing"))?.recipients).toBe(1);
   });
 });

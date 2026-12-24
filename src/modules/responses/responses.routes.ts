@@ -1,10 +1,12 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import { summarizeRsvps } from "../../domain/rsvp-summary";
-import { parseId, redirectWithMessage } from "../../lib/http";
-import { ResponsesView } from "../../views/dashboard/responses";
+import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
 import { countRecipients } from "../recipients/recipients.repository";
 import { listRsvps, listWishes, setWishHidden } from "./responses.repository";
+
+const wishSchema = z.strictObject({ isHidden: z.boolean() });
 
 export const responsesDashboardRoutes = new Hono<PageEnv>();
 
@@ -16,16 +18,19 @@ responsesDashboardRoutes.get("/responses", async (c) => {
     listWishes(db, page.id, { includeHidden: true }),
     countRecipients(db, page.id),
   ]);
-  const summary = summarizeRsvps(rsvps, recipientCount);
-  return c.html(
-    <ResponsesView page={page} summary={summary} recipientCount={recipientCount} rsvps={rsvps} wishes={wishes} flash={c.req.query("msg")} />,
-  );
+  return c.json({
+    summary: summarizeRsvps(rsvps, recipientCount),
+    recipientCount,
+    rsvps: rsvps.map(({ id, name, attendance, pax }) => ({ id, name, attendance, pax })),
+    wishes: wishes.map(({ id, name, message, isHidden }) => ({ id, name, message, isHidden })),
+  });
 });
 
-responsesDashboardRoutes.post("/wishes/:wid/:action{hide|show}", async (c) => {
-  const page = c.get("page");
+responsesDashboardRoutes.put("/wishes/:wid{[0-9]+}", async (c) => {
   const wishId = parseId(c.req.param("wid"));
   if (wishId === null) return c.notFound();
-  await setWishHidden(c.get("db"), page.id, wishId, c.req.param("action") === "hide");
-  return redirectWithMessage(c, `/dashboard/p/${page.id}/responses`, "ok_saved");
+  const body = await parseJson(c, wishSchema);
+  if (!body) return apiError(c, "invalid_input");
+  await setWishHidden(c.get("db"), c.get("page").id, wishId, body.isHidden);
+  return apiOk(c);
 });

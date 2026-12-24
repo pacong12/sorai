@@ -2,6 +2,7 @@ import { parsePlatformRole } from "@domain/platform-roles";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { api } from "@/lib/api";
+import { m } from "@/lib/i18n";
 
 const sessionSchema = z.object({
   user: z.object({ id: z.string(), name: z.string(), email: z.string(), emailVerified: z.boolean(), platformRole: z.string().transform(parsePlatformRole) }),
@@ -24,6 +25,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (result.ok) setUser(result.data.user);
     });
   }, []);
-  if (!user) return <div className="p-6 text-sm text-muted-foreground">Memuat…</div>;
+  if (!user) return <div className="p-6 text-sm text-muted-foreground">{m.loading}</div>;
   return <SessionContext.Provider value={user}>{children}</SessionContext.Provider>;
 }

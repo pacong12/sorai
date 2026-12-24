@@ -11,11 +11,9 @@ type ListItemProps = {
   href?: string;
   actions?: Child;
   aside?: Child;
-  /** Full-width content under the row, e.g. an edit form. */
-  children?: Child;
 };
 
-export function ListItem({ title, detail, href, actions, aside, children }: ListItemProps) {
+export function ListItem({ title, detail, href, actions, aside }: ListItemProps) {
   const body = (
     <span class="min-w-0">
       <span class="block font-medium [overflow-wrap:anywhere]">{title}</span>
@@ -35,7 +33,6 @@ export function ListItem({ title, detail, href, actions, aside, children }: List
       </div>
       {aside}
       {actions && <div class="flex flex-wrap items-center gap-1">{actions}</div>}
-      {children && <div class="list-col-wrap">{children}</div>}
     </li>
   );
 }
@@ -67,8 +64,7 @@ export function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-/** Shows a message by code; codes starting with "ok_" are confirmations. */
-/** `text` overrides the dashboard catalogue, e.g. for public pages shown in the guest's language. */
+/** Shows a message by code; codes starting with "ok_" are confirmations. `text` replaces it on public pages, which use the guest's language. */
 export function Flash({ code, text: override }: { code: string | undefined; text?: string | undefined }) {
   const text = override ?? (code ? messageText(code) : undefined);
   if (!code || !text) return null;

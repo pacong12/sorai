@@ -2,7 +2,6 @@
 // Local only: it refuses any base URL that is not localhost.
 const BASE = process.env.SEED_BASE_URL ?? "http://localhost:8799";
 const SEED_DOMAIN = "sorai.test";
-const LOCK_VERSION = /name="lockVersion" value="(\d+)"/;
 
 if (new URL(BASE).hostname !== "localhost") throw new Error(`seed-local only runs against localhost, got ${BASE}`);
 
@@ -37,6 +36,11 @@ class Client {
     return response;
   }
 
+  async call(path: string, json: unknown, method = "POST"): Promise<void> {
+    const response = await this.send(path, { method, json });
+    if (!response.ok) throw new Error(`${method} ${path} -> ${response.status} ${await response.text()}`);
+  }
+
   async post(path: string, form: Form): Promise<void> {
     const response = await this.send(path, { form });
     const location = response.headers.get("location") ?? "";
@@ -50,7 +54,7 @@ type PageSeed = {
   occasion: string;
   slug: string;
   details: Form;
-  people: Form[];
+  people: Record<string, string | number>[];
   events: Form[];
   gifts: Form[];
   stories: Form[];
@@ -69,7 +73,6 @@ const PAGES: PageSeed[] = [
       message: "",
       openingText: "Dengan memohon rahmat Tuhan Yang Maha Esa, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
       closingText: "Merupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.",
-      allowWishes: "on",
     },
     people: [
       { role: "groom", fullName: "Budi Santoso", nickname: "Budi", parentsText: "Putra Bapak Hadi & Ibu Sri" },
@@ -101,9 +104,8 @@ const PAGES: PageSeed[] = [
       message: "",
       openingText: "Ayo datang dan rayakan hari spesial Kirana bersama kami!",
       closingText: "Sampai jumpa di pesta!",
-      allowWishes: "on",
     },
-    people: [{ role: "celebrant", fullName: "Kirana Putri", nickname: "Kirana", parentsText: "Putri Bapak Andi & Ibu Maya", age: "7" }],
+    people: [{ role: "celebrant", fullName: "Kirana Putri", nickname: "Kirana", parentsText: "Putri Bapak Andi & Ibu Maya", age: 7 }],
     events: [
       { title: "Pesta Ulang Tahun", startsAt: "2027-02-20T15:00", endsAt: "2027-02-20T17:00", timezone: "Asia/Makassar", venueName: "Taman Bermain Ceria", address: "Jl. Pantai Losari No. 3, Makassar", mapsUrl: "", dressCode: "Warna pastel" },
     ],
@@ -122,7 +124,6 @@ const PAGES: PageSeed[] = [
       message: "Mohon maaf lahir dan batin. Semoga kita kembali fitri dan dipertemukan dengan Ramadan berikutnya.",
       openingText: "",
       closingText: "",
-      allowWishes: "on",
     },
     people: [{ role: "sender", fullName: "Keluarga Santoso", nickname: "", parentsText: "" }],
     events: [],
@@ -143,16 +144,15 @@ const ACCOUNTS = [
 async function seedPage(client: Client, seed: PageSeed): Promise<void> {
   const created = await client.send("/api/v1/pages", { json: { occasion: seed.occasion, slug: seed.slug } });
   if (created.status !== 201) throw new Error(`create ${seed.slug} -> ${created.status} ${await created.text()}`);
-  const { editorUrl } = (await created.json()) as { editorUrl: string };
+  const { id } = (await created.json()) as { id: number };
+  const api = `/api/v1/pages/${id}`;
   for (const section of ["people", "events", "gifts", "stories"] as const) {
-    for (const row of seed[section]) await client.post(`${editorUrl}/${section}`, row);
+    for (const row of seed[section]) await client.call(`${api}/${section}`, row);
   }
-  const editor = await (await client.send(editorUrl)).text();
-  const lockVersion = LOCK_VERSION.exec(editor)?.[1];
-  if (lockVersion === undefined) throw new Error(`no lockVersion on ${editorUrl}`);
-  await client.post(`${editorUrl}/details`, { lockVersion, ...seed.details });
-  await client.post(`${editorUrl}/publish`, {});
-  await client.post(`${editorUrl}/recipients/import`, { lines: seed.recipients.join("\n") });
+  // A new page starts at lock version 0.
+  await client.call(`${api}/details`, { lockVersion: 0, allowWishes: true, ...seed.details }, "PUT");
+  await client.call(`${api}/publish`, {});
+  await client.call(`${api}/recipients/import`, { lines: seed.recipients.join("\n") });
   const guest = new Client();
   for (const rsvp of seed.rsvps) await guest.post(`/u/${seed.slug}/rsvp`, rsvp);
   for (const wish of seed.wishes) await guest.post(`/u/${seed.slug}/wishes`, wish);

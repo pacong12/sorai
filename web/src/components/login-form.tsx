@@ -9,7 +9,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input"
 import { SocialButtons } from "@/components/social-buttons"
 import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
+import { m, messageText } from "@/lib/i18n"
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
   const [error, setError] = useState<string | null>(null)
@@ -34,19 +34,19 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
 
   return (
     <div className={cn("flex flex-col gap-8", className)} {...props}>
-      <AuthHeading title="Masuk" description="Kelola undangan dan kartu ucapan Anda." />
+      <AuthHeading title={m.login} description={m.loginIntro} />
           <form onSubmit={submit}>
             <FieldGroup>
-              <SocialButtons verb="Masuk" />
+              <SocialButtons />
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">{m.email}</FieldLabel>
                 <Input id="email" name="email" type="email" autoComplete="email" className="h-11" required />
               </Field>
               <Field>
                 <div className="flex flex-wrap items-center gap-2">
-                  <FieldLabel htmlFor="password">Kata sandi</FieldLabel>
-                  <a href="/forgot-password" className="ml-auto text-sm underline-offset-4 hover:underline">
-                    Lupa kata sandi?
+                  <FieldLabel htmlFor="password">{m.password}</FieldLabel>
+                  <a href="/forgot-password" className="ms-auto text-sm underline-offset-4 hover:underline">
+                    {m.forgotPassword}
                   </a>
                 </div>
                 <PasswordInput id="password" name="password" autoComplete="current-password" required />
@@ -54,10 +54,10 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               {error && <FieldError>{error}</FieldError>}
               <Field>
                 <Button type="submit" size="lg" className="h-11 text-base" disabled={pending}>
-                  {pending ? "Memproses…" : "Masuk"}
+                  {pending ? m.processing : m.login}
                 </Button>
                 <FieldDescription className="text-center">
-                  Belum punya akun? <Link to="/register">Daftar</Link>
+                  {m.noAccount} <Link to="/register">{m.signup}</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

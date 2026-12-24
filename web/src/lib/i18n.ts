@@ -1,0 +1,41 @@
+import { type DashboardMessages, loadDashboardMessages, type SiteMessages } from "@i18n/dashboard-messages"
+import { isLocale, type Locale, matchLocale, textDirection } from "@i18n/locales"
+
+// The same cookie as the public site (site-locale.ts), so the language follows the visitor into the dashboard.
+const COOKIE = "sorai_lang"
+const ONE_YEAR_S = 365 * 24 * 60 * 60
+
+export let locale: Locale
+/** Dashboard texts in the visitor's language. Set once before the app module loads; switching language reloads. */
+export let m: DashboardMessages
+/** Occasion, plan and feature names shared with the public site. */
+export let site: SiteMessages
+
+function preferredLocale(): Locale {
+  const saved = document.cookie.match(/(?:^|; )sorai_lang=([a-z]+)/)?.[1] ?? ""
+  return isLocale(saved) ? saved : matchLocale(navigator.languages.join(","))
+}
+
+export async function initI18n(): Promise<void> {
+  locale = preferredLocale()
+  ;[m, site] = await loadDashboardMessages(locale)
+  document.documentElement.lang = locale
+  document.documentElement.dir = textDirection(locale)
+}
+
+export function switchLocale(next: Locale): void {
+  const secure = window.location.protocol === "https:" ? "; secure" : ""
+  document.cookie = `${COOKIE}=${next}; path=/; max-age=${ONE_YEAR_S}; samesite=lax${secure}`
+  window.location.reload()
+}
+
+const codes = (): Record<string, string> => m.codes
+
+export const hasMessage = (code: string) => Object.hasOwn(codes(), code)
+export const messageText = (code: string) => codes()[code] ?? m.codes.unexpected
+
+export const occasionName = (occasion: string) => (site.occasions as Record<string, string>)[occasion] ?? occasion
+
+export const formatDay = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(iso))
+/** Prices are always in rupiah; only the number format follows the reader. */
+export const formatRupiah = (amount: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount)

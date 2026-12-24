@@ -6,8 +6,8 @@ import { isLocalDateTime } from "../../domain/datetime";
 import { occasionSpec } from "../../domain/occasions";
 import { parseHttpsUrl } from "../../domain/safe-url";
 import { isTimezone } from "../../domain/timezones";
-import { optionalInt, optionalText, requiredText } from "../../lib/form-fields";
-import { parseId, redirectWithMessage } from "../../lib/http";
+import { optionalText, requiredText } from "../../lib/form-fields";
+import { apiError, apiOk, parseId, readJson } from "../../lib/http";
 import { err, ok, type Result } from "../../lib/result";
 import type { PageEnv } from "./page-access";
 import { deleteContent, isContentSection, saveEvent, saveGift, savePerson, saveStory, type ContentSection } from "./page-content.repository";
@@ -20,7 +20,7 @@ const personSchema = z.object({
   fullName: requiredText(120),
   nickname: optionalText(40),
   parentsText: optionalText(200),
-  age: optionalInt(0, 150),
+  age: z.number().int().min(0).max(150).nullable().default(null),
 });
 
 const eventSchema = z.object({
@@ -37,6 +37,8 @@ const eventSchema = z.object({
   mapsUrl: optionalText(500),
   dressCode: optionalText(80),
 });
+
+const TIME_FIELDS = new Set(["startsAt", "endsAt", "timezone"]);
 
 const giftSchema = z.object({
   kind: z.enum(["bank", "ewallet", "address"]),
@@ -72,11 +74,11 @@ const events: Section<z.infer<typeof eventSchema>> = {
   // null = not available for this kind of page (404).
   parse: (body, page) => {
     if (page.kind !== "invitation") return null;
-    const parsed = parseWith(eventSchema)(body);
-    if (!parsed.ok) return err("datetime_invalid");
-    const mapsUrl = parsed.value.mapsUrl ? parseHttpsUrl(parsed.value.mapsUrl) : null;
-    if (parsed.value.mapsUrl && !mapsUrl) return err("maps_url_invalid");
-    return ok({ ...parsed.value, mapsUrl });
+    const parsed = eventSchema.safeParse(body);
+    if (!parsed.success) return err(parsed.error.issues.some((issue) => TIME_FIELDS.has(String(issue.path[0]))) ? "datetime_invalid" : "invalid_input");
+    const mapsUrl = parsed.data.mapsUrl ? parseHttpsUrl(parsed.data.mapsUrl) : null;
+    if (parsed.data.mapsUrl && !mapsUrl) return err("maps_url_invalid");
+    return ok({ ...parsed.data, mapsUrl });
   },
   save: saveEvent,
 };
@@ -86,20 +88,18 @@ const stories: Section<z.infer<typeof storySchema>> = { parse: parseWith(storySc
 
 export const contentRoutes = new Hono<PageEnv>();
 
-const editorPath = (pageId: number) => `/dashboard/p/${pageId}`;
-
-/** Registers "add" (POST /section) and "update" (POST /section/:rowId) for one editor section. */
+/** Registers "add" (POST /section) and "update" (PUT /section/:rowId) for one editor section. */
 function registerSection<V>(path: ContentSection, section: Section<V>) {
   const handle = async (c: Context<PageEnv>, rowId: number | null) => {
     const page = c.get("page");
-    const parsed = section.parse(await c.req.parseBody(), page);
+    const parsed = section.parse(await readJson(c), page);
     if (parsed === null) return c.notFound();
-    if (!parsed.ok) return redirectWithMessage(c, editorPath(page.id), parsed.error);
+    if (!parsed.ok) return apiError(c, parsed.error);
     const saved = await section.save(c.get("db"), page.id, parsed.value, rowId);
-    return saved ? redirectWithMessage(c, editorPath(page.id), "ok_saved") : c.notFound();
+    return saved ? apiOk(c) : c.notFound();
   };
   contentRoutes.post(`/${path}`, (c) => handle(c, null));
-  contentRoutes.post(`/${path}/:rowId{[0-9]+}`, (c) => {
+  contentRoutes.put(`/${path}/:rowId{[0-9]+}`, (c) => {
     const rowId = parseId(c.req.param("rowId"));
     return rowId === null ? c.notFound() : handle(c, rowId);
   });
@@ -110,7 +110,7 @@ registerSection("events", events);
 registerSection("gifts", gifts);
 registerSection("stories", stories);
 
-contentRoutes.post("/:section/:rowId/delete", async (c) => {
+contentRoutes.delete("/:section{people|events|gifts|stories}/:rowId{[0-9]+}", async (c) => {
   const page = c.get("page");
   const section = c.req.param("section");
   const rowId = parseId(c.req.param("rowId"));
@@ -119,5 +119,5 @@ contentRoutes.post("/:section/:rowId/delete", async (c) => {
   const photoKeys = section === "people" ? await personMediaKeys(c.get("db"), page.id, rowId) : [];
   await deleteContent(c.get("db"), section, page.id, rowId);
   if (photoKeys.length > 0) await c.env.MEDIA.delete(photoKeys.map(mediaObjectKey));
-  return redirectWithMessage(c, editorPath(page.id), "ok_saved");
+  return apiOk(c);
 });

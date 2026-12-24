@@ -38,8 +38,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
       imgSrc: ["'self'", "data:"],
-      // WhatsApp hand-off (F-27) submits a form that redirects to wa.me, which forwards to api.whatsapp.com.
-      formAction: ["'self'", "https://wa.me", "https://api.whatsapp.com"],
+      formAction: ["'self'"],
       frameAncestors: ["'none'"],
       baseUri: ["'none'"],
     },
@@ -76,7 +75,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/", serveRoutes);
   app.route("/dashboard", dashboardRoutes);
   app.route("/c", deskRoutes);
-  app.notFound((c) => c.html(<NotFoundPage />, 404));
+  app.notFound((c) => (c.req.path.startsWith("/api/") ? c.json({ error: "not_found" }, 404) : c.html(<NotFoundPage />, 404)));
 
   return app;
 }

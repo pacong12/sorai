@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { OCCASIONS, isOccasion } from "../src/domain/occasions";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, outcome, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -56,22 +56,22 @@ describe("T-005 occasions", () => {
   test("people roles follow the occasion", async () => {
     const cookie = await h.signUp("peran@example.com");
     const anniversary = await h.createPage(cookie, "anniversary", "peran-anniversary");
-    expect(msg(await h.request(`${anniversary}/people`, { cookie, form: { role: "partner", fullName: "Rina" } }))).toBe("ok_saved");
-    expect(msg(await h.request(`${anniversary}/people`, { cookie, form: { role: "groom", fullName: "Budi" } }))).toBe("invalid_input");
+    expect(await outcome(h.request(`${anniversary}/people`, { cookie, json: { role: "partner", fullName: "Rina" } }))).toBe("ok");
+    expect(await outcome(h.request(`${anniversary}/people`, { cookie, json: { role: "groom", fullName: "Budi" } }))).toBe("invalid_input");
     const christmas = await h.createPage(cookie, "christmas", "peran-natal");
-    expect(msg(await h.request(`${christmas}/people`, { cookie, form: { role: "partner", fullName: "Rina" } }))).toBe("invalid_input");
+    expect(await outcome(h.request(`${christmas}/people`, { cookie, json: { role: "partner", fullName: "Rina" } }))).toBe("invalid_input");
   });
 
   test("a published card uses its occasion's theme", async () => {
     const cookie = await h.signUp("tema@example.com");
     const editor = await h.createPage(cookie, "lunar_new_year", "tema-imlek");
-    const page = await (await h.request(editor, { cookie })).text();
-    const lockVersion = /name="lockVersion" value="(\d+)"/.exec(page)?.[1] ?? "0";
+    const { page } = await (await h.request(editor, { cookie })).json<{ page: { lockVersion: number } }>();
     await h.request(`${editor}/details`, {
+      method: "PUT",
       cookie,
-      form: { lockVersion, title: "Gong Xi Fa Cai", senderName: "Keluarga Tan", message: "Semoga sehat dan sejahtera.", openingText: "", closingText: "" },
+      json: { lockVersion: page.lockVersion, title: "Gong Xi Fa Cai", senderName: "Keluarga Tan", message: "Semoga sehat dan sejahtera.", openingText: "", closingText: "", allowWishes: true },
     });
-    expect(msg(await h.request(`${editor}/publish`, { cookie, form: {} }))).toBe("ok_published");
+    expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
     expect(await (await h.request("/u/tema-imlek")).text()).toContain('data-theme="festive"');
   });
 });

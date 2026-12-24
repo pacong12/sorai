@@ -3,7 +3,7 @@ import { z } from "zod"
 import { Button } from "@/components/ui/button"
 import { Field, FieldSeparator } from "@/components/ui/field"
 import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
+import { m, messageText } from "@/lib/i18n"
 import { toast } from "sonner"
 
 const providersSchema = z.object({ providers: z.array(z.string()) })
@@ -21,7 +21,7 @@ const PROVIDERS = [
 ] as const
 
 /** Google/Apple buttons for the providers the server has credentials for; renders nothing when none are set. */
-export function SocialButtons({ verb }: { verb: "Masuk" | "Daftar" }) {
+export function SocialButtons() {
   const [enabled, setEnabled] = useState<readonly string[]>([])
   const [pending, setPending] = useState<string | null>(null)
 
@@ -52,11 +52,11 @@ export function SocialButtons({ verb }: { verb: "Masuk" | "Daftar" }) {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
               <path d={provider.mark} fill="currentColor" />
             </svg>
-            {verb} dengan {provider.label}
+            {m.continueWith(provider.label)}
           </Button>
         ))}
       </Field>
-      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">atau dengan email</FieldSeparator>
+      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">{m.orWithEmail}</FieldSeparator>
     </>
   )
 }

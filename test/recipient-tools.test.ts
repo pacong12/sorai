@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, outcome, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -17,12 +17,12 @@ const T0 = "2027-01-10T03:00:00.000Z";
 async function publishedWedding(slug: string) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug);
-  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   await h.request(`${editor}/events`, {
     cookie,
-    form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung Serbaguna", address: "Jl. Mawar 1" },
+    json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung Serbaguna", address: "Jl. Mawar 1" },
   });
-  expect(msg(await h.request(`${editor}/publish`, { cookie, form: {} }))).toBe("ok_published");
+  expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
   return { cookie, editor };
 }
 
@@ -36,20 +36,20 @@ async function onlyRecipient(slug: string): Promise<{ id: number; code: string; 
 }
 
 describe("F-27 send and open status", () => {
-  test("Kirim WA records the send and hands over to WhatsApp", async () => {
+  test("Kirim WA records the send; the link opens WhatsApp for that guest", async () => {
     const { cookie, editor } = await publishedWedding("kirim-wa");
-    await h.request(`${editor}/recipients`, { cookie, form: { name: "Pak Joko", phone: "081234567890" } });
+    await h.request(`${editor}/recipients`, { cookie, json: { name: "Pak Joko", phone: "081234567890" } });
     const { id } = await onlyRecipient("kirim-wa");
-    const res = await h.request(`${editor}/recipients/${id}/whatsapp`, { cookie, form: {} });
-    expect(res.status).toBe(303);
-    expect(res.headers.get("Location")).toStartWith("https://wa.me/6281234567890?text=");
+    const listed = async () => (await (await h.request(`${editor}/recipients`, { cookie })).json<{ recipients: Record<string, unknown>[] }>()).recipients[0];
+    expect((await listed())?.whatsappUrl).toStartWith("https://wa.me/6281234567890?text=");
+    expect(await outcome(h.request(`${editor}/recipients/${id}/sent`, { cookie, json: {} }))).toBe("ok");
     expect((await onlyRecipient("kirim-wa")).sent_at).toBe(T0);
-    expect(await (await h.request(`${editor}/recipients`, { cookie })).text()).toContain("Terkirim");
+    expect((await listed())?.sentAt).toBe(T0);
   });
 
   test("the first open of a personal link is kept", async () => {
     const { cookie, editor } = await publishedWedding("buka-link");
-    await h.request(`${editor}/recipients`, { cookie, form: { name: "Bu Sari" } });
+    await h.request(`${editor}/recipients`, { cookie, json: { name: "Bu Sari" } });
     const { code } = await onlyRecipient("buka-link");
     const link = `/u/buka-link/bu-sari-${code.toLowerCase()}`;
     expect((await h.request(link)).status).toBe(200);
@@ -60,15 +60,15 @@ describe("F-27 send and open status", () => {
       h.setNow(T0);
     }
     expect((await onlyRecipient("buka-link")).opened_at).toBe(T0);
-    expect(await (await h.request(`${editor}/recipients`, { cookie })).text()).toContain("Dibuka");
+    expect(await (await h.request(`${editor}/recipients`, { cookie })).json()).toMatchObject({ recipients: [{ openedAt: T0 }] });
   });
 
   test("another page's recipient cannot be marked sent", async () => {
     const owner = await publishedWedding("wa-pemilik");
-    await h.request(`${owner.editor}/recipients`, { cookie: owner.cookie, form: { name: "Tamu" } });
+    await h.request(`${owner.editor}/recipients`, { cookie: owner.cookie, json: { name: "Tamu" } });
     const { id } = await onlyRecipient("wa-pemilik");
     const other = await publishedWedding("wa-lain");
-    expect((await h.request(`${other.editor}/recipients/${id}/whatsapp`, { cookie: other.cookie, form: {} })).status).toBe(404);
+    expect((await h.request(`${other.editor}/recipients/${id}/sent`, { cookie: other.cookie, json: {} })).status).toBe(404);
     expect((await onlyRecipient("wa-pemilik")).sent_at).toBeNull();
   });
 });
@@ -76,7 +76,7 @@ describe("F-27 send and open status", () => {
 describe("F-28 CSV export", () => {
   test("members download recipients with links and neutralised formulas", async () => {
     const { cookie, editor } = await publishedWedding("ekspor-csv");
-    await h.request(`${editor}/recipients/import`, { cookie, form: { lines: "=HYPERLINK(1), 081200000001\nAni" } });
+    await h.request(`${editor}/recipients/import`, { cookie, json: { lines: "=HYPERLINK(1), 081200000001\nAni" } });
     const res = await h.request(`${editor}/recipients.csv`, { cookie });
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
@@ -133,11 +133,11 @@ describe("F-25 countdown and calendar file", () => {
 describe("F-29 duplicate page", () => {
   test("copies content as a new draft without recipients", async () => {
     const { cookie, editor } = await publishedWedding("lebaran-2026");
-    await h.request(`${editor}/recipients`, { cookie, form: { name: "Tamu Lama" } });
-    const res = await h.request(`${editor}/duplicate`, { cookie, form: { slug: "lebaran-2027" } });
-    expect(msg(res)).toBe("ok_duplicated");
-    const copyPath = new URL(res.headers.get("Location") ?? "", "http://x").pathname;
-    const copyEditor = await (await h.request(copyPath, { cookie })).text();
+    await h.request(`${editor}/recipients`, { cookie, json: { name: "Tamu Lama" } });
+    const res = await h.request(`${editor}/duplicate`, { cookie, json: { slug: "lebaran-2027" } });
+    expect(res.status).toBe(201);
+    const { id } = await res.json<{ id: number }>();
+    const copyEditor = await (await h.request(`/api/v1/pages/${id}`, { cookie })).text();
     expect(copyEditor).toContain("Budi Santoso");
     expect(copyEditor).toContain("Resepsi");
     const copy = await h.db
@@ -148,8 +148,8 @@ describe("F-29 duplicate page", () => {
 
   test("a taken slug is refused and non-members get 404", async () => {
     const { cookie, editor } = await publishedWedding("salin-a");
-    expect(msg(await h.request(`${editor}/duplicate`, { cookie, form: { slug: "salin-a" } }))).toBe("slug_taken");
+    expect(await outcome(h.request(`${editor}/duplicate`, { cookie, json: { slug: "salin-a" } }))).toBe("slug_taken");
     const stranger = await h.signUp("penyalin@example.com");
-    expect((await h.request(`${editor}/duplicate`, { cookie: stranger, form: { slug: "salin-curian" } })).status).toBe(404);
+    expect((await h.request(`${editor}/duplicate`, { cookie: stranger, json: { slug: "salin-curian" } })).status).toBe(404);
   });
 });

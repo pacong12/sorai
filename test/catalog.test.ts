@@ -111,7 +111,7 @@ describe("T-017 plan and template admin", () => {
     expect(widen.status).toBe(200);
     expect((await h.request("/api/v1/admin/templates/1", { method: "PUT", cookie, json: templateBody({ isActive: false }) })).status).toBe(200);
     const created = await h.createPage(await h.signUp("katalog-pemilik@example.com"), "wedding", "katalog-nikah");
-    expect(created).toContain("/dashboard/p/");
+    expect(created).toContain("/api/v1/pages/");
     const row = await h.db.prepare("SELECT template_id FROM pages WHERE slug = 'katalog-nikah'").first<{ template_id: number }>();
     expect(row?.template_id).toBe(5);
     const list = (await (await h.request("/api/v1/admin/templates", { cookie })).json()) as { templates: { id: number; isActive: boolean; occasions: string[] }[] };

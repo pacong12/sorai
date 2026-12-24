@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { useSearchParams } from "react-router"
 import { toast } from "sonner"
-import { messageText } from "@/lib/messages"
+import { messageText } from "@/lib/i18n"
 
 // Better Auth reports OAuth failures as ?error=<code>; only this one gets its own text.
 const OAUTH_ERRORS_WITH_TEXT = new Set(["account_not_linked"])

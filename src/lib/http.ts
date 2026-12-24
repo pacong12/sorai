@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { z } from "zod";
 
 export async function parseForm<S extends z.ZodType>(c: Context, schema: S): Promise<z.infer<S> | null> {
@@ -25,13 +26,32 @@ export function parseId(raw: string | undefined): number | null {
   return Number(raw);
 }
 
+/** The JSON body, or null when the content type is wrong or the JSON is malformed. */
+export async function readJson(c: Context): Promise<unknown> {
+  if (!c.req.header("content-type")?.startsWith("application/json")) return null;
+  return c.req.json().catch(() => null);
+}
+
 /** Strict JSON body: wrong content type, malformed JSON or schema mismatch all return null. */
 export async function parseJson<S extends z.ZodType>(c: Context, schema: S): Promise<z.infer<S> | null> {
-  if (!c.req.header("content-type")?.startsWith("application/json")) return null;
-  try {
-    const parsed = schema.safeParse(await c.req.json());
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  const parsed = schema.safeParse(await readJson(c));
+  return parsed.success ? parsed.data : null;
 }
+
+const ERROR_STATUS: Record<string, ContentfulStatusCode> = {
+  invalid_input: 400,
+  not_found: 404,
+  conflict: 409,
+  slug_taken: 409,
+  photo_too_large: 413,
+  payment_failed: 502,
+  payment_pool_full: 503,
+  payments_unavailable: 503,
+};
+
+/** JSON error with a message code the dashboard translates; rule violations without their own status answer 422. */
+export function apiError(c: Context, code: string): Response {
+  return c.json({ error: code }, ERROR_STATUS[code] ?? 422);
+}
+
+export const apiOk = (c: Context): Response => c.json({ ok: true });

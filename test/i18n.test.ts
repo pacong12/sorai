@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { formatEventTime } from "../src/domain/datetime";
 import { LOCALE_CODES, matchLocale, textDirection } from "../src/i18n/locales";
+import { loadDashboardMessages } from "../src/i18n/dashboard-messages";
 import { publicMessages } from "../src/i18n/public-messages";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, outcome, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -17,17 +18,18 @@ afterAll(async () => {
 async function publishedWedding(slug: string, locale: string) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug);
-  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   await h.request(`${editor}/events`, {
     cookie,
-    form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
+    json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
   });
   await h.request(`${editor}/details`, {
+    method: "PUT",
     cookie,
-    form: { lockVersion: "0", title: "Budi & Ani", senderName: "Keluarga Santoso", openingText: "", closingText: "", allowWishes: "on", locale },
+    json: { lockVersion: 0, title: "Budi & Ani", senderName: "Keluarga Santoso", openingText: "", closingText: "", allowWishes: true, locale },
   });
-  await h.request(`${editor}/publish`, { cookie, form: {} });
-  await h.request(`${editor}/recipients`, { cookie, form: { name: "Rina", phone: "" } });
+  await h.request(`${editor}/publish`, { cookie, json: {} });
+  await h.request(`${editor}/recipients`, { cookie, json: { name: "Rina", phone: "" } });
   const row = await h.db.prepare("SELECT r.code FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = ?").bind(slug).first<{ code: string }>();
   return { cookie, editor, code: row?.code ?? "" };
 }
@@ -50,6 +52,28 @@ describe("T-022 multilingual invitation pages", () => {
     for (const locale of LOCALE_CODES) {
       expect(Object.keys(publicMessages(locale)).sort()).toEqual(keys);
       expect(textDirection(locale)).toBe(locale === "ar" ? "rtl" : "ltr");
+    }
+  });
+
+  test("every dashboard language has the same keys and keeps the inserted values", async () => {
+    const shape = (value: unknown): unknown => {
+      if (typeof value === "function") return "function";
+      if (typeof value !== "object" || value === null) return typeof value;
+      return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, child]) => [key, shape(child)]));
+    };
+    const [indonesian] = await loadDashboardMessages("id");
+    for (const locale of LOCALE_CODES) {
+      const [m, site] = await loadDashboardMessages(locale);
+      expect(shape(m)).toEqual(shape(indonesian));
+      for (const text of [m.photosUsed(7, 41), m.recipientsOf(7, 41)]) {
+        expect(text).toContain("7");
+        expect(text).toContain("41");
+      }
+      for (const text of [m.people(41), m.passwordLength(41), m.addedCount(41), m.line(41, "x")]) expect(text).toContain("41");
+      for (const text of [m.deleteTitle("Rina"), m.accountHolder("Rina"), m.suspendedBecause("Rina"), m.guestDataPurged("Rina"), m.guestDataPurgeOn("Rina"), m.continueWith("Rina")]) {
+        expect(text).toContain("Rina");
+      }
+      if (site.planNames.invitation_premium) expect(m.checkinNotInPlan).toContain(site.planNames.invitation_premium);
     }
   });
 
@@ -85,9 +109,10 @@ describe("T-022 multilingual invitation pages", () => {
     const { cookie, editor } = await publishedWedding("bahasa-id", "id");
     expect(await (await h.request("/u/bahasa-id")).text()).toContain('<html lang="id" dir="ltr"');
     const bad = await h.request(`${editor}/details`, {
+      method: "PUT",
       cookie,
-      form: { lockVersion: "1", title: "x", senderName: "y", openingText: "", closingText: "", allowWishes: "on", locale: "xx" },
+      json: { lockVersion: 1, title: "x", senderName: "y", openingText: "", closingText: "", allowWishes: true, locale: "xx" },
     });
-    expect(new URL(bad.headers.get("Location") ?? "", "http://x").searchParams.get("msg")).toBe("invalid_input");
+    expect(await outcome(bad)).toBe("invalid_input");
   });
 });

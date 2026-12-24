@@ -42,8 +42,8 @@ describe("T-009 dashboard API", () => {
     expect((await h.request("/api/v1/pages", { cookie, json: { occasion: "wedding", slug: "api-no-origin" }, origin: null })).status).toBe(403);
     const res = await h.request("/api/v1/pages", { cookie, json: { occasion: "wedding", slug: "api-ok" } });
     expect(res.status).toBe(201);
-    const { editorUrl } = await res.json<{ editorUrl: string }>();
-    expect((await h.request(editorUrl, { cookie })).status).toBe(200);
+    const { id } = await res.json<{ id: number }>();
+    expect((await h.request(`/api/v1/pages/${id}`, { cookie })).status).toBe(200);
   });
 
   test("the admin overview is 404 for customers and open to both staff roles", async () => {

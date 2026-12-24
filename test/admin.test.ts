@@ -23,12 +23,12 @@ async function account(email: string, role: "customer" | "support_admin" | "supe
 
 async function publishedPage(cookie: string, slug: string) {
   const editor = await h.createPage(cookie, "wedding", slug);
-  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   await h.request(`${editor}/events`, {
     cookie,
-    form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
+    json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
   });
-  await h.request(`${editor}/publish`, { cookie, form: {} });
+  await h.request(`${editor}/publish`, { cookie, json: {} });
   const row = await h.db.prepare("SELECT id FROM pages WHERE slug = ?").bind(slug).first<{ id: number }>();
   return { editor, id: row?.id ?? 0 };
 }
@@ -82,7 +82,7 @@ describe("BR-06 suspend and restore", () => {
     expect(await res.json()).toEqual({ status: "suspended" });
     expect((await h.request("/u/halaman-tangguh")).status).toBe(404);
     expect(await (await h.request(editor, { cookie: owner.cookie })).text()).toContain("Foto melanggar ketentuan");
-    expect((await h.request(`${editor}/publish`, { cookie: owner.cookie, form: {} })).status).not.toBe(200);
+    expect((await h.request(`${editor}/publish`, { cookie: owner.cookie, json: {} })).status).not.toBe(200);
     expect((await h.request("/u/halaman-tangguh")).status).toBe(404);
     expect((await h.request(`/api/v1/admin/pages/${id}/suspend`, { cookie: support.cookie, json: { reason: "Foto melanggar ketentuan" } })).status).toBe(422);
 
@@ -151,7 +151,7 @@ describe("F-20 reconcile", () => {
       expect(url).toEndWith("/api/v1/invoices/inv_rekon");
       return Response.json({ id: "inv_rekon", external_id: "SRI-REKON", status: "PAID", total_amount: 49_321, checkout_url: "https://pay.example.test/c/rekon", expires_at: "2027-01-10T04:00:00.000Z" });
     });
-    await h.request(`${editor}/checkout`, { cookie: owner.cookie, form: { planId: "3" } });
+    await h.request(`${editor}/checkout`, { cookie: owner.cookie, json: { planId: 3 } });
     const order = await h.db.prepare("SELECT public_id AS publicId FROM orders WHERE provider_ref = 'inv_rekon'").first<{ publicId: string }>();
     const res = await h.request(`/api/v1/admin/orders/${order?.publicId}/reconcile`, { cookie: support.cookie, json: {} });
     expect(await res.json()).toEqual({ providerStatus: "PAID", outcome: "fulfilled" });

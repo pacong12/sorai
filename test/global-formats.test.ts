@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { formatEventTime } from "../src/domain/datetime";
 import { isTimezone, TIMEZONES } from "../src/domain/timezones";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, outcome, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -41,14 +41,12 @@ describe("T-024 time zones", () => {
     expect(formatEventTime("2027-07-10T18:00", "Europe/London")).toBe("Sabtu, 10 Juli 2027 · 18.00 – selesai GMT+1");
   });
 
-  test("an event abroad is saved, preselected, and exported in UTC with daylight saving", async () => {
+  test("an event abroad is saved and exported in UTC with daylight saving", async () => {
     const { cookie, editor } = await wedding("zona-london");
-    await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi" } });
-    expect(msg(await h.request(`${editor}/events`, { cookie, form: event("Europe/London") }))).toBe("ok_saved");
-    const html = await (await h.request(editor, { cookie })).text();
-    // Once in the saved event's form, once as the default for the next event.
-    expect(html.match(/<option value="Europe\/London" selected/g)).toHaveLength(2);
-    expect(msg(await h.request(`${editor}/publish`, { cookie, form: {} }))).toBe("ok_published");
+    await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi" } });
+    expect(await outcome(h.request(`${editor}/events`, { cookie, json: event("Europe/London") }))).toBe("ok");
+    expect(await (await h.request(editor, { cookie })).json()).toMatchObject({ content: { events: [{ timezone: "Europe/London" }] } });
+    expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
     const page = await (await h.request("/u/zona-london")).text();
     expect(page).toContain('data-countdown="2027-07-10T17:00:00.000Z"');
     const path = /\/u\/zona-london\/calendar\/\d+/.exec(page)?.[0] ?? "";
@@ -57,24 +55,23 @@ describe("T-024 time zones", () => {
 
   test("an unknown zone is refused", async () => {
     const { cookie, editor } = await wedding("zona-salah");
-    expect(msg(await h.request(`${editor}/events`, { cookie, form: event("Asia/Nowhere") }))).toBe("datetime_invalid");
+    expect(await outcome(h.request(`${editor}/events`, { cookie, json: event("Asia/Nowhere") }))).toBe("datetime_invalid");
   });
 });
 
 describe("T-024 phone numbers", () => {
   test("a local number follows the chosen country and + overrides it", async () => {
     const { cookie, editor } = await wedding("nomor-sg");
-    expect(msg(await h.request(`${editor}/recipients`, { cookie, form: { name: "Mei", phone: "9123 4567", country: "SG" } }))).toBe("ok_imported");
-    await h.request(`${editor}/recipients/import`, { cookie, form: { lines: "Lin, 8123 4567\nBudi, +62 812-3456-7890", country: "SG" } });
+    expect(await outcome(h.request(`${editor}/recipients`, { cookie, json: { name: "Mei", phone: "9123 4567", country: "SG" } }))).toBe("ok");
+    await h.request(`${editor}/recipients/import`, { cookie, json: { lines: "Lin, 8123 4567\nBudi, +62 812-3456-7890", country: "SG" } });
     expect(await phones("nomor-sg")).toEqual(["6591234567", "6581234567", "6281234567890"]);
-    const html = await (await h.request(`${editor}/recipients`, { cookie })).text();
-    expect(html.match(/<option value="SG" selected/g)).toHaveLength(2);
+    expect(await (await h.request(`${editor}/recipients`, { cookie })).json()).toMatchObject({ country: "SG" });
   });
 
   test("a number that does not fit the country, or an unknown country, saves nothing", async () => {
     const { cookie, editor } = await wedding("nomor-salah");
-    expect(msg(await h.request(`${editor}/recipients`, { cookie, form: { name: "Mei", phone: "0812-3456-7890", country: "SG" } }))).toBe("phone_invalid");
-    expect(msg(await h.request(`${editor}/recipients`, { cookie, form: { name: "Mei", phone: "", country: "XX" } }))).toBe("invalid_input");
+    expect(await outcome(h.request(`${editor}/recipients`, { cookie, json: { name: "Mei", phone: "0812-3456-7890", country: "SG" } }))).toBe("phone_invalid");
+    expect(await outcome(h.request(`${editor}/recipients`, { cookie, json: { name: "Mei", phone: "", country: "XX" } }))).toBe("invalid_input");
     expect(await phones("nomor-salah")).toEqual([]);
   });
 });
