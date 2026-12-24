@@ -88,11 +88,11 @@ const Cake = () => (
   </>
 );
 
-/** Confetti shot up and outwards from 0,0; the paths are in src/party.css. */
+/** Confetti shot up and outwards from 0,0; the paths are in src/party.css. Hidden in the still pictures, which have no stylesheet. */
 const Confetti = () => (
   <>
     {range(20).map((i) => (
-      <g class={`shot shot-${i}`}>
+      <g class={`shot shot-${i}`} visibility="hidden">
         {i % 3 ? <rect x="-4" y="-7" width="8" height="14" rx="1" fill={tone(i)} /> : <circle r="5" fill={tone(i)} />}
       </g>
     ))}
