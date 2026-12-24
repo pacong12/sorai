@@ -15,7 +15,7 @@ type ThemeSpec = {
  */
 export const PAGE_THEMES = {
   roses: { label: "Gerbang Mawar", depth: "3d", motion: "Mawar mekar, merpati atau kupu-kupu" },
-  party: { label: "Pesta Balon", depth: "3d", motion: "Balon terbang" },
+  party: { label: "Pesta Balon", depth: "3d", motion: "Balon ditiup, kue bersusun, dan konfeti" },
   campus: { label: "Wisuda", depth: "2d", motion: "Topi toga dan confetti" },
   fireworks: { label: "Kembang Api", depth: "3d", motion: "Kembang api meletup" },
   jawa: { label: "Wayang Jawa", country: "ID", depth: "2d", motion: "Pertunjukan wayang dan kunang-kunang" },
