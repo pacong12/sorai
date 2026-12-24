@@ -14,6 +14,9 @@ function after(element: Element): HTMLElement[] {
 /** A link straight to a part, or a page that just saved an answer, has nothing left to open. */
 const isOpenAlready = () => window.location.hash !== "" || document.querySelector("[data-answered]") !== null;
 
+/** Lets a theme mark the moment the guest opens the page, such as with confetti. */
+const celebrate = () => document.querySelector("main")?.toggleAttribute("data-celebrate", true);
+
 /** The long page: there is nothing below the cover to scroll to until the guest opens it. A cover taller than the screen still scrolls to its button. */
 function setupCover(calm: boolean): void {
   const cover = document.querySelector<HTMLElement>('[data-format="scroll"] > header');
@@ -26,6 +29,7 @@ function setupCover(calm: boolean): void {
   opener.addEventListener("click", (event) => {
     event.preventDefault();
     for (const part of rest) part.hidden = false;
+    celebrate();
     document.querySelector("#inside")?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   });
 }
@@ -50,6 +54,7 @@ function setupOpening(calm: boolean): void {
     event.preventDefault();
     if (stage.dataset.opens === "open") return;
     stage.dataset.opens = "open";
+    celebrate();
     window.setTimeout(
       () => {
         show();

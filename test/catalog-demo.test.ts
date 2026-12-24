@@ -86,6 +86,18 @@ describe("T-034 demo pages", () => {
     expect(birthday).toContain('data-frame="rose-');
   });
 
+  test("the balloon party tops the cake with rings for a wedding, and candles and poppers for everyone else", async () => {
+    const wedding = await text("/demo/wedding/party/scroll");
+    for (const part of ['data-frame="party-balloon"', 'class="topper"', 'class="burst"']) expect(wedding).toContain(part);
+    for (const part of ['class="flame', 'class="popper"']) expect(wedding).not.toContain(part);
+    const birthday = await text("/demo/birthday/party/poster");
+    for (const part of ['data-frame="party-garland"', 'class="flame', 'class="popper"']) expect(birthday).toContain(part);
+    // Whatever follows the cover stays hidden until it is opened, so the confetti has to come first.
+    expect(wedding.indexOf('class="burst"')).toBeLessThan(wedding.indexOf("data-cover"));
+    // The confetti for the moment of opening belongs to this theme alone.
+    expect(await text("/demo/wedding/roses/scroll")).not.toContain('class="burst"');
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

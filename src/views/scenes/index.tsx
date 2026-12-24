@@ -1,9 +1,10 @@
 import type { Child } from "hono/jsx";
 import { hasSign, PAGE_THEMES, type PageTheme } from "../../domain/themes";
 import { arab, china, chinaSign, india, japan, korea } from "./asia";
-import { campus, fireworks, party, roses } from "./celebrations";
+import { campus, fireworks, roses } from "./celebrations";
 import { alpine, alpineSign, france, mexico, portugal } from "./europe-americas";
 import { Honeycomb, type Hanging, type Sheet } from "./kit";
+import { party, partyProps } from "./party";
 import { rosesProps } from "./rose-garden";
 import { bali, jawa, jawaProps, melayu } from "./southeast-asia";
 
@@ -25,7 +26,7 @@ const LIGHT = { cover: "bg-base-200 text-base-content", title: "text-primary" };
 
 export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   roses: { ...LIGHT, sheets: roses, props: rosesProps, propsDepth: 3 },
-  party: { ...LIGHT, sheets: party },
+  party: { ...LIGHT, sheets: party, props: partyProps, propsDepth: 3 },
   campus: { ...LIGHT, sheets: campus },
   fireworks: { ...LIGHT, sheets: fireworks },
   jawa: { ...LIGHT, sheets: jawa, props: jawaProps },

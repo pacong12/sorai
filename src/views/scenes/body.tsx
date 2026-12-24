@@ -2,6 +2,7 @@ import type { Child } from "hono/jsx";
 import type { CoverPhoto } from "../../domain/occasion-content";
 import type { PageTheme } from "../../domain/themes";
 import { At, Both, Leaf, range } from "./kit";
+import { PARTY_BODY } from "./party";
 import { ROSE_BODY } from "./rose-garden";
 import { Puppets } from "./wayang";
 import { GUNUNGAN, Gunungan, Kawung } from "./southeast-asia";
@@ -18,6 +19,8 @@ type BodyLook = {
   band: Child;
   /** Closes the page. */
   ending: Child;
+  /** Flies over the page once, when the guest opens it. */
+  burst?: Child;
   frames: Record<CoverPhoto["frame"], Frame>;
 };
 
@@ -65,6 +68,7 @@ const jawaBand = (
 
 const BODIES: Partial<Record<PageTheme, BodyLook>> = {
   roses: ROSE_BODY,
+  party: PARTY_BODY,
   jawa: {
     heading: (
       <svg viewBox="-120 0 240 56" class="h-14">

@@ -114,6 +114,8 @@ export function PublicPageView(props: PublicPageProps) {
     <Document title={page.title || brand.name} theme={theme} lang={locale} noindex>
       <ThemeContext.Provider value={theme}>
         <main class="overflow-x-clip bg-base-100" data-body={theme} data-occasion={page.occasion} data-format={page.format} data-answered={flash ? true : undefined}>
+          {/* Ahead of the page: src/client/formats.ts hides what follows a cover until it is opened. */}
+          {bodyOf(theme)?.burst}
           <Format
             theme={theme}
             page={page}

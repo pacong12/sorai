@@ -164,11 +164,30 @@
 
 /* Folded card: the front is hinged on the top edge of the inside */
 .fold {
-  --fold: min(56svh, 27rem);
+  /* As large as the screen allows: tall on a phone, broad on a desktop. */
+  --fold: min(66svh, 116vw);
   position: relative;
-  width: min(100%, 25rem);
+  width: min(100%, 90vw, calc(var(--fold) * 2.1));
   margin-block: 2rem;
   perspective: 90rem;
+}
+.fold-front h1 {
+  font-size: clamp(2rem, min(calc(var(--fold) * 0.1), 9.2vw), 5.5rem);
+}
+/* The drawing stands on the lower edge, however long the title is */
+.fold-face > :has(> .scene) {
+  position: absolute;
+  inset: auto 0 0;
+}
+.fold-front .scene {
+  --scene-height: calc(var(--fold) * 0.55);
+}
+.fold-back [data-cover-photo] > .framed-photo {
+  --photo: min(calc(var(--fold) * 0.44), 60vw);
+}
+.fold-inside > div:first-child {
+  max-width: 66rem;
+  margin-inline: auto;
 }
 [data-opens="closed"] .fold {
   margin-block: auto;
@@ -415,7 +434,7 @@
   [data-format] [data-cover-photo] {
     --photo: 15rem;
   }
-  [data-format] [data-cover-photo] > .framed-photo {
+  [data-format]:not([data-format="fold"]) [data-cover-photo] > .framed-photo {
     --photo: inherit;
   }
   [data-format] [data-cover-photo] > img {
@@ -642,16 +661,6 @@
     height: 4.5rem;
   }
 
-  .fold {
-    --fold: min(66svh, 36rem);
-    width: min(100%, 46rem);
-  }
-  .fold-front h1 {
-    font-size: 4rem;
-  }
-  .fold-front .scene {
-    --scene-height: calc(var(--fold) * 0.6);
-  }
   .fold-inside > div:first-child {
     gap: 3rem;
     padding: 4rem;

@@ -1,0 +1,593 @@
+/* Pesta Balon: colours and shapes first, then what moves (drawings in src/views/scenes/party.tsx). */
+[data-body="party"] {
+  --stage: #5a48cf;
+  --stage-text: #ffffff;
+  --party-0: #ff5d73;
+  --party-1: #ffc93c;
+  --party-2: #2bb3a8;
+  --party-3: #6c5ce7;
+  --party-4: #ff8fc7;
+}
+/* A wedding is held in white and gold; every other colour on the page follows. */
+[data-body="party"][data-occasion="wedding"] {
+  --color-base-100: #fffdf8;
+  --color-base-200: #fbf4e6;
+  --color-base-300: #ecdfc6;
+  --color-base-content: #40331f;
+  --color-primary: #86601c;
+  --color-secondary: #6d5628;
+  --color-accent: #d8ae55;
+  --color-neutral: #40331f;
+  color: var(--color-base-content);
+  --stage: #f1e4c9;
+  --stage-text: var(--color-primary);
+  --party-0: #f3dcae;
+  --party-1: #d8ae55;
+  --party-2: #fffaf0;
+  --party-3: #c0903a;
+  --party-4: #f6e6dc;
+  --party-edge: #d6bd86;
+  --party-ink: #a98a4d;
+  --party-stand: #d9bd80;
+  --party-icing: #ffffff;
+  --party-hill: #f4e9d2;
+  --party-floor: #eadbb9;
+}
+[data-body="party"] .page-heading {
+  font-family: var(--font-card);
+  font-size: 2.1rem;
+  line-height: 1.15;
+}
+[data-body="party"] .card {
+  border: 3px solid var(--party-1);
+  border-radius: 1.5rem;
+  background: var(--color-base-100);
+}
+/* The events hang from the bunting as swallow-tailed flags */
+[data-body="party"] .page-stage {
+  position: relative;
+  margin-top: -5.75rem;
+  padding-block: 7rem 4rem;
+  background: var(--stage);
+  box-shadow: 0 0 0 100vmax var(--stage);
+  clip-path: inset(0 -100vmax);
+}
+[data-body="party"] .page-stage .page-heading {
+  color: var(--stage-text);
+}
+[data-body="party"]:not([data-occasion="wedding"]) :is(.page-band:first-child, .page-stage) {
+  --party-ink: #ffffff;
+}
+[data-body="party"] [data-page-events] .card {
+  border: 0;
+  border-top: 0.75rem solid var(--party-1);
+  border-radius: 0.4rem 0.4rem 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 2.25rem), 0 100%);
+}
+[data-body="party"] [data-page-events] .card:nth-child(even) {
+  border-top-color: var(--party-0);
+}
+[data-body="party"] [data-page-events] .card-body {
+  align-items: center;
+  padding: 1.75rem 1.5rem 4rem;
+  text-align: center;
+}
+[data-body="party"] [data-page-events] .card-body h3 {
+  font-family: var(--font-card);
+  font-size: 1.6rem;
+  color: var(--color-primary);
+}
+[data-body="party"] .page-tile {
+  border: 0;
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--party-1) 38%, var(--color-base-100));
+}
+[data-body="party"] .page-tile:nth-child(4n + 2) {
+  background: color-mix(in oklab, var(--party-4) 38%, var(--color-base-100));
+}
+[data-body="party"] .page-tile:nth-child(4n + 3) {
+  background: color-mix(in oklab, var(--party-2) 28%, var(--color-base-100));
+}
+[data-body="party"] .page-tile:nth-child(4n) {
+  background: color-mix(in oklab, var(--party-3) 24%, var(--color-base-100));
+}
+[data-body="party"] .page-lines {
+  border: 0;
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--party-1) 20%, var(--color-base-100));
+}
+[data-body="party"] .page-quote {
+  border: 0;
+}
+/* Instant photos, each stuck up a little crooked */
+[data-body="party"] .page-gallery {
+  gap: 1rem;
+}
+[data-body="party"] .page-gallery > img {
+  aspect-ratio: 1;
+  border: 0.5rem solid #ffffff;
+  border-bottom-width: 1.75rem;
+  border-radius: 0.2rem;
+  box-shadow: 0 0.3rem 0.9rem rgb(40 25 70 / 0.22);
+  rotate: -2.5deg;
+}
+[data-body="party"] .page-gallery > img:nth-child(even) {
+  rotate: 2deg;
+}
+[data-body="party"] .page-gallery > img:nth-child(3n) {
+  rotate: 3.5deg;
+}
+[data-body="party"] .envelope {
+  --paper: #ffd566;
+}
+[data-body="party"][data-occasion="wedding"] .envelope {
+  --paper: #f3e6cb;
+}
+[data-body="party"] .envelope-back {
+  background: var(--stage);
+}
+[data-body="party"] .envelope-back > svg {
+  display: none;
+}
+[data-body="party"] .ticket-seal {
+  color: var(--color-primary);
+}
+
+.framed-photo[data-frame^="party-"] {
+  width: var(--photo, 9rem);
+}
+.framed-photo[data-frame^="party-"] > svg {
+  overflow: visible;
+}
+.framed-photo[data-frame="party-balloon"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="party-balloon"] > img {
+  inset: 4.5% 8%;
+  width: 84%;
+  height: 67%;
+  border-radius: 50% 50% 50% 50% / 48% 48% 52% 52%;
+}
+.framed-photo[data-frame="party-garland"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="party-garland"] > img {
+  inset: 11%;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="party-lift"] {
+  aspect-ratio: 300 / 470;
+}
+.framed-photo[data-frame="party-lift"] > img {
+  inset: 38.5% 12% 4%;
+  width: 76%;
+  height: 57.5%;
+}
+.framed-photo[data-frame="party-snap"] {
+  aspect-ratio: 300 / 340;
+}
+.framed-photo[data-frame="party-snap"] > img {
+  inset: 9% 10%;
+  width: 80%;
+  height: 71%;
+  rotate: -3deg;
+}
+.framed-photo[data-frame="party-wide"] {
+  width: min(100%, var(--photo, 18rem));
+  aspect-ratio: 300 / 220;
+}
+.framed-photo[data-frame="party-wide"] > img {
+  inset: 12% 5% 6%;
+  width: 90%;
+  height: 81%;
+}
+@media (width < 56rem) {
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame^="party-"] {
+    --photo: clamp(6rem, 17svh, 11rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="party-lift"] {
+    --photo: clamp(5rem, 14svh, 9rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="party-wide"] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+
+/* Confetti waits unseen, and never shows without its animation */
+.shot,
+.burst {
+  visibility: hidden;
+}
+.burst {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.burst > svg {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100px;
+  height: 100px;
+  overflow: visible;
+  transform-origin: 0 0;
+  transform: scale(1.5);
+}
+.burst > svg:last-child {
+  left: 100%;
+  transform: scale(-1.5, 1.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="party"][data-format="scroll"] {
+    --cover-wait: 0.7;
+  }
+  .step-1 {
+    --step: 130ms;
+  }
+  .step-2 {
+    --step: 260ms;
+  }
+  .step-3 {
+    --step: 390ms;
+  }
+  .step-4 {
+    --step: 520ms;
+  }
+  .step-5 {
+    --step: 650ms;
+  }
+  .step-6 {
+    --step: 780ms;
+  }
+  .step-7 {
+    --step: 910ms;
+  }
+  .shot-0 {
+    --x: 178px;
+    --y: -132px;
+    --turn: -374deg;
+  }
+  .shot-1 {
+    --x: 153px;
+    --y: -144px;
+    --turn: -819deg;
+  }
+  .shot-2 {
+    --x: 157px;
+    --y: -137px;
+    --turn: 371deg;
+  }
+  .shot-3 {
+    --x: 219px;
+    --y: -213px;
+    --turn: -879deg;
+  }
+  .shot-4 {
+    --x: 165px;
+    --y: -170px;
+    --turn: -890deg;
+  }
+  .shot-5 {
+    --x: 122px;
+    --y: -159px;
+    --turn: -347deg;
+  }
+  .shot-6 {
+    --x: 125px;
+    --y: -178px;
+    --turn: 447deg;
+  }
+  .shot-7 {
+    --x: 167px;
+    --y: -261px;
+    --turn: -405deg;
+  }
+  .shot-8 {
+    --x: 159px;
+    --y: -282px;
+    --turn: 399deg;
+  }
+  .shot-9 {
+    --x: 92px;
+    --y: -181px;
+    --turn: -510deg;
+  }
+  .shot-10 {
+    --x: 126px;
+    --y: -274px;
+    --turn: 776deg;
+  }
+  .shot-11 {
+    --x: 103px;
+    --y: -266px;
+    --turn: 554deg;
+  }
+  .shot-12 {
+    --x: 97px;
+    --y: -322px;
+    --turn: -383deg;
+  }
+  .shot-13 {
+    --x: 82px;
+    --y: -289px;
+    --turn: 759deg;
+  }
+  .shot-14 {
+    --x: 105px;
+    --y: -382px;
+    --turn: -824deg;
+  }
+  .shot-15 {
+    --x: 70px;
+    --y: -342px;
+    --turn: -800deg;
+  }
+  .shot-16 {
+    --x: 60px;
+    --y: -387px;
+    --turn: -871deg;
+  }
+  .shot-17 {
+    --x: 32px;
+    --y: -372px;
+    --turn: 648deg;
+  }
+  .shot-18 {
+    --x: 6px;
+    --y: -315px;
+    --turn: 370deg;
+  }
+  .shot-19 {
+    --x: -18px;
+    --y: -388px;
+    --turn: 366deg;
+  }
+
+  /* Balloons take three breaths to fill, then pull at their strings */
+  [data-body="party"] :is(.scene, [data-cover], [data-seen]) .puff {
+    animation: puff var(--breath, 1.3s) ease-in-out calc(var(--start, 600ms) + var(--step, 0ms)) backwards;
+  }
+  [data-body="party"] .tether {
+    transform-origin: 0 90px;
+    animation: tether 4.5s ease-in-out calc(var(--step, 0ms) * -5) infinite alternate;
+  }
+  [data-body="party"] .flag {
+    animation:
+      flag-drop 500ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(400ms + var(--step, 0ms)) backwards,
+      flag-wave 2.6s ease-in-out calc(1s + var(--step, 0ms)) infinite alternate;
+  }
+  /* The cake is stacked tier by tier */
+  [data-body="party"] .scene :is(.tier, .topper) {
+    transform-origin: 0 448px;
+    animation: tier-land 900ms cubic-bezier(0.5, 0, 0.6, 1) var(--land, 900ms) backwards;
+  }
+  [data-body="party"] .scene .tier-1 {
+    --land: 1300ms;
+  }
+  [data-body="party"] .scene .tier-2 {
+    --land: 1700ms;
+  }
+  [data-body="party"] .scene .topper {
+    --land: 2100ms;
+  }
+  .flame {
+    animation:
+      flame-light 400ms ease-out calc(3s + var(--step, 0ms)) backwards,
+      flame-flicker 700ms ease-in-out calc(3.4s + var(--step, 0ms)) infinite alternate;
+  }
+  [data-body="party"] .gift {
+    animation: gift-hop 5s ease-in-out calc(2.6s + var(--step, 0ms)) infinite;
+  }
+  .popper {
+    animation: popper-kick 600ms ease-out 3.5s backwards;
+  }
+  .scene .shot {
+    animation: shot 2.6s linear 3.6s;
+  }
+  [data-celebrate] .burst {
+    visibility: visible;
+  }
+  [data-celebrate] .burst .shot {
+    animation: shot 3s linear 150ms;
+  }
+
+  /* Inside the page */
+  [data-body="party"] [data-seen] {
+    --start: 250ms;
+  }
+  [data-body="party"] [data-seen] > .card,
+  [data-body="party"] [data-seen] > .page-gallery > img {
+    transform-origin: 50% 0;
+    animation: hang 1.6s ease-out 200ms backwards;
+  }
+  [data-body="party"] [data-seen] > .card ~ .card,
+  [data-body="party"] [data-seen] > .page-gallery > img:nth-child(even) {
+    animation-delay: 380ms;
+  }
+  [data-body="party"]:not([data-occasion="wedding"]) .page-open {
+    animation: open-bounce 3.2s ease-in-out 4s infinite;
+  }
+
+  /* A wedding: slow breaths, tiers lowered instead of dropped, nothing hops */
+  [data-body="party"][data-occasion="wedding"] {
+    --breath: 3s;
+  }
+  [data-body="party"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 1.4;
+  }
+  [data-body="party"][data-occasion="wedding"] .tether {
+    animation-duration: 8s;
+  }
+  [data-body="party"][data-occasion="wedding"] .flag {
+    animation: flag-wave 5s ease-in-out var(--step, 0ms) infinite alternate;
+  }
+  [data-body="party"][data-occasion="wedding"] .scene :is(.tier, .topper) {
+    animation: tier-lower 2.2s cubic-bezier(0.22, 0.8, 0.3, 1) var(--land, 900ms) backwards;
+  }
+  [data-body="party"][data-occasion="wedding"] .gift {
+    animation: none;
+  }
+  [data-body="party"][data-occasion="wedding"] .motion > svg {
+    animation-duration: calc(34s * var(--pace));
+  }
+  [data-body="party"][data-occasion="wedding"][data-celebrate] .burst .shot {
+    animation-duration: 6s;
+  }
+  [data-body="party"][data-occasion="wedding"] [data-seen] > .card,
+  [data-body="party"][data-occasion="wedding"] [data-seen] > .page-gallery > img {
+    animation-name: settle;
+  }
+}
+
+@keyframes puff {
+  0% {
+    transform: scale(0);
+  }
+  25% {
+    transform: scale(0.42, 0.36);
+  }
+  35% {
+    transform: scale(0.36, 0.38);
+  }
+  58% {
+    transform: scale(0.78, 0.7);
+  }
+  68% {
+    transform: scale(0.7, 0.72);
+  }
+  90% {
+    transform: scale(1.08, 1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes tether {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes flag-drop {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes flag-wave {
+  to {
+    transform: skewX(9deg) scaleY(0.94);
+  }
+}
+@keyframes tier-land {
+  0% {
+    transform: translateY(-560px);
+  }
+  45% {
+    transform: none;
+  }
+  55% {
+    transform: scale(1.06, 0.93);
+  }
+  70% {
+    transform: translateY(-12px) scale(0.98, 1.02);
+  }
+  85% {
+    transform: scale(1.02, 0.98);
+  }
+}
+@keyframes tier-lower {
+  from {
+    opacity: 0;
+    transform: translateY(-90px);
+  }
+}
+@keyframes flame-light {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes flame-flicker {
+  to {
+    transform: scale(0.88, 1.12) skewX(5deg);
+  }
+}
+@keyframes gift-hop {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+  3% {
+    transform: scale(1.08, 0.9);
+  }
+  6% {
+    transform: translateY(-22px) rotate(-4deg);
+  }
+  10% {
+    transform: scale(1.05, 0.94);
+  }
+}
+@keyframes popper-kick {
+  20% {
+    transform: translate(-12px, 16px) scale(0.92);
+  }
+}
+@keyframes shot {
+  0% {
+    visibility: visible;
+    transform: scale(0.4);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.4, 1);
+  }
+  35% {
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--turn) * 0.5));
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    visibility: visible;
+    transform: translate(calc(var(--x) * 1.2), 120px) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+@keyframes hang {
+  0% {
+    opacity: 0;
+    transform: rotate(-11deg);
+  }
+  30% {
+    opacity: 1;
+    transform: rotate(6deg);
+  }
+  55% {
+    transform: rotate(-3.5deg);
+  }
+  78% {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+@keyframes open-bounce {
+  0%,
+  16%,
+  100% {
+    transform: none;
+  }
+  5% {
+    transform: translateY(-0.5rem) scale(1.03);
+  }
+  10% {
+    transform: scale(1.05, 0.94);
+  }
+}

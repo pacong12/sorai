@@ -1,7 +1,8 @@
 import type { Child } from "hono/jsx";
 import { hasSign, type PageTheme } from "../../domain/themes";
-import { Balloon, MortarBoard } from "./celebrations";
+import { MortarBoard } from "./celebrations";
 import { At, Flower, Leaf, Marigold, range } from "./kit";
+import { Balloon, tone } from "./party";
 
 /** How the pieces move; the paths, places and delays are in styles.css because the page's CSP forbids style attributes. */
 type Move = "fall" | "rise" | "fly" | "glow" | "burst";
@@ -33,7 +34,7 @@ const skyLantern = (
 const gull = <path d="M-19-5Q-9-13 0 0Q9-13 19-5Q8-7 0 6Q-8-7-19-5Z" fill="#ffffff" stroke="#8fa9c2" stroke-width="1" />;
 const balloon = (fill: string) => (
   <>
-    <path d="M0 4Q4 11 0 19" fill="none" stroke="#8d7fb5" stroke-width="1" />
+    <path d="M0 4Q4 11 0 19" fill="none" stroke="var(--party-ink, #8d7fb5)" stroke-width="1" />
     <At x={0} y={4} s={0.2}><Balloon fill={fill} /></At>
   </>
 );
@@ -52,7 +53,7 @@ const spark = (fill: string, tip: string) => (
 /** Every theme has its own; the name staff see is `motion` in src/domain/themes.ts. */
 export const MOTION_LOOKS: Record<PageTheme, MotionLook> = {
   roses: { move: "fall", pieces: [petal("#f3a6b4", "#e08496"), petal("#fbe3df", "#efc3bf"), petal("#d9627b", "#b94560")] },
-  party: { move: "rise", pieces: [balloon("#ff5d73"), balloon("#ffc93c"), balloon("#2bb3a8"), balloon("#6c5ce7")] },
+  party: { move: "rise", pieces: range(4).map((i) => balloon(tone(i))) },
   campus: { move: "fall", pieces: [paper("#f3b83f"), paper("#c8443f"), paper("#5a86c4")], sign: <At x={0} y={0} s={0.45}><MortarBoard /></At> },
   fireworks: { move: "burst", pieces: [spark("#ff7fa2", "#ffd5df"), spark("#7ad7f0", "#e3f8ff"), spark("#b79bff", "#ece4ff")] },
   jawa: { move: "glow", pieces: [glow("#fffbe3")] },
