@@ -1,7 +1,7 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Db } from "../../db/client";
-import { timezones } from "../../db/schema";
+import { personRoles, timezones } from "../../db/schema";
 import { isLocalDateTime } from "../../domain/datetime";
 import { occasionSpec } from "../../domain/occasions";
 import { parseHttpsUrl } from "../../domain/safe-url";
@@ -15,7 +15,7 @@ import { personMediaKeys } from "../media/media.repository";
 import { mediaObjectKey } from "../media/media.routes";
 
 const personSchema = z.object({
-  role: z.enum(["groom", "bride", "celebrant", "child", "host", "sender"]),
+  role: z.enum(personRoles),
   fullName: requiredText(120),
   nickname: optionalText(40),
   parentsText: optionalText(200),

@@ -119,7 +119,7 @@ Index: `pages(status)`. Aturan `kind`–`occasion` dicek di kode dengan satu tab
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
 | page_id | INTEGER | FK CASCADE |
-| role | TEXT | `groom` \| `bride` \| `celebrant` \| `child` \| `host` \| `sender` |
+| role | TEXT | `groom` \| `bride` \| `celebrant` \| `child` \| `host` \| `sender` \| `partner` \| `graduate` (per momen, lihat `src/domain/occasions.ts`) |
 | full_name | TEXT | NOT NULL |
 | nickname | TEXT | NULL |
 | parents_text | TEXT | NULL, mis. "Putra pertama Bpk. Ahmad & Ibu Siti" |

@@ -6,12 +6,10 @@ import type { EventRow } from "../../modules/pages/page-content.repository";
 import type { PageContent } from "../../modules/pages/page-content.repository";
 import type { PageRow } from "../../modules/pages/pages.repository";
 import type { WishRow } from "../../modules/responses/responses.repository";
-import { Document, type ThemeName } from "../layout";
+import { Document } from "../layout";
 import { Countdown, Flash } from "../ui";
 import { EventsBlock, GiftsBlock, PeopleBlock, RsvpBlock, StoriesBlock, TextBlock, WishesBlock } from "./blocks";
 import { GalleryBlock, MusicBlock } from "./media-blocks";
-
-const THEMES: Record<string, ThemeName> = { wedding: "wedding", birthday: "birthday", eid_fitr: "eid" };
 
 export type Viewer = { recipientName: string | null; recipientCode: string | null; paxQuota: number };
 
@@ -73,7 +71,7 @@ export function PublicPageView(props: PublicPageProps) {
   const isInvitation = page.kind === "invitation";
   const countdownTarget = isInvitation ? nextEventInstant(content.events, now) : null;
   return (
-    <Document title={page.title || brand.name} theme={THEMES[page.occasion] ?? "brand"} noindex>
+    <Document title={page.title || brand.name} theme={spec?.theme ?? "brand"} noindex>
       <main class="bg-base-100">
         <Cover page={page} viewer={viewer} greeting={spec?.greeting ?? "Untuk"} photoKey={coverKey} />
         <div class="mx-auto flex max-w-xl flex-col gap-12 px-5 py-12">
