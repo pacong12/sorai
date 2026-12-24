@@ -55,6 +55,49 @@ describe("AC-01 accounts", () => {
   });
 });
 
+describe("Sprint 1 auth throttling", () => {
+  const T0 = "2027-01-10T03:00:00.000Z";
+  const login = (email: string, password: string, ip: string) => h.request("/login", { form: { email, password }, ip });
+  const attempts = async (scope: string) =>
+    (await h.db.prepare("SELECT COUNT(*) AS n FROM auth_attempts WHERE scope = ?").bind(scope).first<{ n: number }>())?.n ?? 0;
+
+  test("ten failed logins lock the email for 15 minutes, even with the right password", async () => {
+    await h.signUp("kunci@example.com");
+    for (let i = 1; i <= 10; i++) expect((await login("kunci@example.com", "salah-sandi", `198.51.100.${i}`)).status).toBe(401);
+    const locked = await login("KUNCI@example.com", "rahasia-123", "198.51.100.50");
+    expect(locked.status).toBe(429);
+    expect(await locked.text()).toContain("Terlalu banyak percobaan masuk");
+    h.setNow("2027-01-10T03:16:00.000Z");
+    try {
+      expect((await login("kunci@example.com", "rahasia-123", "198.51.100.51")).status).toBe(303);
+    } finally {
+      h.setNow(T0);
+    }
+  });
+
+  test("thirty failed logins from one IP lock that IP across emails", async () => {
+    for (let i = 1; i <= 30; i++) await login(`tidak-ada-${i}@example.com`, "salah-sandi", "198.51.100.200");
+    expect((await login("lain@example.com", "salah-sandi", "198.51.100.200")).status).toBe(429);
+    expect((await login("lain@example.com", "salah-sandi", "198.51.100.201")).status).toBe(401);
+  });
+
+  test("one IP can register five accounts per hour", async () => {
+    const register = (n: number) =>
+      h.request("/register", { form: { name: "Tamu", email: `daftar-${n}@example.com`, password: "rahasia-123" }, ip: "203.0.113.9" });
+    for (let n = 1; n <= 5; n++) expect((await register(n)).status).toBe(303);
+    const locked = await register(6);
+    expect(locked.status).toBe(429);
+    expect(await locked.text()).toContain("Terlalu banyak pendaftaran");
+  });
+
+  test("the daily job purges attempts older than the longest window", async () => {
+    expect(await attempts("login_ip")).toBeGreaterThan(0);
+    await runDailyJobs(createDb(h.db), "2027-01-10T05:00:00.000Z");
+    expect(await attempts("login_ip")).toBe(0);
+    expect(await attempts("register_ip")).toBe(0);
+  });
+});
+
 describe("security", () => {
   test("POST from another origin is rejected (CSRF)", async () => {
     const res = await h.request("/register", { form: { name: "X", email: "csrf@example.com", password: "rahasia-123" }, origin: "https://evil.test" });

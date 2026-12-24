@@ -52,6 +52,16 @@ Di dokumen ini tabel tersebut disebut `users` dan `sessions`.
 
 PK `(page_id, user_id)`. Index unik parsial `ON page_members(page_id) WHERE role = 'owner'` menjamin tepat satu owner.
 
+### `auth_attempts` (P0)
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| id | INTEGER | PK |
+| scope | TEXT | `login_email` \| `login_ip` \| `register_ip` |
+| key_hash | TEXT | SHA-256 dengan salt dari email atau IP; nilai aslinya tidak disimpan |
+| created_at | TEXT | NOT NULL |
+
+Index `(scope, key_hash, created_at)`. Login gagal mencatat baris `login_email` dan `login_ip`; setiap percobaan daftar mencatat `register_ip`.
+
 ## 3. Katalog
 
 ### `templates` (P0)
@@ -230,6 +240,7 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | Data | Aturan |
 | --- | --- |
 | Sesi kedaluwarsa | Dihapus harian |
+| `auth_attempts` | Dihapus harian setelah lewat jendela terpanjang (1 jam) |
 | `recipients`, `rsvps`, `wishes` | Dihapus 90 hari setelah `archived_at` [ASUMSI] |
 | Akun dihapus owner | `deleted_at` diisi; purge permanen + objek R2 dalam 30 hari |
 | `orders`, `payment_events` | 10 tahun untuk pajak/akuntansi [ASUMSI, cek dengan akuntan] |

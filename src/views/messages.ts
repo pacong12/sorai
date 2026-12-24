@@ -8,6 +8,8 @@ const MESSAGES: Record<string, string> = {
   invalid_input: "Periksa kembali isian Anda.",
   invalid_credentials: "Email atau kata sandi salah.",
   email_taken: "Email sudah terdaftar.",
+  login_locked: "Terlalu banyak percobaan masuk. Coba lagi 15 menit lagi.",
+  register_locked: "Terlalu banyak pendaftaran dari jaringan ini. Coba lagi nanti.",
   slug_invalid_format: "Alamat hanya boleh huruf kecil, angka, dan tanda hubung (3–40 karakter).",
   slug_reserved: "Alamat ini tidak bisa dipakai.",
   slug_taken: "Alamat ini sudah dipakai.",
