@@ -71,7 +71,7 @@ Sorai memberi:
 | F-08 | Rekening/e-wallet untuk amplop atau THR digital, tombol salin nomor | Pemilik, Penerima |
 | F-09 | Pratinjau, terbitkan, batalkan terbit | Pemilik |
 | F-10 | Tambah penerima satu per satu atau tempel daftar (`nama,nomor HP` per baris) | Pemilik |
-| F-11 | Link personal + tombol "Kirim via WhatsApp" dengan teks sesuai momen | Pemilik |
+| F-11 | Link personal berbentuk nama + kode (`/u/budi-ani/pak-joko-k7p2q9xa`) + tombol "Kirim via WhatsApp" dengan teks sesuai momen. Kode yang menentukan penerima; nama di link hanya tampilan | Pemilik |
 | F-12 | Halaman menampilkan "Kepada Yth. {nama}" (undangan) atau "Untuk {nama}" (kartu) | Penerima |
 | F-13 | RSVP: hadir / tidak hadir / ragu, jumlah orang (undangan) | Penerima |
 | F-14 | Kirim ucapan balasan, tampil di halaman | Penerima |

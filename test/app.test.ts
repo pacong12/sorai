@@ -29,11 +29,14 @@ async function publishedWedding(slug: string) {
   return { cookie, editor };
 }
 
-async function recipientCode(cookie: string, editor: string): Promise<string> {
+const GUEST_LINK = /\/u\/[a-z0-9-]+\/(?:[a-z0-9-]*-)?([a-z0-9]{8})(?=")/;
+
+/** The first personal link on the recipients screen and the code it carries. */
+async function recipientLink(cookie: string, editor: string): Promise<{ path: string; code: string }> {
   const page = await (await h.request(`${editor}/recipients`, { cookie })).text();
-  const match = /\?to=([A-Z0-9]{8})/.exec(page);
+  const match = GUEST_LINK.exec(page);
   if (!match?.[1]) throw new Error("no recipient link");
-  return match[1];
+  return { path: match[0], code: match[1].toUpperCase() };
 }
 
 describe("AC-01 accounts", () => {
@@ -230,8 +233,8 @@ describe("AC-03 / AC-04 recipients and RSVP", () => {
     const whatsapp = await h.request(`${editor}/recipients/${joko?.id}/whatsapp`, { cookie, form: {} });
     expect(whatsapp.headers.get("Location")).toStartWith("https://wa.me/6281234567890?text=Kepada%20Yth.%20Pak%20Joko");
 
-    const code = await recipientCode(cookie, editor);
-    const page = await (await h.request(`/u/nikah-rsvp?to=${code}`)).text();
+    const { path, code } = await recipientLink(cookie, editor);
+    const page = await (await h.request(path)).text();
     expect(page).toContain("Kepada Yth.");
 
     await h.request("/u/nikah-rsvp/rsvp", { form: { to: code, attendance: "yes", pax: "2" } });

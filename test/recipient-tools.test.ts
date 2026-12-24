@@ -51,10 +51,11 @@ describe("F-27 send and open status", () => {
     const { cookie, editor } = await publishedWedding("buka-link");
     await h.request(`${editor}/recipients`, { cookie, form: { name: "Bu Sari" } });
     const { code } = await onlyRecipient("buka-link");
-    expect((await h.request(`/u/buka-link?to=${code}`)).status).toBe(200);
+    const link = `/u/buka-link/bu-sari-${code.toLowerCase()}`;
+    expect((await h.request(link)).status).toBe(200);
     h.setNow("2027-01-11T03:00:00.000Z");
     try {
-      await h.request(`/u/buka-link?to=${code}`);
+      await h.request(link);
     } finally {
       h.setNow(T0);
     }
@@ -83,7 +84,7 @@ describe("F-28 CSV export", () => {
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
     const body = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await res.arrayBuffer());
     expect(body.startsWith("﻿Nama,Nomor WhatsApp,Link personal")).toBe(true);
-    expect(body).toContain("'=HYPERLINK(1),6281200000001,http://localhost:8787/u/ekspor-csv?to=");
+    expect(body).toContain("'=HYPERLINK(1),6281200000001,http://localhost:8787/u/ekspor-csv/hyperlink-1-");
   });
 
   test("non-members get 404", async () => {

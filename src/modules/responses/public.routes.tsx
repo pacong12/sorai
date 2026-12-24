@@ -3,6 +3,7 @@ import { z } from "zod";
 import { brand } from "../../config/brand";
 import type { AppEnv } from "../../env";
 import { eventInstant } from "../../domain/datetime";
+import { guestCode, guestPath } from "../../domain/guest-link";
 import { buildIcs } from "../../domain/ics";
 import { acceptsResponses, isPubliclyVisible } from "../../domain/page-rules";
 import { isRecipientCode } from "../../domain/recipient-code";
@@ -43,14 +44,32 @@ async function resolveRecipient(c: Context<AppEnv>, page: PageRow, code: string 
 }
 
 function pagePath(page: PageRow, recipient: RecipientRow | undefined): string {
-  return recipient ? `/u/${page.slug}?to=${recipient.code}` : `/u/${page.slug}`;
+  return recipient ? guestPath(page.slug, recipient.name, recipient.code) : `/u/${page.slug}`;
 }
 
 publicRoutes.get("/u/:slug", async (c) => {
   const page = await loadVisiblePage(c);
   if (!page) return c.notFound();
+  const legacyCode = c.req.query("to");
+  if (legacyCode !== undefined) {
+    // Links sent before T-010 used ?to=CODE; keep them working under the new address.
+    const recipient = await resolveRecipient(c, page, legacyCode.toUpperCase());
+    return c.redirect(pagePath(page, recipient), 301);
+  }
+  return renderPage(c, page, undefined);
+});
+
+publicRoutes.get("/u/:slug/:guest", async (c) => {
+  const page = await loadVisiblePage(c);
+  if (!page) return c.notFound();
+  const recipient = await resolveRecipient(c, page, guestCode(c.req.param("guest")));
+  const canonical = pagePath(page, recipient);
+  if (new URL(c.req.url).pathname !== canonical) return c.redirect(canonical, recipient ? 301 : 302);
+  return renderPage(c, page, recipient);
+});
+
+async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: RecipientRow | undefined) {
   const db = c.get("db");
-  const recipient = await resolveRecipient(c, page, c.req.query("to"));
   if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
   const [content, wishes] = await Promise.all([
     loadPageContent(db, page.id),
@@ -75,7 +94,7 @@ publicRoutes.get("/u/:slug", async (c) => {
       flash={c.req.query("msg")}
     />,
   );
-});
+}
 
 /** F-25: one event as an .ics file; times are converted to UTC. */
 publicRoutes.get("/u/:slug/calendar/:eid", async (c) => {

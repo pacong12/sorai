@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { toCsv } from "../../domain/csv";
+import { guestPath } from "../../domain/guest-link";
 import { occasionSpec } from "../../domain/occasions";
 import { normalizePhone } from "../../domain/phone";
 import { parseRecipientLines } from "../../domain/recipient-import";
@@ -34,7 +35,7 @@ function hostNames(page: PageRow): string {
 }
 
 function withLinks(page: PageRow, baseUrl: string, recipient: RecipientWithRsvp): RecipientLinkRow {
-  const link = new URL(`/u/${page.slug}?to=${recipient.code}`, baseUrl).toString();
+  const link = new URL(guestPath(page.slug, recipient.name, recipient.code), baseUrl).toString();
   const text = buildShareText({
     kind: page.kind,
     occasionLabel: occasionSpec(page.occasion)?.label ?? "",
