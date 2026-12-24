@@ -23,6 +23,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 10 | T-015 | Cek pembayaran otomatis | F-20 | Cron 15 menit menanyakan pesanan pending ke Nyecan bila webhook tidak sampai; pesanan kedaluwarsa ditutup setelah 24 jam |
 | 11 | T-016 | Halaman depan dan harga | — | Landing dengan hero confetti Three.js dan animasi Motion, halaman `/harga` dengan tabel paket dari database dan FAQ; `harga` dicadangkan sebagai slug |
 | 12 | T-017 | Paket dan template dari panel | F-30 | Super admin mengubah harga, batas, fitur, dan status paket serta nama, tingkat, urutan, momen, dan status template; setiap perubahan masuk audit log |
+| 13 | T-018 | Template dan tema tambahan | F-02 | 4 tema baru (Taman, Malam, Pastel, Sogan) dan 7 template baru (total 14); pemilik memilih template di editor sesuai paket; tema halaman mengikuti template |
 
 ## Definisi selesai (setiap sprint)
 

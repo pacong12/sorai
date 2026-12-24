@@ -9,12 +9,14 @@ import type { WishRow } from "../../modules/responses/responses.repository";
 import { Document } from "../layout";
 import { Countdown, Flash } from "../ui";
 import { EventsBlock, GiftsBlock, PeopleBlock, RsvpBlock, StoriesBlock, TextBlock, WishesBlock } from "./blocks";
+import type { PageTheme } from "../../domain/themes";
 import { GalleryBlock, MusicBlock, CheckinQrBlock } from "./media-blocks";
 
 export type Viewer = { recipientName: string | null; recipientCode: string | null; paxQuota: number };
 
 type PublicPageProps = {
   page: PageRow;
+  theme: PageTheme;
   content: PageContent;
   media: PageMedia;
   wishes: WishRow[];
@@ -65,14 +67,14 @@ function Cover({ page, viewer, greeting, photoKey }: CoverProps) {
 }
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, content, media, wishes, viewer, acceptsResponses, showWatermark, formAction, now, calendarBase, checkinQr, flash } = props;
+  const { page, theme, content, media, wishes, viewer, acceptsResponses, showWatermark, formAction, now, calendarBase, checkinQr, flash } = props;
   const coverKey = media.photos.find((photo) => photo.kind === "cover")?.storageKey;
   const personPhotos = new Map(media.photos.flatMap((photo) => (photo.personId === null ? [] : [[photo.personId, photo.storageKey] as const])));
   const spec = occasionSpec(page.occasion);
   const isInvitation = page.kind === "invitation";
   const countdownTarget = isInvitation ? nextEventInstant(content.events, now) : null;
   return (
-    <Document title={page.title || brand.name} theme={spec?.theme ?? "brand"} noindex>
+    <Document title={page.title || brand.name} theme={theme} noindex>
       <main class="bg-base-100">
         <Cover page={page} viewer={viewer} greeting={spec?.greeting ?? "Untuk"} photoKey={coverKey} />
         <div class="mx-auto flex max-w-xl flex-col gap-12 px-5 py-12">

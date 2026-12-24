@@ -142,6 +142,7 @@ Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL
 | POST | `/dashboard/p/:id/media` | Unggah satu foto (multipart: `kind`, `personId`, `file`). Tipe dari magic bytes, ≤ 5 MB, jumlah ≤ `plans.max_photos` |
 | POST | `/dashboard/p/:id/media/:mediaId/delete` | Hapus foto (D1 + R2) |
 | POST | `/dashboard/p/:id/music` | Pilih lagu dari pustaka (`trackId`, kosong = tanpa musik); hanya paket dengan musik |
+| POST | `/dashboard/p/:id/template` | Pilih template aktif untuk momen halaman; template di atas paket ditolak (`template_not_in_plan`). Tema halaman publik dan pratinjau mengikuti template (T-018) |
 | GET | `/media/:uuid` | Foto. Halaman terbit/arsip: publik, `Cache-Control: public, immutable`. Draf/ditangguhkan: hanya anggota halaman, `private, no-store`. Selalu `nosniff` dan `CSP: sandbox` |
 | GET | `/music/:uuid` | Lagu aktif dari pustaka, `audio/mpeg`. Pemutar di halaman publik tidak autoplay |
 

@@ -1,4 +1,4 @@
-import type { OccasionTheme } from "../domain/occasions";
+import type { PageTheme } from "../domain/themes";
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { brand } from "../config/brand";
@@ -6,7 +6,7 @@ import { ActionForm, Button } from "./ui";
 
 const DOCTYPE = raw("<!DOCTYPE html>");
 
-export type ThemeName = OccasionTheme;
+export type ThemeName = PageTheme;
 
 type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[] };
 

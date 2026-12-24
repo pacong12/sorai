@@ -1,4 +1,5 @@
 import { OCCASIONS, type PageKind } from "@domain/occasions"
+import { PAGE_THEMES, PAGE_THEME_NAMES } from "@domain/themes"
 import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -21,6 +22,7 @@ const templateSchema = z.object({
   name: z.string(),
   kind: z.enum(["invitation", "card"]),
   tier: z.enum(TIERS),
+  theme: z.enum(PAGE_THEME_NAMES),
   isActive: z.boolean(),
   sortOrder: z.number(),
   occasions: z.array(z.string()),
@@ -43,6 +45,7 @@ function TemplateCard({ template, onSaved }: { template: Template; onSaved: () =
       body: {
         name: String(form.get("name") ?? ""),
         tier: String(form.get("tier") ?? "free"),
+        theme: String(form.get("theme") ?? "brand"),
         sortOrder: Number(form.get("sortOrder")),
         isActive: form.has("isActive"),
         occasions: form.getAll("occasions").map(String),
@@ -73,6 +76,16 @@ function TemplateCard({ template, onSaved }: { template: Template; onSaved: () =
                 {TIERS.map((tier) => (
                   <NativeSelectOption key={tier} value={tier}>
                     {TIER_LABEL[tier]}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={id("theme")}>Tema</FieldLabel>
+              <NativeSelect id={id("theme")} name="theme" defaultValue={template.theme} disabled={!canEdit}>
+                {PAGE_THEME_NAMES.map((theme) => (
+                  <NativeSelectOption key={theme} value={theme}>
+                    {PAGE_THEMES[theme]}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>

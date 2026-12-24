@@ -8,6 +8,7 @@ import { messageText } from "../messages";
 import { ActionForm, Button, Card, Checkbox, Field, Flash, Form, HiddenField, LinkButton, Section, Stack, TextArea } from "../ui";
 import { EventsSection, GiftsSection, PeopleSection, StoriesSection } from "./editor-sections";
 import { MusicSection, PhotosSection } from "./editor-media";
+import { TemplateSection, type TemplatePicker } from "./editor-template";
 import { PageNav } from "./page-nav";
 
 type EditorProps = {
@@ -18,6 +19,7 @@ type EditorProps = {
   media: PageMedia;
   allowance: { used: number; max: number; hasMusic: boolean };
   tracks: TrackRow[];
+  templates: TemplatePicker;
   flash?: string | undefined;
 };
 
@@ -62,7 +64,7 @@ function StatusPanel({ page, blockers, publicUrl, base }: StatusProps) {
   );
 }
 
-export function EditorView({ page, content, blockers, publicUrl, media, allowance, tracks, flash }: EditorProps) {
+export function EditorView({ page, content, blockers, publicUrl, media, allowance, tracks, templates, flash }: EditorProps) {
   const spec = occasionSpec(page.occasion);
   const base = `/dashboard/p/${page.id}`;
   const isCard = page.kind === "card";
@@ -74,6 +76,8 @@ export function EditorView({ page, content, blockers, publicUrl, media, allowanc
       <Section title="Status">
         <StatusPanel page={page} blockers={blockers} publicUrl={publicUrl} base={base} />
       </Section>
+
+      <TemplateSection base={base} current={page.templateId} picker={templates} />
 
       <Section title="Teks utama">
         <Card>

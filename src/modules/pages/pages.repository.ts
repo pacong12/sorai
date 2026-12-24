@@ -11,12 +11,13 @@ export type PageSummary = Pick<PageRow, "id" | "slug" | "kind" | "occasion" | "s
 
 export const FREE_PLAN_ID = 1;
 
+/** New pages start on the free plan, so they get the first active free template for the occasion. */
 export async function findTemplateId(db: Db, occasion: string): Promise<number | undefined> {
   const row = await db
     .select({ id: templates.id })
     .from(templates)
     .innerJoin(templateOccasions, eq(templateOccasions.templateId, templates.id))
-    .where(and(eq(templateOccasions.occasion, occasion), eq(templates.isActive, true)))
+    .where(and(eq(templateOccasions.occasion, occasion), eq(templates.isActive, true), eq(templates.tier, "free")))
     .orderBy(asc(templates.sortOrder))
     .get();
   return row?.id;

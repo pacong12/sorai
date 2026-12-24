@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { occasionsFitKind, planProblem, uncoveredOccasions } from "../../domain/catalog-rules";
+import { PAGE_THEME_NAMES, TEMPLATE_TIERS } from "../../domain/themes";
 import type { AppEnv } from "../../env";
 import { parseId, parseJson } from "../../lib/http";
 import { NYECAN_MAX_AMOUNT, NYECAN_MIN_AMOUNT } from "../payments/nyecan";
@@ -23,7 +24,8 @@ const planSchema = z.strictObject({
 
 const templateSchema = z.strictObject({
   name: z.string().trim().min(1).max(60),
-  tier: z.enum(["free", "basic", "premium"]),
+  tier: z.enum(TEMPLATE_TIERS),
+  theme: z.enum(PAGE_THEME_NAMES),
   isActive: z.boolean(),
   sortOrder: z.number().int().min(0).max(999),
   occasions: z.array(z.string().max(40)).max(20),
@@ -59,7 +61,7 @@ catalogRoutes.put("/templates/:id", requireSuperAdmin, async (c) => {
   if (!current) return c.json({ error: "not_found" }, 404);
   const occasions = [...new Set(body.occasions)];
   if (!occasionsFitKind(current.kind, occasions)) return c.json({ error: "occasion_kind" }, 422);
-  const next = all.map((template) => (template.id === templateId ? { ...template, isActive: body.isActive, occasions } : template));
+  const next = all.map((template) => (template.id === templateId ? { ...template, tier: body.tier, isActive: body.isActive, occasions } : template));
   const uncovered = uncoveredOccasions(next);
   if (uncovered.length > 0) return c.json({ error: "occasion_uncovered", occasions: uncovered }, 422);
   await updateTemplate(db, templateId, { ...body, occasions }, c.get("user").id, c.get("now")());
