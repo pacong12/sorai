@@ -28,7 +28,7 @@ export const PAGE_THEMES = {
   arab: { label: "Arab", country: "SA", depth: "3d", motion: "Ubin bintang terpasang, bulan sabit, dan kafilah unta" },
   portugal: { label: "Portugal", country: "PT", depth: "3d", motion: "Ubin azulejo berbalik, trem kuning, dan burung camar" },
   mexico: { label: "Meksiko", country: "MX", depth: "3d", motion: "Kertas picado digunting, piñata, dan confetti kertas" },
-  france: { label: "Prancis", country: "FR", depth: "2d", motion: "Kelopak lavender" },
+  france: { label: "Prancis", country: "FR", depth: "3d", motion: "Menara Eiffel tersusun, balon udara, dan kelopak lavender" },
   alpine: { label: "Desa Salju", country: "DE", depth: "3d", motion: "Salju turun" },
 } as const satisfies Record<string, ThemeSpec>;
 

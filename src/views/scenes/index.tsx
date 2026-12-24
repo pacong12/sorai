@@ -2,7 +2,7 @@ import type { Child } from "hono/jsx";
 import { hasSign, PAGE_THEMES, type PageTheme } from "../../domain/themes";
 import { arab, arabProps, arabValance } from "./arab";
 import { campus, fireworks, roses } from "./celebrations";
-import { alpine, alpineSign, france } from "./europe-americas";
+import { alpine, alpineSign } from "./europe-americas";
 import { Honeycomb, type Hanging, type Sheet } from "./kit";
 import { bali, baliProps, baliValance } from "./bali";
 import { party, partyProps } from "./party";
@@ -12,6 +12,7 @@ import { japan, japanProps, japanValance } from "./japan";
 import { india, indiaProps, indiaValance } from "./india";
 import { korea, koreaProps, koreaValance } from "./korea";
 import { melayu, melayuProps } from "./melayu";
+import { france, franceProps, franceValance } from "./france";
 import { mexico, mexicoProps, mexicoValance } from "./mexico";
 import { portugal, portugalProps, portugalValance } from "./portugal";
 import { jawa, jawaProps } from "./southeast-asia";
@@ -49,7 +50,7 @@ export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   arab: { ...LIGHT, sheets: arab, props: arabProps, propsDepth: 4, valance: arabValance },
   portugal: { ...LIGHT, sheets: portugal, props: portugalProps, propsDepth: 4, valance: portugalValance },
   mexico: { ...LIGHT, sheets: mexico, props: mexicoProps, propsDepth: 4, valance: mexicoValance },
-  france: { ...LIGHT, sheets: france },
+  france: { ...LIGHT, sheets: france, props: franceProps, propsDepth: 4, valance: franceValance },
   alpine: { ...LIGHT, sheets: alpine, signSheets: alpineSign, hanging: { shape: "star", fills: ["#ffd66b", "#f0b63c"], cap: "#ffd66b" } },
 };
 
