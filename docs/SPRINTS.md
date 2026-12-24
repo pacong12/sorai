@@ -25,7 +25,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 12 | T-017 | Paket dan template dari panel | F-30 | Super admin mengubah harga, batas, fitur, dan status paket serta nama, tingkat, urutan, momen, dan status template; setiap perubahan masuk audit log |
 | 13 | T-018 | Template dan tema tambahan | F-02 | 4 tema baru (Taman, Malam, Pastel, Sogan) dan 7 template baru (total 14); pemilik memilih template di editor sesuai paket; tema halaman mengikuti template |
 | 14 | T-022 | Halaman undangan multibahasa | — | 12 bahasa untuk teks yang dilihat tamu, `lang`/`dir` (Arab RTL), tanggal dan jam sesuai bahasa, sapaan dengan akhiran (Jepang 様, Korea 님께) |
-| 15 | T-023 | Halaman depan, harga, dan masuk multibahasa | — | Rencana: bahasa dari `Accept-Language`, `?lang=`, dan cookie; pemilih bahasa |
+| 15 | T-023 | Halaman depan dan harga multibahasa | — | Selesai: 12 bahasa dari `?lang=`, cookie `sorai_lang`, lalu `Accept-Language`; pemilih bahasa dengan `hreflang`. Landing baru: hero gelap dengan contoh undangan yang menyapa tamu bergantian (Motion), dinding 6 undangan dalam 6 bahasa dan tema. Efek Three.js dicabut atas permintaan pemilik. Halaman masuk ikut T-026 (SPA) |
 | 16 | T-024 | Zona waktu dan nomor global | — | Rencana: semua zona IANA (dengan DST), nomor WhatsApp dengan kode negara |
 | 17 | T-025 | Format undangan per negara | — | Rencana dari riset `docs/GLOBAL-FORMATS.md`: tenggat RSVP, catatan makanan, hadiah berupa link (registry), tamu per acara |
 | 18 | T-026 | Dashboard multibahasa | — | Rencana: dashboard dan editor di React dengan katalog yang sama |
