@@ -1,0 +1,479 @@
+/* Jepang: a fan, washi paper and indigo cloth. Shapes first, then what moves (drawings in src/views/scenes/japan.tsx). */
+[data-body="japan"] {
+  --stage: #2b3f5e;
+  --gold: #e9b949;
+  --mat: 0.65rem;
+  --mat-color: #fffaf0;
+  --mat-edge: #6b3a3a;
+  --mat-line: #c9303f;
+  --mat-radius: 0;
+  --pane: 0;
+}
+[data-body="japan"] .page-heading {
+  font-family: var(--font-card);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* A letter tied with a red and gold cord */
+[data-body="japan"] .card {
+  border: 1px solid color-mix(in oklab, var(--color-primary) 35%, transparent);
+  border-top: 0.5rem solid var(--color-primary);
+  border-radius: 0;
+  background: linear-gradient(var(--gold) 0 3px, #0000 0) 0 4px / 100% 100% no-repeat var(--color-base-100);
+}
+[data-body="japan"] .card > .card-body {
+  padding: 1.9rem 1.6rem;
+}
+[data-body="japan"] .page-stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: -1rem;
+  padding-block: 4rem;
+  background: var(--stage);
+  box-shadow: 0 0 0 100vmax var(--stage);
+  clip-path: inset(0 -100vmax);
+}
+/* Shippo: rings that overlap without end */
+[data-body="japan"] .page-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background:
+    radial-gradient(circle, #0000 1.93rem, #a8c4e0 1.96rem 2.02rem, #0000 2.05rem) 0 0 / 4rem 4rem,
+    radial-gradient(circle at 0 0, #0000 1.93rem, #a8c4e0 1.96rem 2.02rem, #0000 2.05rem) 0 0 / 4rem 4rem,
+    radial-gradient(circle at 100% 0, #0000 1.93rem, #a8c4e0 1.96rem 2.02rem, #0000 2.05rem) 0 0 / 4rem 4rem,
+    radial-gradient(circle at 0 100%, #0000 1.93rem, #a8c4e0 1.96rem 2.02rem, #0000 2.05rem) 0 0 / 4rem 4rem,
+    radial-gradient(circle at 100% 100%, #0000 1.93rem, #a8c4e0 1.96rem 2.02rem, #0000 2.05rem) 0 0 / 4rem 4rem;
+  opacity: 0.2;
+}
+[data-body="japan"] .page-stage .page-heading {
+  color: #ffd9e2;
+}
+/* Every event is a hanging scroll between two wooden rods */
+[data-body="japan"] [data-page-events] .card {
+  border: 0;
+  background: none;
+  padding-block: 0.9rem;
+}
+[data-body="japan"] [data-page-events] .card::before,
+[data-body="japan"] [data-page-events] .card::after {
+  content: "";
+  position: absolute;
+  inset: 0 -0.6rem auto;
+  height: 0.9rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, #2f2a33 0.9rem, #7d4a43 0 calc(100% - 0.9rem), #2f2a33 0);
+}
+[data-body="japan"] [data-page-events] .card::after {
+  inset: auto -0.6rem 0;
+}
+[data-body="japan"] [data-page-events] .card-body {
+  align-items: center;
+  padding: 2.4rem 1.6rem;
+  border: solid var(--color-primary);
+  border-width: 1.1rem 0.7rem;
+  outline: 3px solid var(--gold);
+  outline-offset: -0.25rem;
+  background: #fffaf0;
+  text-align: center;
+}
+[data-body="japan"] [data-page-events] .card-body h3 {
+  font-family: var(--font-card);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-primary);
+}
+[data-body="japan"] .page-tile {
+  border-radius: 0;
+  border-bottom: 0.35rem solid var(--gold);
+  background: var(--color-accent);
+  color: var(--color-accent-content);
+}
+[data-body="japan"] .page-tile > * {
+  color: inherit;
+}
+[data-body="japan"] .page-lines {
+  border-radius: 0;
+  border-inline-start: 0.5rem solid var(--color-accent);
+  background: color-mix(in oklab, var(--color-secondary) 18%, var(--color-base-100));
+}
+[data-body="japan"] .page-quote {
+  border: 0;
+}
+[data-body="japan"] .page-open {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 1.9rem;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  outline: 2px solid var(--gold);
+  outline-offset: -0.35rem;
+}
+[data-body="japan"] .envelope {
+  --paper: #fff3e2;
+}
+[data-body="japan"] .envelope-back {
+  background: var(--color-primary);
+}
+[data-body="japan"] .envelope-back > svg {
+  display: none;
+}
+[data-body="japan"] .ticket-seal {
+  color: var(--color-primary);
+}
+[data-body="japan"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -0.7rem;
+}
+[data-body="japan"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+
+.framed-photo[data-frame^="japan-"] {
+  width: var(--photo, 10rem);
+}
+.framed-photo[data-frame^="japan-"] > svg {
+  overflow: visible;
+}
+.framed-photo[data-frame="japan-window"] {
+  aspect-ratio: 300 / 360;
+}
+.framed-photo[data-frame="japan-window"] > img {
+  inset: 20% 13% auto;
+  width: 74%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="japan-scroll"] {
+  aspect-ratio: 300 / 440;
+}
+.framed-photo[data-frame="japan-scroll"] > img {
+  inset: 21% 16.5% 21%;
+  width: 67%;
+  height: 58.5%;
+}
+.framed-photo[data-frame="japan-temari"],
+.framed-photo[data-frame="japan-washi"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="japan-temari"] > img {
+  inset: 18%;
+  width: 64%;
+  height: 64%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="japan-washi"] > img {
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+}
+.framed-photo[data-frame="japan-byobu"] {
+  width: min(100%, var(--photo, 19rem));
+  aspect-ratio: 300 / 210;
+}
+.framed-photo[data-frame="japan-byobu"] > img {
+  inset: 9% 20.5% 10%;
+  width: 59%;
+  height: 81%;
+}
+/* Fuji and the fan stay under the name on a wide story */
+@media (width >= 56rem) {
+  [data-body="japan"][data-format="story"] .scene {
+    --scene-height: clamp(11rem, 34svh, 28rem);
+  }
+}
+@media (width < 56rem) {
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame^="japan-"] {
+    --photo: clamp(5.25rem, 15svh, 10rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="japan-byobu"] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="japan"][data-format="scroll"] {
+    --cover-wait: 1;
+  }
+
+  /* The fan opens, Fuji rises in front of it, the trees bloom, and whoever is coming arrives */
+  .blade {
+    animation: blade-open var(--fan, 1.5s) cubic-bezier(0.5, 0, 0.15, 1) 350ms backwards;
+  }
+  .fuji,
+  .hinode {
+    animation: fuji-rise var(--fan, 1.5s) cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--fan, 1.5s) * 0.75) backwards;
+  }
+  .hinode {
+    animation-delay: calc(var(--fan, 1.5s) * 1.2);
+  }
+  .kasumi {
+    animation: kasumi 24s ease-in-out calc(var(--step, 0ms) * -20) infinite alternate;
+  }
+  .canopy {
+    animation: canopy 5s ease-in-out calc(var(--step, 0ms) * -5) infinite alternate;
+  }
+  [data-body="japan"] :is(.scene, [data-cover], [data-seen]) .sakura {
+    animation: sakura-open 1s cubic-bezier(0.25, 1.3, 0.4, 1) calc(var(--open-at, 1.7s) + var(--step, 0ms)) backwards;
+  }
+  .koi {
+    animation: koi-swim 9s ease-in-out calc(var(--step, 0ms) * -8) infinite alternate;
+  }
+  .koi-tail {
+    transform-origin: -20px 0;
+    animation: koi-tail 700ms ease-in-out infinite alternate;
+  }
+  .noren {
+    animation: noren 4.5s ease-in-out calc(var(--step, 0ms) * -5) infinite alternate;
+  }
+  .nod {
+    transform-origin: 0 -108px;
+    animation: nod var(--beat, 2.6s) ease-in-out infinite alternate;
+  }
+  .wagasa-hold {
+    animation: wagasa-hold calc(var(--beat, 2.6s) * 1.6) ease-in-out infinite alternate;
+  }
+  .wagasa-turn {
+    animation: turn 9s linear infinite;
+  }
+  .pinwheel {
+    animation: turn 2.4s linear infinite;
+  }
+  .crane-land {
+    animation: crane-land 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--fan, 1.5s) * 1.5) backwards;
+  }
+  .crane {
+    animation: crane-bow calc(var(--beat, 2.6s) * 2.4) ease-in-out infinite;
+  }
+  .crane-neck {
+    transform-origin: 14px -60px;
+    animation: crane-neck calc(var(--beat, 2.6s) * 2.4) ease-in-out infinite;
+  }
+  :is(.crane-near, .crane-far) {
+    transform-origin: 8px -62px;
+    animation: crane-wing var(--beat, 2.6s) ease-in-out infinite alternate;
+  }
+  .paw {
+    animation: paw 900ms ease-in-out infinite alternate;
+  }
+  .carp {
+    animation: carp 1.5s ease-in-out calc(var(--step, 0ms) * -2) infinite alternate;
+  }
+  .orizuru {
+    animation: orizuru 3.4s ease-in-out infinite alternate;
+  }
+  .toro {
+    animation: toro 5s ease-in-out calc(var(--step, 0ms) * -5) infinite alternate;
+  }
+
+  /* Inside the page */
+  [data-body="japan"] [data-seen] {
+    --open-at: 300ms;
+  }
+  [data-body="japan"] [data-seen] .mizuhiki {
+    stroke-dasharray: 1;
+    animation: mizuhiki 1.8s ease-in-out 250ms backwards;
+  }
+  /* Cards and photos roll down like a scroll that is let go */
+  [data-body="japan"] [data-seen] > .card,
+  [data-body="japan"] [data-seen] > .page-gallery > .photo-card {
+    animation: unroll 1.4s cubic-bezier(0.3, 0.9, 0.3, 1) 150ms backwards;
+  }
+  [data-body="japan"] [data-seen] > .card:nth-of-type(even),
+  [data-body="japan"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 400ms;
+  }
+
+  /* A wedding: everything is unhurried */
+  [data-body="japan"][data-occasion="wedding"] {
+    --fan: 3s;
+    --beat: 4.4s;
+  }
+  [data-body="japan"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 1.7;
+  }
+  [data-body="japan"][data-occasion="wedding"] .scene {
+    --open-at: 3.4s;
+  }
+  [data-body="japan"][data-occasion="wedding"] .crane-land {
+    animation-duration: 4.4s;
+  }
+  [data-body="japan"][data-occasion="wedding"] :is(.scene, [data-cover], [data-seen]) .sakura {
+    animation-duration: 2.2s;
+    animation-timing-function: ease-out;
+  }
+  [data-body="japan"][data-occasion="wedding"] [data-seen] > .card,
+  [data-body="japan"][data-occasion="wedding"] [data-seen] > .page-gallery > .photo-card {
+    animation-duration: 2.4s;
+  }
+  [data-body="japan"][data-occasion="wedding"] .motion > svg {
+    animation-duration: calc(28s * var(--pace)), calc(22s * var(--pace));
+  }
+  [data-body="japan"][data-occasion="wedding"] .motion > :nth-child(n + 11) {
+    display: none;
+  }
+}
+
+/* The turn of one blade, as in Blades */
+@keyframes blade-open {
+  from {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes fuji-rise {
+  from {
+    transform: translateY(310px);
+  }
+}
+@keyframes kasumi {
+  from {
+    transform: translateX(-50px);
+  }
+  to {
+    transform: translateX(50px);
+  }
+}
+@keyframes canopy {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+@keyframes sakura-open {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+@keyframes koi-swim {
+  from {
+    transform: translate(-70px, 3px) rotate(-5deg);
+  }
+  to {
+    transform: translate(70px, -3px) rotate(5deg);
+  }
+}
+@keyframes koi-tail {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes noren {
+  from {
+    transform: skewX(-2.5deg);
+  }
+  to {
+    transform: skewX(2.5deg) scaleY(0.97);
+  }
+}
+@keyframes nod {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes wagasa-hold {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes crane-land {
+  from {
+    opacity: 0;
+    transform: translate(-190px, -210px) rotate(-14deg);
+  }
+}
+@keyframes crane-bow {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes crane-neck {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-9deg);
+  }
+  75% {
+    transform: rotate(20deg);
+  }
+}
+@keyframes crane-wing {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes paw {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+@keyframes carp {
+  from {
+    transform: rotate(-5deg) scaleY(1.05);
+  }
+  to {
+    transform: rotate(9deg) scaleY(0.9);
+  }
+}
+@keyframes orizuru {
+  from {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+  to {
+    transform: translateY(4px) rotate(4deg);
+  }
+}
+@keyframes toro {
+  from {
+    transform: translateX(-16px);
+  }
+  to {
+    transform: translateX(16px);
+  }
+}
+@keyframes mizuhiki {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(-1rem -2rem 100%);
+    transform: translateY(-0.75rem);
+  }
+  to {
+    clip-path: inset(-1rem -2rem -2rem);
+  }
+}
