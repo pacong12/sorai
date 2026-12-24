@@ -21,6 +21,11 @@ export async function findTemplateTheme(db: Db, templateId: number): Promise<Pag
   return row?.theme ?? "brand";
 }
 
+/** The theme of a template someone may look at for this occasion, whatever their plan is. */
+export async function findOfferedTheme(db: Db, templateId: number, occasion: string): Promise<PageTheme | undefined> {
+  return (await listTemplateChoices(db, occasion)).find((template) => template.id === templateId)?.theme;
+}
+
 export async function findPlanCode(db: Db, planId: number): Promise<string> {
   const row = await db.select({ code: plans.code }).from(plans).where(eq(plans.id, planId)).get();
   return row?.code ?? "free";

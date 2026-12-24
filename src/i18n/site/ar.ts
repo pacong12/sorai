@@ -12,6 +12,7 @@ export const ar: SiteMessages = {
   occasionsTitle: "لكل مناسبة",
   invitations: "الدعوات",
   cards: "بطاقات التهنئة",
+  scenesTitle: "قوالب من بلدان مختلفة",
   howTitle: "كيف يعمل",
   steps: [
     ["اختر المناسبة", "أعراس وأعياد ميلاد وأعياد وغيرها. أضف الأسماء والفعاليات والصور والموسيقى."],

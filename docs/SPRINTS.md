@@ -30,6 +30,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 17 | T-025 | Format undangan per negara | — | Rencana dari riset `docs/GLOBAL-FORMATS.md`: tenggat RSVP, catatan makanan, hadiah berupa link (registry), tamu per acara |
 | 18 | T-026 | Dashboard multibahasa | — | Selesai: editor, penerima, rekap, check-in, dan paket pindah ke dashboard React di `/app/pages/:id` dengan API JSON; dashboard, masuk, dan daftar tersedia dalam 12 bahasa (Arab RTL). Alamat lama dialihkan. Panel admin tetap berbahasa Indonesia |
 | 19 | T-027 | Desain ulang landing dan masuk | — | Selesai: tema `site` (marigold, magenta, plum) dengan mode gelap yang pilihannya sama dengan dashboard; kipas 5 kartu undangan dalam 5 bahasa, galeri 15 momen berilustrasi SVG, contoh tiap langkah, FAQ, nav dan footer lengkap. Halaman masuk, daftar, lupa sandi, dan 404 memakai gaya yang sama. Favicon, ikon aplikasi, gambar pratinjau link, dan aturan cache. Testimoni masih contoh (`SAMPLE_TESTIMONIALS`, hanya lokal dan staging) sampai ada testimoni asli |
+| 20 | T-028 | Template dari berbagai negara | F-02 | Selesai: 12 adegan sampul (2D: Wayang, Wau Bulan, Hanok, Azulejo, Papel Picado, Lavande; 3D pop-up: Gapura Bali, Sakura, Shuangxi, Mahal, Fanous, Winterdorf) menjadi 18 template baru (total 32). Pemilih template menampilkan gambar, negara, dan 2D/3D, dengan pratinjau tanpa menyimpan. Galeri di landing |
 
 ## Definisi selesai (setiap sprint)
 

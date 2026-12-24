@@ -3,13 +3,14 @@ import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
 import { OCCASIONS, type Occasion } from "@domain/occasions"
+import { isSceneTheme, SCENES } from "@domain/themes"
 import { LOCALES } from "@i18n/locales"
 import themeColors from "@/assets/art/theme-colors.json"
 import { formValues, SelectField, TextAreaField, TextField, type Option } from "@/components/form-fields"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { api } from "@/lib/api"
-import { m, messageText } from "@/lib/i18n"
+import { locale, m, messageText } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
 import { EventsSection, GiftsSection, PeopleSection, StoriesSection } from "./content-lists"
 import { MusicSection, PhotosSection } from "./content-media"
@@ -31,6 +32,13 @@ function ThemeSwatch({ theme }: { theme: string }) {
 
 const themeName = (theme: string) => (m.themes as Record<string, string>)[theme] ?? theme
 
+const SCENE_THUMBNAILS = Object.fromEntries(
+  Object.entries(import.meta.glob<string>("../../assets/scenes/*.svg", { eager: true, query: "?url", import: "default" })).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1, -".svg".length), url]),
+)
+const countryNames = new Intl.DisplayNames([locale], { type: "region" })
+/** Country templates say where they are from and whether the cover has depth. */
+const templateDetail = (theme: string) => (isSceneTheme(theme) ? `${countryNames.of(SCENES[theme].country)}, ${SCENES[theme].depth.toUpperCase()}` : themeName(theme))
+
 function TemplateSection() {
   const { data, reload, base } = usePage()
   const { busy, send } = useChange(reload)
@@ -45,17 +53,24 @@ function TemplateSection() {
         <fieldset className="grid gap-2 sm:grid-cols-2">
           <legend className="sr-only">{m.template}</legend>
           {data.templates.map((template) => (
-            <label
-              key={template.id}
-              className="flex min-h-14 min-w-0 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 has-checked:border-primary has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
-            >
-              <input type="radio" name="templateId" value={template.id} defaultChecked={template.id === data.page.templateId} disabled={!template.allowed} required className="size-4 accent-primary" />
-              <ThemeSwatch theme={template.theme} />
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">{template.name}</span>
-                <span className="block text-sm text-muted-foreground">{template.allowed ? themeName(template.theme) : m.tiers[template.tier]}</span>
-              </span>
-            </label>
+            <div key={template.id} className="flex min-w-0 items-center rounded-lg border pe-2 has-checked:border-primary has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+              <label className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-2 has-disabled:cursor-not-allowed">
+                <input type="radio" name="templateId" value={template.id} defaultChecked={template.id === data.page.templateId} disabled={!template.allowed} required className="size-4 accent-primary" />
+                {isSceneTheme(template.theme) ? <img src={SCENE_THUMBNAILS[template.theme]} alt="" loading="lazy" className="h-20 w-16 shrink-0 rounded-md object-cover" /> : <ThemeSwatch theme={template.theme} />}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">{template.name}</span>
+                  <span className="block text-sm text-muted-foreground">{templateDetail(template.theme)}</span>
+                  {!template.allowed && <span className="block text-sm text-muted-foreground">{m.tiers[template.tier]}</span>}
+                </span>
+              </label>
+              <Button
+                size="sm"
+                variant="ghost"
+                render={<a href={`/dashboard/p/${data.page.id}/preview?template=${template.id}`} target="_blank" rel="noopener noreferrer" aria-label={`${m.preview}: ${template.name}`} />}
+              >
+                {m.preview}
+              </Button>
+            </div>
           ))}
         </fieldset>
         <Button type="submit" disabled={busy} className="self-start">

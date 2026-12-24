@@ -74,9 +74,38 @@ function setupCountdowns(): void {
   }
 }
 
+const MAX_TURN = 9;
+const MAX_LEAN = 5;
+
+/** A pop-up scene follows the pointer, and leans back while it scrolls away. */
+function setupScenes(): void {
+  const scenes = document.querySelectorAll<HTMLElement>('[data-scene="3d"]');
+  if (scenes.length === 0) return;
+  const set = (x: number, y: number) => {
+    for (const scene of scenes) {
+      scene.style.setProperty("--tilt-x", `${x}deg`);
+      scene.style.setProperty("--tilt-y", `${y}deg`);
+    }
+  };
+  let turn = -MAX_TURN / 2;
+  const lean = () => -MAX_LEAN * Math.min(1, window.scrollY / window.innerHeight);
+  set(0, turn);
+  window.addEventListener("pointermove", (event) => {
+    turn = MAX_TURN * ((event.clientX / window.innerWidth) * 2 - 1);
+    set(lean(), turn);
+  }, { passive: true });
+  // On a phone the scroll position is the only thing that moves.
+  window.addEventListener("scroll", () => {
+    const progress = Math.min(1, window.scrollY / window.innerHeight);
+    if (window.matchMedia("(pointer: coarse)").matches) turn = -MAX_TURN / 2 + progress * MAX_TURN * 1.5;
+    set(lean(), turn);
+  }, { passive: true });
+}
+
 setupCopyButtons();
 setupCountdowns();
 if (!prefersReducedMotion()) {
   animateCover();
   revealOnScroll();
+  setupScenes();
 }

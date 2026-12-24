@@ -105,7 +105,7 @@ docs/
 | Metode | Path | Fungsi |
 | --- | --- | --- |
 | GET | `/dashboard` | Dialihkan ke `/app/` |
-| GET | `/dashboard/p/:id/preview` | Pratinjau |
+| GET | `/dashboard/p/:id/preview` | Pratinjau. `?template=<id>` mencoba template lain untuk momen yang sama tanpa menyimpan (T-028) |
 | GET | `/dashboard/p/:id` dan tab lamanya | Dialihkan ke `/app/pages/:id[/recipients\|responses\|checkin\|plan]` |
 
 ### Dashboard SPA dan API JSON (T-009)
@@ -163,6 +163,10 @@ Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL
 | GET | `/c/:slug/:code/qr` | QR tamu (SVG) yang membuka meja untuk tamu itu (T-007) |
 | GET | `/app/admin/*` | Panel admin di SPA: halaman, pengguna, pesanan, pustaka musik, audit log (T-008) |
 | GET | `/health` | Cek hidup |
+
+### Adegan sampul (T-028)
+
+Tema negara di `src/domain/themes.ts` (`SCENES`) punya gambar sampul di `src/views/scenes/`: beberapa lembar SVG bertumpuk pada panggung 900 × 520. Adegan `3d` memberi setiap lembar jarak sendiri dengan CSS 3D (tanpa WebGL atau pustaka), berdiri seperti kartu pop-up, dan miring mengikuti penunjuk atau guliran. Pengaturan "kurangi gerakan" mematikan animasinya. `scripts/render-art.ts` membuat gambar diamnya untuk pemilih template dan landing. Menambah negara: tambah tema di `themes.ts` dan `themes.css`, gambar adegannya, lalu migrasi template.
 
 ## 4b. Cache
 

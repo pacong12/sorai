@@ -12,6 +12,7 @@ export const de: SiteMessages = {
   occasionsTitle: "Für jeden Anlass",
   invitations: "Einladungen",
   cards: "Grußkarten",
+  scenesTitle: "Vorlagen aus aller Welt",
   howTitle: "So funktioniert's",
   steps: [
     ["Anlass wählen", "Hochzeiten, Geburtstage, Feiertage und mehr. Namen, Termine, Fotos und Musik eintragen."],

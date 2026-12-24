@@ -3,7 +3,7 @@ import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
 import type { PlanRow } from "../../modules/payments/payments.repository";
 import { Faq } from "./faq";
-import { CardFan, OccasionGallery, Steps } from "./landing-showcase";
+import { CardFan, OccasionGallery, SceneGallery, Steps } from "./landing-showcase";
 import { SampleTestimonials } from "./sample-testimonials";
 import { PricingTable, StartButtons } from "./pricing-table";
 import { BAND, ClosingBand, SECTIONS, SiteShell } from "./site-shell";
@@ -38,6 +38,11 @@ export function LandingPage({ plans, locale, m, showSamples }: LandingProps) {
       <section id={SECTIONS.occasions} class={container}>
         <h2 class={heading}>{m.occasionsTitle}</h2>
         <OccasionGallery m={m} />
+      </section>
+
+      <section class={container}>
+        <h2 class={heading}>{m.scenesTitle}</h2>
+        <SceneGallery locale={locale} />
       </section>
 
       <section id={SECTIONS.how} class={container}>

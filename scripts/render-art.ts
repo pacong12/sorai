@@ -1,8 +1,9 @@
 // Writes the landing page drawings and the page theme colors for the React app, which cannot use hono/jsx components or daisyUI themes.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PAGE_THEME_NAMES } from "../src/domain/themes";
+import { PAGE_THEME_NAMES, SCENE_THEMES } from "../src/domain/themes";
 import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "../src/views/marketing/motifs";
+import { SCENE_LOOKS, SceneThumbnail } from "../src/views/scenes";
 
 const SHOWN: readonly OccasionKey[] = ["wedding", "eid_fitr", "birthday", "lunar_new_year", "graduation", "thank_you"];
 const OUT = join(import.meta.dir, "../web/src/assets/art");
@@ -34,3 +35,11 @@ for (const occasion of SHOWN) {
 
 const swatches = PAGE_THEME_NAMES.map((theme) => [theme, ["base-100", "primary", "secondary", "accent"].map((token) => themeColor(theme, token))]);
 await Bun.write(join(OUT, "theme-colors.json"), JSON.stringify(Object.fromEntries(swatches)));
+
+const sceneFolders = [join(OUT, "../scenes"), join(import.meta.dir, "../public/assets/scenes")];
+for (const folder of sceneFolders) mkdirSync(folder, { recursive: true });
+for (const theme of SCENE_THEMES) {
+  const sky = SCENE_LOOKS[theme].cover.includes("bg-primary") ? "primary" : "base-200";
+  const picture = String(SceneThumbnail({ theme, background: themeColor(theme, sky) }));
+  for (const folder of sceneFolders) await Bun.write(join(folder, `${theme}.svg`), picture);
+}
