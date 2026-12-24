@@ -2,6 +2,7 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { requireSameOrigin } from "../../auth/api-middleware";
 import { authFor } from "../../auth/auth";
+import { configuredProviders, isSocialProvider } from "../../auth/social-providers";
 import type { AppEnv } from "../../env";
 import { parseJson } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
@@ -60,4 +61,22 @@ authApiRoutes.post("/register", async (c) => {
     return taken ? c.json({ error: "email_taken" }, 409) : c.json({ error: "invalid_input" }, 400);
   }
   return jsonWithCookies(c, response, 201);
+});
+
+authApiRoutes.get("/providers", (c) => c.json({ providers: Object.keys(configuredProviders(c.env)) }));
+
+/** Starts Google/Apple sign-in: Better Auth sets the signed state cookie and returns the provider URL. */
+authApiRoutes.post("/social/:provider", async (c) => {
+  const provider = c.req.param("provider");
+  if (!isSocialProvider(provider) || !configuredProviders(c.env)[provider]) return c.json({ error: "not_found" }, 404);
+  const response = await authFor(c).api.signInSocial({
+    body: { provider, callbackURL: "/app/", errorCallbackURL: "/app/login" },
+    headers: c.req.raw.headers,
+    asResponse: true,
+  });
+  if (!response.ok) return c.json({ error: "social_failed" }, 502);
+  const { url } = await response.json<{ url: string }>();
+  const reply = c.json({ url });
+  for (const cookie of response.headers.getSetCookie()) reply.headers.append("Set-Cookie", cookie);
+  return reply;
 });

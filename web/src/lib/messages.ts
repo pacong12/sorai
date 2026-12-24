@@ -16,6 +16,8 @@ const MESSAGES: Record<string, string> = {
   password_mismatch: "Konfirmasi kata sandi tidak sama.",
   ok_password_reset: "Kata sandi sudah diganti. Silakan masuk.",
   token_invalid: "Link tidak valid atau sudah kedaluwarsa. Minta link baru.",
+  social_failed: "Masuk dengan Google atau Apple gagal. Coba lagi atau pakai email.",
+  account_not_linked: "Email ini sudah terdaftar dengan kata sandi tetapi belum dikonfirmasi. Masuk dengan kata sandi, konfirmasi email Anda, lalu coba lagi.",
   unexpected: "Terjadi kesalahan. Coba lagi.",
 };
 

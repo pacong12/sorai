@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SocialButtons } from "@/components/social-buttons"
 import { api } from "@/lib/api"
 import { messageText } from "@/lib/messages"
 
@@ -40,6 +41,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
         <CardContent>
           <form onSubmit={submit}>
             <FieldGroup>
+              <SocialButtons verb="Masuk" />
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input id="email" name="email" type="email" autoComplete="email" required />
