@@ -118,8 +118,6 @@ export const pagePeople = sqliteTable("page_people", {
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
-export const timezones = ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"] as const;
-
 export const pageEvents = sqliteTable("page_events", {
   id: integer("id").primaryKey(),
   pageId: integer("page_id")
@@ -128,7 +126,8 @@ export const pageEvents = sqliteTable("page_events", {
   title: text("title").notNull(),
   startsAt: text("starts_at").notNull(),
   endsAt: text("ends_at"),
-  timezone: text("timezone", { enum: timezones }).notNull(),
+  /** IANA zone name, checked against src/domain/timezones.ts. */
+  timezone: text("timezone").notNull(),
   venueName: text("venue_name").notNull(),
   address: text("address").notNull(),
   mapsUrl: text("maps_url"),

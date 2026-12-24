@@ -3,7 +3,7 @@ import { z } from "zod";
 import { toCsv } from "../../domain/csv";
 import { guestPath } from "../../domain/guest-link";
 import { occasionSpec } from "../../domain/occasions";
-import { normalizePhone } from "../../domain/phone";
+import { DEFAULT_COUNTRY, isCountryCode, mostCommonCountry, normalizePhone } from "../../domain/phone";
 import { parseRecipientLines } from "../../domain/recipient-import";
 import { buildShareText, whatsappUrl } from "../../domain/whatsapp";
 import { optionalText, requiredText } from "../../lib/form-fields";
@@ -23,8 +23,9 @@ import {
 } from "./recipients.repository";
 
 const MAX_IMPORT_LINES = 500;
-const addSchema = z.object({ name: requiredText(80), phone: optionalText(20) });
-const importSchema = z.object({ lines: z.string().max(60000) });
+const country = z.string().refine(isCountryCode).default(DEFAULT_COUNTRY);
+const addSchema = z.object({ name: requiredText(80), phone: optionalText(30), country });
+const importSchema = z.object({ lines: z.string().max(60000), country });
 
 export const recipientsRoutes = new Hono<PageEnv>();
 
@@ -85,15 +86,15 @@ recipientsRoutes.get("/recipients", async (c) => {
   const page = c.get("page");
   const rows = await listRecipients(c.get("db"), page.id);
   const recipients = rows.map((row) => withLinks(page, c.env.BASE_URL, row));
-  return c.html(<RecipientsView page={page} recipients={recipients} flash={c.req.query("msg")} />);
+  return c.html(<RecipientsView page={page} recipients={recipients} country={mostCommonCountry(rows.map((row) => row.phone))} flash={c.req.query("msg")} />);
 });
 
 recipientsRoutes.post("/recipients", async (c) => {
   const page = c.get("page");
   const form = await parseForm(c, addSchema);
   if (!form) return redirectWithMessage(c, recipientsPath(page.id), "invalid_input");
-  const phone = form.phone ? normalizePhone(form.phone) : null;
-  if (form.phone && !phone) return redirectWithMessage(c, recipientsPath(page.id), "invalid_input");
+  const phone = form.phone ? normalizePhone(form.phone, form.country) : null;
+  if (form.phone && !phone) return redirectWithMessage(c, recipientsPath(page.id), "phone_invalid");
   if (!(await fitsPlan(c.get("db"), page, 1))) return redirectWithMessage(c, recipientsPath(page.id), "recipient_limit");
   await addRecipients(c.get("db"), page.id, [{ name: form.name, phone }], c.get("now")());
   return redirectWithMessage(c, recipientsPath(page.id), "ok_imported");
@@ -104,7 +105,7 @@ recipientsRoutes.post("/recipients/import", async (c) => {
   const db = c.get("db");
   const form = await parseForm(c, importSchema);
   if (!form) return redirectWithMessage(c, recipientsPath(page.id), "invalid_input");
-  const { accepted, rejected } = parseRecipientLines(form.lines);
+  const { accepted, rejected } = parseRecipientLines(form.lines, form.country);
   if (accepted.length === 0 || accepted.length > MAX_IMPORT_LINES) {
     return redirectWithMessage(c, recipientsPath(page.id), "import_empty");
   }
@@ -114,7 +115,7 @@ recipientsRoutes.post("/recipients/import", async (c) => {
   const rows = await listRecipients(db, page.id);
   const recipients = rows.map((row) => withLinks(page, c.env.BASE_URL, row));
   const rejectedLines = rejected.map((line) => `Baris ${line.line}: ${line.text}`);
-  return c.html(<RecipientsView page={page} recipients={recipients} flash="import_partial" rejectedLines={rejectedLines} />);
+  return c.html(<RecipientsView page={page} recipients={recipients} country={form.country} flash="import_partial" rejectedLines={rejectedLines} />);
 });
 
 recipientsRoutes.post("/recipients/:rid/delete", async (c) => {

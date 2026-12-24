@@ -1,13 +1,15 @@
 import type { RecipientWithRsvp } from "../../modules/recipients/recipients.repository";
 import type { PageRow } from "../../modules/pages/pages.repository";
+import type { CountryCode } from "../../domain/phone";
 import { AppShell } from "../layout";
-import { ActionForm, Badge, type BadgeTone, Button, Card, CopyButton, EmptyState, Field, Flash, Form, Grid, LinkButton, List, ListItem, Section, Stat, TextArea } from "../ui";
+import { ActionForm, Badge, type BadgeTone, Button, Card, CopyButton, EmptyState, Field, Flash, Form, Grid, LinkButton, List, ListItem, Section, Select, Stat, TextArea } from "../ui";
+import { COUNTRY_OPTIONS } from "./country-options";
 import { GuestDataSection } from "./guest-data";
 import { PageNav } from "./page-nav";
 
 export type RecipientLinkRow = RecipientWithRsvp & { link: string; whatsappUrl: string };
 
-type RecipientsProps = { page: PageRow; recipients: RecipientLinkRow[]; flash?: string | undefined; rejectedLines?: string[] };
+type RecipientsProps = { page: PageRow; recipients: RecipientLinkRow[]; country: CountryCode; flash?: string | undefined; rejectedLines?: string[] };
 
 const ATTENDANCE: Record<string, string> = { yes: "Hadir", no: "Tidak hadir", maybe: "Ragu" };
 
@@ -57,7 +59,7 @@ function RecipientRow({ base, recipient, showRsvp }: { base: string; recipient: 
   );
 }
 
-export function RecipientsView({ page, recipients, flash, rejectedLines = [] }: RecipientsProps) {
+export function RecipientsView({ page, recipients, country, flash, rejectedLines = [] }: RecipientsProps) {
   const base = `/dashboard/p/${page.id}`;
   return (
     <AppShell title={`Penerima · ${page.title || page.slug}`}>
@@ -98,7 +100,8 @@ export function RecipientsView({ page, recipients, flash, rejectedLines = [] }: 
         <Card>
           <Form action={`${base}/recipients`}>
             <Field label="Nama" name="name" required maxLength={80} />
-            <Field label="Nomor WhatsApp" name="phone" type="tel" maxLength={20} placeholder="08123456789" />
+            <Select label="Negara nomor (untuk nomor tanpa +)" name="country" options={COUNTRY_OPTIONS} value={country} />
+            <Field label="Nomor WhatsApp" name="phone" type="tel" maxLength={30} placeholder={country === "ID" ? "08123456789" : undefined} />
             <Button>Tambah</Button>
           </Form>
         </Card>
@@ -107,7 +110,8 @@ export function RecipientsView({ page, recipients, flash, rejectedLines = [] }: 
       <Section title="Tempel dari spreadsheet">
         <Card>
           <Form action={`${base}/recipients/import`}>
-            <TextArea label="Satu penerima per baris: nama, nomor" name="lines" rows={8} required maxLength={60000} placeholder={"Budi Santoso, 08123456789\nKeluarga Pak Ahmad, 0812-9876-5432"} />
+            <Select label="Negara nomor (untuk nomor tanpa +)" name="country" options={COUNTRY_OPTIONS} value={country} />
+            <TextArea label="Satu penerima per baris: nama, nomor" name="lines" rows={8} required maxLength={60000} placeholder={"Budi Santoso, 08123456789\nKeluarga Pak Ahmad, 0812-9876-5432\nMei Lin, +65 9123 4567"} />
             <Button>Tambahkan semua</Button>
           </Form>
         </Card>

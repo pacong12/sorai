@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { formatEventTime, isLocalDateTime } from "../src/domain/datetime";
 import { interactiveUntil, nextStatus, publishBlockers } from "../src/domain/page-rules";
-import { normalizePhone } from "../src/domain/phone";
+import { mostCommonCountry, normalizePhone } from "../src/domain/phone";
 import { generateRecipientCode, isRecipientCode } from "../src/domain/recipient-code";
 import { parseRecipientLines } from "../src/domain/recipient-import";
 import { summarizeRsvps } from "../src/domain/rsvp-summary";
@@ -28,6 +28,27 @@ describe("AC-03.2 phone normalization", () => {
     ["81234567890", "6281234567890"],
   ])("%p becomes %p", (raw, expected) => {
     expect(normalizePhone(raw)).toBe(expected);
+  });
+  test.each([
+    ["+65 9123 4567", undefined, "6591234567"],
+    ["0065 9123 4567", undefined, "6591234567"],
+    ["+44 (0)7911 123456", undefined, "447911123456"],
+    ["+62 0812 3456 7890", undefined, "6281234567890"],
+    ["012-345 6789", "MY", "60123456789"],
+    ["090-1234-5678", "JP", "819012345678"],
+    ["9123456789", "IN", "919123456789"],
+    ["+62 812 3456 7890", "SG", "6281234567890"],
+  ] as const)("T-024 %p in %p becomes %p", (raw, country, expected) => {
+    expect(normalizePhone(raw, country)).toBe(expected);
+  });
+  test("T-024 a local number is refused under the wrong country", () => {
+    expect(normalizePhone("0812-3456-7890", "SG")).toBeNull();
+    expect(normalizePhone("+1 415 555 2671 x12")).toBeNull();
+  });
+  test("T-024 the form starts on the country most recipients use", () => {
+    expect(mostCommonCountry([])).toBe("ID");
+    expect(mostCommonCountry([null, "6591234567", "6281234567890"])).toBe("ID");
+    expect(mostCommonCountry(["6591234567", "6591234568", "6281234567890"])).toBe("SG");
   });
   test.each(["021555123", "12345", "abc"])("rejects non-mobile %p", (raw) => {
     expect(normalizePhone(raw)).toBeNull();
