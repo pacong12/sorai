@@ -23,6 +23,8 @@ Isi `.dev.vars`:
 | --- | --- |
 | `BETTER_AUTH_SECRET` | Minimal 32 byte acak, mis. `openssl rand -hex 32` |
 | `IP_HASH_SALT` | String acak, mis. `openssl rand -hex 16` |
+| `RESEND_API_KEY` | Opsional di lokal. Tanpa key, email (link verifikasi dan atur ulang kata sandi) dicetak di terminal `bun run dev` |
+| `EMAIL_FROM` | Opsional. Default `Sorai <halo@sorai.id>`; domainnya harus sudah diverifikasi di Resend |
 
 ## Perintah
 
@@ -63,7 +65,9 @@ Persiapan sekali per lingkungan:
    ```bash
    bunx wrangler secret put BETTER_AUTH_SECRET --env staging
    bunx wrangler secret put IP_HASH_SALT --env staging
+   bunx wrangler secret put RESEND_API_KEY --env staging
    ```
+   Verifikasi domain pengirim di Resend (rekaman DNS SPF dan DKIM) sebelum deploy. Di luar `localhost`, tanpa `RESEND_API_KEY` email gagal dikirim dan error-nya tercatat di log Worker.
 4. Di GitHub → Settings → Environments, buat `staging` dan `production` dengan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`. Beri `production` aturan *required reviewers*.
 
 Better Auth memakai scrypt untuk hash kata sandi. Proses ini bisa melewati batas CPU 10 ms di paket gratis Workers, jadi gunakan paket Workers Paid.

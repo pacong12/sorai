@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getPlatformProxy } from "wrangler";
 import { createApp, type Clock } from "../src/app";
+import type { Mail } from "../src/email/mailer";
 import type { Bindings } from "../src/env";
 
 export const BASE_URL = "http://localhost:8787";
@@ -22,7 +23,21 @@ export async function createHarness() {
   const env: Bindings = { DB: db, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt" };
   let now = "2027-01-10T03:00:00.000Z";
   const clock: Clock = () => now;
-  const app = createApp(clock);
+  const outbox: Mail[] = [];
+  const app = createApp(clock, async (mail) => {
+    outbox.push(mail);
+  });
+
+  /** Path and query of the newest link to `path` mailed to `to`. */
+  function mailedLink(to: string, path: string): string {
+    const prefix = `${BASE_URL}${path}?`;
+    for (const mail of [...outbox].reverse()) {
+      if (mail.to !== to) continue;
+      const line = mail.text.split("\n").find((text) => text.startsWith(prefix));
+      if (line) return line.slice(BASE_URL.length);
+    }
+    throw new Error(`no ${path} link mailed to ${to}`);
+  }
 
   async function request(path: string, init: { method?: string; form?: Record<string, string>; cookie?: string; origin?: string | null; ip?: string } = {}) {
     const headers = new Headers();
@@ -58,6 +73,8 @@ export async function createHarness() {
     request,
     signUp,
     createPage,
+    outbox,
+    mailedLink,
     db,
     setNow: (value: string) => {
       now = value;
