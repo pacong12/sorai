@@ -1,0 +1,169 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { createDb } from "../src/db/client";
+import { runDailyJobs } from "../src/modules/pages/archive.job";
+import { createHarness, type Harness } from "./harness";
+
+let h: Harness;
+beforeAll(async () => {
+  h = await createHarness();
+});
+afterAll(async () => {
+  await h.dispose();
+});
+
+const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http://x").searchParams.get("msg");
+
+async function publishedWedding(slug: string) {
+  const cookie = await h.signUp(`${slug}@example.com`);
+  const editor = await h.createPage(cookie, "wedding", slug);
+  await h.request(`${editor}/people`, { cookie, form: { role: "groom", fullName: "Budi Santoso" } });
+  await h.request(`${editor}/events`, {
+    cookie,
+    form: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung Serbaguna", address: "Jl. Mawar 1" },
+  });
+  const publish = await h.request(`${editor}/publish`, { cookie, form: {} });
+  expect(msg(publish)).toBe("ok_published");
+  return { cookie, editor };
+}
+
+async function recipientCode(cookie: string, editor: string): Promise<string> {
+  const page = await (await h.request(`${editor}/recipients`, { cookie })).text();
+  const match = /\?to=([A-Z0-9]{8})/.exec(page);
+  if (!match?.[1]) throw new Error("no recipient link");
+  return match[1];
+}
+
+describe("AC-01 accounts", () => {
+  test("sign-up signs the user in and lands on the dashboard", async () => {
+    const cookie = await h.signUp("baru@example.com");
+    const res = await h.request("/dashboard", { cookie });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("Halaman saya");
+  });
+  test("a duplicate email is refused", async () => {
+    await h.signUp("dobel@example.com");
+    const res = await h.request("/register", { form: { name: "X", email: "DOBEL@example.com", password: "rahasia-123" } });
+    expect(res.status).toBe(409);
+  });
+  test("the dashboard requires a session", async () => {
+    const res = await h.request("/dashboard");
+    expect(res.status).toBe(302);
+    expect(res.headers.get("Location")).toBe("/login");
+  });
+});
+
+describe("security", () => {
+  test("POST from another origin is rejected (CSRF)", async () => {
+    const res = await h.request("/register", { form: { name: "X", email: "csrf@example.com", password: "rahasia-123" }, origin: "https://evil.test" });
+    expect(res.status).toBe(403);
+  });
+  test("another user's page answers 404", async () => {
+    const owner = await h.signUp("pemilik-a@example.com");
+    const editor = await h.createPage(owner, "birthday", "ultah-rahasia");
+    const stranger = await h.signUp("orang-lain@example.com");
+    expect((await h.request(editor, { cookie: stranger })).status).toBe(404);
+    expect((await h.request(`${editor}/recipients`, { cookie: stranger })).status).toBe(404);
+  });
+  test("reserved and taken slugs are refused", async () => {
+    const cookie = await h.signUp("slug@example.com");
+    expect((await h.request("/dashboard/new", { cookie, form: { occasion: "wedding", slug: "admin" } })).status).toBe(422);
+    await h.createPage(cookie, "wedding", "sudah-ada");
+    expect((await h.request("/dashboard/new", { cookie, form: { occasion: "wedding", slug: "sudah-ada" } })).status).toBe(409);
+  });
+});
+
+describe("AC-02 publishing", () => {
+  test("an unpublished page is hidden and an incomplete one cannot publish", async () => {
+    const cookie = await h.signUp("draf@example.com");
+    const editor = await h.createPage(cookie, "wedding", "masih-draf");
+    expect((await h.request("/u/masih-draf")).status).toBe(404);
+    expect(msg(await h.request(`${editor}/publish`, { cookie, form: {} }))).toBe("needs_person");
+  });
+  test("a complete invitation publishes and is publicly readable", async () => {
+    await publishedWedding("budi-ani");
+    const res = await h.request("/u/budi-ani");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("Budi Santoso");
+    expect(html).toContain("Sabtu, 13 Februari 2027 · 19.00 – selesai WIB");
+    expect(html).toContain('name="robots" content="noindex, nofollow"');
+  });
+  test("javascript: map links are refused", async () => {
+    const cookie = await h.signUp("peta@example.com");
+    const editor = await h.createPage(cookie, "wedding", "peta-jahat");
+    const res = await h.request(`${editor}/events`, {
+      cookie,
+      form: { title: "Akad", startsAt: "2027-02-13T09:00", timezone: "Asia/Jakarta", venueName: "Masjid", address: "Jl. A", mapsUrl: "javascript:alert(1)" },
+    });
+    expect(msg(res)).toBe("maps_url_invalid");
+  });
+});
+
+describe("AC-03 / AC-04 recipients and RSVP", () => {
+  test("pasted lines create personal links and RSVP is one row per recipient", async () => {
+    const { cookie, editor } = await publishedWedding("nikah-rsvp");
+    const imported = await h.request(`${editor}/recipients/import`, { cookie, form: { lines: "Pak Joko, 0812-3456-7890\nBu Siti" } });
+    expect(msg(imported)).toBe("ok_imported");
+    const recipients = await (await h.request(`${editor}/recipients`, { cookie })).text();
+    expect(recipients).toContain("https://wa.me/6281234567890?text=Kepada%20Yth.%20Bu%20Siti".replace("Bu%20Siti", "Pak%20Joko"));
+
+    const code = await recipientCode(cookie, editor);
+    const page = await (await h.request(`/u/nikah-rsvp?to=${code}`)).text();
+    expect(page).toContain("Kepada Yth.");
+
+    await h.request("/u/nikah-rsvp/rsvp", { form: { to: code, attendance: "yes", pax: "2" } });
+    await h.request("/u/nikah-rsvp/rsvp", { form: { to: code, attendance: "no", pax: "1" } });
+    const rows = await h.db.prepare("SELECT attendance, pax FROM rsvps WHERE recipient_id IS NOT NULL").all();
+    expect(rows.results).toEqual([{ attendance: "no", pax: 0 }]);
+
+    const overQuota = await h.request("/u/nikah-rsvp/rsvp", { form: { to: code, attendance: "yes", pax: "5" } });
+    expect(msg(overQuota)).toBe("pax_over_quota");
+  });
+  test("cards do not accept RSVP", async () => {
+    const cookie = await h.signUp("kartu@example.com");
+    const editor = await h.createPage(cookie, "eid_fitr", "lebaran-budi");
+    await h.request(`${editor}/details`, {
+      cookie,
+      form: { lockVersion: "0", title: "Selamat Idulfitri", senderName: "Keluarga Budi", message: "Mohon maaf lahir dan batin", openingText: "", closingText: "", allowWishes: "on" },
+    });
+    expect(msg(await h.request(`${editor}/publish`, { cookie, form: {} }))).toBe("ok_published");
+    expect((await h.request("/u/lebaran-budi/rsvp", { form: { name: "A", attendance: "yes", pax: "1" } })).status).toBe(404);
+  });
+  test("a stale lock version is a conflict", async () => {
+    const cookie = await h.signUp("konflik@example.com");
+    const editor = await h.createPage(cookie, "birthday", "ultah-konflik");
+    const form = { lockVersion: "0", title: "A", senderName: "", openingText: "", closingText: "" };
+    expect(msg(await h.request(`${editor}/details`, { cookie, form }))).toBe("ok_saved");
+    expect(msg(await h.request(`${editor}/details`, { cookie, form }))).toBe("conflict");
+  });
+});
+
+describe("AC-05 wishes", () => {
+  test("are escaped, hideable and rate limited per IP", async () => {
+    const { cookie, editor } = await publishedWedding("nikah-ucapan");
+    await h.request("/u/nikah-ucapan/wishes", { ip: "1.1.1.1", form: { name: "<script>x</script>", message: "Selamat!" } });
+    const html = await (await h.request("/u/nikah-ucapan")).text();
+    expect(html).not.toContain("<script>x</script>");
+    expect(html).toContain("&lt;script&gt;x&lt;/script&gt;");
+
+    for (let i = 0; i < 4; i++) await h.request("/u/nikah-ucapan/wishes", { ip: "2.2.2.2", form: { name: "A", message: `m${i}` } });
+    await h.request("/u/nikah-ucapan/wishes", { ip: "2.2.2.2", form: { name: "A", message: "m4" } });
+    const sixth = await h.request("/u/nikah-ucapan/wishes", { ip: "2.2.2.2", form: { name: "A", message: "m5" } });
+    expect(msg(sixth)).toBe("rate_limited");
+
+    const wish = await h.db.prepare("SELECT id FROM wishes WHERE message = 'Selamat!'").first<{ id: number }>();
+    await h.request(`${editor}/wishes/${wish?.id}/hide`, { cookie, form: {} });
+    expect(await (await h.request("/u/nikah-ucapan")).text()).not.toContain("Selamat!");
+  });
+});
+
+describe("BR-04 archived pages", () => {
+  test("stay readable but stop collecting responses", async () => {
+    await publishedWedding("nikah-arsip");
+    await runDailyJobs(createDb(h.db), "2028-03-01T00:00:00.000Z");
+    const res = await h.request("/u/nikah-arsip");
+    expect(res.status).toBe(200);
+    expect(await res.text()).not.toContain("Konfirmasi kehadiran");
+    expect(msg(await h.request("/u/nikah-arsip/rsvp", { form: { name: "A", attendance: "yes", pax: "1" } }))).toBe("closed");
+  });
+});
