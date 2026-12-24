@@ -6,7 +6,7 @@ import { parseForm, redirectWithCookies, redirectWithMessage } from "../../lib/h
 import { saltedHash } from "../../lib/salted-hash";
 import { ForgotPasswordPage, ResetPasswordPage } from "../../views/auth-pages";
 import { isThrottled, recordAttempts, type ThrottleKey } from "./auth-throttle";
-import { clientIp } from "./auth.routes";
+import { clientIp } from "./auth-api.routes";
 
 const forgotSchema = z.object({ email: z.email().trim().toLowerCase() });
 const resetSchema = z.object({ token: z.string().min(1).max(200), password: z.string().min(8).max(200) });

@@ -74,8 +74,8 @@ export async function createHarness() {
   async function signUp(email: string): Promise<string> {
     signUps += 1;
     const ip = `10.0.${signUps >> 8}.${signUps & 255}`;
-    const res = await request("/register", { form: { name: "Pemilik", email, password: TEST_PASSWORD }, ip });
-    if (res.status !== 303) throw new Error(`sign-up failed: ${res.status}`);
+    const res = await request("/api/v1/auth/register", { json: { name: "Pemilik", email, password: TEST_PASSWORD }, ip });
+    if (res.status !== 201) throw new Error(`sign-up failed: ${res.status}`);
     return res.headers
       .getSetCookie()
       .map((cookie) => cookie.split(";")[0])

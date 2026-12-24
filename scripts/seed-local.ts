@@ -171,7 +171,8 @@ async function main(): Promise<void> {
   const clients = new Map<string, Client>();
   for (const account of ACCOUNTS) {
     const client = new Client();
-    await client.post("/register", { name: account.name, email: account.email, password });
+    const registered = await client.send("/api/v1/auth/register", { json: { name: account.name, email: account.email, password } });
+    if (registered.status !== 201) throw new Error(`register ${account.email} -> ${registered.status}`);
     clients.set(account.email, client);
     d1(`UPDATE user SET platform_role = '${account.role}', email_verified = 1 WHERE email = '${account.email}';`);
   }

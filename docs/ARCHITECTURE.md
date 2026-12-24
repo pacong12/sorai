@@ -90,7 +90,11 @@ docs/
 ### Akun
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| GET/POST | `/register`, `/login` | Daftar, masuk |
+| GET | `/app/login`, `/app/register` | Layar masuk dan daftar di SPA (blok shadcn `login-03`, `signup-03`) |
+| GET | `/login`, `/register` | Dialihkan ke layar SPA, query `?msg=` ikut dibawa |
+| POST | `/api/v1/auth/login` | `{email, password}` → 200 + cookie sesi; 401 `login_failed`; 429 `login_locked` |
+| POST | `/api/v1/auth/register` | `{name, email, password}` → 201 + cookie sesi; 409 `email_taken`; 429 `register_locked` |
+| GET/POST | `/forgot-password`, `/reset-password`, `/verify-email` | Tetap render di server (dibuka dari link email) |
 | POST | `/logout` | Keluar |
 
 ### Dashboard (wajib login, role halaman dicek)

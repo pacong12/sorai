@@ -1,0 +1,63 @@
+import { type Context, Hono } from "hono";
+import { z } from "zod";
+import { requireSameOrigin } from "../../auth/api-middleware";
+import { authFor } from "../../auth/auth";
+import type { AppEnv } from "../../env";
+import { parseJson } from "../../lib/http";
+import { saltedHash } from "../../lib/salted-hash";
+import { isThrottled, recordAttempts, type ThrottleKey } from "./auth-throttle";
+
+const loginSchema = z.strictObject({ email: z.email().trim().toLowerCase(), password: z.string().min(1).max(200) });
+const registerSchema = z.strictObject({
+  name: z.string().trim().min(1).max(80),
+  email: z.email().trim().toLowerCase(),
+  password: z.string().min(8).max(200),
+});
+
+export const clientIp = (c: Context<AppEnv>) => c.req.header("cf-connecting-ip") ?? "unknown";
+
+/** Copies Better Auth's session cookies onto our JSON reply. */
+function jsonWithCookies(c: Context<AppEnv>, from: Response, status: 200 | 201) {
+  const reply = c.json({ ok: true }, status);
+  for (const cookie of from.headers.getSetCookie()) reply.headers.append("Set-Cookie", cookie);
+  return reply;
+}
+
+/** Sign-in and sign-up for the dashboard SPA; the only /api/v1 routes that need no session. */
+export const authApiRoutes = new Hono<AppEnv>();
+authApiRoutes.use("*", requireSameOrigin);
+
+authApiRoutes.post("/login", async (c) => {
+  const body = await parseJson(c, loginSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const db = c.get("db");
+  const now = c.get("now")();
+  const salt = c.env.IP_HASH_SALT;
+  const keys: ThrottleKey[] = [
+    { scope: "login_email", keyHash: await saltedHash(body.email, salt) },
+    { scope: "login_ip", keyHash: await saltedHash(clientIp(c), salt) },
+  ];
+  if (await isThrottled(db, keys, now)) return c.json({ error: "login_locked" }, 429);
+  const response = await authFor(c).api.signInEmail({ body, headers: c.req.raw.headers, asResponse: true });
+  if (!response.ok) {
+    await recordAttempts(db, keys, now);
+    return c.json({ error: "login_failed" }, 401);
+  }
+  return jsonWithCookies(c, response, 200);
+});
+
+authApiRoutes.post("/register", async (c) => {
+  const body = await parseJson(c, registerSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const db = c.get("db");
+  const now = c.get("now")();
+  const keys: ThrottleKey[] = [{ scope: "register_ip", keyHash: await saltedHash(clientIp(c), c.env.IP_HASH_SALT) }];
+  if (await isThrottled(db, keys, now)) return c.json({ error: "register_locked" }, 429);
+  await recordAttempts(db, keys, now);
+  const response = await authFor(c).api.signUpEmail({ body, headers: c.req.raw.headers, asResponse: true });
+  if (!response.ok) {
+    const taken = (await response.text()).includes("ALREADY_EXISTS");
+    return taken ? c.json({ error: "email_taken" }, 409) : c.json({ error: "invalid_input" }, 400);
+  }
+  return jsonWithCookies(c, response, 201);
+});

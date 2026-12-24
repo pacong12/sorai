@@ -4,6 +4,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { createDb } from "./db/client";
 import { type Mailer, mailerFromEnv } from "./email/mailer";
 import type { AppEnv } from "./env";
+import { authApiRoutes } from "./modules/auth/auth-api.routes";
 import { apiRoutes } from "./modules/api/api.routes";
 import { spaRoutes } from "./modules/spa/spa.routes";
 import { accountRoutes } from "./modules/auth/account.routes";
@@ -44,6 +45,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
   });
 
   app.get("/health", (c) => c.text("ok"));
+  app.route("/api/v1/auth", authApiRoutes);
   app.route("/api/v1", apiRoutes);
   app.route("/", authRoutes);
   app.route("/", accountRoutes);
