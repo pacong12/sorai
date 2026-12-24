@@ -13,7 +13,8 @@
     "test": "bun test",
     "check": "bun run build:assets && bun run typecheck && bun test",
     "build:web": "cd web && bun run build",
-    "dev:web": "cd web && bun run dev"
+    "dev:web": "cd web && bun run dev",
+    "seed:local": "bun run scripts/seed-local.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261217.1",
