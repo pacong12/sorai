@@ -1,0 +1,23 @@
+# Rencana Sprint
+
+Setiap sprint = satu branch `feat/sprint-N-<topik>` + satu PR. PR sprint berikutnya ditumpuk di atas PR sebelumnya; GitHub memindahkan base ke `main` setelah PR sebelumnya di-merge.
+
+Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjakan lebih dulu di setiap sprint, lalu UI minimum agar fitur bisa dipakai.
+
+| Sprint | Topik | Fitur PRD | Isi |
+| --- | --- | --- | --- |
+| 1 | Hardening P0 | F-04–F-08, F-10, §6 | Ubah baris isi halaman (orang, acara, rekening, cerita); batas penerima per paket; rate limit login/daftar di D1; tutup endpoint `/api/auth/*` yang tidak dipakai |
+| 2 | Akun | F-31 | Kirim email lewat Resend; lupa & reset kata sandi; verifikasi email |
+| 3 | Penerima & halaman | F-25, F-27, F-28, F-29 | Status dibuka per penerima; ekspor CSV; file kalender `.ics`; duplikat halaman |
+| 4 | Media | F-22, F-23 | Upload foto & musik ke R2 (cek magic bytes); tampil di halaman publik |
+| 5 | Momen tambahan | §2 (P1) | Aqiqah, khitanan, syukuran, wisuda, gathering, anniversary, Natal, Imlek, Tahun Baru, terima kasih, selamat, kartu ulang tahun + template |
+| 6 | Pembayaran | F-20, F-21 | Paket berbayar, pesanan, QRIS Nyecan, webhook HMAC, watermark per paket |
+| 7 | Check-in | F-26 | QR per tamu, halaman penerima tamu dengan PIN, rekap check-in |
+| 8 | Admin | F-30 | Panel admin, tangguhkan/pulihkan halaman, audit log tak bisa diubah |
+
+## Definisi selesai (setiap sprint)
+
+- Acceptance criteria terkait punya test (unit untuk aturan domain, HTTP end-to-end untuk alur).
+- `bun run check` lolos lokal dan di CI.
+- Dokumen di `docs/` diperbarui bila perilaku atau skema berubah.
+- Migrasi D1 baru dibuat dengan `bun run db:generate`, tidak diedit setelah di-merge.

@@ -10,6 +10,7 @@ Tagline kerja: **"Undangan & ucapan penuh suka cita."**
 | [ROLES.md](ROLES.md) | Semua role, kebutuhan tiap role, matriks izin |
 | [DATABASE.md](DATABASE.md) | ERD, tabel, constraint, index, state machine, retensi data |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Teknologi, struktur kode, route, konfigurasi merek, keamanan, pembayaran, deploy |
+| [SPRINTS.md](SPRINTS.md) | Rencana sprint P1 dan definisi selesai |
 | [COMPETITORS.md](COMPETITORS.md) | Peta pasar, cara kerja pesaing, harga, celah, ancaman, usulan perubahan PRD |
 
 ## Istilah
@@ -35,6 +36,8 @@ Tagline kerja: **"Undangan & ucapan penuh suka cita."**
 | Harga paket: Kartu Rp15–25rb, Basic Rp49rb, Premium Rp99–149rb | Diputuskan 24 Des 2026 (rentang), PRD §7 |
 | Halaman bisa dibuka selamanya; interaksi ditutup setelah masa aktif | Diputuskan 24 Des 2026, PRD BR-04 |
 | Peluncuran menjelang Idulfitri 2027 lewat kartu ucapan | Diputuskan 24 Des 2026, PRD §3 |
-| Midtrans atau Xendit | **Terbuka** |
+| Pembayaran: QRIS lewat Nyecan (pola sama dengan API kelas Framix) | Diputuskan 24 Des 2026 |
+| Email transaksional: Resend | Diputuskan 24 Des 2026 |
+| Pengerjaan dalam sprint, satu PR per sprint | Diputuskan 24 Des 2026, lihat [SPRINTS.md](SPRINTS.md) |
 | P2 (partner/WO, kolaborator) masuk roadmap | **Terbuka** |
 | Masa simpan data penerima | **[ASUMSI]** 90 hari setelah arsip |

@@ -192,7 +192,7 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | plan_id | INTEGER | FK → plans |
 | amount_idr | INTEGER | Snapshot harga saat pesan |
 | status | TEXT | Lihat §7 |
-| provider | TEXT | `midtrans` \| `xendit` |
+| provider | TEXT | `nyecan` |
 | provider_ref, payment_method | TEXT | NULL |
 | paid_at, expires_at | TEXT | |
 | created_at, updated_at | TEXT | |
