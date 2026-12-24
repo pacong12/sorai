@@ -4,7 +4,7 @@ import { z } from "zod";
 import { api } from "@/lib/api";
 
 const sessionSchema = z.object({
-  user: z.object({ name: z.string(), email: z.string(), emailVerified: z.boolean(), platformRole: z.string().transform(parsePlatformRole) }),
+  user: z.object({ id: z.string(), name: z.string(), email: z.string(), emailVerified: z.boolean(), platformRole: z.string().transform(parsePlatformRole) }),
 });
 export type SessionUser = z.infer<typeof sessionSchema>["user"];
 

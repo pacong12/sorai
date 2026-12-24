@@ -10,6 +10,11 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AccountScreen } from "@/screens/account-screen"
 import { AdminScreen } from "@/screens/admin-screen"
+import { AdminAuditScreen } from "@/screens/admin/admin-audit-screen"
+import { AdminMusicScreen } from "@/screens/admin/admin-music-screen"
+import { AdminOrdersScreen } from "@/screens/admin/admin-orders-screen"
+import { AdminPagesScreen } from "@/screens/admin/admin-pages-screen"
+import { AdminUsersScreen } from "@/screens/admin/admin-users-screen"
 import { PagesScreen } from "@/screens/pages-screen"
 import "./index.css"
 
@@ -23,6 +28,11 @@ const router = createBrowserRouter(
         { index: true, element: <PagesScreen /> },
         { path: "account", element: <AccountScreen /> },
         { path: "admin", element: <AdminScreen /> },
+        { path: "admin/pages", element: <AdminPagesScreen /> },
+        { path: "admin/users", element: <AdminUsersScreen /> },
+        { path: "admin/orders", element: <AdminOrdersScreen /> },
+        { path: "admin/music", element: <AdminMusicScreen /> },
+        { path: "admin/audit", element: <AdminAuditScreen /> },
       ],
     },
   ],
