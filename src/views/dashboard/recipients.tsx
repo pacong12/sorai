@@ -1,0 +1,84 @@
+import type { RecipientWithRsvp } from "../../modules/recipients/recipients.repository";
+import type { PageRow } from "../../modules/pages/pages.repository";
+import { AppShell } from "../layout";
+import { ActionForm, Badge, Button, Card, CopyButton, EmptyState, Field, Flash, Form, LinkButton, List, ListItem, Section, TextArea } from "../ui";
+import { PageNav } from "./page-nav";
+
+export type RecipientLinkRow = RecipientWithRsvp & { link: string; whatsappUrl: string };
+
+type RecipientsProps = { page: PageRow; recipients: RecipientLinkRow[]; flash?: string | undefined; rejectedLines?: string[] };
+
+const ATTENDANCE: Record<string, string> = { yes: "Hadir", no: "Tidak hadir", maybe: "Ragu" };
+
+function RecipientRow({ base, recipient, showRsvp }: { base: string; recipient: RecipientLinkRow; showRsvp: boolean }) {
+  const answer = recipient.attendance ? ATTENDANCE[recipient.attendance] : undefined;
+  return (
+    <ListItem
+      title={recipient.name}
+      detail={recipient.phone ? `+${recipient.phone}` : "Tanpa nomor"}
+      aside={showRsvp && answer ? <Badge tone={recipient.attendance === "yes" ? "success" : "neutral"}>{answer}</Badge> : undefined}
+      actions={
+        <>
+          <LinkButton href={recipient.whatsappUrl} variant="secondary" external>
+            Kirim WA
+          </LinkButton>
+          <CopyButton value={recipient.link} label="Salin link" />
+          <ActionForm action={`${base}/recipients/${recipient.id}/delete`}>
+            <Button variant="danger">Hapus</Button>
+          </ActionForm>
+        </>
+      }
+    />
+  );
+}
+
+export function RecipientsView({ page, recipients, flash, rejectedLines = [] }: RecipientsProps) {
+  const base = `/dashboard/p/${page.id}`;
+  return (
+    <AppShell title={`Penerima · ${page.title || page.slug}`}>
+      <PageNav page={page} active="recipients" />
+      <Flash code={flash} />
+      {rejectedLines.length > 0 && (
+        <Card>
+          <p class="text-sm font-medium">Baris yang dilewati:</p>
+          <ul class="list-disc ps-5 text-sm opacity-70">
+            {rejectedLines.map((line) => (
+              <li class="[overflow-wrap:anywhere]">{line}</li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <Section title={`Daftar penerima (${recipients.length})`}>
+        {recipients.length === 0 ? (
+          <EmptyState>Belum ada penerima.</EmptyState>
+        ) : (
+          <List>
+            {recipients.map((recipient) => (
+              <RecipientRow base={base} recipient={recipient} showRsvp={page.kind === "invitation"} />
+            ))}
+          </List>
+        )}
+      </Section>
+
+      <Section title="Tambah penerima">
+        <Card>
+          <Form action={`${base}/recipients`}>
+            <Field label="Nama" name="name" required maxLength={80} />
+            <Field label="Nomor WhatsApp" name="phone" type="tel" maxLength={20} placeholder="08123456789" />
+            <Button>Tambah</Button>
+          </Form>
+        </Card>
+      </Section>
+
+      <Section title="Tempel dari spreadsheet">
+        <Card>
+          <Form action={`${base}/recipients/import`}>
+            <TextArea label="Satu penerima per baris: nama, nomor" name="lines" rows={8} required maxLength={60000} placeholder={"Budi Santoso, 08123456789\nKeluarga Pak Ahmad, 0812-9876-5432"} />
+            <Button>Tambahkan semua</Button>
+          </Form>
+        </Card>
+      </Section>
+    </AppShell>
+  );
+}
