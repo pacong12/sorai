@@ -207,22 +207,24 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 
 ## 6. Pembayaran dan audit
 
-### `orders` (P1)
+### `orders` (T-006)
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
 | public_id | TEXT | UNIQUE, dikirim ke gateway sebagai order id |
-| user_id | TEXT | FK → users |
-| page_id | INTEGER | FK → pages |
+| user_id | TEXT | FK → users ON DELETE SET NULL (pesanan disimpan untuk pajak) |
+| page_id | INTEGER | FK → pages ON DELETE SET NULL |
 | plan_id | INTEGER | FK → plans |
 | amount_idr | INTEGER | Snapshot harga saat pesan |
+| total_idr | INTEGER | Yang ditagih Nyecan: harga + kode unik |
 | status | TEXT | Lihat §7 |
 | provider | TEXT | `nyecan` |
-| provider_ref, payment_method | TEXT | NULL |
+| provider_ref | TEXT | UNIQUE, id invoice Nyecan |
+| checkout_url | TEXT | Halaman bayar Nyecan |
 | paid_at, expires_at | TEXT | |
 | created_at, updated_at | TEXT | |
 
-### `payment_events` (P1)
-`order_id` FK, `provider_event_id` UNIQUE (webhook ganda diabaikan), `status`, `payload_json`, `signature_valid` 0/1, `received_at`.
+### `payment_events` (T-006)
+`order_id` FK SET NULL, `provider_event_id` UNIQUE (`X-Event-Id`; webhook ganda diabaikan), `event_type`, `outcome` (`fulfilled` \| `ignored` \| `mismatch`), `payload_json`, `received_at`. Hanya event bertanda tangan valid yang disimpan.
 
 ### `audit_logs` (P1)
 `actor_user_id` NULL, `action` (mis. `page.publish`, `page.suspend`, `recipient.view_phone`, `order.refund`), `entity_type`, `entity_id`, `meta_json`, `created_at`. Hanya INSERT; trigger `BEFORE UPDATE` dan `BEFORE DELETE` menolak perubahan.

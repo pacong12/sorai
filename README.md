@@ -38,6 +38,8 @@ Isi `.dev.vars`:
 | `EMAIL_FROM` | Opsional. Default `Sorai <halo@sorai.id>`; domainnya harus sudah diverifikasi di Resend |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opsional. Tombol "Masuk dengan Google" muncul bila keduanya diisi |
 | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` | Opsional. Tombol "Masuk dengan Apple" muncul bila keduanya diisi |
+| `NYECAN_API_KEY`, `NYECAN_WEBHOOK_SECRET` | Opsional. Tombol bayar QRIS muncul bila keduanya diisi. Key sandbox diawali `nyc_test_`, live `nyc_live_` |
+| `NYECAN_BASE_URL` | Opsional. Default `https://pay.nyecan.store` |
 
 ### Login Google dan Apple
 
@@ -58,6 +60,12 @@ Redirect URI untuk kedua penyedia adalah `<BASE_URL>/api/auth/callback/<google|a
 R2: buat bucket `sorai-media-staging` dan `sorai-media` (`bunx wrangler r2 bucket create <nama>`) sebelum deploy pertama. Di lokal, `wrangler dev` memakai R2 tiruan.
 
 Di staging/production, simpan keempat nilai ini sebagai secret Worker (`wrangler secret put GOOGLE_CLIENT_SECRET --env staging`, dst.), bukan di `wrangler.jsonc`.
+
+### Pembayaran Nyecan (QRIS)
+
+1. Dashboard Nyecan → Developer (atau Sandbox untuk uji): salin API key dan webhook secret ke `NYECAN_API_KEY` dan `NYECAN_WEBHOOK_SECRET`.
+2. Callback URL webhook di dashboard Nyecan: `<BASE_URL>/api/payments/webhook/nyecan`, mis. `https://staging.sorai.id/api/payments/webhook/nyecan`. URL ini harus publik dan HTTPS, jadi `localhost` tidak bisa menerima webhook. Untuk uji lokal pakai tunnel, mis. `bunx wrangler dev` + `cloudflared tunnel --url http://localhost:8799`, lalu isi URL tunnel + path di atas.
+3. Di staging/production simpan keduanya dengan `wrangler secret put NYECAN_API_KEY --env staging`, dst.
 
 ## Perintah
 

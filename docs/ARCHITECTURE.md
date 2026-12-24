@@ -140,7 +140,9 @@ Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL
 ### Lain
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| POST | `/webhooks/payment` | Notifikasi gateway (P1) |
+| GET | `/dashboard/p/:id/plan` | Tab Paket: paket berbayar dan riwayat pesanan (T-006) |
+| POST | `/dashboard/p/:id/checkout` | Buat pesanan + invoice QRIS, lalu arahkan ke Nyecan (T-006) |
+| POST | `/api/payments/webhook/nyecan` | Notifikasi Nyecan; dikecualikan dari CSRF form, diautentikasi tanda tangan (T-006) |
 | GET | `/checkin/:slug` | Aplikasi penerima tamu (P1) |
 | GET | `/admin/*` | Panel admin (P1) |
 | GET | `/health` | Cek hidup |
@@ -176,10 +178,12 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 ## 7. Pembayaran (P1)
 
-1. Owner memilih paket; server membuat `orders` berstatus `pending` dengan harga snapshot.
-2. Server membuat invoice QRIS di Nyecan (`POST /api/v1/invoices`, `external_id` = `orders.public_id`, aman diulang) dan mengarahkan owner ke `checkout_url`. Nominal yang dibayar = harga + kode unik Rp1–899 dari Nyecan.
-3. Webhook masuk: server memverifikasi `X-Signature` = HMAC-SHA256(secret, `X-Timestamp.body`) dengan selisih waktu ≤ 5 menit, mencocokkan `base_amount` dengan harga pesanan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan `pages.plan_id` dalam satu `db.batch`.
-4. Halaman "kembali dari pembayaran" hanya membaca status.
+1. Owner memilih paket di tab Paket. Hanya paket aktif berbayar untuk jenis halaman yang sama (atau `any`) yang bisa dipilih.
+2. Server membuat invoice QRIS di Nyecan (`POST /api/v1/invoices`, `external_id` = `orders.public_id`), lalu menyimpan `orders` berstatus `pending` dengan harga snapshot, total tagihan, dan `provider_ref`, dan mengarahkan owner ke `checkout_url`. Nominal yang dibayar = harga + kode unik Rp1–899 dari Nyecan. Yang dikirim ke Nyecan hanya nominal, nomor pesanan, nama paket, dan URL kembali; tidak ada nama, email, atau judul halaman.
+3. Webhook masuk: server memverifikasi `X-Signature` = HMAC-SHA256(secret, `X-Timestamp.body`) dengan selisih waktu ≤ 5 menit, mencocokkan `id` invoice dengan `provider_ref` dan `total_amount` dengan total tagihan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan `pages.plan_id` dalam satu `db.batch`.
+4. URL kembali dari Nyecan adalah tab Paket, yang hanya membaca status. Pesanan `pending` yang lewat `expires_at` ditampilkan sebagai kedaluwarsa; invoice kedaluwarsa yang tetap dibayar tetap dipenuhi.
+5. Respons webhook: 401 untuk tanda tangan salah atau timestamp basi, 200 untuk event yang diproses atau sengaja diabaikan (`ping`, nominal tidak cocok), 5xx bila gagal disimpan sehingga Nyecan mengulang.
+6. Watermark mengikuti `plans.has_watermark` paket halaman (F-21).
 
 ## 8. Lingkungan dan deploy
 
