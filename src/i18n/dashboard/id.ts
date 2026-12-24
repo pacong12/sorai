@@ -160,6 +160,15 @@ export const id = {
     book: "Halaman dibalik seperti album",
   },
   galleryAfter: (part: string) => `Foto galeri tampil setelah bagian “${part}”.`,
+  galleryLayout: "Susunan foto",
+  galleryLayoutIntro: "Bingkainya mengikuti tema. Story dan buku memakai susunan yang sama di halaman fotonya.",
+  galleryLayouts: {
+    grid: { name: "Grid", hint: "Kotak rapi berukuran sama" },
+    mosaic: { name: "Mozaik", hint: "Foto besar dan kecil bercampur" },
+    reel: { name: "B-roll", hint: "Berjalan terus seperti pita film" },
+    spotlight: { name: "Sorotan", hint: "Satu foto besar, berganti perlahan" },
+    stack: { name: "Tumpukan", hint: "Ditumpuk, diketuk untuk foto berikutnya" },
+  },
   details: {
     quote: "Ayat atau kutipan",
     quoteSource: "Sumber kutipan",

@@ -179,7 +179,7 @@ const ending = (
 
 /** Loose balloons, as a decorator would bunch them: x, y and radius. */
 type Loose = readonly (readonly [x: number, y: number, r: number])[];
-const Garland = ({ at }: { at: Loose }) => (
+export const Garland = ({ at }: { at: Loose }) => (
   <>
     {at.map(([x, y, r], i) => (
       <At x={x} y={y}>

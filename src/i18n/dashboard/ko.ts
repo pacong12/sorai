@@ -154,6 +154,15 @@ export const ko: DashboardMessages = {
     book: "앨범처럼 페이지를 넘깁니다",
   },
   galleryAfter: (part) => `갤러리 사진은 “${part}” 다음에 표시됩니다.`,
+  galleryLayout: "사진 배치",
+  galleryLayoutIntro: "액자는 테마에 맞게 그려집니다. 스토리와 책의 사진 페이지도 같은 배치를 사용합니다.",
+  galleryLayouts: {
+    grid: { name: "그리드", hint: "같은 크기로 가지런히" },
+    mosaic: { name: "모자이크", hint: "크고 작은 사진을 섞어서" },
+    reel: { name: "B롤", hint: "필름처럼 계속 흘러가는 사진" },
+    spotlight: { name: "스포트라이트", hint: "큰 사진 한 장이 천천히 바뀜" },
+    stack: { name: "더미", hint: "쌓인 사진을 눌러 다음 사진 보기" },
+  },
   details: {
     quote: "성구 또는 인용문",
     quoteSource: "인용 출처",

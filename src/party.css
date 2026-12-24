@@ -100,22 +100,14 @@
   border: 0;
 }
 /* Instant photos, each stuck up a little crooked */
-[data-body="party"] .page-gallery {
-  gap: 1rem;
+[data-body="party"] .page-gallery > .photo-card {
+  rotate: -1.8deg;
 }
-[data-body="party"] .page-gallery > img {
-  aspect-ratio: 1;
-  border: 0.5rem solid #ffffff;
-  border-bottom-width: 1.75rem;
-  border-radius: 0.2rem;
-  box-shadow: 0 0.3rem 0.9rem rgb(40 25 70 / 0.22);
-  rotate: -2.5deg;
-}
-[data-body="party"] .page-gallery > img:nth-child(even) {
+[data-body="party"] .page-gallery > .photo-card:nth-child(even) {
   rotate: 2deg;
 }
-[data-body="party"] .page-gallery > img:nth-child(3n) {
-  rotate: 3.5deg;
+[data-body="party"] .page-gallery > .photo-card:nth-child(3n) {
+  rotate: 2.6deg;
 }
 [data-body="party"] .envelope {
   --paper: #ffd566;
@@ -380,12 +372,12 @@
     --start: 250ms;
   }
   [data-body="party"] [data-seen] > .card,
-  [data-body="party"] [data-seen] > .page-gallery > img {
+  [data-body="party"] [data-seen] > .page-gallery > .photo-card {
     transform-origin: 50% 0;
     animation: hang 1.6s ease-out 200ms backwards;
   }
   [data-body="party"] [data-seen] > .card ~ .card,
-  [data-body="party"] [data-seen] > .page-gallery > img:nth-child(even) {
+  [data-body="party"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
     animation-delay: 380ms;
   }
   [data-body="party"]:not([data-occasion="wedding"]) .page-open {
@@ -418,7 +410,7 @@
     animation-duration: 6s;
   }
   [data-body="party"][data-occasion="wedding"] [data-seen] > .card,
-  [data-body="party"][data-occasion="wedding"] [data-seen] > .page-gallery > img {
+  [data-body="party"][data-occasion="wedding"] [data-seen] > .page-gallery > .photo-card {
     animation-name: settle;
   }
 }

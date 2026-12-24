@@ -1,3 +1,4 @@
+import { defaultGalleryLayout, type GalleryLayout } from "../../domain/gallery";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { pageEvents, pageMembers, pagePeople, pages } from "../../db/schema";
@@ -38,6 +39,7 @@ export async function createPage(db: Db, input: NewPage): Promise<Result<number,
           templateId: input.templateId,
           format: input.format,
           allowWishes: wishesByDefault(input.occasion),
+          galleryLayout: defaultGalleryLayout(input.occasion),
           planId: FREE_PLAN_ID,
           title: input.title,
           createdAt: input.now,
@@ -120,6 +122,10 @@ export async function setOccasionDetails(db: Db, pageId: number, details: Occasi
 
 export async function setParts(db: Db, pageId: number, hiddenParts: HideablePart[], allowWishes: boolean, now: string): Promise<void> {
   await db.update(pages).set({ hiddenParts, allowWishes, updatedAt: now }).where(eq(pages.id, pageId));
+}
+
+export async function setGalleryLayout(db: Db, pageId: number, galleryLayout: GalleryLayout, now: string): Promise<void> {
+  await db.update(pages).set({ galleryLayout, updatedAt: now }).where(eq(pages.id, pageId));
 }
 
 export async function setFormat(db: Db, pageId: number, format: PageFormat, now: string): Promise<void> {

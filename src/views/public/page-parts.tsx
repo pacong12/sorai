@@ -8,7 +8,7 @@ import type { PageRow } from "../../modules/pages/pages.repository";
 import { bodyOf } from "../scenes/body";
 import { Countdown } from "../ui";
 import { EventsBlock, GiftsBlock, PeopleBlock, StoriesBlock, TextBlock, ThemeContext } from "./blocks";
-import { GalleryBlock } from "./media-blocks";
+import { GalleryBlock } from "./gallery";
 import { BigLine, ContactBlock, FactsBlock, hasFacts, LinesBlock, occasionLine, PassageBlock, QuoteBlock, YearsBlock } from "./occasion-blocks";
 import type { Viewer } from "./page-view";
 
@@ -87,7 +87,7 @@ function Part({ name, page, content, media, viewer, calendarBase, now, m, locale
     case "stories":
       return <StoriesBlock stories={content.stories} m={m} locale={locale} />;
     case "gallery":
-      return <GalleryBlock photos={media.photos.filter((photo) => photo.kind === "gallery")} m={m} />;
+      return <GalleryBlock layout={page.galleryLayout} photos={media.photos.flatMap((photo) => (photo.kind === "gallery" ? [photo.storageKey] : []))} m={m} isWide={isWide} />;
     case "giftIdeas":
       return <LinesBlock title={m.details.giftIdeas} text={details.giftIdeas} />;
     case "gifts":

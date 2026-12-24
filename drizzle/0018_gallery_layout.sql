@@ -1,0 +1,1 @@
+ALTER TABLE `pages` ADD `gallery_layout` text DEFAULT 'grid' NOT NULL;

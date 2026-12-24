@@ -100,6 +100,8 @@ function setupStory(calm: boolean): void {
   const show = (index: number) => {
     current = index;
     slides.forEach((slide, i) => slide.toggleAttribute("data-current", i === index));
+    // The browser would start on these only once they slide in, and show an empty frame.
+    for (const photo of slides[index + 1]?.querySelectorAll("img") ?? []) photo.loading = "eager";
     bars.forEach((bar, i) => {
       bar.toggleAttribute("data-seen", i <= index);
       if (i === index) bar.setAttribute("aria-current", "step");

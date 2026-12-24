@@ -125,7 +125,7 @@ export function Replies({ replies, music, watermark, theme, before }: Pick<Forma
 /** Too short to fill a slide or a book page alone, so they join the part that follows. */
 const SHORT_PARTS: readonly PagePart[] = ["opening", "occasionLine", "years", "purpose", "apology", "countdown"];
 
-/** Parts as slides or book pages. The gallery is left out: there each photo has a page of its own. */
+/** Parts as slides or book pages. The gallery is left out: its photos have pages of their own. */
 export function pagesOf(parts: ShownPart[]): ShownPart[][] {
   const pages: ShownPart[][] = [];
   let open = false;

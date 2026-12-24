@@ -1,3 +1,4 @@
+import { defaultGalleryLayout } from "../../domain/gallery";
 import { contentOf, usesStories, wishesByDefault, type OccasionDetails } from "../../domain/occasion-content";
 import { OCCASIONS, type Occasion } from "../../domain/occasions";
 import type { PageFormat } from "../../domain/page-formats";
@@ -33,7 +34,7 @@ export const demoTitle = (occasion: Occasion, locale: Locale): string => SAMPLES
 type DemoPage = { page: PageRow; content: PageContent; media: PageMedia; wishes: WishRow[]; guest: string };
 
 /** A complete page that exists only here: nothing is read from or written to the database. */
-export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale, now: string): DemoPage {
+export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale, now: string, galleryLayout = defaultGalleryLayout(occasion)): DemoPage {
   const sample = SAMPLES[occasion];
   const texts = textsOf(occasion, locale);
   const { wishes, bank } = demoTexts(locale);
@@ -69,6 +70,7 @@ export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale,
       askFoodNote: false,
       details,
       hiddenParts: [],
+      galleryLayout,
       extras: [],
       grantedItems: {},
       musicTrackId: null,

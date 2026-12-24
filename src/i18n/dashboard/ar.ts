@@ -154,6 +154,15 @@ export const ar: DashboardMessages = {
     book: "صفحات تُقلب مثل الألبوم",
   },
   galleryAfter: (part) => `تظهر صور المعرض بعد قسم «${part}».`,
+  galleryLayout: "ترتيب الصور",
+  galleryLayoutIntro: "الإطارات من تصميم القالب. تستخدم القصة والكتاب الترتيب نفسه في صفحات الصور.",
+  galleryLayouts: {
+    grid: { name: "شبكة", hint: "مربعات مرتبة بالحجم نفسه" },
+    mosaic: { name: "فسيفساء", hint: "صور كبيرة وصغيرة معًا" },
+    reel: { name: "شريط متحرك", hint: "يتحرك باستمرار مثل شريط الفيلم" },
+    spotlight: { name: "صورة بارزة", hint: "صورة كبيرة تتبدل ببطء" },
+    stack: { name: "كومة", hint: "صور متراكمة، اضغط لرؤية التالية" },
+  },
   details: {
     quote: "آية أو اقتباس",
     quoteSource: "مصدر الاقتباس",

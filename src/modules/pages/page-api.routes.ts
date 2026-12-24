@@ -16,10 +16,11 @@ import { paymentsRoutes } from "../payments/payments.routes";
 import { guestDataRoutes } from "../privacy/guest-data.routes";
 import { recipientsRoutes } from "../recipients/recipients.routes";
 import { responsesDashboardRoutes } from "../responses/responses.routes";
+import { GALLERY_LAYOUTS } from "../../domain/gallery";
 import { contentRoutes } from "./content.routes";
 import { duplicatePage } from "./duplicate-page.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
-import { loadPageContent, setFormat, setOccasionDetails, setParts, setStatus, updateDetails, type PageRow } from "./pages.repository";
+import { loadPageContent, setFormat, setGalleryLayout, setOccasionDetails, setParts, setStatus, updateDetails, type PageRow } from "./pages.repository";
 import { blockersOf, publishPage } from "./publish";
 import { listTemplateChoices } from "./template.repository";
 import { templateRoutes } from "./template.routes";
@@ -46,9 +47,9 @@ const detailsSchema = z.strictObject({
 
 /** What the editor shows; internal columns such as the check-in PIN hash stay on the server. */
 function pageView(page: PageRow, baseUrl: string) {
-  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, extras, format, lockVersion, templateId, suspendedReason, publishedAt } = page;
+  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, extras, format, lockVersion, templateId, suspendedReason, publishedAt } = page;
   const publicUrl = new URL(`/u/${slug}`, baseUrl).toString();
-  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl };
+  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl };
 }
 
 /** Everything about one page under /api/v1/pages/:id; non-members get 404 on every path. */
@@ -107,6 +108,14 @@ pageApiRoutes.put("/parts", async (c) => {
   const hidden = body && parseHiddenParts(page.occasion, body.hidden);
   if (!hidden) return apiError(c, "invalid_input");
   await setParts(c.get("db"), page.id, hidden, body.allowWishes, c.get("now")());
+  return apiOk(c);
+});
+
+/** T-040: only the arrangement changes; the photos and their price do not. */
+pageApiRoutes.put("/gallery-layout", async (c) => {
+  const body = await parseJson(c, z.strictObject({ layout: z.enum(GALLERY_LAYOUTS) }));
+  if (!body) return apiError(c, "invalid_input");
+  await setGalleryLayout(c.get("db"), c.get("page").id, body.layout, c.get("now")());
   return apiOk(c);
 });
 

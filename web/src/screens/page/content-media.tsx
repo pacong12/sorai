@@ -1,3 +1,4 @@
+import { GalleryLayoutChoices } from "./gallery-layout-choices"
 import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -105,6 +106,9 @@ export function PersonPhoto({ person }: { person: PageData["content"]["people"][
 
 const partName = () => ({ people: m.peopleTitle, events: m.eventsTitle, stories: m.storiesTitle })
 
+/** A single photo has nothing to arrange. */
+const MIN_TO_ARRANGE = 2
+
 export function GallerySection() {
   const { data } = usePage()
   const gallery = data.photos.filter(({ kind }) => kind === "gallery")
@@ -118,6 +122,7 @@ export function GallerySection() {
         </div>
       )}
       {canAddPhoto(data) && <UploadButton slot={{ kind: "gallery" }} label={m.addPhoto} />}
+      {gallery.length >= MIN_TO_ARRANGE && <GalleryLayoutChoices />}
     </PhotoSection>
   )
 }

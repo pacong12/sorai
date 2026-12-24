@@ -127,6 +127,13 @@
       "when": 1798120522487,
       "tag": "0017_usage_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798129712102,
+      "tag": "0018_gallery_layout",
+      "breakpoints": true
     }
   ]
 }

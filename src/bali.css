@@ -122,18 +122,10 @@
   clip-path: polygon(0 25%, 0.5rem 25%, 0.5rem 0, calc(100% - 0.5rem) 0, calc(100% - 0.5rem) 25%, 100% 25%, 100% 75%, calc(100% - 0.5rem) 75%, calc(100% - 0.5rem) 100%, 0.5rem 100%, 0.5rem 75%, 0 75%);
 }
 /* Photos step up and down like a temple wall */
-[data-body="bali"] .page-gallery {
-  gap: 0.75rem;
+[data-body="bali"] .gallery-grid {
   padding-bottom: 1.5rem;
 }
-[data-body="bali"] .page-gallery > img {
-  aspect-ratio: 4 / 5;
-  border: 0.35rem solid var(--color-primary);
-  border-radius: 0;
-  outline: 2px solid var(--stone);
-  outline-offset: -0.6rem;
-}
-[data-body="bali"] .page-gallery > img:nth-child(even) {
+[data-body="bali"] .gallery-grid > .photo-card:nth-child(even) {
   translate: 0 1.5rem;
 }
 [data-body="bali"] .envelope {
@@ -290,12 +282,12 @@
   }
   /* Panels close in from both sides, like the halves of a gate */
   [data-body="bali"] [data-seen] > .card,
-  [data-body="bali"] [data-seen] > .page-gallery > img {
+  [data-body="bali"] [data-seen] > .page-gallery > .photo-card {
     animation: panel-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
     --from: -4.5rem;
   }
   [data-body="bali"] [data-seen] > .card:nth-of-type(even),
-  [data-body="bali"] [data-seen] > .page-gallery > img:nth-child(even) {
+  [data-body="bali"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
     --from: 4.5rem;
   }
 

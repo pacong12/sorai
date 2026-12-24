@@ -1,6 +1,7 @@
 import { inView, stagger } from "motion";
 import { animate } from "motion/mini";
 import { setupFormats } from "./formats";
+import { setupGallery } from "./gallery";
 import { countdownParts, type CountdownParts } from "../domain/countdown";
 
 const COPY_RESET_MS = 1500;
@@ -110,6 +111,7 @@ function setupScenes(): void {
 setupCopyButtons();
 setupCountdowns();
 setupFormats(prefersReducedMotion());
+setupGallery(prefersReducedMotion());
 if (!prefersReducedMotion()) {
   animateCover();
   revealOnScroll();
