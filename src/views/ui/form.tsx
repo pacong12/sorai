@@ -55,16 +55,28 @@ export function TextArea({ label, name, value, rows = 3, ...rest }: TextAreaProp
 
 export type Option = readonly [value: string, label: string];
 
-type SelectProps = { label: string; name: string; options: readonly Option[]; value?: string | undefined };
+export type OptionGroup = { label: string; options: readonly Option[] };
 
-export function Select({ label, name, options, value }: SelectProps) {
+type SelectProps = {
+  label: string;
+  name: string;
+  options?: readonly Option[];
+  groups?: readonly OptionGroup[];
+  value?: string | undefined;
+};
+
+export function Select({ label, name, options = [], groups = [], value }: SelectProps) {
+  const renderOption = ([optionValue, optionLabel]: Option) => (
+    <option value={optionValue} selected={optionValue === value}>
+      {optionLabel}
+    </option>
+  );
   return (
     <Labeled label={label}>
       <select class="select w-full text-base" name={name}>
-        {options.map(([optionValue, optionLabel]) => (
-          <option value={optionValue} selected={optionValue === value}>
-            {optionLabel}
-          </option>
+        {options.map(renderOption)}
+        {groups.map((group) => (
+          <optgroup label={group.label}>{group.options.map(renderOption)}</optgroup>
         ))}
       </select>
     </Labeled>

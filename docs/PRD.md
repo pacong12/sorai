@@ -65,7 +65,7 @@ Sorai memberi:
 | F-02 | Buat halaman: pilih jenis → momen → template; atur slug (`/u/budi-ani`) | Pemilik |
 | F-03 | Satu akun bisa punya banyak halaman; dashboard menampilkan daftarnya | Pemilik |
 | F-04 | Isi orang yang ditampilkan (mempelai, yang berulang tahun, keluarga pengirim): nama, panggilan, keterangan orang tua | Pemilik |
-| F-05 | Undangan: isi acara (waktu, zona WIB/WITA/WIT, tempat, alamat, link Google Maps) | Pemilik |
+| F-05 | Undangan: isi acara (waktu, zona waktu IANA mana pun, tempat, alamat, link Google Maps) | Pemilik |
 | F-06 | Kartu: isi nama pengirim dan pesan | Pemilik |
 | F-07 | Isi cerita (opsional) dan teks pembuka/penutup | Pemilik |
 | F-08 | Rekening/e-wallet untuk amplop atau THR digital, tombol salin nomor | Pemilik, Penerima |
@@ -117,7 +117,7 @@ Sorai memberi:
 
 **US-03 — Kirim ke penerima.**
 - AC-03.1: Tiap penerima mendapat kode acak 8 karakter yang tidak bisa ditebak.
-- AC-03.2: Nomor `08…` dinormalisasi ke `628…`; tombol membuka `wa.me/628…?text=…`.
+- AC-03.2: Nomor dinormalisasi ke format internasional tanpa `+` (`08…` menjadi `628…`). Nomor tanpa `+` atau `00` dibaca sesuai negara yang dipilih (awalnya Indonesia); tombol membuka `wa.me/628…?text=…`.
 - AC-03.3: Teks WhatsApp memakai templat per momen dan bisa diedit pemilik sebelum dikirim.
 - AC-03.4: Tempel 500 baris selesai dalam satu kali simpan; baris invalid dilaporkan tanpa membatalkan baris valid.
 
@@ -140,7 +140,7 @@ Sorai memberi:
 ## 6. Aturan bisnis
 
 - BR-01: Satu akun bisa memiliki banyak halaman. Paket melekat pada halaman, bukan akun.
-- BR-02: Waktu acara disimpan sebagai waktu lokal + zona (`Asia/Jakarta`, `Asia/Makassar`, `Asia/Jayapura`) dan ditampilkan apa adanya: "Sabtu, 14 Februari 2027 · 09.00 WIB".
+- BR-02: Waktu acara disimpan sebagai waktu lokal + nama zona IANA (mis. `Asia/Jakarta`, `Europe/London`) dan ditampilkan apa adanya: "Sabtu, 14 Februari 2027 · 09.00 WIB". Hitung mundur dan file kalender memperhitungkan DST zona itu.
 - BR-03: Semua link dari pengguna (Maps, musik) wajib `https://`.
 - BR-04: Halaman bisa dibuka selamanya. Masa interaktif (RSVP dan ucapan terbuka) berlangsung sampai 1 tahun setelah acara terakhir (undangan) atau 90 hari setelah terbit (kartu) [ASUMSI]. Setelah itu halaman `archived`: tetap tampil dalam mode baca, form RSVP dan ucapan ditutup, dan nama penerima tidak lagi tampil di link personal.
 - BR-05: Nama dan nomor HP penerima adalah data pribadi menurut UU PDP No. 27/2022. Data ini dihapus 90 hari setelah halaman diarsipkan [ASUMSI], atau lebih awal atas permintaan pemilik.

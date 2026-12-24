@@ -45,6 +45,7 @@ const MESSAGES: Record<string, string> = {
   payment_pool_full: "QRIS untuk nominal ini sedang penuh. Coba lagi beberapa menit lagi.",
   payment_failed: "Gagal membuat tagihan. Coba lagi.",
   maps_url_invalid: "Link peta harus diawali https://",
+  phone_invalid: "Nomor WhatsApp tidak cocok dengan negara yang dipilih. Untuk nomor negara lain, awali dengan + dan kode negaranya.",
   datetime_invalid: "Format waktu tidak valid.",
   import_partial: "Sebagian baris tidak bisa dibaca dan dilewati.",
   import_empty: "Tidak ada baris yang bisa ditambahkan.",

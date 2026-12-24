@@ -10,7 +10,21 @@ describe("F-25 event instants and countdown", () => {
     expect(eventInstant("2027-02-13T19:00", "Asia/Makassar")?.toISOString()).toBe("2027-02-13T11:00:00.000Z");
     expect(eventInstant("2027-02-13T07:00", "Asia/Jayapura")?.toISOString()).toBe("2027-02-12T22:00:00.000Z");
     expect(eventInstant("2027-02-30T19:00", "Asia/Jakarta")).toBeNull();
-    expect(eventInstant("2027-02-13T19:00", "Europe/Paris")).toBeNull();
+    expect(eventInstant("2027-02-13T19:00", "Asia/Nowhere")).toBeNull();
+  });
+
+  test.each([
+    ["winter", "2027-01-15T12:00", "America/New_York", "2027-01-15T17:00:00.000Z"],
+    ["summer", "2027-07-15T12:00", "America/New_York", "2027-07-15T16:00:00.000Z"],
+    ["just before clocks go forward", "2027-03-14T01:59", "America/New_York", "2027-03-14T06:59:00.000Z"],
+    ["just after clocks go forward", "2027-03-14T03:00", "America/New_York", "2027-03-14T07:00:00.000Z"],
+    ["skipped time", "2027-03-14T02:30", "America/New_York", "2027-03-14T07:30:00.000Z"],
+    ["repeated time, first occurrence", "2027-11-07T01:30", "America/New_York", "2027-11-07T05:30:00.000Z"],
+    ["southern summer", "2027-01-15T12:00", "Australia/Sydney", "2027-01-15T01:00:00.000Z"],
+    ["half-hour offset", "2027-07-15T12:00", "Asia/Kolkata", "2027-07-15T06:30:00.000Z"],
+    ["midnight", "2027-07-15T00:00", "Europe/London", "2027-07-14T23:00:00.000Z"],
+  ])("T-024 daylight saving: %s", (_, local, zone, expected) => {
+    expect(eventInstant(local, zone)?.toISOString()).toBe(expected);
   });
 
   test("countdown splits the remaining time and ends at zero", () => {

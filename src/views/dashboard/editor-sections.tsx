@@ -1,14 +1,11 @@
 import type { Child } from "hono/jsx";
 import { formatEventTime } from "../../domain/datetime";
+import { DEFAULT_TIMEZONE } from "../../domain/timezones";
 import { PERSON_ROLE_LABELS, type PersonRole } from "../../domain/occasions";
 import type { EventRow, GiftRow, PersonRow, StoryRow } from "../../modules/pages/page-content.repository";
 import { ActionForm, Button, Disclosure, Field, Form, List, ListItem, Section, Select, TextArea, type Option } from "../ui";
+import { TIMEZONE_GROUPS } from "./timezone-options";
 
-const TIMEZONE_OPTIONS: Option[] = [
-  ["Asia/Jakarta", "WIB"],
-  ["Asia/Makassar", "WITA"],
-  ["Asia/Jayapura", "WIT"],
-];
 
 const GIFT_KIND_OPTIONS: Option[] = [
   ["bank", "Rekening bank"],
@@ -68,13 +65,13 @@ function PersonFields({ roles, value }: { roles: readonly PersonRole[]; value?: 
   );
 }
 
-function EventFields({ value }: { value?: EventRow }) {
+function EventFields({ value, timezone }: { value?: EventRow; timezone: string }) {
   return (
     <>
       <Field label="Nama acara" name="title" value={value?.title} required maxLength={80} placeholder="Resepsi" />
       <Field label="Mulai" name="startsAt" type="datetime-local" value={value?.startsAt} required />
       <Field label="Selesai" name="endsAt" type="datetime-local" value={value?.endsAt} />
-      <Select label="Zona waktu" name="timezone" value={value?.timezone} options={TIMEZONE_OPTIONS} />
+      <Select label="Zona waktu" name="timezone" value={timezone} groups={TIMEZONE_GROUPS} />
       <Field label="Nama tempat" name="venueName" value={value?.venueName} required maxLength={120} />
       <TextArea label="Alamat" name="address" value={value?.address} required maxLength={300} rows={2} />
       <Field label="Link Google Maps" name="mapsUrl" type="url" value={value?.mapsUrl} maxLength={500} placeholder="https://maps.app.goo.gl/…" />
@@ -123,11 +120,12 @@ export function EventsSection({ base, events }: { base: string; events: EventRow
     id: e.id,
     title: e.title,
     detail: `${formatEventTime(e.startsAt, e.timezone, e.endsAt)} · ${e.venueName}`,
-    fields: <EventFields value={e} />,
+    fields: <EventFields value={e} timezone={e.timezone} />,
   }));
   return (
     <ContentSection title="Acara" base={base} path="events" rows={rows} addLabel="Tambah acara">
-      <EventFields />
+      {/* Events of one invitation usually share a zone. */}
+      <EventFields timezone={events.at(-1)?.timezone ?? DEFAULT_TIMEZONE} />
     </ContentSection>
   );
 }

@@ -1,10 +1,11 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Db } from "../../db/client";
-import { personRoles, timezones } from "../../db/schema";
+import { personRoles } from "../../db/schema";
 import { isLocalDateTime } from "../../domain/datetime";
 import { occasionSpec } from "../../domain/occasions";
 import { parseHttpsUrl } from "../../domain/safe-url";
+import { isTimezone } from "../../domain/timezones";
 import { optionalInt, optionalText, requiredText } from "../../lib/form-fields";
 import { parseId, redirectWithMessage } from "../../lib/http";
 import { err, ok, type Result } from "../../lib/result";
@@ -30,7 +31,7 @@ const eventSchema = z.object({
     .optional()
     .transform((value) => (value ? value : null))
     .refine((value) => value === null || isLocalDateTime(value)),
-  timezone: z.enum(timezones),
+  timezone: z.string().refine(isTimezone),
   venueName: requiredText(120),
   address: requiredText(300),
   mapsUrl: optionalText(500),

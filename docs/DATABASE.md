@@ -137,7 +137,7 @@ Index: `pages(status)`. Aturan `kind`–`occasion` dicek di kode dengan satu tab
 | title | TEXT | mis. "Akad Nikah", "Pesta Ulang Tahun" |
 | starts_at | TEXT | Waktu lokal `YYYY-MM-DDTHH:MM` |
 | ends_at | TEXT | NULL = "sampai selesai" |
-| timezone | TEXT | `Asia/Jakarta` \| `Asia/Makassar` \| `Asia/Jayapura` |
+| timezone | TEXT | Nama zona IANA, mis. `Asia/Jakarta`, `Europe/London`; default formulir `Asia/Jakarta` (T-024) |
 | venue_name, address | TEXT | NOT NULL |
 | maps_url | TEXT | NULL, wajib `https://` |
 | dress_code | TEXT | NULL |
@@ -180,7 +180,7 @@ Jumlah baris per halaman ≤ `plans.max_photos`. Foto sampul atau foto orang yan
 | --- | --- | --- |
 | page_id | INTEGER | FK CASCADE |
 | name | TEXT | 1–80 karakter |
-| phone | TEXT | NULL, format `628…` |
+| phone | TEXT | NULL, format internasional tanpa `+`, mis. `628…`, `659…` (T-024) |
 | group_label | TEXT | NULL, mis. "Keluarga", "Kantor" |
 | code | TEXT | NOT NULL, UNIQUE, 8 karakter acak |
 | pax_quota | INTEGER | NULL = default 2 (undangan) |

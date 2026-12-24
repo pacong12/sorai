@@ -6,15 +6,9 @@ const ZONE_LABELS: Record<string, string> = {
   "Asia/Jayapura": "WIT",
 };
 
-const ZONE_OFFSET_HOURS: Record<string, number> = {
-  "Asia/Jakarta": 7,
-  "Asia/Makassar": 8,
-  "Asia/Jayapura": 9,
-};
+const DAY_MS = 86_400_000;
 
-const HOUR_MS = 3_600_000;
-
-/** Indonesian readers expect WIB/WITA/WIT; every other language gets the zone's own short name. */
+/** Indonesian readers expect WIB/WITA/WIT; everything else gets the zone's own short name. */
 const INDONESIAN_ZONE_LABEL_LOCALES = new Set(["id", "ms"]);
 
 const formatters = new Map<string, { date: Intl.DateTimeFormat; time: Intl.DateTimeFormat }>();
@@ -31,7 +25,8 @@ function formattersFor(locale: string) {
 }
 
 function zoneLabel(timezone: string, locale: string, instant: Date | null): string {
-  if (INDONESIAN_ZONE_LABEL_LOCALES.has(locale)) return ZONE_LABELS[timezone] ?? "";
+  const indonesian = INDONESIAN_ZONE_LABEL_LOCALES.has(locale) ? ZONE_LABELS[timezone] : undefined;
+  if (indonesian) return indonesian;
   if (!instant) return "";
   const parts = new Intl.DateTimeFormat(locale, { timeZone: timezone, timeZoneName: "short" }).formatToParts(instant);
   return parts.find((part) => part.type === "timeZoneName")?.value ?? "";
@@ -52,12 +47,50 @@ function parseLocal(value: string): Date | null {
   return roundTrips ? date : null;
 }
 
-/** Indonesian zones have no daylight saving, so a fixed offset turns wall-clock time into an instant. */
+const zoneClocks = new Map<string, Intl.DateTimeFormat | null>();
+
+/** null for a zone the runtime does not know. */
+function zoneClock(timezone: string): Intl.DateTimeFormat | null {
+  const cached = zoneClocks.get(timezone);
+  if (cached !== undefined) return cached;
+  let clock: Intl.DateTimeFormat | null = null;
+  try {
+    clock = new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    });
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+  }
+  zoneClocks.set(timezone, clock);
+  return clock;
+}
+
+/** How far the zone's wall clock is ahead of UTC at this instant; daylight saving included. */
+function offsetAt(clock: Intl.DateTimeFormat, instantMs: number): number {
+  const parts = clock.formatToParts(instantMs);
+  const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value);
+  return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second")) - instantMs;
+}
+
+/**
+ * Wall-clock time in the event's zone → instant. When clocks go back, a repeated time means its
+ * first occurrence; when they go forward, a skipped time moves on by the skipped amount.
+ */
 export function eventInstant(local: string, timezone: string): Date | null {
-  const wall = parseLocal(local);
-  const offset = ZONE_OFFSET_HOURS[timezone];
-  if (!wall || offset === undefined) return null;
-  return new Date(wall.getTime() - offset * HOUR_MS);
+  const wall = parseLocal(local)?.getTime();
+  const clock = zoneClock(timezone);
+  if (wall === undefined || !clock) return null;
+  const before = offsetAt(clock, wall - DAY_MS);
+  const after = offsetAt(clock, wall + DAY_MS);
+  const matches = [before, after].find((offset) => offsetAt(clock, wall - offset) === offset);
+  return new Date(wall - (matches ?? before));
 }
 
 type EventTimeOptions = { locale?: string; untilFinished?: string };
