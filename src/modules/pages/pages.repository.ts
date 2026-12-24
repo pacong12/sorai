@@ -103,7 +103,7 @@ export async function findPageBySlug(db: Db, slug: string): Promise<PageRow | un
   return db.select().from(pages).where(eq(pages.slug, slug)).get();
 }
 
-export type PageDetails = Pick<PageRow, "title" | "senderName" | "message" | "openingText" | "closingText" | "allowWishes">;
+export type PageDetails = Pick<PageRow, "title" | "senderName" | "message" | "openingText" | "closingText" | "allowWishes" | "locale">;
 
 export async function updateDetails(
   db: Db,

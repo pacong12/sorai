@@ -1,4 +1,5 @@
 import type { PageTheme } from "../domain/themes";
+import { DEFAULT_LOCALE, textDirection, type Locale } from "../i18n/locales";
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { brand } from "../config/brand";
@@ -8,13 +9,13 @@ const DOCTYPE = raw("<!DOCTYPE html>");
 
 export type ThemeName = PageTheme;
 
-type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[] };
+type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[]; lang?: Locale };
 
-export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [] }: DocumentProps) {
+export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [], lang = DEFAULT_LOCALE }: DocumentProps) {
   return (
     <>
       {DOCTYPE}
-      <html lang="id" data-theme={theme}>
+      <html lang={lang} dir={textDirection(lang)} data-theme={theme}>
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />

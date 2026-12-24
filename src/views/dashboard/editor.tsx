@@ -5,7 +5,10 @@ import type { PageContent } from "../../modules/pages/page-content.repository";
 import type { PageRow } from "../../modules/pages/pages.repository";
 import { AppShell } from "../layout";
 import { messageText } from "../messages";
-import { ActionForm, Button, Card, Checkbox, Field, Flash, Form, HiddenField, LinkButton, Section, Stack, TextArea } from "../ui";
+import { LOCALES } from "../../i18n/locales";
+import { ActionForm, Button, Card, Checkbox, Field, Flash, Form, HiddenField, LinkButton, Section, Select, Stack, TextArea, type Option } from "../ui";
+
+const LOCALE_OPTIONS: Option[] = Object.entries(LOCALES);
 import { EventsSection, GiftsSection, PeopleSection, StoriesSection } from "./editor-sections";
 import { MusicSection, PhotosSection } from "./editor-media";
 import { TemplateSection, type TemplatePicker } from "./editor-template";
@@ -83,6 +86,7 @@ export function EditorView({ page, content, blockers, publicUrl, media, allowanc
         <Card>
           <Form action={`${base}/details`}>
             <HiddenField name="lockVersion" value={page.lockVersion} />
+            <Select label="Bahasa halaman" name="locale" options={LOCALE_OPTIONS} value={page.locale} />
             <Field label="Judul sampul" name="title" value={page.title} maxLength={120} placeholder={spec?.defaultTitle} />
             <Field label={isCard ? "Nama pengirim" : "Nama yang mengundang"} name="senderName" value={page.senderName} maxLength={120} />
             {isCard && <TextArea label="Pesan ucapan" name="message" value={page.message} rows={5} maxLength={1000} />}

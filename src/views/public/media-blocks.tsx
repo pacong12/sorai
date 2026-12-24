@@ -1,10 +1,11 @@
+import type { PublicMessages } from "../../i18n/public-messages";
 import type { MediaRow, TrackRow } from "../../modules/media/media.repository";
 
-export function GalleryBlock({ photos }: { photos: MediaRow[] }) {
+export function GalleryBlock({ photos, m }: { photos: MediaRow[]; m: PublicMessages }) {
   if (photos.length === 0) return null;
   return (
     <section data-reveal class="flex flex-col gap-4">
-      <h2 class="text-center text-2xl font-semibold text-primary">Galeri</h2>
+      <h2 class="text-center text-2xl font-semibold text-primary">{m.gallery}</h2>
       <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
         {photos.map((photo) => (
           <img src={`/media/${photo.storageKey}`} alt="" class="aspect-square w-full rounded-box object-cover" loading="lazy" />
@@ -27,12 +28,12 @@ export function MusicBlock({ track }: { track: TrackRow }) {
 }
 
 /** F-26: the guest shows this at the reception desk; it opens the desk page for this guest. */
-export function CheckinQrBlock({ src }: { src: string }) {
+export function CheckinQrBlock({ src, m }: { src: string; m: PublicMessages }) {
   return (
     <section class="flex flex-col items-center gap-3 text-center">
-      <h2 class="text-xl font-semibold">QR check-in</h2>
-      <img src={src} alt="QR check-in" width={200} height={200} class="rounded-box bg-white p-2" />
-      <p class="text-sm opacity-70">Tunjukkan QR ini ke penerima tamu.</p>
+      <h2 class="text-xl font-semibold">{m.checkinTitle}</h2>
+      <img src={src} alt={m.checkinTitle} width={200} height={200} class="rounded-box bg-white p-2" />
+      <p class="text-sm opacity-70">{m.checkinHint}</p>
     </section>
   );
 }
