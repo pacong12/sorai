@@ -15,7 +15,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { isStaff, type PlatformRole } from "@domain/platform-roles"
-import { CircleUserRoundIcon, LayoutDashboardIcon, ShieldCheckIcon, type LucideIcon } from "lucide-react"
+import { CircleUserRoundIcon, FileTextIcon, LayoutDashboardIcon, MusicIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon, type LucideIcon } from "lucide-react"
 import { NavLink, useLocation } from "react-router"
 
 type NavItem = { title: string; to: string; icon: LucideIcon; visible: (role: PlatformRole) => boolean }
@@ -27,7 +27,14 @@ const MAIN_ITEMS: NavItem[] = [
   { title: "Halaman saya", to: "/", icon: LayoutDashboardIcon, visible: everyone },
   { title: "Akun", to: "/account", icon: CircleUserRoundIcon, visible: everyone },
 ]
-const STAFF_ITEMS: NavItem[] = [{ title: "Ringkasan", to: "/admin", icon: ShieldCheckIcon, visible: isStaff }]
+const STAFF_ITEMS: NavItem[] = [
+  { title: "Ringkasan", to: "/admin", icon: ShieldCheckIcon, visible: isStaff },
+  { title: "Semua halaman", to: "/admin/pages", icon: FileTextIcon, visible: isStaff },
+  { title: "Pengguna", to: "/admin/users", icon: UsersIcon, visible: isStaff },
+  { title: "Pesanan", to: "/admin/orders", icon: ReceiptIcon, visible: isStaff },
+  { title: "Pustaka musik", to: "/admin/music", icon: MusicIcon, visible: isStaff },
+  { title: "Audit log", to: "/admin/audit", icon: ScrollTextIcon, visible: isStaff },
+]
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
   const user = useSessionUser()

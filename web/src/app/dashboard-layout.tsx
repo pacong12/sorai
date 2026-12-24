@@ -5,7 +5,16 @@ import { SiteHeader } from "@/components/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { useServerMessage } from "@/lib/use-server-message"
 
-const TITLES: Record<string, string> = { "/": "Halaman saya", "/account": "Akun", "/admin": "Ringkasan admin" }
+const TITLES: Record<string, string> = {
+  "/": "Halaman saya",
+  "/account": "Akun",
+  "/admin": "Ringkasan admin",
+  "/admin/pages": "Semua halaman",
+  "/admin/users": "Pengguna",
+  "/admin/orders": "Pesanan",
+  "/admin/music": "Pustaka musik",
+  "/admin/audit": "Audit log",
+}
 
 export function DashboardLayout() {
   const { pathname } = useLocation()

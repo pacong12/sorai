@@ -49,17 +49,17 @@ Penerima dan pengunjung tidak punya akun.
 - Melihat total tamu dan orang yang sudah hadir; tidak melihat nomor HP.
 - Belum ada mode luring: check-in butuh koneksi (utang teknis).
 
-### Admin support (P1)
-- Mencari pengguna berdasarkan email atau slug.
-- Melihat status pesanan dan riwayat webhook pembayaran.
-- Menangguhkan atau memulihkan halaman dengan alasan tertulis.
-- Tidak bisa melihat kata sandi dan tidak bisa mengubah harga.
-- Setiap tindakan tercatat di `audit_logs`.
+### Admin support (T-008)
+- Mencari pengguna (nama, email) dan halaman (alamat, judul, email pemilik).
+- Melihat 50 pesanan terbaru dan meminta status langsung ke Nyecan bila webhook tidak sampai.
+- Menangguhkan atau memulihkan halaman dengan alasan tertulis; pemilik melihat alasannya di editor.
+- Mengelola pustaka musik berlisensi.
+- Tidak bisa melihat kata sandi, tidak bisa mengubah harga atau role.
+- Setiap tindakan tercatat di `audit_logs` (append-only) dan terlihat di layar Audit log.
 
-### Super admin (P1)
-- Mengelola paket, harga, template, dan admin lain.
-- Memproses refund.
-- Melihat metrik bisnis: pendaftar, pendapatan, konversi, lonjakan musiman.
+### Super admin (T-008)
+- Semua izin admin support, ditambah mengubah role pengguna lain (tidak untuk akun sendiri).
+- Belum ada (menyusul): ubah paket, harga, dan template dari panel; refund; metrik bisnis.
 
 ### Partner (P2)
 - Membuat halaman atas nama klien, lalu menyerahkan kepemilikan ke klien.

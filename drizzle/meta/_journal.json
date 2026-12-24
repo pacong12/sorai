@@ -57,6 +57,13 @@
       "when": 1798091912571,
       "tag": "0007_checkin",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798092146852,
+      "tag": "0008_admin",
+      "breakpoints": true
     }
   ]
 }

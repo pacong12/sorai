@@ -25,3 +25,13 @@ export async function api<S extends z.ZodType>(path: string, schema: S, init: Ap
   const parsed = schema.safeParse(json);
   return parsed.success ? { ok: true, data: parsed.data } : { ok: false, status: response.status, code: "unexpected" };
 }
+
+/** Multipart upload to /api/v1 (files); same session and error handling as api(). */
+export async function apiUpload<S extends z.ZodType>(path: string, schema: S, form: FormData): Promise<ApiResult<z.infer<S>>> {
+  const response = await fetch(`/api/v1${path}`, { method: "POST", credentials: "same-origin", body: form })
+  if (response.status === 401) window.location.assign("/app/login")
+  const json: unknown = await response.json().catch(() => null)
+  if (!response.ok) return { ok: false, status: response.status, code: errorCode(json) }
+  const parsed = schema.safeParse(json)
+  return parsed.success ? { ok: true, data: parsed.data } : { ok: false, status: response.status, code: "unexpected" }
+}

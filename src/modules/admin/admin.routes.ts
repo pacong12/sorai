@@ -1,0 +1,148 @@
+import { Hono } from "hono";
+import { createMiddleware } from "hono/factory";
+import { z } from "zod";
+import { MAX_MUSIC_BYTES, isMp3 } from "../../domain/audio-sniff";
+import { nextStatus } from "../../domain/page-rules";
+import { paymentOutcome } from "../../domain/payment-outcome";
+import { PLATFORM_ROLES } from "../../domain/platform-roles";
+import type { AppEnv } from "../../env";
+import { parseId, parseJson } from "../../lib/http";
+import { musicObjectKey } from "../media/serve.routes";
+import { findOrderByPublicId, recordPaymentEvent } from "../payments/payments.repository";
+import {
+  addTrack,
+  auditInsert,
+  changePageStatus,
+  findPageStatus,
+  listAdminOrders,
+  listAdminPages,
+  listAdminUsers,
+  listAllTracks,
+  listAuditLog,
+  setTrackActive,
+  setUserRole,
+  userExists,
+} from "./admin.repository";
+import { loadAdminOverview } from "./overview.repository";
+
+const suspendSchema = z.strictObject({ reason: z.string().trim().min(5).max(300) });
+const roleSchema = z.strictObject({ role: z.enum(PLATFORM_ROLES) });
+const activeSchema = z.strictObject({ isActive: z.boolean() });
+const trackSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  artist: z.string().trim().min(1).max(120),
+  license: z.string().trim().min(3).max(300),
+  file: z.instanceof(File),
+});
+const MAX_MUSIC_BODY = MAX_MUSIC_BYTES + 64 * 1024;
+
+const searchQuery = (raw: string | undefined) => (raw ?? "").trim().slice(0, 80);
+
+const requireSuperAdmin = createMiddleware<AppEnv>(async (c, next) => {
+  if (c.get("user").platformRole !== "super_admin") return c.json({ error: "forbidden" }, 403);
+  await next();
+});
+
+/** F-30: mounted behind requireStaff, so every route here is support or super admin only. */
+export const adminRoutes = new Hono<AppEnv>();
+
+adminRoutes.get("/overview", async (c) => c.json(await loadAdminOverview(c.get("db"))));
+adminRoutes.get("/pages", async (c) => c.json({ pages: await listAdminPages(c.get("db"), searchQuery(c.req.query("q"))) }));
+
+/** BR-06: suspending needs a reason the owner will see; restoring returns the page to draft. */
+adminRoutes.post("/pages/:id/suspend", async (c) => {
+  const pageId = parseId(c.req.param("id"));
+  const body = await parseJson(c, suspendSchema);
+  if (pageId === null || !body) return c.json({ error: "invalid_input" }, 400);
+  const db = c.get("db");
+  const current = await findPageStatus(db, pageId);
+  if (!current) return c.json({ error: "not_found" }, 404);
+  const next = nextStatus(current, "suspend");
+  if (!next) return c.json({ error: "transition_denied" }, 422);
+  const entry = { actorUserId: c.get("user").id, action: "page.suspend" as const, entityType: "page" as const, entityId: String(pageId), meta: { from: current, reason: body.reason } };
+  await changePageStatus(db, pageId, next, body.reason, entry, c.get("now")());
+  return c.json({ status: next });
+});
+
+adminRoutes.post("/pages/:id/restore", async (c) => {
+  const pageId = parseId(c.req.param("id"));
+  if (pageId === null) return c.json({ error: "invalid_input" }, 400);
+  const db = c.get("db");
+  const current = await findPageStatus(db, pageId);
+  if (!current) return c.json({ error: "not_found" }, 404);
+  const next = nextStatus(current, "restore");
+  if (!next) return c.json({ error: "transition_denied" }, 422);
+  const entry = { actorUserId: c.get("user").id, action: "page.restore" as const, entityType: "page" as const, entityId: String(pageId) };
+  await changePageStatus(db, pageId, next, null, entry, c.get("now")());
+  return c.json({ status: next });
+});
+
+adminRoutes.get("/users", async (c) => c.json({ users: await listAdminUsers(c.get("db"), searchQuery(c.req.query("q"))) }));
+
+adminRoutes.post("/users/:id/role", requireSuperAdmin, async (c) => {
+  const userId = c.req.param("id");
+  const body = await parseJson(c, roleSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const actor = c.get("user");
+  // A super admin demoting themselves could leave the platform with nobody able to manage roles.
+  if (userId === actor.id) return c.json({ error: "own_role" }, 422);
+  const db = c.get("db");
+  if (!(await userExists(db, userId))) return c.json({ error: "not_found" }, 404);
+  await setUserRole(db, userId, body.role, { actorUserId: actor.id, action: "user.role", entityType: "user", entityId: userId, meta: { role: body.role } }, c.get("now")());
+  return c.json({ platformRole: body.role });
+});
+
+adminRoutes.get("/orders", async (c) => c.json({ orders: await listAdminOrders(c.get("db")) }));
+
+/** Asks Nyecan directly when a webhook never arrived; fulfils with the same checks as the webhook. */
+adminRoutes.post("/orders/:publicId/reconcile", async (c) => {
+  const db = c.get("db");
+  const order = await findOrderByPublicId(db, c.req.param("publicId"));
+  if (!order) return c.json({ error: "not_found" }, 404);
+  const nyecan = c.get("payments");
+  if (!nyecan) return c.json({ error: "payments_unavailable" }, 503);
+  const fetched = await nyecan.getInvoice(order.providerRef);
+  if (!fetched.ok) return c.json({ error: "payment_failed" }, 502);
+  const { invoice } = fetched;
+  const now = c.get("now")();
+  const outcome = paymentOutcome("invoice.paid", { id: invoice.id, externalId: invoice.external_id, status: invoice.status, totalAmount: invoice.total_amount }, order);
+  await recordPaymentEvent(
+    db,
+    { providerEventId: `reconcile:${order.publicId}:${now}`, eventType: "admin.reconcile", outcome, orderId: order.id, payloadJson: JSON.stringify(invoice), receivedAt: now },
+    outcome === "fulfilled" ? order : undefined,
+  );
+  await auditInsert(db, { actorUserId: c.get("user").id, action: "order.reconcile", entityType: "order", entityId: order.publicId, meta: { providerStatus: invoice.status, outcome } }, now);
+  return c.json({ providerStatus: invoice.status, outcome });
+});
+
+adminRoutes.get("/audit", async (c) => c.json({ entries: await listAuditLog(c.get("db")) }));
+
+adminRoutes.get("/music", async (c) => c.json({ tracks: await listAllTracks(c.get("db")) }));
+
+/** F-23: only an admin adds tracks, each with the licence that allows Sorai to play it. */
+adminRoutes.post("/music", async (c) => {
+  if (Number(c.req.header("content-length") ?? 0) > MAX_MUSIC_BODY) return c.json({ error: "music_too_large" }, 413);
+  const parsed = trackSchema.safeParse(await c.req.parseBody());
+  if (!parsed.success) return c.json({ error: "invalid_input" }, 400);
+  const { file, ...meta } = parsed.data;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes.byteLength > MAX_MUSIC_BYTES) return c.json({ error: "music_too_large" }, 413);
+  if (!isMp3(bytes)) return c.json({ error: "music_type" }, 415);
+  const storageKey = crypto.randomUUID();
+  await c.env.MEDIA.put(musicObjectKey(storageKey), bytes, { httpMetadata: { contentType: "audio/mpeg" } });
+  try {
+    await addTrack(c.get("db"), { ...meta, storageKey, bytes: bytes.byteLength }, c.get("user").id, c.get("now")());
+  } catch (error) {
+    await c.env.MEDIA.delete(musicObjectKey(storageKey));
+    throw error;
+  }
+  return c.json({ storageKey }, 201);
+});
+
+adminRoutes.post("/music/:id/active", async (c) => {
+  const trackId = parseId(c.req.param("id"));
+  const body = await parseJson(c, activeSchema);
+  if (trackId === null || !body) return c.json({ error: "invalid_input" }, 400);
+  const found = await setTrackActive(c.get("db"), trackId, body.isActive, c.get("user").id, c.get("now")());
+  return found ? c.json({ isActive: body.isActive }) : c.json({ error: "not_found" }, 404);
+});

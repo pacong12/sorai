@@ -22,6 +22,8 @@ export type InvoiceError = "pool_full" | "gateway_error";
 
 export type Nyecan = {
   createInvoice(input: InvoiceRequest): Promise<{ ok: true; invoice: NyecanInvoice } | { ok: false; error: InvoiceError }>;
+  /** Status straight from Nyecan, for an admin when a webhook never arrived. */
+  getInvoice(id: string): Promise<{ ok: true; invoice: NyecanInvoice } | { ok: false; error: "gateway_error" }>;
 };
 
 function isInvoice(value: unknown): value is NyecanInvoice {
@@ -57,13 +59,23 @@ export function nyecanFromEnv(env: NyecanEnv, send: Fetcher = fetch): Nyecan | n
   const key = env.NYECAN_API_KEY?.trim();
   if (!key || !env.NYECAN_WEBHOOK_SECRET?.trim()) return null;
   const baseUrl = (env.NYECAN_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/$/, "");
+  const headers = { Authorization: `Bearer ${key}`, Accept: "application/json" };
   return {
+    async getInvoice(id) {
+      try {
+        const res = await send(`${baseUrl}/api/v1/invoices/${encodeURIComponent(id)}`, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+        const body: unknown = res.ok ? await res.json() : null;
+        return isInvoice(body) ? { ok: true, invoice: body } : { ok: false, error: "gateway_error" };
+      } catch {
+        return { ok: false, error: "gateway_error" };
+      }
+    },
     async createInvoice(input) {
       let res: Response;
       try {
         res = await send(`${baseUrl}/api/v1/invoices`, {
           method: "POST",
-          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" },
+          headers: { ...headers, "Content-Type": "application/json" },
           body: JSON.stringify({
             amount: input.amount,
             external_id: input.externalId,

@@ -46,6 +46,11 @@ function StatusPanel({ page, blockers, publicUrl, base }: StatusProps) {
           {publicUrl}
         </a>
       )}
+      {page.status === "suspended" && (
+        <p role="alert" class="text-sm text-error [overflow-wrap:anywhere]">
+          Ditangguhkan oleh admin: {page.suspendedReason ?? "-"}
+        </p>
+      )}
       {page.status === "draft" && blockers.length > 0 && (
         <ul class="list-disc ps-5 text-sm opacity-70">
           {blockers.map((blocker) => (

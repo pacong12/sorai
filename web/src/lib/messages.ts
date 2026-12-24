@@ -18,6 +18,15 @@ const MESSAGES: Record<string, string> = {
   token_invalid: "Link tidak valid atau sudah kedaluwarsa. Minta link baru.",
   social_failed: "Masuk dengan Google atau Apple gagal. Coba lagi atau pakai email.",
   account_not_linked: "Email ini sudah terdaftar dengan kata sandi tetapi belum dikonfirmasi. Masuk dengan kata sandi, konfirmasi email Anda, lalu coba lagi.",
+  forbidden: "Hanya super admin yang boleh melakukan ini.",
+  not_found: "Data tidak ditemukan.",
+  transition_denied: "Status halaman tidak bisa diubah seperti ini.",
+  own_role: "Anda tidak bisa mengubah role akun sendiri.",
+  music_too_large: "File musik maksimal 10 MB.",
+  music_type: "File musik harus MP3.",
+  payments_unavailable: "Pembayaran belum tersedia.",
+  payment_failed: "Gagal menghubungi Nyecan. Coba lagi.",
+  ok_saved: "Tersimpan.",
   unexpected: "Terjadi kesalahan. Coba lagi.",
 };
 
