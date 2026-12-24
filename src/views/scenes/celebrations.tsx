@@ -1,28 +1,12 @@
-import { At, Both, Flower, Ground, Leaf, range, Ridge, type Sheet } from "./kit";
-
-const ROSES = [
-  { petals: 8, petal: "#f3a6b4", heart: "#c9536b" },
-  { petals: 8, petal: "#fbe3df", heart: "#e39aa5" },
-  { petals: 8, petal: "#d9627b", heart: "#9c2f49" },
-] as const;
-
-function RoseCluster({ s = 1 }: { s?: number }) {
-  return (
-    <g transform={`scale(${s})`}>
-      {[-70, -20, 40, 95, 150, 215].map((r) => <g transform={`rotate(${r})`}><Leaf fill={r % 20 ? "#7d9b76" : "#9db592"} /></g>)}
-      <At x={-15} y={5} s={1.15}><Flower {...ROSES[0]} /></At>
-      <At x={14} y={-8} s={1.3}><Flower {...ROSES[2]} /></At>
-      <At x={10} y={17} s={0.95}><Flower {...ROSES[1]} /></At>
-    </g>
-  );
-}
+import { At, Both, Ground, range, Ridge, type Sheet } from "./kit";
+import { Bloom, RoseCluster } from "./rose-garden";
 
 /** Where the flowers sit on one half of the arch, from its foot to its top. */
 const ARCH_FLOWERS = [[-150, 432, 1], [-156, 392, 0.8], [-150, 350, 0.95], [-156, 305, 0.75], [-150, 262, 1], [-141, 218, 0.9], [-116, 178, 1.05], [-78, 150, 0.95], [-38, 134, 1.05]] as const;
 
 /** A garden wedding: a white arch covered in roses at the end of the aisle. */
 export const roses: Sheet[] = [
-  { depth: 0, art: <><Ridge y={330} height={80} step={700} fill="#dfe8d6" /><Ridge y={368} height={50} step={520} fill="#cbdabf" /></> },
+  { depth: 0, art: <><defs><radialGradient id="gate-light"><stop offset="0" stop-color="#fffdf4" /><stop offset=".45" stop-color="#fffdf4" stop-opacity=".7" /><stop offset="1" stop-color="#fffdf4" stop-opacity="0" /></radialGradient></defs><circle class="gate-light" cy="270" r="330" fill="url(#gate-light)" /><Ridge y={330} height={80} step={700} fill="#dfe8d6" /><Ridge y={368} height={50} step={520} fill="#cbdabf" /></> },
   {
     depth: 1,
     art: range(9).map((i) => (
@@ -40,13 +24,13 @@ export const roses: Sheet[] = [
     depth: 3,
     art: (
       <>
-        <path d="M-150 450V270C-150 90 150 90 150 270V450" fill="none" stroke="#fffdfa" stroke-width="16" />
-        <path d="M-128 450V274C-128 118 128 118 128 274V450" fill="none" stroke="#eadfd5" stroke-width="5" />
+        <path class="gate" pathLength="1" d="M-150 450V270C-150 90 150 90 150 270V450" fill="none" stroke="#fffdfa" stroke-width="16" />
+        <path class="gate" pathLength="1" d="M-128 450V274C-128 118 128 118 128 274V450" fill="none" stroke="#eadfd5" stroke-width="5" />
         <Both>
           <path d="M-128 200C-96 250-112 360-126 440H-142V210Z" fill="#fffdfa" opacity="0.85" />
-          {ARCH_FLOWERS.map(([x, y, s]) => <At x={x} y={y}><RoseCluster s={s} /></At>)}
+          {ARCH_FLOWERS.map(([x, y, s], i) => <At x={x} y={y}><Bloom step={i}><RoseCluster s={s} /></Bloom></At>)}
         </Both>
-        <At x={0} y={130}><RoseCluster s={1.15} /></At>
+        <At x={0} y={130}><Bloom step={9}><RoseCluster s={1.15} /></Bloom></At>
       </>
     ),
   },
@@ -58,7 +42,7 @@ export const roses: Sheet[] = [
           <At x={118 + i * 74} y={470 + i * 8} s={1 + i * 0.1}>
             <path d="M-14-6H14L10 40H-10Z" fill="#fffdfa" />
             <path d="M-14-6H14V2H-14Z" fill="#eadfd5" />
-            <At x={0} y={-16}><RoseCluster s={0.8} /></At>
+            <At x={0} y={-16}><Bloom step={i + 3}><RoseCluster s={0.8} /></Bloom></At>
           </At>
         ))}
       </Both>
@@ -68,7 +52,7 @@ export const roses: Sheet[] = [
     depth: 5,
     art: (
       <Both>
-        {range(12).map((i) => <At x={205 + i * 82} y={520 - (i % 3) * 12}><RoseCluster s={1.25} /></At>)}
+        {range(12).map((i) => <At x={205 + i * 82} y={520 - (i % 3) * 12}><Bloom step={i % 5}><RoseCluster s={1.25} /></Bloom></At>)}
       </Both>
     ),
   },

@@ -4,6 +4,7 @@ import { arab, china, chinaSign, india, japan, korea } from "./asia";
 import { campus, fireworks, party, roses } from "./celebrations";
 import { alpine, alpineSign, france, mexico, portugal } from "./europe-americas";
 import { Honeycomb, type Hanging, type Sheet } from "./kit";
+import { rosesProps } from "./rose-garden";
 import { bali, jawa, jawaProps, melayu } from "./southeast-asia";
 
 type SceneLook = {
@@ -12,6 +13,8 @@ type SceneLook = {
   signSheets?: Sheet[];
   /** Things placed in front of the drawing for one occasion. */
   props?: (occasion: string) => Child;
+  /** Where they stand; right in front of the reader unless told otherwise. */
+  propsDepth?: Sheet["depth"];
   /** Background and text of the cover; the sheets stand in front of it. */
   cover: string;
   title: string;
@@ -21,7 +24,7 @@ type SceneLook = {
 const LIGHT = { cover: "bg-base-200 text-base-content", title: "text-primary" };
 
 export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
-  roses: { ...LIGHT, sheets: roses },
+  roses: { ...LIGHT, sheets: roses, props: rosesProps, propsDepth: 3 },
   party: { ...LIGHT, sheets: party },
   campus: { ...LIGHT, sheets: campus },
   fireworks: { ...LIGHT, sheets: fireworks },
@@ -40,10 +43,10 @@ export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
 };
 
 const sheetsFor = (theme: PageTheme, occasion: string): Sheet[] => {
-  const { sheets, signSheets, props } = SCENE_LOOKS[theme];
+  const { sheets, signSheets, props, propsDepth = 5 } = SCENE_LOOKS[theme];
   const drawn = signSheets && hasSign(theme, occasion) ? signSheets : sheets;
   const extra = props?.(occasion);
-  return extra ? [...drawn, { depth: 5, art: extra }] : drawn;
+  return extra ? [...drawn, { depth: propsDepth, art: extra }] : drawn;
 };
 
 const STAGE = "-450 0 900 520";

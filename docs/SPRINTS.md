@@ -39,6 +39,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 26 | T-034 | Katalog dan demo template | F-02 | Selesai: `/katalog` publik dan `/app/catalog` menampilkan tiap template per momen dengan harga mulai dan demo; demo hanya memakai data contoh dan tidak menyimpan jawaban. Pilihan template terbawa sampai pembuatan halaman, juga lewat login. Draf yang belum pernah terbit hanya dibuka di stepper, dan langkah wajib harus terisi sebelum lanjut |
 | 27 | T-035 | Tampilan desktop dan pratinjau | F-02 | Selesai: kedelapan format punya tata letak sendiri untuk layar lebar; pratinjau di katalog, dialog demo, dan langkah Terbitkan bisa dilihat dalam ukuran HP atau desktop; isi demo ada dalam 12 bahasa |
 | 28 | T-036 | Pertunjukan Wayang Jawa dan foto demo | F-02 | Selesai: tema Wayang Jawa punya tokoh bersendi dengan pembuka dan penutup, versi khidmat untuk pernikahan; halaman panjang, amplop, dan kartu lipat terkunci sampai dibuka; sampul pas satu layar; buku mengikuti ukuran perangkat; demo memakai foto CC0 |
+| 29 | T-037 | Tema Gerbang Mawar | F-02 | Selesai: gerbang tumbuh dan mawar mekar berurutan, merpati untuk pasangan dan kupu-kupu untuk momen lain, versi khidmat untuk pernikahan; bingkai foto bunga, segel mawar, kartu acara, dan penutup taman sendiri |
 
 ## Definisi selesai (setiap sprint)
 
