@@ -1,13 +1,16 @@
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { z } from "zod";
+import type { Db } from "../../db/client";
 import { timezones } from "../../db/schema";
 import { isLocalDateTime } from "../../domain/datetime";
 import { occasionSpec } from "../../domain/occasions";
 import { parseHttpsUrl } from "../../domain/safe-url";
 import { optionalInt, optionalText, requiredText } from "../../lib/form-fields";
-import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
-import { addEvent, addGift, addPerson, addStory, deleteContent, isContentSection } from "./page-content.repository";
+import { parseId, redirectWithMessage } from "../../lib/http";
+import { err, ok, type Result } from "../../lib/result";
 import type { PageEnv } from "./page-access";
+import { deleteContent, isContentSection, saveEvent, saveGift, savePerson, saveStory, type ContentSection } from "./page-content.repository";
+import type { PageRow } from "./pages.repository";
 
 const personSchema = z.object({
   role: z.enum(["groom", "bride", "celebrant", "child", "host", "sender"]),
@@ -41,45 +44,68 @@ const giftSchema = z.object({
 
 const storySchema = z.object({ title: requiredText(80), happenedOn: optionalText(10), body: requiredText(1000) });
 
+type Section<V> = {
+  parse: (body: unknown, page: PageRow) => Result<V, string> | null;
+  save: (db: Db, pageId: number, values: V, rowId: number | null) => Promise<boolean>;
+};
+
+const parseWith =
+  <S extends z.ZodType>(schema: S) =>
+  (body: unknown): Result<z.infer<S>, string> => {
+    const result = schema.safeParse(body);
+    return result.success ? ok(result.data) : err("invalid_input");
+  };
+
+const people: Section<z.infer<typeof personSchema>> = {
+  parse: (body, page) => {
+    const parsed = parseWith(personSchema)(body);
+    const allowed: readonly string[] = occasionSpec(page.occasion)?.personRoles ?? [];
+    return parsed.ok && !allowed.includes(parsed.value.role) ? err("invalid_input") : parsed;
+  },
+  save: savePerson,
+};
+
+const events: Section<z.infer<typeof eventSchema>> = {
+  // null = not available for this kind of page (404).
+  parse: (body, page) => {
+    if (page.kind !== "invitation") return null;
+    const parsed = parseWith(eventSchema)(body);
+    if (!parsed.ok) return err("datetime_invalid");
+    const mapsUrl = parsed.value.mapsUrl ? parseHttpsUrl(parsed.value.mapsUrl) : null;
+    if (parsed.value.mapsUrl && !mapsUrl) return err("maps_url_invalid");
+    return ok({ ...parsed.value, mapsUrl });
+  },
+  save: saveEvent,
+};
+
+const gifts: Section<z.infer<typeof giftSchema>> = { parse: parseWith(giftSchema), save: saveGift };
+const stories: Section<z.infer<typeof storySchema>> = { parse: parseWith(storySchema), save: saveStory };
+
 export const contentRoutes = new Hono<PageEnv>();
 
 const editorPath = (pageId: number) => `/dashboard/p/${pageId}`;
 
-contentRoutes.post("/people", async (c) => {
-  const page = c.get("page");
-  const form = await parseForm(c, personSchema);
-  const allowedRoles: readonly string[] = occasionSpec(page.occasion)?.personRoles ?? [];
-  if (!form || !allowedRoles.includes(form.role)) return redirectWithMessage(c, editorPath(page.id), "invalid_input");
-  await addPerson(c.get("db"), { ...form, pageId: page.id });
-  return redirectWithMessage(c, editorPath(page.id), "ok_saved");
-});
+/** Registers "add" (POST /section) and "update" (POST /section/:rowId) for one editor section. */
+function registerSection<V>(path: ContentSection, section: Section<V>) {
+  const handle = async (c: Context<PageEnv>, rowId: number | null) => {
+    const page = c.get("page");
+    const parsed = section.parse(await c.req.parseBody(), page);
+    if (parsed === null) return c.notFound();
+    if (!parsed.ok) return redirectWithMessage(c, editorPath(page.id), parsed.error);
+    const saved = await section.save(c.get("db"), page.id, parsed.value, rowId);
+    return saved ? redirectWithMessage(c, editorPath(page.id), "ok_saved") : c.notFound();
+  };
+  contentRoutes.post(`/${path}`, (c) => handle(c, null));
+  contentRoutes.post(`/${path}/:rowId{[0-9]+}`, (c) => {
+    const rowId = parseId(c.req.param("rowId"));
+    return rowId === null ? c.notFound() : handle(c, rowId);
+  });
+}
 
-contentRoutes.post("/events", async (c) => {
-  const page = c.get("page");
-  if (page.kind !== "invitation") return c.notFound();
-  const form = await parseForm(c, eventSchema);
-  if (!form) return redirectWithMessage(c, editorPath(page.id), "datetime_invalid");
-  const mapsUrl = form.mapsUrl ? parseHttpsUrl(form.mapsUrl) : null;
-  if (form.mapsUrl && !mapsUrl) return redirectWithMessage(c, editorPath(page.id), "maps_url_invalid");
-  await addEvent(c.get("db"), { ...form, mapsUrl, pageId: page.id });
-  return redirectWithMessage(c, editorPath(page.id), "ok_saved");
-});
-
-contentRoutes.post("/gifts", async (c) => {
-  const page = c.get("page");
-  const form = await parseForm(c, giftSchema);
-  if (!form) return redirectWithMessage(c, editorPath(page.id), "invalid_input");
-  await addGift(c.get("db"), { ...form, pageId: page.id });
-  return redirectWithMessage(c, editorPath(page.id), "ok_saved");
-});
-
-contentRoutes.post("/stories", async (c) => {
-  const page = c.get("page");
-  const form = await parseForm(c, storySchema);
-  if (!form) return redirectWithMessage(c, editorPath(page.id), "invalid_input");
-  await addStory(c.get("db"), { ...form, pageId: page.id });
-  return redirectWithMessage(c, editorPath(page.id), "ok_saved");
-});
+registerSection("people", people);
+registerSection("events", events);
+registerSection("gifts", gifts);
+registerSection("stories", stories);
 
 contentRoutes.post("/:section/:rowId/delete", async (c) => {
   const page = c.get("page");
