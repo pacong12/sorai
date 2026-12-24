@@ -96,7 +96,7 @@ export const pageMembers = sqliteTable(
   ],
 );
 
-export const personRoles = ["groom", "bride", "celebrant", "child", "host", "sender"] as const;
+export const personRoles = ["groom", "bride", "celebrant", "child", "host", "sender", "partner", "graduate"] as const;
 
 export const pagePeople = sqliteTable("page_people", {
   id: integer("id").primaryKey(),

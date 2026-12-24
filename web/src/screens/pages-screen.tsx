@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { api } from "@/lib/api"
 import { messageText } from "@/lib/messages"
@@ -40,6 +40,10 @@ const isOccasion = (value: string): value is Occasion => Object.hasOwn(OCCASIONS
 const occasionEntries = Object.keys(OCCASIONS)
   .filter(isOccasion)
   .map((key) => [key, OCCASIONS[key]] as const)
+const OCCASION_GROUPS = [
+  { kind: "invitation", label: "Undangan" },
+  { kind: "card", label: "Kartu ucapan" },
+] as const
 const occasionLabel = (occasion: string) => (isOccasion(occasion) ? OCCASIONS[occasion].label : occasion)
 
 function VerifyEmailAlert() {
@@ -92,10 +96,16 @@ function NewPageDialog() {
             <Field>
               <FieldLabel htmlFor="occasion">Momen</FieldLabel>
               <NativeSelect id="occasion" value={occasion} onChange={(event) => isOccasion(event.target.value) && setOccasion(event.target.value)}>
-                {occasionEntries.map(([key, spec]) => (
-                  <NativeSelectOption key={key} value={key}>
-                    {spec.label} ({spec.kind === "card" ? "kartu ucapan" : "undangan"})
-                  </NativeSelectOption>
+                {OCCASION_GROUPS.map((group) => (
+                  <NativeSelectOptGroup key={group.kind} label={group.label}>
+                    {occasionEntries
+                      .filter(([, spec]) => spec.kind === group.kind)
+                      .map(([key, spec]) => (
+                        <NativeSelectOption key={key} value={key}>
+                          {spec.label}
+                        </NativeSelectOption>
+                      ))}
+                  </NativeSelectOptGroup>
                 ))}
               </NativeSelect>
             </Field>
