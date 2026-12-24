@@ -5,7 +5,7 @@ import { authFor } from "../../auth/auth";
 import type { AppEnv } from "../../env";
 import { parseJson } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
-import { loadAdminOverview } from "../admin/overview.repository";
+import { adminRoutes } from "../admin/admin.routes";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
 import { createPageForUser } from "../pages/create-page";
 import { listPagesForUser } from "../pages/pages.repository";
@@ -17,8 +17,8 @@ export const apiRoutes = new Hono<AppEnv>();
 apiRoutes.use("*", requireSameOrigin, requireApiUser);
 
 apiRoutes.get("/session", (c) => {
-  const { name, email, emailVerified, platformRole } = c.get("user");
-  return c.json({ user: { name, email, emailVerified, platformRole } });
+  const { id, name, email, emailVerified, platformRole } = c.get("user");
+  return c.json({ user: { id, name, email, emailVerified, platformRole } });
 });
 
 apiRoutes.get("/pages", async (c) => c.json({ pages: await listPagesForUser(c.get("db"), c.get("user").id) }));
@@ -66,4 +66,5 @@ apiRoutes.post("/account/verification", async (c) => {
   return c.json({ ok: true });
 });
 
-apiRoutes.get("/admin/overview", requireStaff, async (c) => c.json(await loadAdminOverview(c.get("db"))));
+apiRoutes.use("/admin/*", requireStaff);
+apiRoutes.route("/admin", adminRoutes);

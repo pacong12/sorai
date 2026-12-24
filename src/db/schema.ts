@@ -299,3 +299,22 @@ export const paymentEvents = sqliteTable("payment_events", {
   payloadJson: text("payload_json").notNull(),
   receivedAt: text("received_at").notNull(),
 });
+
+export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "music.add", "music.toggle"] as const;
+export type AuditAction = (typeof auditActions)[number];
+
+// Append-only: SQLite triggers in 0008_admin reject UPDATE and DELETE (DATABASE.md §6).
+export const auditLogs = sqliteTable(
+  "audit_logs",
+  {
+    id: integer("id").primaryKey(),
+    // No foreign key: deleting a user must not rewrite (and so be blocked by) the append-only log.
+    actorUserId: text("actor_user_id"),
+    action: text("action", { enum: auditActions }).notNull(),
+    entityType: text("entity_type", { enum: ["page", "user", "order", "music"] }).notNull(),
+    entityId: text("entity_id").notNull(),
+    metaJson: text("meta_json").notNull().default("{}"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_logs_created_idx").on(t.createdAt)],
+);
