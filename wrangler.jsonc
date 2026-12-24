@@ -14,7 +14,7 @@
     }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media-local" }],
-  "triggers": { "crons": ["0 18 * * *"] },
+  "triggers": { "crons": ["0 18 * * *", "*/15 * * * *"] },
   "vars": { "BASE_URL": "http://localhost:8787" },
   "env": {
     "staging": {

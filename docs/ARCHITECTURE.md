@@ -191,6 +191,7 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 4. URL kembali dari Nyecan adalah tab Paket, yang hanya membaca status. Pesanan `pending` yang lewat `expires_at` ditampilkan sebagai kedaluwarsa; invoice kedaluwarsa yang tetap dibayar tetap dipenuhi.
 5. Respons webhook: 401 untuk tanda tangan salah atau timestamp basi, 200 untuk event yang diproses atau sengaja diabaikan (`ping`, nominal tidak cocok), 5xx bila gagal disimpan sehingga Nyecan mengulang.
 6. Watermark mengikuti `plans.has_watermark` paket halaman (F-21).
+7. Jaring pengaman (T-015): cron tiap 15 menit menanyakan ke Nyecan pesanan `pending` yang berumur lebih dari 10 menit (maks. 20 per jalan), memenuhi yang sudah PAID dengan aturan yang sama dengan webhook, dan menandai `expired` bila Nyecan bilang EXPIRED dan sudah lewat 24 jam dari `expires_at`. Admin tetap bisa menekan "Cek ke Nyecan".
 
 ## 8. Lingkungan dan deploy
 
