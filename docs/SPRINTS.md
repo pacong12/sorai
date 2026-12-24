@@ -52,6 +52,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 39 | T-047 | Tema Portugal | F-02 | Selesai: ubin polos berbalik satu per satu dan memperlihatkan lukisan Sungai Douro di teras pandang Lisbon; pasangan di bawah hati emas Viana, trem kuning berisi anak-anak untuk momen meriah, ayam jago Barcelos untuk momen lain; versi khidmat untuk pernikahan; bingkai foto, kartu acara berubin, dan penutup sendiri |
 | 40 | T-048 | Tema Meksiko | F-02 | Selesai: lubang lembar papel picado digunting satu per satu dan potongannya jatuh di gapura hacienda; pasangan dengan dua kolibri, piñata keledai untuk momen meriah, penari Jalisco dan pemain vihuela untuk momen lain; versi khidmat untuk pernikahan; bingkai foto, kartu acara dari kertas berlubang, dan penutup sendiri |
 | 41 | T-049 | Tema Prancis | F-02 | Selesai: Menara Eiffel tumbuh tingkat demi tingkat, balon udara mengembang lalu naik, tenda kafe terbuka; pasangan di bawah lengkung mawar, komidi putar untuk momen meriah, anak bersepeda dengan lavender untuk momen lain; versi khidmat untuk pernikahan; bingkai foto, kartu acara bertenda kafe, dan penutup sendiri |
+| 42 | T-050 | Tema Desa Salju | F-02 | Selesai: bola kaca digoyang lalu saljunya berputar dan turun, jendela desa menyala, kereta gantung melintas; pasangan berbusana Alpen, manusia salju untuk momen meriah, pohon hias hanya untuk Natal, rusa untuk momen lain; versi khidmat untuk pernikahan; bingkai jam kukuk, jendela, kue jahe, rajutan, dan pondok; kartu acara dan penutup sendiri |
 
 ## Definisi selesai (setiap sprint)
 

@@ -1,0 +1,502 @@
+/* The snow village: carved wood, wool and gingerbread. Shapes first, then what moves (drawings in src/views/scenes/alpine.tsx). */
+[data-body="alpine"] {
+  --stage: #1f5a4c;
+  --mat: 0.8rem;
+  --mat-color: #8f2330;
+  --mat-edge: #ffffff;
+  --mat-line: #ffd66b;
+  --mat-radius: 0.4rem;
+  --pane: 0.2rem;
+}
+[data-body="alpine"] .page-heading {
+  font-family: var(--font-card);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* A felt patch, sewn on with a white thread */
+[data-body="alpine"] .card {
+  border: 0;
+  border-radius: 1.1rem;
+  background: var(--color-base-200);
+  outline: 2px dashed #dbe9f5;
+  outline-offset: -0.7rem;
+}
+[data-body="alpine"] .card > .card-body {
+  padding: 2rem 1.7rem;
+}
+[data-body="alpine"] .page-stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: -1rem;
+  padding-block: 4rem;
+  background: var(--stage);
+  box-shadow: 0 0 0 100vmax var(--stage);
+  clip-path: inset(0 -100vmax);
+}
+/* Fallen snow: three sizes of dots that never line up */
+[data-body="alpine"] .page-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background:
+    radial-gradient(circle, #fff 0.18rem, #0000 0.22rem) 0 0 / 5.5rem 5rem,
+    radial-gradient(circle, #fff 0.12rem, #0000 0.16rem) 2.1rem 1.7rem / 4.1rem 3.7rem,
+    radial-gradient(circle, #fff 0.08rem, #0000 0.12rem) 1.2rem 3.1rem / 2.9rem 3.3rem;
+  opacity: 0.22;
+}
+[data-body="alpine"] .page-stage .page-heading {
+  color: #ffd66b;
+}
+/* Every event is a wooden board with snow on its upper edge */
+[data-body="alpine"] [data-page-events] .card {
+  overflow: visible;
+  margin-top: 1.2rem;
+  border-radius: 0.4rem;
+  background: #fff6e2;
+  color: #1d2233;
+  outline: 0;
+  border: 0.5rem solid #9a5b34;
+}
+[data-body="alpine"] [data-page-events] .card::before {
+  content: "";
+  position: absolute;
+  inset: -1.1rem -0.9rem auto;
+  height: 2.6rem;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff 0 0) 50% 0.4rem / calc(100% - 1.4rem) 0.9rem no-repeat,
+    radial-gradient(ellipse 50% 50%, #fff 98%, #0000) 0 0 / 4.6rem 1.9rem repeat-x,
+    radial-gradient(ellipse 50% 50%, #fff 98%, #0000) 2.2rem 0.3rem / 3.7rem 2.2rem repeat-x;
+  border-radius: 1.2rem;
+}
+[data-body="alpine"] [data-page-events] .card-body {
+  align-items: center;
+  padding: 3rem 1.5rem 2rem;
+  text-align: center;
+}
+[data-body="alpine"] [data-page-events] .card-body h3 {
+  font-family: var(--font-card);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: #a82434;
+}
+/* The page is dark and this board is not, so its buttons need dark ink */
+[data-body="alpine"] [data-page-events] .btn {
+  --btn-color: #1f5a4c;
+}
+[data-body="alpine"] [data-page-events] .btn:is(:hover, :active, :focus-visible) {
+  --btn-fg: #fff6e2;
+}
+/* Gingerbread with a line of icing */
+[data-body="alpine"] .page-tile {
+  border: 0;
+  border-radius: 1rem;
+  background: #96562a;
+  color: #fff;
+  outline: 0.2rem dotted #fff;
+  outline-offset: -0.5rem;
+}
+[data-body="alpine"] .page-tile > * {
+  color: inherit;
+}
+[data-body="alpine"] .page-lines {
+  border-radius: 0.6rem;
+  border: 0;
+  border-inline-start: 0.35rem solid #d03a3a;
+  background: var(--color-base-200);
+}
+[data-body="alpine"] .page-quote {
+  border: 0;
+}
+[data-body="alpine"] .page-open {
+  border: 0;
+  padding-inline: 1.9rem;
+  outline: 2px dashed var(--color-secondary-content);
+  outline-offset: -0.4rem;
+}
+[data-body="alpine"] .envelope {
+  --paper: #b83040;
+}
+[data-body="alpine"] .envelope-back {
+  background: #8f2330;
+}
+[data-body="alpine"] .envelope-back > svg {
+  display: none;
+}
+[data-body="alpine"] .ticket-seal {
+  color: var(--color-secondary);
+}
+[data-body="alpine"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 2px dashed #8fd3f0;
+  outline-offset: -0.75rem;
+}
+[data-body="alpine"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+
+.framed-photo[data-frame^="alpin-"] {
+  width: var(--photo, 10rem);
+}
+.framed-photo[data-frame^="alpin-"] > svg {
+  overflow: visible;
+}
+.framed-photo[data-frame="alpin-cuckoo"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="alpin-cuckoo"] > img {
+  inset: 30% 20.7% auto;
+  width: 58.6%;
+  height: 48%;
+}
+.framed-photo[data-frame="alpin-window"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="alpin-window"] > img {
+  inset: 16.3% 24.7% auto;
+  width: 50.6%;
+  height: 64.7%;
+}
+.framed-photo[data-frame="alpin-heart"],
+.framed-photo[data-frame="alpin-knit"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="alpin-heart"] > img {
+  inset: 16.7% 22% auto;
+  width: 56%;
+  height: 56%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="alpin-knit"] > img {
+  inset: 17.3%;
+  width: 65.4%;
+  height: 65.4%;
+}
+.framed-photo[data-frame="alpin-cabin"] {
+  width: min(100%, var(--photo, 19rem));
+  aspect-ratio: 300 / 230;
+}
+.framed-photo[data-frame="alpin-cabin"] > img {
+  inset: 21.7% 9.3% auto;
+  width: 81.4%;
+  height: 52%;
+}
+/* The glass ball stays under the name on a wide story */
+@media (width >= 56rem) {
+  [data-body="alpine"][data-format="story"] .scene {
+    --scene-height: clamp(9rem, 29svh, 26rem);
+  }
+  [data-body="alpine"][data-format="story"] .story-slide[data-slide="cover"] .framed-photo:not([data-frame="alpin-cabin"]) {
+    --photo: clamp(6.5rem, 23svh, 17rem);
+  }
+}
+@media (width < 56rem) {
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame^="alpin-"] {
+    --photo: clamp(5.25rem, 15svh, 10rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="alpin-cabin"] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="alpine"][data-format="scroll"] {
+    --cover-wait: 1;
+  }
+
+  /* The ball is shaken, the snow whirls round and then comes down for as long as one looks */
+  .bola-salju {
+    transform-origin: 0 494px;
+    animation: bola-salju var(--shake, 1.7s) ease-in-out 700ms backwards;
+  }
+  .pusaran-salju {
+    transform-origin: 0 262px;
+    animation: pusaran-salju var(--whirl, 4.2s) cubic-bezier(0.15, 0.6, 0.3, 1) 800ms backwards;
+  }
+  .turun-salju {
+    animation: turun-salju 3.6s linear calc(var(--step, 0ms) * -4) infinite;
+  }
+  .kunci-musik {
+    animation: kunci-musik 3.6s linear infinite;
+  }
+  .nyala-desa {
+    animation: nyala-desa 700ms ease-out calc(1.4s + var(--step, 0ms) * 2) backwards;
+  }
+  .kedip-alpin {
+    animation: kedip-alpin 1.8s ease-in-out calc(var(--step, 0ms) * -6) infinite alternate;
+  }
+  .asap-desa {
+    animation: asap-desa 4s ease-in-out calc(var(--step, 0ms) * -5) infinite alternate;
+  }
+  .kereta-gantung {
+    animation: kereta-gantung 46s linear infinite;
+  }
+  .es-gantung {
+    animation: es-gantung 1.4s cubic-bezier(0.3, 0.7, 0.4, 1) calc(400ms + var(--step, 0ms)) backwards;
+  }
+  [data-body="alpine"] :is(.scene, [data-cover], [data-seen]) .edelweis {
+    animation: edelweis 1.1s cubic-bezier(0.25, 1.2, 0.4, 1) calc(var(--open-at, 1.7s) + var(--step, 0ms)) backwards;
+  }
+  .angguk-alpin {
+    transform-origin: 0 -78px;
+    animation: angguk-alpin 4.2s ease-in-out infinite alternate;
+  }
+  .dansa-alpin {
+    transform-origin: 0 416px;
+    animation: dansa-alpin 3.4s ease-in-out infinite alternate;
+  }
+  .lambai-alpin {
+    transform-origin: 14px -66px;
+    animation: lambai-alpin 560ms ease-in-out infinite alternate;
+  }
+  .seluncur {
+    animation: seluncur 2.8s ease-in-out infinite alternate;
+  }
+  .loncat-alpin {
+    animation: loncat-alpin 900ms ease-in-out infinite;
+  }
+  .rusa-angguk {
+    transform-origin: 32px -88px;
+    animation: rusa-angguk 5s ease-in-out infinite;
+  }
+  .bandul {
+    animation: bandul 1.1s ease-in-out infinite alternate;
+  }
+  /* The cuckoo leans out of its door */
+  .kukuk {
+    animation: kukuk 5s ease-in-out 2.4s infinite;
+  }
+
+  /* Inside the page */
+  [data-body="alpine"] [data-seen] {
+    --open-at: 300ms;
+  }
+  [data-body="alpine"] [data-seen] .sulur-alpin {
+    stroke-dasharray: 1;
+    animation: sulur-alpin 1.7s ease-in-out 250ms backwards;
+  }
+  /* Cards and photos drop like snow from a roof, with a soft landing */
+  [data-body="alpine"] [data-seen] > .card,
+  [data-body="alpine"] [data-seen] > .page-gallery > .photo-card {
+    animation: jatuh-alpin 1.1s cubic-bezier(0.25, 1.15, 0.45, 1) 150ms backwards;
+  }
+  [data-body="alpine"] [data-seen] > .card:nth-of-type(even),
+  [data-body="alpine"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    --lean: 3deg;
+    animation-delay: 400ms;
+  }
+
+  /* A wedding: the ball only sways, as when it is lifted with care */
+  [data-body="alpine"][data-occasion="wedding"] {
+    --shake: 4s;
+    --whirl: 8s;
+  }
+  [data-body="alpine"][data-occasion="wedding"] .bola-salju {
+    animation-name: angkat-salju;
+  }
+  [data-body="alpine"][data-occasion="wedding"] .motion > svg {
+    animation-duration: 20s;
+  }
+  [data-body="alpine"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 1.7;
+  }
+  [data-body="alpine"][data-occasion="wedding"] .scene {
+    --open-at: 2.8s;
+  }
+  [data-body="alpine"][data-occasion="wedding"] :is(.scene, [data-cover], [data-seen]) .edelweis {
+    animation-duration: 2.2s;
+    animation-timing-function: ease-out;
+  }
+  [data-body="alpine"][data-occasion="wedding"] [data-seen] > .card,
+  [data-body="alpine"][data-occasion="wedding"] [data-seen] > .page-gallery > .photo-card {
+    --lean: 0deg;
+    animation-duration: 1.8s;
+    animation-timing-function: ease-out;
+  }
+}
+
+@keyframes bola-salju {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(-8deg);
+  }
+  30% {
+    transform: rotate(8deg);
+  }
+  46% {
+    transform: rotate(-6deg);
+  }
+  62% {
+    transform: rotate(5deg);
+  }
+  78% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes angkat-salju {
+  from {
+    transform: translateY(26px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+@keyframes pusaran-salju {
+  from {
+    transform: rotate(-900deg);
+  }
+}
+@keyframes turun-salju {
+  from {
+    opacity: 0;
+    transform: translate(-3px, -16px);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(4px, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-3px, 16px);
+  }
+}
+@keyframes kunci-musik {
+  from {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(-1);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes nyala-desa {
+  from {
+    opacity: 0.12;
+  }
+}
+@keyframes kedip-alpin {
+  from {
+    opacity: 0.3;
+  }
+}
+@keyframes asap-desa {
+  from {
+    transform: translate(-2px, 3px);
+  }
+  to {
+    transform: translate(5px, -6px) scale(1.08);
+  }
+}
+@keyframes kereta-gantung {
+  from {
+    transform: translate(-900px, -14px);
+  }
+  to {
+    transform: translate(1900px, 0);
+  }
+}
+@keyframes es-gantung {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes edelweis {
+  from {
+    transform: scale(0) rotate(-60deg);
+  }
+}
+@keyframes angguk-alpin {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes dansa-alpin {
+  from {
+    transform: translateX(-7px) rotate(-1.6deg);
+  }
+  to {
+    transform: translateX(7px) rotate(1.6deg);
+  }
+}
+@keyframes lambai-alpin {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes seluncur {
+  from {
+    transform: translate(-16px, -7px) rotate(5deg);
+  }
+  to {
+    transform: translate(12px, 4px) rotate(3deg);
+  }
+}
+@keyframes loncat-alpin {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes rusa-angguk {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  55%,
+  80% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes bandul {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+@keyframes kukuk {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  66%,
+  78% {
+    transform: translate(10px, 0) rotate(8deg);
+  }
+  72%,
+  84% {
+    transform: translate(8px, 0) rotate(-3deg);
+  }
+}
+@keyframes sulur-alpin {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes jatuh-alpin {
+  from {
+    opacity: 0;
+    transform: translateY(-4rem) rotate(var(--lean, -3deg));
+  }
+}

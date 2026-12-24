@@ -220,6 +220,19 @@ describe("T-034 demo pages", () => {
     for (const other of [wedding, birthday]) expect(other).not.toContain(cyclist);
   });
 
+  test("the snow globe holds the dressed tree at Christmas only", async () => {
+    const wedding = await text("/demo/wedding/alpine/scroll");
+    for (const part of ['data-frame="alpin-cuckoo"', 'class="bola-salju"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const christmas = await text("/demo/christmas/alpine/fold");
+    const eid = await text("/demo/eid_fitr/alpine/fold");
+    const tree = 'class="pohon-natal"';
+    // One deer stands in the ending of every page; the globe adds two more
+    const deer = (page: string) => page.split('class="rusa-angguk"').length - 1;
+    expect(christmas).toContain(tree);
+    for (const other of [wedding, eid]) expect(other).not.toContain(tree);
+    expect([wedding, christmas, eid].map(deer)).toEqual([1, 1, 3]);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

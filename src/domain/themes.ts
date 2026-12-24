@@ -29,7 +29,7 @@ export const PAGE_THEMES = {
   portugal: { label: "Portugal", country: "PT", depth: "3d", motion: "Ubin azulejo berbalik, trem kuning, dan burung camar" },
   mexico: { label: "Meksiko", country: "MX", depth: "3d", motion: "Kertas picado digunting, piñata, dan confetti kertas" },
   france: { label: "Prancis", country: "FR", depth: "3d", motion: "Menara Eiffel tersusun, balon udara, dan kelopak lavender" },
-  alpine: { label: "Desa Salju", country: "DE", depth: "3d", motion: "Salju turun" },
+  alpine: { label: "Desa Salju", country: "DE", depth: "3d", motion: "Bola kaca digoyang, salju berputar, dan jendela desa menyala" },
 } as const satisfies Record<string, ThemeSpec>;
 
 export type PageTheme = keyof typeof PAGE_THEMES;
