@@ -2,7 +2,9 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { createBrowserRouter, RouterProvider } from "react-router"
 import { DashboardLayout } from "@/app/dashboard-layout"
-import { SessionProvider } from "@/app/session"
+import { AuthLayout } from "@/app/auth-layout"
+import { LoginForm } from "@/components/login-form"
+import { SignupForm } from "@/components/signup-form"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AccountScreen } from "@/screens/account-screen"
@@ -12,6 +14,8 @@ import "./index.css"
 
 const router = createBrowserRouter(
   [
+    { path: "login", element: <AuthLayout><LoginForm /></AuthLayout> },
+    { path: "register", element: <AuthLayout><SignupForm /></AuthLayout> },
     {
       element: <DashboardLayout />,
       children: [
@@ -29,9 +33,7 @@ if (!root) throw new Error("missing #root")
 createRoot(root).render(
   <StrictMode>
     <TooltipProvider>
-      <SessionProvider>
-        <RouterProvider router={router} />
-      </SessionProvider>
+      <RouterProvider router={router} />
       <Toaster richColors position="top-center" />
     </TooltipProvider>
   </StrictMode>,

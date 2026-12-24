@@ -41,8 +41,8 @@ async function recipientLink(cookie: string, editor: string): Promise<{ path: st
 
 describe("AC-01 accounts", () => {
   test("sign-up signs the user in and lands on the dashboard", async () => {
-    const res = await h.request("/register", { form: { name: "Baru", email: "baru@example.com", password: TEST_PASSWORD }, ip: "198.51.100.1" });
-    expect(res.headers.get("Location")).toBe("/app/");
+    const res = await h.request("/api/v1/auth/register", { json: { name: "Baru", email: "baru@example.com", password: TEST_PASSWORD }, ip: "198.51.100.1" });
+    expect(res.status).toBe(201);
     const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
     const session = await h.request("/api/v1/session", { cookie });
     expect(session.status).toBe(200);
@@ -50,19 +50,24 @@ describe("AC-01 accounts", () => {
   });
   test("a duplicate email is refused", async () => {
     await h.signUp("dobel@example.com");
-    const res = await h.request("/register", { form: { name: "X", email: "DOBEL@example.com", password: TEST_PASSWORD } });
+    const res = await h.request("/api/v1/auth/register", { json: { name: "X", email: "DOBEL@example.com", password: TEST_PASSWORD } });
     expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "email_taken" });
   });
   test("the dashboard requires a session", async () => {
     const res = await h.request("/dashboard/p/1");
     expect(res.status).toBe(302);
-    expect(res.headers.get("Location")).toBe("/login");
+    expect(res.headers.get("Location")).toBe("/app/login");
+  });
+  test("the old sign-in addresses open the SPA screens and keep their message", async () => {
+    expect((await h.request("/login?msg=ok_password_reset")).headers.get("Location")).toBe("/app/login?msg=ok_password_reset");
+    expect((await h.request("/register")).headers.get("Location")).toBe("/app/register");
   });
 });
 
 describe("Sprint 1 auth throttling", () => {
   const T0 = "2027-01-10T03:00:00.000Z";
-  const login = (email: string, password: string, ip: string) => h.request("/login", { form: { email, password }, ip });
+  const login = (email: string, password: string, ip: string) => h.request("/api/v1/auth/login", { json: { email, password }, ip });
   const attempts = async (scope: string) =>
     (await h.db.prepare("SELECT COUNT(*) AS n FROM auth_attempts WHERE scope = ?").bind(scope).first<{ n: number }>())?.n ?? 0;
 
@@ -71,10 +76,10 @@ describe("Sprint 1 auth throttling", () => {
     for (let i = 1; i <= 10; i++) expect((await login("kunci@example.com", crypto.randomUUID(), `198.51.100.${i}`)).status).toBe(401);
     const locked = await login("KUNCI@example.com", TEST_PASSWORD, "198.51.100.50");
     expect(locked.status).toBe(429);
-    expect(await locked.text()).toContain("Terlalu banyak percobaan masuk");
+    expect(await locked.json()).toEqual({ error: "login_locked" });
     h.setNow("2027-01-10T03:16:00.000Z");
     try {
-      expect((await login("kunci@example.com", TEST_PASSWORD, "198.51.100.51")).status).toBe(303);
+      expect((await login("kunci@example.com", TEST_PASSWORD, "198.51.100.51")).status).toBe(200);
     } finally {
       h.setNow(T0);
     }
@@ -88,11 +93,11 @@ describe("Sprint 1 auth throttling", () => {
 
   test("one IP can register five accounts per hour", async () => {
     const register = (n: number) =>
-      h.request("/register", { form: { name: "Tamu", email: `daftar-${n}@example.com`, password: TEST_PASSWORD }, ip: "203.0.113.9" });
-    for (let n = 1; n <= 5; n++) expect((await register(n)).status).toBe(303);
+      h.request("/api/v1/auth/register", { json: { name: "Tamu", email: `daftar-${n}@example.com`, password: TEST_PASSWORD }, ip: "203.0.113.9" });
+    for (let n = 1; n <= 5; n++) expect((await register(n)).status).toBe(201);
     const locked = await register(6);
     expect(locked.status).toBe(429);
-    expect(await locked.text()).toContain("Terlalu banyak pendaftaran");
+    expect(await locked.json()).toEqual({ error: "register_locked" });
   });
 
   test("the daily job purges attempts older than the longest window", async () => {
@@ -141,8 +146,8 @@ describe("F-31 password reset and email verification", () => {
     const token = new URL(link, "http://x").searchParams.get("token") ?? "";
     expect(msg(await h.request("/reset-password", { form: { token, password: newPassword } }))).toBe("ok_password_reset");
     expect((await h.request("/api/v1/session", { cookie: oldCookie })).status).toBe(401);
-    expect((await h.request("/login", { form: { email: "lupa@example.com", password: TEST_PASSWORD }, ip: "192.0.2.3" })).status).toBe(401);
-    expect((await h.request("/login", { form: { email: "lupa@example.com", password: newPassword }, ip: "192.0.2.3" })).status).toBe(303);
+    expect((await h.request("/api/v1/auth/login", { json: { email: "lupa@example.com", password: TEST_PASSWORD }, ip: "192.0.2.3" })).status).toBe(401);
+    expect((await h.request("/api/v1/auth/login", { json: { email: "lupa@example.com", password: newPassword }, ip: "192.0.2.3" })).status).toBe(200);
     expect((await h.request("/reset-password", { form: { token, password: crypto.randomUUID() } })).status).toBe(400);
   });
 
@@ -161,8 +166,10 @@ describe("F-31 password reset and email verification", () => {
 
 describe("security", () => {
   test("POST from another origin is rejected (CSRF)", async () => {
-    const res = await h.request("/register", { form: { name: "X", email: "csrf@example.com", password: TEST_PASSWORD }, origin: "https://evil.test" });
-    expect(res.status).toBe(403);
+    const form = await h.request("/logout", { form: {}, origin: "https://evil.test" });
+    expect(form.status).toBe(403);
+    const json = await h.request("/api/v1/auth/register", { json: { name: "X", email: "csrf@example.com", password: TEST_PASSWORD }, origin: "https://evil.test" });
+    expect(json.status).toBe(403);
   });
   test("another user's page answers 404", async () => {
     const owner = await h.signUp("pemilik-a@example.com");

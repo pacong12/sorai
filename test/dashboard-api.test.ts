@@ -74,7 +74,34 @@ describe("T-009 dashboard API", () => {
     expect(res.status).toBe(200);
     const fresh = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") || cookie;
     expect((await h.request("/api/v1/session", { cookie: fresh })).status).toBe(200);
-    expect((await h.request("/login", { form: { email: "api-password@example.com", password: newPassword }, ip: "198.51.100.9" })).status).toBe(303);
+    expect((await h.request("/api/v1/auth/login", { json: { email: "api-password@example.com", password: newPassword }, ip: "198.51.100.9" })).status).toBe(200);
+  });
+});
+
+describe("T-011 sign-in API", () => {
+  test("login answers JSON and sets the session cookie", async () => {
+    await h.signUp("api-login@example.com");
+    const res = await h.request("/api/v1/auth/login", { json: { email: "API-LOGIN@example.com", password: TEST_PASSWORD }, ip: "198.51.100.20" });
+    expect(res.status).toBe(200);
+    const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+    expect((await h.request("/api/v1/session", { cookie })).status).toBe(200);
+  });
+
+  test("a wrong password, a form body or an extra key is refused without a cookie", async () => {
+    await h.signUp("api-login-bad@example.com");
+    const wrong = await h.request("/api/v1/auth/login", { json: { email: "api-login-bad@example.com", password: crypto.randomUUID() }, ip: "198.51.100.21" });
+    expect(wrong.status).toBe(401);
+    expect(await wrong.json()).toEqual({ error: "login_failed" });
+    expect(wrong.headers.getSetCookie()).toEqual([]);
+    expect((await h.request("/api/v1/auth/login", { form: { email: "api-login-bad@example.com", password: TEST_PASSWORD } })).status).toBe(400);
+    const extra = { email: "api-login-bad@example.com", password: TEST_PASSWORD, role: "super_admin" };
+    expect((await h.request("/api/v1/auth/login", { json: extra })).status).toBe(400);
+    expect((await h.request("/api/v1/auth/register", { json: { name: "X", email: "api-reg-extra@example.com", password: TEST_PASSWORD, platformRole: "super_admin" } })).status).toBe(400);
+  });
+
+  test("register refuses short passwords and needs our origin", async () => {
+    expect((await h.request("/api/v1/auth/register", { json: { name: "X", email: "api-short@example.com", password: crypto.randomUUID().slice(0, 7) } })).status).toBe(400);
+    expect((await h.request("/api/v1/auth/register", { json: { name: "X", email: "api-noorigin@example.com", password: TEST_PASSWORD }, origin: null })).status).toBe(403);
   });
 });
 

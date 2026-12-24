@@ -2,7 +2,8 @@ import type { z } from "zod";
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; code: string };
 
-type ApiInit = { method?: "GET" | "POST"; body?: unknown };
+/** `keepOn401` lets sign-in screens show their own error instead of being sent to /login. */
+type ApiInit = { method?: "GET" | "POST"; body?: unknown; keepOn401?: boolean };
 
 function errorCode(json: unknown): string {
   if (typeof json === "object" && json !== null && "error" in json && typeof json.error === "string") return json.error;
@@ -18,7 +19,7 @@ export async function api<S extends z.ZodType>(path: string, schema: S, init: Ap
     headers: hasBody ? { "Content-Type": "application/json" } : {},
     body: hasBody ? JSON.stringify(init.body) : null,
   });
-  if (response.status === 401) window.location.assign("/login");
+  if (response.status === 401 && !init.keepOn401) window.location.assign("/app/login");
   const json: unknown = await response.json().catch(() => null);
   if (!response.ok) return { ok: false, status: response.status, code: errorCode(json) };
   const parsed = schema.safeParse(json);

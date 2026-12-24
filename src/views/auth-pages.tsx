@@ -17,52 +17,6 @@ function AuthLayout({ title, subtitle, children, footer }: { title: string; subt
 
 type AuthPageProps = { error?: string | undefined; email?: string };
 
-export function LoginPage({ error, email = "" }: AuthPageProps) {
-  return (
-    <AuthLayout
-      title="Masuk"
-      subtitle="Kelola undangan dan kartu ucapan Anda."
-      footer={
-        <>
-          Belum punya akun? <a href="/register" class="link link-primary">Daftar</a>
-        </>
-      }
-    >
-      <Flash code={error} />
-      <Form action="/login">
-        <Field label="Email" name="email" type="email" value={email} required autocomplete="email" />
-        <Field label="Kata sandi" name="password" type="password" required autocomplete="current-password" />
-        <Button>Masuk</Button>
-      </Form>
-      <a href="/forgot-password" class="link mt-4 block text-sm">
-        Lupa kata sandi?
-      </a>
-    </AuthLayout>
-  );
-}
-
-export function RegisterPage({ error, email = "", name = "" }: AuthPageProps & { name?: string }) {
-  return (
-    <AuthLayout
-      title="Daftar"
-      subtitle={`Buat halaman pertama Anda di ${brand.name} dalam beberapa menit.`}
-      footer={
-        <>
-          Sudah punya akun? <a href="/login" class="link link-primary">Masuk</a>
-        </>
-      }
-    >
-      <Flash code={error} />
-      <Form action="/register">
-        <Field label="Nama" name="name" value={name} required maxLength={80} autocomplete="name" />
-        <Field label="Email" name="email" type="email" value={email} required autocomplete="email" />
-        <Field label="Kata sandi" name="password" type="password" required autocomplete="new-password" />
-        <Button>Daftar</Button>
-      </Form>
-    </AuthLayout>
-  );
-}
-
 export function ForgotPasswordPage({ error, email = "" }: AuthPageProps) {
   return (
     <AuthLayout
