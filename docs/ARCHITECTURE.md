@@ -94,6 +94,9 @@ docs/
 | GET | `/login`, `/register` | Dialihkan ke layar SPA, query `?msg=` ikut dibawa |
 | POST | `/api/v1/auth/login` | `{email, password}` → 200 + cookie sesi; 401 `login_failed`; 429 `login_locked` |
 | POST | `/api/v1/auth/register` | `{name, email, password}` → 201 + cookie sesi; 409 `email_taken`; 429 `register_locked` |
+| GET | `/api/v1/auth/providers` | Penyedia login sosial yang sudah dikonfigurasi (`google`, `apple`) |
+| POST | `/api/v1/auth/social/:provider` | Mulai login Google/Apple: Better Auth memasang cookie `state` bertanda tangan, balasan `{url}` ke halaman persetujuan penyedia |
+| GET/POST | `/api/auth/callback/:provider` | Callback OAuth Better Auth (Apple memakai `form_post` lintas situs; dikecualikan dari pemeriksaan CSRF form, dilindungi cookie `state`). Endpoint `/api/auth/*` lain tetap tertutup. Gagal → `/app/login?error=<kode>` |
 | GET/POST | `/forgot-password`, `/reset-password`, `/verify-email` | Tetap render di server (dibuka dari link email) |
 | POST | `/logout` | Keluar |
 
@@ -158,6 +161,7 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 | Upload berbahaya | Cek magic bytes, hanya JPEG/PNG/WebP/MP3, nama acak, `nosniff` |
 | Indeks mesin pencari | `noindex` di halaman publik |
 | Cache bocor | Hanya `/u/:slug` (tanpa segmen penerima) yang boleh di-cache; halaman personal dirender per request |
+| Akun diambil alih lewat login sosial | Akun Google/Apple hanya ditautkan otomatis ke akun email yang sudah dikonfirmasi (`requireLocalEmailVerified`, default Better Auth); kalau belum, login sosial ditolak dengan `account_not_linked` |
 | Nama tamu dipalsukan di link | Nama di link tidak dipercaya: sapaan dan RSVP selalu memakai nama dari database untuk kode itu, dan alamat dengan nama lain dialihkan ke nama yang benar |
 
 ## 7. Pembayaran (P1)
