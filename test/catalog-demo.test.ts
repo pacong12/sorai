@@ -147,6 +147,17 @@ describe("T-034 demo pages", () => {
     for (const part of ['class="barongsai"', 'class="liong"']) expect(eid).not.toContain(part);
   });
 
+  test("the Korean hall holds a couple before peonies, a farmers' band, or two girls on a seesaw", async () => {
+    const wedding = await text("/demo/wedding/korea/scroll");
+    for (const part of ['data-frame="korea-gate"', 'class="daun-sekat"', 'class="hormat"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const birthday = await text("/demo/birthday/korea/story");
+    expect(birthday).toContain('class="sangmo"');
+    const eid = await text("/demo/eid_fitr/korea/fold");
+    expect(eid).toContain('class="papan"');
+    for (const other of [birthday, eid]) expect(other).not.toContain('class="hormat"');
+    expect(eid).not.toContain('class="sangmo"');
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

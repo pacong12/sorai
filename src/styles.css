@@ -10,6 +10,7 @@
 @import "./melayu.css";
 @import "./japan.css";
 @import "./china.css";
+@import "./korea.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */

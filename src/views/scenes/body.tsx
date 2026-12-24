@@ -5,6 +5,7 @@ import { At, Both, Leaf, range } from "./kit";
 import { BALI_BODY } from "./bali";
 import { CHINA_BODY } from "./china";
 import { JAPAN_BODY } from "./japan";
+import { KOREA_BODY } from "./korea";
 import { MELAYU_BODY } from "./melayu";
 import { PARTY_BODY } from "./party";
 import { ROSE_BODY } from "./rose-garden";
@@ -77,6 +78,7 @@ const BODIES: Partial<Record<PageTheme, BodyLook>> = {
   melayu: MELAYU_BODY,
   japan: JAPAN_BODY,
   china: CHINA_BODY,
+  korea: KOREA_BODY,
   jawa: {
     heading: (
       <svg viewBox="-120 0 240 56" class="h-14">
