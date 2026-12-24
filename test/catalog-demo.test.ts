@@ -181,6 +181,19 @@ describe("T-034 demo pages", () => {
     for (const path of ["/demo/eid_fitr/arab/fold", "/demo/aqiqah/arab/sheet", "/demo/khitanan/arab/sheet"]) expect(await text(path)).toContain(mosque);
   });
 
+  test("the Portuguese panel has a couple, a tram or a cockerel in front of it", async () => {
+    const wedding = await text("/demo/wedding/portugal/scroll");
+    for (const part of ['data-frame="lisboa-panel"', 'visibility="hidden" class="ubin-polos"', 'class="hati-viana"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const birthday = await text("/demo/birthday/portugal/story");
+    const eid = await text("/demo/eid_fitr/portugal/fold");
+    const tram = 'class="trem"';
+    const cockerel = 'class="jago"';
+    expect(birthday).toContain(tram);
+    expect(eid).toContain(cockerel);
+    for (const other of [wedding, eid]) expect(other).not.toContain(tram);
+    for (const other of [wedding, birthday]) expect(other).not.toContain(cockerel);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

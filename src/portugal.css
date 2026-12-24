@@ -1,0 +1,440 @@
+/* Portugal: glazed tiles, whitewash and gold filigree. Shapes first, then what moves (drawings in src/views/scenes/portugal.tsx). */
+[data-body="portugal"] {
+  --stage: #1b4f9c;
+  --glaze: #1b4f9c;
+  --sun: #f5b81c;
+  --mat: 0.75rem;
+  --mat-color: #fbfdff;
+  --mat-edge: #1b4f9c;
+  --mat-line: #f5b81c;
+  --mat-radius: 0;
+  --pane: 0;
+}
+[data-body="portugal"] .page-heading {
+  font-family: var(--font-card);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* Whitewash with a blue line around it, as on the houses of the south */
+[data-body="portugal"] .card {
+  border: 0.45rem solid var(--glaze);
+  border-radius: 0;
+  background: var(--color-base-100);
+  outline: 2px solid var(--sun);
+  outline-offset: -0.85rem;
+}
+[data-body="portugal"] .card > .card-body {
+  padding: 2rem 1.7rem;
+}
+[data-body="portugal"] .page-stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: -1rem;
+  padding-block: 4rem;
+  background: var(--stage);
+  box-shadow: 0 0 0 100vmax var(--stage);
+  clip-path: inset(0 -100vmax);
+}
+/* Calçada: the wave paving of the squares */
+[data-body="portugal"] .page-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 100%, #0000 1.45rem, #fff 1.5rem 1.95rem, #0000 2rem) 0 0 / 5rem 3rem,
+    radial-gradient(circle at 50% 0, #0000 1.45rem, #fff 1.5rem 1.95rem, #0000 2rem) 2.5rem 1.5rem / 5rem 3rem;
+  opacity: 0.09;
+}
+[data-body="portugal"] .page-stage .page-heading {
+  color: #ffe08a;
+}
+/* Blue scrolls would vanish on the blue stage */
+[data-body="portugal"] .page-stage .sulur-lisboa {
+  stroke: #a9c8ec;
+}
+/* Every event hangs on the wall under a row of tiles */
+[data-body="portugal"] [data-page-events] .card {
+  --tile: 3rem;
+  border: 0;
+  outline: 0;
+  border-bottom: 0.5rem solid var(--sun);
+}
+[data-body="portugal"] [data-page-events] .card::before,
+[data-body="portugal"] [data-page-events] .card::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: var(--tile);
+  pointer-events: none;
+  background:
+    radial-gradient(circle, var(--sun) 0.22rem, #fff 0.25rem 0.42rem, #0000 0.45rem),
+    linear-gradient(45deg, #0000 28%, var(--glaze) 28% 32%, #0000 32% 68%, var(--glaze) 68% 72%, #0000 72%),
+    linear-gradient(-45deg, #0000 28%, var(--glaze) 28% 32%, #0000 32% 68%, var(--glaze) 68% 72%, #0000 72%),
+    conic-gradient(from 45deg, #4f86cf 25%, #a9c8ec 0 50%, #4f86cf 0 75%, #a9c8ec 0),
+    #fff;
+  background-size: var(--tile) var(--tile);
+  background-position: 50% 0;
+}
+[data-body="portugal"] [data-page-events] .card::before {
+  top: 0;
+  border-bottom: 0.25rem solid var(--sun);
+}
+[data-body="portugal"] [data-page-events] .card::after {
+  bottom: 0;
+  height: calc(var(--tile) / 2);
+}
+[data-body="portugal"] [data-page-events] .card-body {
+  align-items: center;
+  padding: calc(var(--tile) + 2rem) 1.5rem calc(var(--tile) / 2 + 1.75rem);
+  text-align: center;
+}
+[data-body="portugal"] [data-page-events] .card-body h3 {
+  font-family: var(--font-card);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--glaze);
+}
+[data-body="portugal"] .page-tile {
+  border: 0.3rem solid var(--sun);
+  border-radius: 0;
+  background: #fbfdff;
+  color: var(--glaze);
+  outline: 2px solid #a9c8ec;
+  outline-offset: -0.75rem;
+}
+[data-body="portugal"] .page-tile > * {
+  color: inherit;
+}
+[data-body="portugal"] .page-lines {
+  border-radius: 0;
+  border: 0;
+  border-inline-start: 0.4rem solid var(--glaze);
+  background: var(--color-base-200);
+}
+[data-body="portugal"] .page-quote {
+  border: 0;
+}
+[data-body="portugal"] .page-open {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 1.9rem;
+  outline: 2px solid var(--sun);
+  outline-offset: -0.4rem;
+}
+[data-body="portugal"] .envelope {
+  --paper: #3f78c4;
+}
+[data-body="portugal"] .envelope-back {
+  background: #1b4f9c;
+}
+[data-body="portugal"] .envelope-back > svg {
+  display: none;
+}
+[data-body="portugal"] .ticket-seal {
+  color: var(--sun);
+}
+[data-body="portugal"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 2px solid var(--sun);
+  outline-offset: -0.7rem;
+}
+[data-body="portugal"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+
+.framed-photo[data-frame^="lisboa-"] {
+  width: var(--photo, 10rem);
+}
+.framed-photo[data-frame^="lisboa-"] > svg {
+  overflow: visible;
+}
+.framed-photo[data-frame="lisboa-panel"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="lisboa-panel"] > img {
+  inset: 14% 16.7% auto;
+  width: 66.6%;
+  height: 75%;
+  clip-path: polygon(0 22%, 20% 0, 80% 0, 100% 22%, 100% 100%, 0 100%);
+}
+.framed-photo[data-frame="lisboa-window"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="lisboa-window"] > img {
+  inset: 11% 20% auto;
+  width: 60%;
+  height: 74%;
+  border-radius: 48% 48% 0 0 / 18% 18% 0 0;
+}
+.framed-photo[data-frame="lisboa-plate"],
+.framed-photo[data-frame="lisboa-tiles"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="lisboa-plate"] > img {
+  inset: 19.5%;
+  width: 61%;
+  height: 61%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="lisboa-tiles"] > img {
+  inset: 17.5%;
+  width: 65%;
+  height: 65%;
+}
+.framed-photo[data-frame="lisboa-tram"] {
+  width: min(100%, var(--photo, 19rem));
+  aspect-ratio: 300 / 230;
+}
+.framed-photo[data-frame="lisboa-tram"] > img {
+  inset: 20% 9.5% auto;
+  width: 81%;
+  height: 51%;
+}
+/* The panel stays under the name on a wide story */
+@media (width >= 56rem) {
+  [data-body="portugal"][data-format="story"] .scene {
+    --scene-height: clamp(9rem, 29svh, 26rem);
+  }
+  [data-body="portugal"][data-format="story"] .story-slide[data-slide="cover"] .framed-photo:not([data-frame="lisboa-tram"]) {
+    --photo: clamp(6.5rem, 23svh, 17rem);
+  }
+}
+@media (width < 56rem) {
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame^="lisboa-"] {
+    --photo: clamp(5.25rem, 15svh, 10rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="lisboa-tram"] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="portugal"][data-format="scroll"] {
+    --cover-wait: 1;
+  }
+
+  /* Blank tiles lie over the painting and turn away in a wave, from the top left to the bottom right */
+  .ubin-polos {
+    visibility: visible;
+  }
+  .ubin-polos > rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ubin-polos var(--turn, 480ms) ease-in calc(500ms + var(--step, 0ms) * var(--wave, 1.5)) both;
+  }
+  .surya-lisboa {
+    animation: surya-lisboa 90s linear infinite;
+  }
+  .rabelo {
+    animation: rabelo 4.4s ease-in-out calc(var(--step, 0ms) * -4) infinite alternate;
+  }
+  .layar-rabelo {
+    transform-origin: 0 -60px;
+    animation: layar-rabelo 3.1s ease-in-out infinite alternate;
+  }
+  .jemuran {
+    animation: jemuran 2.3s ease-in-out calc(var(--step, 0ms) * -7) infinite alternate;
+  }
+  .juntai {
+    animation: juntai 4.2s ease-in-out calc(var(--step, 0ms) * -6) infinite alternate;
+  }
+  [data-body="portugal"] :is(.scene, [data-cover], [data-seen]) :is(.bugenvil, .anyelir) {
+    animation: mekar-lisboa 1s cubic-bezier(0.25, 1.3, 0.4, 1) calc(var(--open-at, 1.7s) + var(--step, 0ms)) backwards;
+  }
+  .angguk-lisboa {
+    transform-origin: 0 -100px;
+    animation: angguk-lisboa 4.2s ease-in-out infinite alternate;
+  }
+  /* The tram rolls in, stops with a small shock and keeps humming */
+  .trem {
+    animation: trem 2.8s cubic-bezier(0.2, 0.75, 0.3, 1) 900ms backwards;
+  }
+  .gerbong {
+    animation: gerbong 480ms ease-in-out infinite alternate;
+  }
+  .roda-trem {
+    animation: roda-trem 2.8s cubic-bezier(0.2, 0.75, 0.3, 1) 900ms backwards;
+  }
+  .lambai-lisboa {
+    animation: lambai-lisboa 620ms ease-in-out infinite alternate;
+  }
+  .bawa-anyelir {
+    transform-origin: 13px -73px;
+    animation: lambai-lisboa 1.6s ease-in-out infinite alternate;
+  }
+  /* The cockerel spreads its tail, then struts */
+  .ekor-jago {
+    animation: ekor-jago 900ms cubic-bezier(0.25, 1.4, 0.4, 1) calc(1.2s + var(--step, 0ms)) backwards;
+  }
+  .jago {
+    transform-origin: 0 -40px;
+    animation: jago 3.6s ease-in-out infinite;
+  }
+  /* Gold wire bends itself into the heart */
+  .kerawang {
+    stroke-dasharray: 1;
+    animation: kerawang var(--wire, 1.6s) ease-in-out calc(var(--open-at, 1.4s)) backwards;
+  }
+  .isi-hati {
+    animation: isi-hati 1.2s ease-out calc(var(--open-at, 1.4s) + var(--wire, 1.6s) * 0.7) backwards;
+  }
+  .hati-viana {
+    animation: hati-viana 4s ease-in-out infinite alternate;
+  }
+
+  /* Inside the page */
+  [data-body="portugal"] [data-seen] {
+    --open-at: 300ms;
+  }
+  [data-body="portugal"] [data-seen] .sulur-lisboa {
+    stroke-dasharray: 1;
+    animation: kerawang 1.7s ease-in-out 250ms backwards;
+  }
+  /* Cards and photos turn over like the tiles */
+  [data-body="portugal"] [data-seen] > .card,
+  [data-body="portugal"] [data-seen] > .page-gallery > .photo-card {
+    animation: balik-ubin 900ms cubic-bezier(0.2, 0.8, 0.3, 1.05) 150ms backwards;
+  }
+  [data-body="portugal"] [data-seen] > .card:nth-of-type(even),
+  [data-body="portugal"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 400ms;
+  }
+
+  /* A wedding: everything takes its time */
+  [data-body="portugal"][data-occasion="wedding"] {
+    --turn: 900ms;
+    --wave: 2.4;
+    --wire: 3.4s;
+  }
+  [data-body="portugal"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 1.7;
+  }
+  [data-body="portugal"][data-occasion="wedding"] .scene {
+    --open-at: 2.6s;
+  }
+  [data-body="portugal"][data-occasion="wedding"] :is(.scene, [data-cover], [data-seen]) :is(.bugenvil, .anyelir) {
+    animation-duration: 2.2s;
+    animation-timing-function: ease-out;
+  }
+  [data-body="portugal"][data-occasion="wedding"] [data-seen] > .card,
+  [data-body="portugal"][data-occasion="wedding"] [data-seen] > .page-gallery > .photo-card {
+    animation-duration: 1.8s;
+    animation-timing-function: ease-out;
+  }
+}
+
+@keyframes ubin-polos {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes surya-lisboa {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rabelo {
+  from {
+    transform: translate(-7px, 1px) rotate(-2.5deg);
+  }
+  to {
+    transform: translate(7px, -2px) rotate(2.5deg);
+  }
+}
+@keyframes layar-rabelo {
+  from {
+    transform: scaleX(0.9);
+  }
+}
+@keyframes jemuran {
+  from {
+    transform: skewX(-9deg);
+  }
+  to {
+    transform: skewX(11deg);
+  }
+}
+@keyframes juntai {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes mekar-lisboa {
+  from {
+    transform: scale(0) rotate(-60deg);
+  }
+}
+@keyframes angguk-lisboa {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes trem {
+  from {
+    transform: translateX(-1100px);
+  }
+}
+@keyframes gerbong {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes roda-trem {
+  from {
+    transform: rotate(-1800deg);
+  }
+}
+@keyframes lambai-lisboa {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes ekor-jago {
+  from {
+    transform: rotate(-70deg) scale(0.3);
+  }
+}
+@keyframes jago {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-7deg);
+  }
+  32% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes kerawang {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes isi-hati {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hati-viana {
+  to {
+    transform: translateY(-7px) scale(1.03);
+  }
+}
+@keyframes balik-ubin {
+  from {
+    opacity: 0;
+    transform: perspective(60rem) rotateY(-80deg);
+  }
+}
