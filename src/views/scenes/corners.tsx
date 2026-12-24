@@ -11,6 +11,7 @@ import { Sakura } from "./japan";
 import { Hibiscus } from "./melayu";
 import { MOTION_LOOKS } from "./motion";
 import { Garland } from "./party";
+import { Azulejo } from "./portugal";
 import { RoseCluster } from "./rose-garden";
 import { Kawung } from "./southeast-asia";
 
@@ -19,15 +20,6 @@ const snowflake = (
     {range(6).map((i) => <path d="M0 0V-34M0-20L-9-29M0-20L9-29" transform={`rotate(${i * 60})`} />)}
   </g>
 );
-/** A blue and white tile of Lisbon. */
-const azulejo = (
-  <>
-    <rect x="-28" y="-28" width="56" height="56" rx="3" fill="#ffffff" stroke="#2c5fa8" stroke-width="3" />
-    {range(4).map((i) => <path d="M0 0C-12-8-10-20 0-24C10-20 12-8 0 0ZM16-24Q24-24 24-16Q16-16 16-24Z" fill="#2c5fa8" transform={`rotate(${i * 90})`} />)}
-    <circle r="5" fill="#f3b83f" />
-  </>
-);
-
 /** Drawn within a radius of 50. Themes that are not here use the pieces that move over their cover. */
 const CORNERS: Partial<Record<PageTheme, Child>> = {
   roses: <RoseCluster s={1.05} />,
@@ -36,7 +28,7 @@ const CORNERS: Partial<Record<PageTheme, Child>> = {
   jawa: <><At x={0} y={0} s={1.5}><circle r="21" fill="#3b1a0e" stroke="#e5a93c" stroke-width="2" /><Kawung /></At></>,
   campus: <MortarBoard />,
   alpine: <><circle r="38" fill="#ffffff" />{snowflake}</>,
-  portugal: azulejo,
+  portugal: <At x={0} y={0} s={1.7}><Azulejo /></At>,
   melayu: <>{[-50, 40, 150].map((r) => <g transform={`rotate(${r})`}><Leaf fill="#2f9f80" /></g>)}<At x={0} y={0} s={1.35}><Hibiscus /></At></>,
   japan: <><At x={-10} y={-8} s={1.35}><Sakura /></At><At x={22} y={12} s={0.95}><Sakura petal="#ffe0e8" heart="#f07f9d" /></At><At x={-8} y={30} s={0.75}><Sakura /></At></>,
   china: <><At x={0} y={6} r={-110}><Leaf fill="#1f8a6b" /></At><At x={0} y={6} r={110}><Leaf fill="#2b9b78" /></At><At x={0} y={0} s={1.15}><Peony /></At></>,

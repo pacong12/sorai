@@ -192,7 +192,9 @@
 [data-opens="closed"] .fold {
   margin-block: auto;
 }
+/* A layer of its own, or the ornaments of the photos inside would lie over the closed cover */
 .fold-inside {
+  isolation: isolate;
   min-height: var(--fold);
   box-shadow: 0 1.5rem 2.5rem -1rem rgb(20 10 30 / 0.45);
 }
