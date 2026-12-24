@@ -1,0 +1,26 @@
+import { Hono } from "hono";
+import type { AppEnv } from "../../env";
+
+const HAS_EXTENSION = /\.[a-z0-9]+$/i;
+
+// React and its components set inline styles and inject <style> tags (toasts), unlike the server-rendered pages.
+const SPA_HEADERS: Record<string, string> = {
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+};
+
+/** Serves the dashboard SPA: built files as-is, every other /app path falls back to index.html. */
+export const spaRoutes = new Hono<AppEnv>();
+
+spaRoutes.get("/app/*", async (c) => {
+  if (!c.env.ASSETS) return c.notFound();
+  const path = new URL(c.req.url).pathname;
+  const target = HAS_EXTENSION.test(path) ? c.req.raw : new Request(new URL("/app/", c.req.url), c.req.raw);
+  const asset = await c.env.ASSETS.fetch(target);
+  const response = new Response(asset.body, asset);
+  for (const [name, value] of Object.entries(SPA_HEADERS)) response.headers.set(name, value);
+  return response;
+});

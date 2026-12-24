@@ -9,6 +9,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 1 | T-001 | Hardening P0 | F-04–F-08, F-10, §6 | Ubah baris isi halaman (orang, acara, rekening, cerita); batas penerima per paket; rate limit login/daftar di D1; tutup endpoint `/api/auth/*` yang tidak dipakai |
 | 2 | T-002 | Akun | F-31 | Kirim email lewat Resend; lupa & reset kata sandi; verifikasi email |
 | 3 | T-003 | Penerima & halaman | F-25, F-27, F-28, F-29 | Status dibuka per penerima; ekspor CSV; file kalender `.ics`; duplikat halaman |
+| 3b | T-009 | Dashboard | F-30 (sebagian), ROLES.md | Dashboard React + shadcn/ui di `/app` dengan sidebar per role (Pelanggan, Admin); API JSON `/api/v1`; data dummy lokal (`seed:local`). Editor, penerima, dan rekap masih SSR dan pindah ke SPA bertahap |
 | 4 | T-004 | Media | F-22, F-23 | Upload foto & musik ke R2 (cek magic bytes); tampil di halaman publik |
 | 5 | T-005 | Momen tambahan | §2 (P1) | Aqiqah, khitanan, syukuran, wisuda, gathering, anniversary, Natal, Imlek, Tahun Baru, terima kasih, selamat, kartu ulang tahun + template |
 | 6 | T-006 | Pembayaran | F-20, F-21 | Paket berbayar, pesanan, QRIS Nyecan, webhook HMAC, watermark per paket |

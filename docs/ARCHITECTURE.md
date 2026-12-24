@@ -14,9 +14,11 @@ Pilihan utama: **semua berjalan di Cloudflare** (Workers + D1 + R2). Alasannya a
 | Job terjadwal | Workers Cron Triggers | Arsip halaman kedaluwarsa, purge data, hapus sesi |
 | Anti-spam | Cloudflare Turnstile | Form ucapan dan RSVP, tanpa CAPTCHA yang mengganggu |
 | Framework HTTP | Hono | Routing, middleware; jalan di Workers dan Bun |
-| Tampilan | `hono/jsx` (render di server) | Halaman publik dan dashboard tanpa bundle React |
+| Tampilan publik | `hono/jsx` (render di server) | Halaman undangan/kartu, login, daftar: cepat dibuka dari WhatsApp, tanpa bundle React |
+| Dashboard | React 19 + Vite + React Router, disajikan di `/app` dari Workers Static Assets | Sidebar per role, layar interaktif; memanggil `/api/v1` |
+| Komponen dashboard | shadcn/ui (Base UI, MIT), kode disalin ke `web/src/components/ui/`; blok `sidebar-07` dan `dashboard-01` | Sidebar, tabel, dialog, kartu, toast |
 | CSS | Tailwind CSS v4 (CLI build) | Satu file CSS kecil |
-| Komponen UI | daisyUI 5 (MIT, CSS saja) dibungkus komponen di `src/views/ui/` | Tombol, form, kartu, list, badge, statistik; tema merek dan tema per momen |
+| Komponen UI server | daisyUI 5 (MIT, CSS saja) dibungkus komponen di `src/views/ui/` | Tombol, form, kartu, list, badge, statistik; tema merek dan tema per momen |
 | Animasi | Motion (motion.dev, MIT), versi `motion/mini` + `inView` | Animasi sampul dan bagian yang muncul saat di-scroll di halaman publik; mati bila `prefers-reduced-motion` |
 | JS di browser | Satu bundle `src/client/app.ts` (~12 KB) | Animasi, salin rekening |
 | Validasi | Zod | Form, query, webhook |
@@ -60,10 +62,14 @@ src/
     recipients/         CRUD, impor, link WA
     responses/          RSVP & ucapan
     billing/            pesanan, webhook (P1)
-    admin/              panel admin (P1)
+    admin/              ringkasan admin (T-009), panel admin (T-008)
+    api/                API JSON /api/v1 untuk dashboard
+    spa/                sajikan /app dari Static Assets
   views/
     layout.tsx
     templates/<kode>/   satu folder per template
+web/                    dashboard React + shadcn/ui (workspace Bun); build ke public/app/
+scripts/seed-local.ts   data dummy untuk D1 lokal
 public/                 CSS hasil build, gambar statis
 drizzle/                migrasi SQL hasil generate
 docs/
@@ -89,8 +95,7 @@ docs/
 ### Dashboard (wajib login, role halaman dicek)
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| GET | `/dashboard` | Daftar halaman milik pengguna |
-| GET/POST | `/dashboard/new` | Pilih jenis, momen, template, slug |
+| GET | `/dashboard` | Dialihkan ke `/app/` |
 | GET/POST | `/dashboard/p/:id` | Editor (orang, acara/pesan, cerita, rekening) |
 | GET | `/dashboard/p/:id/preview` | Pratinjau |
 | POST | `/dashboard/p/:id/publish`, `/unpublish` | Ubah status |
@@ -100,6 +105,19 @@ docs/
 | GET | `/dashboard/p/:id/responses` | Rekap RSVP & ucapan |
 | POST | `/dashboard/p/:id/wishes/:wid/hide` | Sembunyikan ucapan |
 | POST | `/dashboard/p/:id/checkout` | Buat pesanan (P1) |
+
+### Dashboard SPA dan API JSON (T-009)
+
+| Metode | Path | Fungsi |
+| --- | --- | --- |
+| GET | `/app/*` | SPA React; path tanpa ekstensi jatuh ke `index.html`. CSP sendiri (`style-src 'unsafe-inline'` untuk komponen React) |
+| GET | `/api/v1/session` | Nama, email, status verifikasi, `platformRole` |
+| GET/POST | `/api/v1/pages` | Daftar halaman milik pengguna; buat halaman `{occasion, slug}` |
+| POST | `/api/v1/account/password` | Ganti kata sandi (sesi lain dicabut; ikut kunci `login_email`) |
+| POST | `/api/v1/account/verification` | Kirim ulang link verifikasi (3 per jam) |
+| GET | `/api/v1/admin/overview` | Ringkasan sistem; hanya `support_admin` dan `super_admin`, lainnya 404 |
+
+Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL` pada metode tulis, body tulis wajib `application/json` dan `z.strictObject`.
 
 ### Lain
 | Metode | Path | Fungsi |

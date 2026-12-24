@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { authFor } from "../../auth/auth";
-import { requireUser } from "../../auth/middleware";
 import type { AppEnv } from "../../env";
 import { parseForm, redirectWithCookies, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
@@ -57,17 +56,5 @@ accountRoutes.get("/verify-email", async (c) => {
   if (!token.success) return redirectWithMessage(c, "/login", "token_invalid");
   const response = await authFor(c).api.verifyEmail({ query: { token: token.data }, headers: c.req.raw.headers, asResponse: true });
   if (!response.ok) return redirectWithMessage(c, "/login", "token_invalid");
-  return redirectWithCookies(response, "/dashboard?msg=ok_email_verified");
-});
-
-accountRoutes.post("/verify-email/resend", requireUser, async (c) => {
-  const user = c.get("user");
-  if (user.emailVerified) return redirectWithMessage(c, "/dashboard", "ok_email_verified");
-  const db = c.get("db");
-  const now = c.get("now")();
-  const keys: ThrottleKey[] = [{ scope: "verify_user", keyHash: await saltedHash(user.id, c.env.IP_HASH_SALT) }];
-  if (await isThrottled(db, keys, now)) return redirectWithMessage(c, "/dashboard", "verify_locked");
-  await recordAttempts(db, keys, now);
-  await authFor(c).api.sendVerificationEmail({ body: { email: user.email }, headers: c.req.raw.headers, asResponse: true });
-  return redirectWithMessage(c, "/dashboard", "ok_verification_sent");
+  return redirectWithCookies(response, "/app/?msg=ok_email_verified");
 });

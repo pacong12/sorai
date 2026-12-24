@@ -35,7 +35,7 @@ export function AppShell({ title, children, signedIn = true }: AppShellProps) {
     <Document title={`${title} · ${brand.name}`} noindex>
       <header class="navbar border-b border-base-300 bg-base-100">
         <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-2">
-          <a href={signedIn ? "/dashboard" : "/"} class="text-lg font-semibold text-primary">
+          <a href={signedIn ? "/app/" : "/"} class="text-lg font-semibold text-primary">
             {brand.name}
           </a>
           {signedIn && (

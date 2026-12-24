@@ -4,6 +4,8 @@ import { secureHeaders } from "hono/secure-headers";
 import { createDb } from "./db/client";
 import { type Mailer, mailerFromEnv } from "./email/mailer";
 import type { AppEnv } from "./env";
+import { apiRoutes } from "./modules/api/api.routes";
+import { spaRoutes } from "./modules/spa/spa.routes";
 import { accountRoutes } from "./modules/auth/account.routes";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { dashboardRoutes } from "./modules/pages/dashboard.routes";
@@ -15,6 +17,8 @@ const systemClock: Clock = () => new Date().toISOString();
 
 export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
   const app = new Hono<AppEnv>();
+  // Registered before the server-page middleware: the SPA carries its own security headers.
+  app.route("/", spaRoutes);
 
   app.use(
     secureHeaders({
@@ -40,6 +44,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
   });
 
   app.get("/health", (c) => c.text("ok"));
+  app.route("/api/v1", apiRoutes);
   app.route("/", authRoutes);
   app.route("/", accountRoutes);
   app.route("/", publicRoutes);

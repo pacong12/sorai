@@ -14,7 +14,16 @@ Dokumentasi produk dan teknis ada di [docs/](docs/README.md).
 bun install --frozen-lockfile
 cp .dev.vars.example .dev.vars        # lalu isi dengan nilai acak
 bun run db:migrate:local
-bun run dev                           # http://localhost:8787
+bun run dev                           # http://localhost:8787, dashboard di /app/
+bun run seed:local                    # opsional: akun dan halaman contoh (server harus jalan)
+```
+
+`seed:local` membuat `pelanggan@sorai.test`, `admin@sorai.test` (super admin), dan `support@sorai.test` (admin support), plus undangan nikah, undangan ulang tahun, dan kartu Idulfitri dengan penerima, RSVP, dan ucapan. Kata sandinya acak dan dicetak di terminal; menjalankannya lagi menghapus lalu membuat ulang data contoh. Script ini menolak URL selain `localhost` (atur `SEED_BASE_URL` bila port lain).
+
+Untuk menjadikan akun Anda sendiri super admin di lokal:
+
+```bash
+bunx wrangler d1 execute DB --local --command "UPDATE user SET platform_role = 'super_admin' WHERE email = 'anda@contoh.com';"
 ```
 
 Isi `.dev.vars`:
@@ -30,7 +39,9 @@ Isi `.dev.vars`:
 
 | Perintah | Fungsi |
 | --- | --- |
-| `bun run dev` | Build CSS/JS lalu jalankan `wrangler dev` |
+| `bun run dev` | Build CSS/JS dan dashboard, lalu jalankan `wrangler dev` |
+| `bun run dev:web` | Vite dev server untuk dashboard (proxy API ke `localhost:8799`) |
+| `bun run seed:local` | Isi D1 lokal dengan data dummy lewat dev server |
 | `bun run check` | Typecheck, semua test, build aset. Wajib lolos sebelum merge |
 | `bun test` | Unit test domain + test HTTP end-to-end di D1 (Miniflare, in-memory) |
 | `bun run db:generate` | Buat migrasi baru dari `src/db/schema.ts` |
@@ -45,10 +56,12 @@ src/
   db/               skema Drizzle
   auth/             Better Auth
   modules/          route + repository per fitur (pages, recipients, responses, auth)
-  views/ui/         komponen UI reusable (pembungkus daisyUI)
-  views/            halaman dashboard dan halaman publik
+  views/ui/         komponen UI reusable halaman server (pembungkus daisyUI)
+  views/            editor dan halaman publik (render di server)
   client/           JS browser: animasi Motion, tombol salin
   styles.css        Tailwind + tema daisyUI (merek dan per momen)
+web/                dashboard React + shadcn/ui di /app (sidebar per role)
+scripts/            seed-local.ts
 drizzle/            migrasi SQL
 test/               test domain dan HTTP
 ```

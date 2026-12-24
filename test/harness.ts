@@ -20,7 +20,16 @@ export async function createHarness() {
     const statements = readFileSync(join(MIGRATIONS_DIR, file), "utf8").split("--> statement-breakpoint");
     for (const statement of statements) if (statement.trim()) await db.prepare(statement).run();
   }
-  const env: Bindings = { DB: db, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt" };
+  const assets: Fetcher = {
+    fetch: async (input: RequestInfo | URL) => {
+      const path = new URL(input instanceof Request ? input.url : input.toString()).pathname;
+      return new Response(`asset:${path}`, { headers: { "Content-Type": path.endsWith("/") ? "text/html" : "text/javascript" } });
+    },
+    connect: () => {
+      throw new Error("not used");
+    },
+  };
+  const env: Bindings = { DB: db, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets };
   let now = "2027-01-10T03:00:00.000Z";
   const clock: Clock = () => now;
   const outbox: Mail[] = [];
@@ -39,14 +48,25 @@ export async function createHarness() {
     throw new Error(`no ${path} link mailed to ${to}`);
   }
 
-  async function request(path: string, init: { method?: string; form?: Record<string, string>; cookie?: string; origin?: string | null; ip?: string } = {}) {
+  type RequestInit = { method?: string; form?: Record<string, string>; json?: unknown; cookie?: string; origin?: string | null; ip?: string };
+
+  function encodeBody(init: RequestInit, headers: Headers): string | URLSearchParams | undefined {
+    if (init.form) {
+      headers.set("Content-Type", "application/x-www-form-urlencoded");
+      return new URLSearchParams(init.form);
+    }
+    if (init.json === undefined) return undefined;
+    headers.set("Content-Type", "application/json");
+    return JSON.stringify(init.json);
+  }
+
+  async function request(path: string, init: RequestInit = {}) {
     const headers = new Headers();
     if (init.cookie) headers.set("Cookie", init.cookie);
     if (init.ip) headers.set("cf-connecting-ip", init.ip);
-    const method = init.method ?? (init.form ? "POST" : "GET");
+    const body = encodeBody(init, headers);
+    const method = init.method ?? (body === undefined ? "GET" : "POST");
     if (method === "POST" && init.origin !== null) headers.set("Origin", init.origin ?? BASE_URL);
-    const body = init.form ? new URLSearchParams(init.form) : undefined;
-    if (body) headers.set("Content-Type", "application/x-www-form-urlencoded");
     return app.request(`${BASE_URL}${path}`, { method, headers, ...(body ? { body } : {}) }, env);
   }
 
@@ -63,10 +83,10 @@ export async function createHarness() {
   }
 
   async function createPage(cookie: string, occasion: string, slug: string): Promise<string> {
-    const res = await request("/dashboard/new", { cookie, form: { occasion, slug } });
-    const location = res.headers.get("Location");
-    if (res.status !== 303 || !location) throw new Error(`create page failed: ${res.status}`);
-    return location;
+    const res = await request("/api/v1/pages", { cookie, json: { occasion, slug } });
+    if (res.status !== 201) throw new Error(`create page failed: ${res.status}`);
+    const { editorUrl } = await res.json<{ editorUrl: string }>();
+    return editorUrl;
   }
 
   return {

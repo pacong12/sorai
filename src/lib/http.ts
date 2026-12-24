@@ -24,3 +24,14 @@ export function parseId(raw: string | undefined): number | null {
   if (!raw || !/^\d{1,12}$/.test(raw)) return null;
   return Number(raw);
 }
+
+/** Strict JSON body: wrong content type, malformed JSON or schema mismatch all return null. */
+export async function parseJson<S extends z.ZodType>(c: Context, schema: S): Promise<z.infer<S> | null> {
+  if (!c.req.header("content-type")?.startsWith("application/json")) return null;
+  try {
+    const parsed = schema.safeParse(await c.req.json());
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}

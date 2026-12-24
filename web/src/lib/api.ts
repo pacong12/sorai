@@ -1,0 +1,26 @@
+import type { z } from "zod";
+
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; code: string };
+
+type ApiInit = { method?: "GET" | "POST"; body?: unknown };
+
+function errorCode(json: unknown): string {
+  if (typeof json === "object" && json !== null && "error" in json && typeof json.error === "string") return json.error;
+  return "unexpected";
+}
+
+/** Same-origin JSON call to /api/v1; responses are validated, a lost session sends the user to /login. */
+export async function api<S extends z.ZodType>(path: string, schema: S, init: ApiInit = {}): Promise<ApiResult<z.infer<S>>> {
+  const hasBody = init.body !== undefined;
+  const response = await fetch(`/api/v1${path}`, {
+    method: init.method ?? "GET",
+    credentials: "same-origin",
+    headers: hasBody ? { "Content-Type": "application/json" } : {},
+    body: hasBody ? JSON.stringify(init.body) : null,
+  });
+  if (response.status === 401) window.location.assign("/login");
+  const json: unknown = await response.json().catch(() => null);
+  if (!response.ok) return { ok: false, status: response.status, code: errorCode(json) };
+  const parsed = schema.safeParse(json);
+  return parsed.success ? { ok: true, data: parsed.data } : { ok: false, status: response.status, code: "unexpected" };
+}
