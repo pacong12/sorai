@@ -1,15 +1,18 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createDb } from "../src/db/client";
 import { runDailyJobs } from "../src/modules/pages/archive.job";
 import { createHarness, TEST_PASSWORD, type Harness } from "./harness";
 
 let h: Harness;
+// Miniflare startup and scrypt password hashing exceed bun's 5 s default on cold runs.
+const SLOW_MS = 60_000;
+setDefaultTimeout(SLOW_MS);
 beforeAll(async () => {
   h = await createHarness();
-});
+}, SLOW_MS);
 afterAll(async () => {
   await h.dispose();
-});
+}, SLOW_MS);
 
 const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http://x").searchParams.get("msg");
 
