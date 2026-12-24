@@ -1,0 +1,69 @@
+# Sorai
+
+Undangan acara dan kartu ucapan digital dengan link personal untuk setiap penerima. Berjalan di Cloudflare Workers + D1.
+
+Dokumentasi produk dan teknis ada di [docs/](docs/README.md).
+
+## Kebutuhan
+
+- [Bun](https://bun.sh) 1.4.5 (lihat `.bun-version`)
+
+## Menjalankan secara lokal
+
+```bash
+bun install --frozen-lockfile
+cp .dev.vars.example .dev.vars        # lalu isi dengan nilai acak
+bun run db:migrate:local
+bun run dev                           # http://localhost:8787
+```
+
+Isi `.dev.vars`:
+
+| Variabel | Isi |
+| --- | --- |
+| `BETTER_AUTH_SECRET` | Minimal 32 byte acak, mis. `openssl rand -hex 32` |
+| `IP_HASH_SALT` | String acak, mis. `openssl rand -hex 16` |
+
+## Perintah
+
+| Perintah | Fungsi |
+| --- | --- |
+| `bun run dev` | Build CSS/JS lalu jalankan `wrangler dev` |
+| `bun run check` | Typecheck, semua test, build aset. Wajib lolos sebelum merge |
+| `bun test` | Unit test domain + test HTTP end-to-end di D1 (Miniflare, in-memory) |
+| `bun run db:generate` | Buat migrasi baru dari `src/db/schema.ts` |
+| `bun run db:migrate:local` | Terapkan migrasi ke D1 lokal |
+
+## Struktur
+
+```
+src/
+  config/brand.ts   nama, tagline, watermark (satu-satunya tempat merek)
+  domain/           aturan murni tanpa I/O
+  db/               skema Drizzle
+  auth/             Better Auth
+  modules/          route + repository per fitur (pages, recipients, responses, auth)
+  views/ui/         komponen UI reusable (pembungkus daisyUI)
+  views/            halaman dashboard dan halaman publik
+  client/           JS browser: animasi Motion, tombol salin
+  styles.css        Tailwind + tema daisyUI (merek dan per momen)
+drizzle/            migrasi SQL
+test/               test domain dan HTTP
+```
+
+## Deploy
+
+Deploy berjalan manual lewat GitHub Actions → **Deploy** → pilih `staging` atau `production`.
+
+Persiapan sekali per lingkungan:
+
+1. Buat database: `bunx wrangler d1 create sorai-staging` (atau `sorai-prod`), lalu salin `database_id` ke `wrangler.jsonc` pada `env.staging` / `env.production`.
+2. Ganti `BASE_URL` di `wrangler.jsonc` dengan domain sebenarnya.
+3. Simpan secret Worker:
+   ```bash
+   bunx wrangler secret put BETTER_AUTH_SECRET --env staging
+   bunx wrangler secret put IP_HASH_SALT --env staging
+   ```
+4. Di GitHub → Settings → Environments, buat `staging` dan `production` dengan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`. Beri `production` aturan *required reviewers*.
+
+Better Auth memakai scrypt untuk hash kata sandi. Proses ini bisa melewati batas CPU 10 ms di paket gratis Workers, jadi gunakan paket Workers Paid.
