@@ -1,13 +1,11 @@
-import { AppShell } from "./layout";
-import { LinkButton, PageHeader } from "./ui";
+import { AccountLayout } from "./account-layout";
 
 export function NotFoundPage() {
   return (
-    <AppShell title="Halaman tidak ditemukan" signedIn={false}>
-      <PageHeader title="Halaman tidak ditemukan" subtitle="Periksa kembali link yang Anda buka." />
-      <LinkButton href="/" variant="secondary">
+    <AccountLayout title="Halaman tidak ditemukan" subtitle="Periksa kembali link yang Anda buka.">
+      <a href="/" class="btn btn-primary min-h-12 self-start px-6 text-base">
         Ke beranda
-      </LinkButton>
-    </AppShell>
+      </a>
+    </AccountLayout>
   );
 }

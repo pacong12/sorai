@@ -5,6 +5,7 @@ export const hi: SiteMessages = {
   description: "डिजिटल निमंत्रण और शुभकामना कार्ड बनाएँ, फिर हर मेहमान को WhatsApp पर निजी लिंक भेजें।",
   pricingDescription: "Sorai के डिजिटल निमंत्रण और शुभकामना कार्ड की कीमतें: मुफ़्त शुरू करें, हर पेज के लिए एक बार भुगतान करें।",
   language: "भाषा",
+  darkMode: "डार्क मोड",
   navPricing: "कीमतें",
   navLogin: "लॉग इन",
   start: "मुफ़्त शुरू करें",

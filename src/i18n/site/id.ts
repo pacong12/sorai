@@ -3,6 +3,7 @@ export const id = {
   description: "Buat undangan digital dan kartu ucapan, lalu kirim link personal ke setiap tamu lewat WhatsApp.",
   pricingDescription: "Harga paket undangan digital dan kartu ucapan Sorai: mulai gratis, bayar sekali per halaman.",
   language: "Bahasa",
+  darkMode: "Mode gelap",
   navPricing: "Harga",
   navLogin: "Masuk",
   start: "Mulai gratis",

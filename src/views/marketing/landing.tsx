@@ -1,107 +1,81 @@
-import type { Child } from "hono/jsx";
 import { brand } from "../../config/brand";
-import { OCCASIONS, type PageKind } from "../../domain/occasions";
 import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
 import type { PlanRow } from "../../modules/payments/payments.repository";
-import { InvitationWall, PhoneMock } from "./landing-showcase";
+import { Faq } from "./faq";
+import { CardFan, OccasionGallery, Steps } from "./landing-showcase";
+import { SampleTestimonials } from "./sample-testimonials";
 import { PricingTable, StartButtons } from "./pricing-table";
-import { SiteShell } from "./site-shell";
+import { BAND, ClosingBand, SECTIONS, SiteShell } from "./site-shell";
 
-type LandingProps = { plans: PlanRow[]; locale: Locale; m: SiteMessages };
+type LandingProps = { plans: PlanRow[]; locale: Locale; m: SiteMessages; showSamples: boolean };
 
 const LANDING_SCRIPT = "/assets/landing.js";
-
-function occasionNames(kind: PageKind, m: SiteMessages): string {
-  const named = (key: string): key is keyof SiteMessages["occasions"] => key in m.occasions;
-  return Object.entries(OCCASIONS)
-    .filter(([, spec]) => spec.kind === kind)
-    .map(([key]) => (named(key) ? m.occasions[key] : key))
-    .join(", ");
-}
+const container = "mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-20";
+const heading = "font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl";
 
 function Hero({ locale, m }: { locale: Locale; m: SiteMessages }) {
   return (
-    <section class="overflow-hidden bg-neutral text-neutral-content">
-      <div class="mx-auto grid w-full max-w-6xl grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-center gap-12 px-5 py-16 sm:py-24">
-        <div data-hero-copy class="flex min-w-0 flex-col gap-6">
-          <h1 class="font-display text-5xl leading-[1.02] font-bold tracking-tight text-balance sm:text-7xl">{m.tagline}</h1>
-          <p class="max-w-xl text-lg leading-relaxed opacity-80">{m.description}</p>
-          <StartButtons m={m} tone="dark" />
-        </div>
-        <PhoneMock locale={locale} m={m} />
+    <section class={`overflow-hidden ${BAND}`}>
+      <div data-hero-copy class="mx-auto flex max-w-4xl flex-col items-center gap-6 px-5 pt-12 pb-14 text-center sm:pt-16">
+        <h1 class="font-display text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-7xl dark:text-secondary">{m.tagline}</h1>
+        <p class="max-w-xl text-lg leading-relaxed text-pretty">{m.description}</p>
+        <StartButtons m={m} />
+      </div>
+      {/* The side cards run past the bottom edge on purpose; the front card stays whole. */}
+      <div class="pb-10">
+        <CardFan locale={locale} m={m} />
       </div>
     </section>
   );
 }
 
-function Section({ title, children, tone = "base" }: { title: string; children: Child; tone?: "base" | "muted" }) {
-  return (
-    <section class={tone === "muted" ? "bg-base-200" : "bg-base-100"}>
-      <div class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-20">
-        <h2 class="font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h2>
-        {children}
-      </div>
-    </section>
-  );
-}
-
-export function LandingPage({ plans, locale, m }: LandingProps) {
+export function LandingPage({ plans, locale, m, showSamples }: LandingProps) {
   return (
     <SiteShell title={`${brand.name} · ${m.tagline}`} description={m.description} locale={locale} m={m} path="/" scripts={[LANDING_SCRIPT]}>
       <Hero locale={locale} m={m} />
 
-      <Section title={m.occasionsTitle} tone="muted">
-        <InvitationWall />
-        <dl class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-6 text-sm">
-          <div class="flex min-w-0 flex-col gap-1">
-            <dt class="font-semibold">{m.invitations}</dt>
-            <dd class="opacity-70">{occasionNames("invitation", m)}</dd>
-          </div>
-          <div class="flex min-w-0 flex-col gap-1">
-            <dt class="font-semibold">{m.cards}</dt>
-            <dd class="opacity-70">{occasionNames("card", m)}</dd>
-          </div>
-        </dl>
-      </Section>
+      <section id={SECTIONS.occasions} class={container}>
+        <h2 class={heading}>{m.occasionsTitle}</h2>
+        <OccasionGallery m={m} />
+      </section>
 
-      <Section title={m.howTitle}>
-        <ol class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-10">
-          {m.steps.map(([title, text], index) => (
-            <li class="flex min-w-0 flex-col gap-3">
-              <span class="font-display text-6xl leading-none font-bold text-primary tabular-nums">{index + 1}</span>
-              <h3 class="text-xl font-semibold">{title}</h3>
-              <p class="leading-relaxed opacity-70">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section title={m.featuresTitle} tone="muted">
-        <dl class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-x-10 gap-y-8">
-          {m.features.map(([title, text]) => (
-            <div class="flex min-w-0 flex-col gap-1 border-t-2 border-base-content/10 pt-4">
-              <dt class="font-semibold">{title}</dt>
-              <dd class="leading-relaxed opacity-70">{text}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      <Section title={m.pricingTitle}>
-        <p class="-mt-6 max-w-2xl text-lg opacity-70">{m.pricingSubtitle}</p>
-        <PricingTable plans={plans} m={m} locale={locale} />
-        <a href="/harga" class="link link-primary self-start">
-          {m.pricingLink}
-        </a>
-      </Section>
+      <section id={SECTIONS.how} class={container}>
+        <h2 class={heading}>{m.howTitle}</h2>
+        <Steps locale={locale} m={m} />
+      </section>
 
       <section class="bg-neutral text-neutral-content">
-        <div class="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-5 py-20">
-          <h2 class="font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">{m.closingTitle}</h2>
-          <StartButtons m={m} tone="dark" />
+        <div class={container}>
+          <h2 class={heading}>{m.featuresTitle}</h2>
+          <dl class="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {m.features.map(([title, text]) => (
+              <div class="flex min-w-0 flex-col gap-2">
+                <dt class="font-display text-2xl font-bold text-secondary">{title}</dt>
+                <dd class="leading-relaxed opacity-90">{text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
+
+      {showSamples && <SampleTestimonials locale={locale} />}
+
+      <section class="bg-base-200">
+        <div class={container}>
+          <div class="flex flex-col gap-3">
+            <h2 class={heading}>{m.pricingTitle}</h2>
+            <p class="max-w-2xl text-lg">{m.pricingSubtitle}</p>
+          </div>
+          <PricingTable plans={plans} m={m} locale={locale} />
+          <a href="/harga" class="link link-primary self-start font-medium">
+            {m.pricingLink}
+          </a>
+        </div>
+      </section>
+
+      <Faq m={m} />
+      <ClosingBand m={m} />
     </SiteShell>
   );
 }

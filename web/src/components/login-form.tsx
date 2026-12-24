@@ -3,7 +3,8 @@ import { useState, type FormEvent } from "react"
 import { Link } from "react-router"
 import { z } from "zod"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AuthHeading } from "@/components/auth-heading"
+import { PasswordInput } from "@/components/password-input"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { SocialButtons } from "@/components/social-buttons"
@@ -32,19 +33,14 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Masuk</CardTitle>
-          <CardDescription>Kelola undangan dan kartu ucapan Anda.</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className={cn("flex flex-col gap-8", className)} {...props}>
+      <AuthHeading title="Masuk" description="Kelola undangan dan kartu ucapan Anda." />
           <form onSubmit={submit}>
             <FieldGroup>
               <SocialButtons verb="Masuk" />
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input id="email" name="email" type="email" autoComplete="email" required />
+                <Input id="email" name="email" type="email" autoComplete="email" className="h-11" required />
               </Field>
               <Field>
                 <div className="flex flex-wrap items-center gap-2">
@@ -53,11 +49,11 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                     Lupa kata sandi?
                   </a>
                 </div>
-                <Input id="password" name="password" type="password" autoComplete="current-password" required />
+                <PasswordInput id="password" name="password" autoComplete="current-password" required />
               </Field>
               {error && <FieldError>{error}</FieldError>}
               <Field>
-                <Button type="submit" disabled={pending}>
+                <Button type="submit" size="lg" className="h-11 text-base" disabled={pending}>
                   {pending ? "Memproses…" : "Masuk"}
                 </Button>
                 <FieldDescription className="text-center">
@@ -66,8 +62,6 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               </Field>
             </FieldGroup>
           </form>
-        </CardContent>
-      </Card>
     </div>
   )
 }

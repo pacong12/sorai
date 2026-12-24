@@ -158,6 +158,12 @@ Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL
 | GET | `/app/admin/*` | Panel admin di SPA: halaman, pengguna, pesanan, pustaka musik, audit log (T-008) |
 | GET | `/health` | Cek hidup |
 
+## 4b. Cache
+
+- `/assets/*` dan `/app/assets/*`: 1 tahun, `immutable` (`public/_headers`). URL `/assets` diberi `?v=<id deploy>` lewat `assetUrl()`, jadi deploy baru langsung terlihat.
+- Landing dan `/harga`: HTML disimpan di edge 60 detik per bahasa dan per deploy (`edgeCachedHtml`), dan browser memvalidasi dengan ETag. Perubahan harga dari panel admin tampil paling lambat 1 menit kemudian; checkout selalu membaca database.
+- Respons lain tanpa aturan sendiri: `private, no-cache`.
+
 ## 5. Konfigurasi merek (rebranding)
 
 Nama produk boleh berganti. Supaya rebranding murah:

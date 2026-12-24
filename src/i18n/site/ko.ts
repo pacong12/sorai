@@ -5,6 +5,7 @@ export const ko: SiteMessages = {
   description: "모바일 초대장과 축하 카드를 만들고, 손님마다 개인 링크를 WhatsApp으로 보내세요.",
   pricingDescription: "Sorai 모바일 초대장과 축하 카드 요금: 무료로 시작하고 페이지마다 한 번만 결제하세요.",
   language: "언어",
+  darkMode: "다크 모드",
   navPricing: "요금",
   navLogin: "로그인",
   start: "무료로 시작하기",

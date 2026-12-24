@@ -5,6 +5,7 @@ export const es: SiteMessages = {
   description: "Crea invitaciones digitales y tarjetas de felicitación, y envía a cada invitado un enlace personal por WhatsApp.",
   pricingDescription: "Precios de Sorai para invitaciones digitales y tarjetas: empieza gratis, paga una vez por página.",
   language: "Idioma",
+  darkMode: "Modo oscuro",
   navPricing: "Precios",
   navLogin: "Iniciar sesión",
   start: "Empieza gratis",

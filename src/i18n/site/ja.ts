@@ -5,6 +5,7 @@ export const ja: SiteMessages = {
   description: "デジタル招待状とグリーティングカードを作り、ゲスト一人ひとりに WhatsApp で専用リンクを送れます。",
   pricingDescription: "Sorai のデジタル招待状とカードの料金：無料で始めて、1 ページごとに一度だけお支払い。",
   language: "言語",
+  darkMode: "ダークモード",
   navPricing: "料金",
   navLogin: "ログイン",
   start: "無料で始める",

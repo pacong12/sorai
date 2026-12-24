@@ -5,6 +5,7 @@ export const fr: SiteMessages = {
   description: "Créez des invitations numériques et des cartes de vœux, puis envoyez à chaque invité un lien personnel sur WhatsApp.",
   pricingDescription: "Tarifs Sorai pour les invitations numériques et cartes de vœux : commencez gratuitement, payez une fois par page.",
   language: "Langue",
+  darkMode: "Mode sombre",
   navPricing: "Tarifs",
   navLogin: "Se connecter",
   start: "Commencer gratuitement",

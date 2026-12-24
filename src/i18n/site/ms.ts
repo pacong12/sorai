@@ -5,6 +5,7 @@ export const ms: SiteMessages = {
   description: "Cipta kad jemputan digital dan kad ucapan, kemudian hantar pautan peribadi kepada setiap tetamu melalui WhatsApp.",
   pricingDescription: "Harga Sorai untuk kad jemputan digital dan kad ucapan: mula percuma, bayar sekali bagi setiap halaman.",
   language: "Bahasa",
+  darkMode: "Mod gelap",
   navPricing: "Harga",
   navLogin: "Log masuk",
   start: "Mula percuma",

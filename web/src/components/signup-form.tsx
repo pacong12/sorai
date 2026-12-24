@@ -3,7 +3,8 @@ import { useState, type FormEvent } from "react"
 import { Link } from "react-router"
 import { z } from "zod"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AuthHeading } from "@/components/auth-heading"
+import { PasswordInput } from "@/components/password-input"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { SocialButtons } from "@/components/social-buttons"
@@ -39,36 +40,30 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Buat akun</CardTitle>
-          <CardDescription>Gratis untuk halaman pertama Anda.</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className={cn("flex flex-col gap-8", className)} {...props}>
+      <AuthHeading title="Buat akun" description="Gratis untuk halaman pertama Anda." />
           <form onSubmit={submit}>
             <FieldGroup>
               <SocialButtons verb="Daftar" />
               <Field>
                 <FieldLabel htmlFor="name">Nama</FieldLabel>
-                <Input id="name" name="name" type="text" autoComplete="name" maxLength={80} required />
+                <Input id="name" name="name" type="text" autoComplete="name" maxLength={80} className="h-11" required />
               </Field>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input id="email" name="email" type="email" autoComplete="email" required />
+                <Input id="email" name="email" type="email" autoComplete="email" className="h-11" required />
               </Field>
               <Field>
-                <Field className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field className="gap-4">
                   <Field>
                     <FieldLabel htmlFor="password">Kata sandi</FieldLabel>
-                    <Input id="password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD} required />
+                    <PasswordInput id="password" name="password" autoComplete="new-password" minLength={MIN_PASSWORD} required />
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="confirm-password">Ulangi kata sandi</FieldLabel>
-                    <Input
+                    <PasswordInput
                       id="confirm-password"
                       name="confirmPassword"
-                      type="password"
                       autoComplete="new-password"
                       minLength={MIN_PASSWORD}
                       required
@@ -79,7 +74,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
               </Field>
               {error && <FieldError>{error}</FieldError>}
               <Field>
-                <Button type="submit" disabled={pending}>
+                <Button type="submit" size="lg" className="h-11 text-base" disabled={pending}>
                   {pending ? "Memproses…" : "Daftar"}
                 </Button>
                 <FieldDescription className="text-center">
@@ -88,8 +83,6 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
               </Field>
             </FieldGroup>
           </form>
-        </CardContent>
-      </Card>
     </div>
   )
 }

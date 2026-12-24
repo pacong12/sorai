@@ -2,16 +2,18 @@ import type { PageTheme } from "../domain/themes";
 import { DEFAULT_LOCALE, textDirection, type Locale } from "../i18n/locales";
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
+import { absoluteUrl, assetUrl } from "../lib/assets";
 import { brand } from "../config/brand";
 import { ActionForm, Button } from "./ui";
 
 const DOCTYPE = raw("<!DOCTYPE html>");
 
-export type ThemeName = PageTheme;
+/** "site" is for our own marketing pages, so page owners cannot pick it. */
+export type ThemeName = PageTheme | "site";
 
-type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[]; lang?: Locale };
+type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[]; headScript?: string; shareImage?: string; lang?: Locale };
 
-export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [], lang = DEFAULT_LOCALE }: DocumentProps) {
+export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [], headScript, shareImage, lang = DEFAULT_LOCALE }: DocumentProps) {
   return (
     <>
       {DOCTYPE}
@@ -22,10 +24,28 @@ export function Document({ title, children, theme = "brand", noindex = false, de
           {noindex && <meta name="robots" content="noindex, nofollow" />}
           {description && <meta name="description" content={description} />}
           <title>{title}</title>
-          <link rel="stylesheet" href="/assets/app.css" />
-          <script type="module" src="/assets/app.js"></script>
+          <link rel="icon" href="/favicon.ico" sizes="32x32" />
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+          <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+          <link rel="manifest" href="/site.webmanifest" />
+          {shareImage && (
+            <>
+              <meta property="og:type" content="website" />
+              <meta property="og:site_name" content={brand.name} />
+              <meta property="og:title" content={title} />
+              {description && <meta property="og:description" content={description} />}
+              <meta property="og:image" content={absoluteUrl(shareImage)} />
+              <meta property="og:image:width" content="1200" />
+              <meta property="og:image:height" content="630" />
+              <meta name="twitter:card" content="summary_large_image" />
+            </>
+          )}
+          {/* Blocking on purpose: it picks the theme before the first paint. */}
+          {headScript && <script src={assetUrl(headScript)}></script>}
+          <link rel="stylesheet" href={assetUrl("/assets/app.css")} />
+          <script type="module" src={assetUrl("/assets/app.js")}></script>
           {scripts.map((src) => (
-            <script type="module" src={src}></script>
+            <script type="module" src={assetUrl(src)}></script>
           ))}
         </head>
         <body class="min-h-dvh bg-base-200 text-base-content antialiased">{children}</body>

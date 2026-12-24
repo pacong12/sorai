@@ -5,6 +5,7 @@ export const de: SiteMessages = {
   description: "Erstelle digitale Einladungen und Grußkarten und schicke jedem Gast einen persönlichen Link über WhatsApp.",
   pricingDescription: "Sorai-Preise für digitale Einladungen und Grußkarten: kostenlos starten, einmal pro Seite zahlen.",
   language: "Sprache",
+  darkMode: "Dunkelmodus",
   navPricing: "Preise",
   navLogin: "Anmelden",
   start: "Kostenlos starten",

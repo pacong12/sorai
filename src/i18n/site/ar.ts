@@ -5,6 +5,7 @@ export const ar: SiteMessages = {
   description: "أنشئ دعوات رقمية وبطاقات تهنئة، ثم أرسل لكل ضيف رابطًا شخصيًا عبر واتساب.",
   pricingDescription: "أسعار Sorai للدعوات الرقمية وبطاقات التهنئة: ابدأ مجانًا وادفع مرة واحدة لكل صفحة.",
   language: "اللغة",
+  darkMode: "الوضع الداكن",
   navPricing: "الأسعار",
   navLogin: "تسجيل الدخول",
   start: "ابدأ مجانًا",
