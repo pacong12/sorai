@@ -9,7 +9,7 @@ import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
 import { RecipientsView, type RecipientLinkRow } from "../../views/dashboard/recipients";
 import type { PageEnv } from "../pages/page-access";
 import type { PageRow } from "../pages/pages.repository";
-import { addRecipients, deleteRecipient, listRecipients, type RecipientWithRsvp } from "./recipients.repository";
+import { addRecipients, countRecipients, deleteRecipient, listRecipients, maxRecipientsFor, type RecipientWithRsvp } from "./recipients.repository";
 
 const MAX_IMPORT_LINES = 500;
 const addSchema = z.object({ name: requiredText(80), phone: optionalText(20) });
@@ -35,6 +35,12 @@ function withLinks(page: PageRow, baseUrl: string, recipient: RecipientWithRsvp)
   return { ...recipient, link, whatsappUrl: whatsappUrl(recipient.phone, text) };
 }
 
+/** PRD §7: each plan caps personal recipients; adding past the cap is refused as a whole. */
+async function fitsPlan(db: PageEnv["Variables"]["db"], page: PageRow, adding: number): Promise<boolean> {
+  const max = await maxRecipientsFor(db, page.planId);
+  return max === null || (await countRecipients(db, page.id)) + adding <= max;
+}
+
 recipientsRoutes.get("/recipients", async (c) => {
   const page = c.get("page");
   const rows = await listRecipients(c.get("db"), page.id);
@@ -48,6 +54,7 @@ recipientsRoutes.post("/recipients", async (c) => {
   if (!form) return redirectWithMessage(c, recipientsPath(page.id), "invalid_input");
   const phone = form.phone ? normalizePhone(form.phone) : null;
   if (form.phone && !phone) return redirectWithMessage(c, recipientsPath(page.id), "invalid_input");
+  if (!(await fitsPlan(c.get("db"), page, 1))) return redirectWithMessage(c, recipientsPath(page.id), "recipient_limit");
   await addRecipients(c.get("db"), page.id, [{ name: form.name, phone }], c.get("now")());
   return redirectWithMessage(c, recipientsPath(page.id), "ok_imported");
 });
@@ -61,6 +68,7 @@ recipientsRoutes.post("/recipients/import", async (c) => {
   if (accepted.length === 0 || accepted.length > MAX_IMPORT_LINES) {
     return redirectWithMessage(c, recipientsPath(page.id), "import_empty");
   }
+  if (!(await fitsPlan(db, page, accepted.length))) return redirectWithMessage(c, recipientsPath(page.id), "recipient_limit");
   await addRecipients(db, page.id, accepted, c.get("now")());
   if (rejected.length === 0) return redirectWithMessage(c, recipientsPath(page.id), "ok_imported");
   const rows = await listRecipients(db, page.id);

@@ -3,7 +3,8 @@ import { summarizeRsvps } from "../../domain/rsvp-summary";
 import { parseId, redirectWithMessage } from "../../lib/http";
 import { ResponsesView } from "../../views/dashboard/responses";
 import type { PageEnv } from "../pages/page-access";
-import { countRecipients, listRsvps, listWishes, setWishHidden } from "./responses.repository";
+import { countRecipients } from "../recipients/recipients.repository";
+import { listRsvps, listWishes, setWishHidden } from "./responses.repository";
 
 export const responsesDashboardRoutes = new Hono<PageEnv>();
 
