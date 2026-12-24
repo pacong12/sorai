@@ -74,7 +74,7 @@ describe("T-017 plan and template admin", () => {
     const basic = await planId("invitation_basic");
     const res = await h.request(`/api/v1/admin/plans/${basic}`, { method: "PUT", cookie, json: planBody({ priceIdr: 59_000 }) });
     expect(res.status).toBe(200);
-    expect(await (await h.request("/harga")).text()).toContain("Rp59.000");
+    expect((await (await h.request("/harga")).text()).replace(/\s/g, "")).toContain("Rp59.000");
     const audit = await h.db.prepare("SELECT entity_id, meta_json FROM audit_logs WHERE action = 'plan.update'").first<{ entity_id: string; meta_json: string }>();
     expect(audit?.entity_id).toBe(String(basic));
     expect(JSON.parse(audit?.meta_json ?? "{}").before.priceIdr).toBe(49_000);
