@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "./themes.css";
+@import "./bodies.css";
+@import "./formats.css";
+@import "./wayang.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */
@@ -276,6 +279,288 @@ html {
   }
   to {
     transform: rotateX(-12deg) rotateY(360deg);
+  }
+}
+
+/* What moves on a cover (src/views/scenes/motion.tsx). Only transforms and opacity, so phones can draw it cheaply. */
+.motion {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.motion > svg {
+  position: absolute;
+  left: var(--at);
+  width: calc(var(--piece, 1.5rem) * var(--grow));
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.motion > :nth-child(1) {
+  --at: 6%;
+  --high: 5%;
+  --wait: -0.0s;
+  --pace: 0.8;
+  --grow: 0.7;
+}
+.motion > :nth-child(2) {
+  --at: 43%;
+  --high: 28%;
+  --wait: -1.9s;
+  --pace: 1.15;
+  --grow: 1.0;
+}
+.motion > :nth-child(3) {
+  --at: 80%;
+  --high: 51%;
+  --wait: -3.8s;
+  --pace: 1.0;
+  --grow: 1.3;
+}
+.motion > :nth-child(4) {
+  --at: 21%;
+  --high: 14%;
+  --wait: -5.7s;
+  --pace: 0.85;
+  --grow: 0.9;
+}
+.motion > :nth-child(5) {
+  --at: 58%;
+  --high: 37%;
+  --wait: -7.6s;
+  --pace: 1.2;
+  --grow: 1.2;
+}
+.motion > :nth-child(6) {
+  --at: 95%;
+  --high: 60%;
+  --wait: -9.5s;
+  --pace: 1.05;
+  --grow: 0.8;
+}
+.motion > :nth-child(7) {
+  --at: 36%;
+  --high: 23%;
+  --wait: -11.4s;
+  --pace: 0.9;
+  --grow: 1.1;
+}
+.motion > :nth-child(8) {
+  --at: 73%;
+  --high: 46%;
+  --wait: -13.3s;
+  --pace: 1.25;
+  --grow: 0.7;
+}
+.motion > :nth-child(9) {
+  --at: 14%;
+  --high: 9%;
+  --wait: -1.2s;
+  --pace: 1.1;
+  --grow: 1.0;
+}
+.motion > :nth-child(10) {
+  --at: 51%;
+  --high: 32%;
+  --wait: -3.1s;
+  --pace: 0.95;
+  --grow: 1.3;
+}
+.motion > :nth-child(11) {
+  --at: 88%;
+  --high: 55%;
+  --wait: -5.0s;
+  --pace: 0.8;
+  --grow: 0.9;
+}
+.motion > :nth-child(12) {
+  --at: 29%;
+  --high: 18%;
+  --wait: -6.9s;
+  --pace: 1.15;
+  --grow: 1.2;
+}
+.motion > :nth-child(13) {
+  --at: 66%;
+  --high: 41%;
+  --wait: -8.8s;
+  --pace: 1.0;
+  --grow: 0.8;
+}
+.motion > :nth-child(14) {
+  --at: 7%;
+  --high: 64%;
+  --wait: -10.7s;
+  --pace: 0.85;
+  --grow: 1.1;
+}
+.motion > :nth-child(15) {
+  --at: 44%;
+  --high: 27%;
+  --wait: -12.6s;
+  --pace: 1.2;
+  --grow: 0.7;
+}
+.motion > :nth-child(16) {
+  --at: 81%;
+  --high: 50%;
+  --wait: -0.5s;
+  --pace: 1.05;
+  --grow: 1.0;
+}
+.motion > :nth-child(17) {
+  --at: 22%;
+  --high: 13%;
+  --wait: -2.4s;
+  --pace: 0.9;
+  --grow: 1.3;
+}
+.motion > :nth-child(18) {
+  --at: 59%;
+  --high: 36%;
+  --wait: -4.3s;
+  --pace: 1.25;
+  --grow: 0.9;
+}
+/* Things in the sky pass behind the scene; what falls comes down in front of it. */
+.scene {
+  z-index: 1;
+}
+.motion[data-motion="fall"] {
+  z-index: 2;
+}
+.motion[data-motion="fall"] > svg {
+  top: -4rem;
+  animation:
+    motion-fall calc(14s * var(--pace)) linear var(--wait) infinite,
+    motion-spin calc(9s * var(--pace)) linear var(--wait) infinite;
+}
+.motion[data-motion="rise"] {
+  --piece: 4.5rem;
+}
+.motion[data-motion="rise"] > svg {
+  bottom: -8rem;
+  animation:
+    motion-rise calc(20s * var(--pace)) linear var(--wait) infinite,
+    motion-sway calc(5s * var(--pace)) ease-in-out var(--wait) infinite alternate;
+}
+.motion[data-motion="fly"] {
+  --piece: 2.75rem;
+}
+.motion[data-motion="fly"] > svg {
+  left: -6rem;
+  top: calc(var(--high) * 0.7);
+  animation:
+    motion-fly calc(26s * var(--pace)) linear calc(var(--wait) * 2) infinite,
+    motion-flap 900ms ease-in-out var(--wait) infinite alternate;
+}
+.motion[data-motion="glow"] {
+  --piece: 1.1rem;
+}
+.motion[data-motion="glow"] > svg {
+  top: var(--high);
+  animation: motion-glow calc(4.5s * var(--pace)) ease-in-out var(--wait) infinite alternate;
+}
+.motion[data-motion="burst"] {
+  --piece: 12rem;
+}
+.motion[data-motion="burst"] > svg {
+  top: calc(4% + var(--high) * 0.65);
+  margin-inline-start: -4.5rem;
+  opacity: 0;
+  animation: motion-burst calc(4.5s * var(--pace)) ease-out var(--wait) infinite;
+}
+/* Beside and below the names, not on them. */
+.motion[data-motion="burst"] > :nth-child(1) {
+  --at: 8%;
+  --high: 8%;
+}
+.motion[data-motion="burst"] > :nth-child(2) {
+  --at: 88%;
+  --high: 4%;
+}
+.motion[data-motion="burst"] > :nth-child(3) {
+  --at: 28%;
+  --high: 62%;
+}
+.motion[data-motion="burst"] > :nth-child(4) {
+  --at: 74%;
+  --high: 58%;
+}
+.motion[data-motion="burst"] > :nth-child(5) {
+  --at: 4%;
+  --high: 40%;
+}
+.motion[data-motion="burst"] > :nth-child(6) {
+  --at: 96%;
+  --high: 34%;
+}
+.motion[data-motion="burst"] > :nth-child(7) {
+  --at: 50%;
+  --high: 68%;
+}
+@keyframes motion-fall {
+  to {
+    translate: 3rem calc(100svh + 8rem);
+  }
+}
+@keyframes motion-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes motion-rise {
+  to {
+    translate: 0 calc(-100svh - 16rem);
+  }
+}
+@keyframes motion-sway {
+  from {
+    rotate: -7deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}
+@keyframes motion-fly {
+  to {
+    translate: calc(100vw + 12rem) -4rem;
+  }
+}
+@keyframes motion-flap {
+  to {
+    scale: 1 0.55;
+  }
+}
+@keyframes motion-glow {
+  from {
+    opacity: 0.1;
+    translate: 0 0.75rem;
+    scale: 0.6;
+  }
+}
+@keyframes motion-burst {
+  0% {
+    opacity: 0;
+    scale: 0.05;
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 1.08;
+    translate: 0 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion {
+    display: none;
   }
 }
 

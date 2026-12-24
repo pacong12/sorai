@@ -1,0 +1,612 @@
+/* Wayang Jawa performs instead of standing still: the lamp is lit, the mountain (kayon) dances and is planted, and the puppets come on to talk. */
+/* On a phone the puppets have to fit on the first screen too. */
+@media (width < 56rem) {
+  [data-body="jawa"] [data-cover] > [data-cover-photo] {
+    margin-block: 0;
+  }
+  [data-body="jawa"] [data-cover] .framed-photo {
+    --photo: clamp(5rem, 13svh, 10rem);
+  }
+  [data-body="jawa"] [data-cover] .framed-photo[data-frame="joglo"] {
+    --photo: clamp(9rem, 24svh, 18rem);
+  }
+  [data-body="jawa"][data-format="scroll"] > header .scene {
+    --scene-height: clamp(14rem, 38svh, 32rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="jawa"] {
+    --kayon-size: 1.25;
+  }
+  [data-body="jawa"][data-format="scroll"] {
+    --kayon-size: 2;
+    --cover-wait: 1.7;
+  }
+
+  /* Dark before the lamp */
+  [data-body="jawa"][data-format="scroll"] > header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--color-neutral);
+    opacity: 0;
+    pointer-events: none;
+    animation: wayang-dark 2.2s linear;
+  }
+  .blencong {
+    animation:
+      blencong-light 1.6s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+      blencong-flicker 2.7s ease-in-out 1.6s infinite;
+  }
+
+  /* The mountain: shaken in front of the lamp, spun, and planted */
+  [data-body="jawa"] .scene-sheet[data-depth="3"] {
+    transform-origin: 50% 86%;
+    animation:
+      kayon-dance 2.8s cubic-bezier(0.45, 0, 0.2, 1) backwards,
+      kayon-breathe 5s ease-in-out 2.8s infinite alternate;
+  }
+  .kayon-side {
+    animation:
+      kayon-fan 1.2s cubic-bezier(0.3, 1.4, 0.6, 1) 2.2s backwards,
+      kayon-lean 4s ease-in-out 3.4s infinite alternate;
+  }
+
+  /* The puppets */
+  .wayang {
+    animation: wayang-enter 2.6s linear 2.2s backwards;
+  }
+  .wayang-right {
+    animation-delay: 2.6s;
+  }
+  .wayang-body {
+    animation: wayang-talk 7s ease-in-out infinite;
+  }
+  .wayang-arm {
+    animation: wayang-arm 7s ease-in-out infinite;
+  }
+  .wayang-arm-back {
+    animation-name: wayang-arm-back;
+  }
+  .wayang-fore {
+    animation: wayang-fore 7s ease-in-out infinite;
+  }
+  .wayang-arm-back .wayang-fore {
+    animation-name: wayang-fore-back;
+  }
+  /* One speaks while the other listens */
+  .wayang-right :is(.wayang-body, .wayang-arm, .wayang-fore) {
+    animation-delay: -3.5s;
+  }
+
+  /* Inside the page */
+  .kawung-row {
+    animation: kawung-run 5s linear infinite;
+  }
+  [data-body="jawa"] [data-seen] .kayon-small {
+    animation: kayon-turn 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  [data-body="jawa"] [data-seen] .sulur {
+    stroke-dasharray: 1;
+    animation: sulur-grow 1.6s ease-out 350ms backwards;
+  }
+  [data-body="jawa"] .page-stage {
+    background:
+      radial-gradient(50% 24rem at 50% 0, color-mix(in oklab, var(--color-secondary) 45%, transparent), transparent) no-repeat,
+      var(--color-neutral);
+  }
+  [data-body="jawa"] [data-seen] > .card {
+    animation: puppet-left 1.1s cubic-bezier(0.22, 1.2, 0.36, 1) 250ms backwards;
+  }
+  [data-body="jawa"] [data-seen] > .card:nth-of-type(odd) {
+    animation-name: puppet-right;
+    animation-delay: 450ms;
+  }
+  [data-body="jawa"] [data-seen] .framed-photo {
+    transform-origin: 50% 100%;
+    animation: puppet-left 1.3s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+  }
+  [data-body="jawa"] [data-seen] > div > :nth-child(even) .framed-photo {
+    animation-name: puppet-right;
+  }
+  [data-body="jawa"] [data-seen] > .page-gallery > img {
+    animation: leather-flip 900ms cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
+  }
+  [data-body="jawa"] [data-seen] > .page-gallery > img:nth-child(2) {
+    animation-delay: 300ms;
+  }
+  [data-body="jawa"] [data-seen] > .page-gallery > img:nth-child(3) {
+    animation-delay: 450ms;
+  }
+  [data-body="jawa"] [data-seen] > .page-gallery > img:nth-child(n + 4) {
+    animation-delay: 600ms;
+  }
+
+  /* Tancep kayon: the mountain comes down in the middle and the play is over */
+  [data-seen] .ending-kayon {
+    animation: kayon-planted 2.2s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+  }
+  [data-seen] .ending-side {
+    animation: kayon-fan 1.1s cubic-bezier(0.3, 1.4, 0.6, 1) 1.6s backwards;
+  }
+
+  /* A wedding is a rite, not a show: light, slow steps, and a bow with folded hands. */
+  [data-body="jawa"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 2.2;
+  }
+  [data-body="jawa"][data-occasion="wedding"][data-format="scroll"] > header::before {
+    animation: rite-dawn 4.5s ease-in-out;
+  }
+  [data-occasion="wedding"] .blencong {
+    animation:
+      rite-light 4.5s cubic-bezier(0.33, 0, 0.2, 1) backwards,
+      rite-halo 9s ease-in-out 4.5s infinite alternate;
+  }
+  [data-body="jawa"][data-occasion="wedding"] .scene-sheet[data-depth="3"] {
+    animation: rite-kayon 4s cubic-bezier(0.33, 0, 0.2, 1) 400ms backwards;
+  }
+  [data-occasion="wedding"] .kayon-side {
+    animation: rite-appear 3s ease-out 2.4s backwards;
+  }
+  [data-occasion="wedding"] .wayang {
+    animation: rite-enter 5s cubic-bezier(0.3, 0, 0.25, 1) 2.4s backwards;
+  }
+  [data-occasion="wedding"] :is(.wayang-left, .wayang-right) .wayang-body {
+    animation: rite-bow 16s ease-in-out infinite;
+  }
+  [data-occasion="wedding"] :is(.wayang-left, .wayang-right) .wayang-arm {
+    animation: rite-arm 16s ease-in-out infinite;
+  }
+  [data-occasion="wedding"] :is(.wayang-left, .wayang-right) .wayang-fore {
+    animation: rite-fore 16s ease-in-out infinite;
+  }
+  [data-occasion="wedding"] :is(.wayang-left, .wayang-right) .wayang-arm-back {
+    animation-name: rite-arm-back;
+  }
+  [data-occasion="wedding"] :is(.wayang-left, .wayang-right) .wayang-arm-back .wayang-fore {
+    animation-name: rite-fore-back;
+  }
+  [data-body="jawa"][data-occasion="wedding"] .motion > svg {
+    animation-duration: calc(30s * var(--pace)), calc(24s * var(--pace));
+  }
+  [data-body="jawa"][data-occasion="wedding"] .motion > :nth-child(n + 11) {
+    display: none;
+  }
+
+  /* Inside: everything comes up quietly out of the light */
+  [data-occasion="wedding"] .kawung-row {
+    animation-duration: 40s;
+  }
+  [data-body="jawa"][data-occasion="wedding"] [data-seen] .kayon-small {
+    animation: rite-appear 2.4s ease-out backwards;
+  }
+  [data-body="jawa"][data-occasion="wedding"] [data-seen] .sulur {
+    animation-duration: 3s;
+  }
+  [data-body="jawa"][data-occasion="wedding"] [data-seen] > .card:nth-of-type(n) {
+    animation: rite-rise 1.8s ease-out 300ms backwards;
+  }
+  [data-body="jawa"][data-occasion="wedding"] [data-seen] > .card ~ .card {
+    animation-delay: 900ms;
+  }
+  [data-body="jawa"][data-occasion="wedding"] [data-seen] > div > :nth-child(n) .framed-photo {
+    animation: rite-rise 2.2s ease-out backwards;
+  }
+  [data-body="jawa"][data-occasion="wedding"] [data-seen] > div > :nth-child(even) .framed-photo {
+    animation-delay: 700ms;
+  }
+  [data-body="jawa"][data-occasion="wedding"] [data-seen] > .page-gallery > img {
+    animation-name: rite-rise;
+    animation-duration: 1.6s;
+  }
+  [data-occasion="wedding"] [data-seen] .ending-kayon {
+    animation: rite-ending 3.5s cubic-bezier(0.33, 0, 0.2, 1) backwards;
+  }
+  [data-occasion="wedding"] [data-seen] .ending-side {
+    animation: rite-appear 3s ease-out 1.2s backwards;
+  }
+}
+
+@keyframes wayang-dark {
+  0%,
+  12% {
+    opacity: 0.96;
+  }
+  18% {
+    opacity: 0.7;
+  }
+  24% {
+    opacity: 0.9;
+  }
+  34% {
+    opacity: 0.55;
+  }
+  40% {
+    opacity: 0.66;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes blencong-light {
+  from {
+    transform: scale(0.05);
+  }
+  25% {
+    transform: scale(0.35);
+  }
+  32% {
+    transform: scale(0.28);
+  }
+}
+@keyframes blencong-flicker {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: scale(1.025);
+  }
+  35% {
+    transform: scale(0.985);
+  }
+  60% {
+    transform: scale(1.035);
+  }
+  78% {
+    transform: scale(1);
+  }
+}
+@keyframes kayon-dance {
+  0% {
+    transform: translateY(8%) scale(var(--kayon-size)) rotate(0deg);
+  }
+  10% {
+    transform: translateY(5%) scale(var(--kayon-size)) rotate(-5deg);
+  }
+  20% {
+    transform: translateY(5%) scale(var(--kayon-size)) rotate(5deg);
+  }
+  30% {
+    transform: translateY(2%) scale(var(--kayon-size)) rotate(-4deg);
+  }
+  40% {
+    transform: translateY(0) scale(var(--kayon-size)) rotate(0deg) rotateY(0deg);
+  }
+  78% {
+    transform: translateY(-22%) scale(1.08) rotate(0deg) rotateY(720deg);
+  }
+  90% {
+    transform: translateY(2%) scale(1) rotate(0deg) rotateY(720deg);
+  }
+  100% {
+    transform: rotate(0deg) rotateY(720deg);
+  }
+}
+@keyframes kayon-breathe {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes kayon-fan {
+  from {
+    transform: rotate(-70deg) scale(0.4);
+  }
+}
+@keyframes kayon-lean {
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes wayang-enter {
+  0% {
+    opacity: 0;
+    transform: translate(-720px, 0px) rotate(3deg);
+  }
+  12.5% {
+    opacity: 1;
+    transform: translate(-630px, -14px) rotate(9deg);
+  }
+  25% {
+    transform: translate(-540px, 0px) rotate(3deg);
+  }
+  37.5% {
+    transform: translate(-450px, -14px) rotate(9deg);
+  }
+  50% {
+    transform: translate(-360px, 0px) rotate(3deg);
+  }
+  62.5% {
+    transform: translate(-270px, -14px) rotate(9deg);
+  }
+  75% {
+    transform: translate(-180px, 0px) rotate(3deg);
+  }
+  87.5% {
+    transform: translate(-90px, -14px) rotate(9deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes wayang-talk {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+  18% {
+    transform: rotate(1deg);
+  }
+  26% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+  36% {
+    transform: rotate(2deg);
+  }
+  50% {
+    transform: rotate(-2deg);
+  }
+  72% {
+    transform: rotate(7deg);
+  }
+  82% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes wayang-arm {
+  0%,
+  100% {
+    transform: rotate(-20deg);
+  }
+  12% {
+    transform: rotate(-88deg);
+  }
+  20% {
+    transform: rotate(-62deg);
+  }
+  28% {
+    transform: rotate(-96deg);
+  }
+  38% {
+    transform: rotate(-50deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+  72%,
+  82% {
+    transform: rotate(-58deg);
+  }
+}
+@keyframes wayang-fore {
+  0%,
+  100% {
+    transform: rotate(-20deg);
+  }
+  12% {
+    transform: rotate(-14deg);
+  }
+  20% {
+    transform: rotate(-58deg);
+  }
+  28% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+  72%,
+  82% {
+    transform: rotate(-88deg);
+  }
+}
+@keyframes wayang-arm-back {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  22% {
+    transform: rotate(48deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+  72%,
+  82% {
+    transform: rotate(-44deg);
+  }
+}
+@keyframes wayang-fore-back {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  22% {
+    transform: rotate(-64deg);
+  }
+  72%,
+  82% {
+    transform: rotate(-70deg);
+  }
+}
+@keyframes kawung-run {
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes kayon-turn {
+  from {
+    transform: translateY(-30px) scaleX(-1) scale(0.4);
+  }
+  40% {
+    transform: translateY(-12px) scaleX(0.1);
+  }
+  65% {
+    transform: translateY(-4px) scaleX(-0.8);
+  }
+  80% {
+    transform: scaleX(0.1);
+  }
+}
+@keyframes sulur-grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes puppet-left {
+  from {
+    opacity: 0;
+    transform: translateX(-9rem) rotate(-9deg);
+  }
+}
+@keyframes puppet-right {
+  from {
+    opacity: 0;
+    transform: translateX(9rem) rotate(9deg);
+  }
+}
+@keyframes leather-flip {
+  from {
+    opacity: 0;
+    transform: perspective(50rem) rotateY(-100deg);
+  }
+}
+@keyframes kayon-planted {
+  0% {
+    transform: translateY(-190px) scale(1.2);
+  }
+  55% {
+    transform: translateY(-60px) scale(1.05) rotateY(720deg);
+  }
+  75% {
+    transform: translateY(6px) rotateY(720deg);
+  }
+  100% {
+    transform: rotateY(720deg);
+  }
+}
+
+/* The wedding rite. The bow lasts from 8 to 12.5 seconds: long enough to be meant. */
+@keyframes rite-dawn {
+  0%,
+  10% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rite-light {
+  from {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+@keyframes rite-halo {
+  to {
+    transform: scale(1.09);
+  }
+}
+@keyframes rite-kayon {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(1.12);
+  }
+}
+@keyframes rite-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rite-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes rite-ending {
+  from {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+}
+@keyframes rite-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-260px);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes rite-bow {
+  0%,
+  44%,
+  88%,
+  100% {
+    transform: rotate(0deg);
+  }
+  54%,
+  76% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes rite-arm {
+  0%,
+  40%,
+  90%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50%,
+  78% {
+    transform: rotate(-50deg);
+  }
+}
+@keyframes rite-fore {
+  0%,
+  40%,
+  90%,
+  100% {
+    transform: rotate(-24deg);
+  }
+  50%,
+  78% {
+    transform: rotate(-146deg);
+  }
+}
+@keyframes rite-arm-back {
+  0%,
+  40%,
+  90%,
+  100% {
+    transform: rotate(10deg);
+  }
+  50%,
+  78% {
+    transform: rotate(-62deg);
+  }
+}
+@keyframes rite-fore-back {
+  0%,
+  40%,
+  90%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  50%,
+  78% {
+    transform: rotate(-98deg);
+  }
+}

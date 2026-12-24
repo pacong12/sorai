@@ -1,70 +1,59 @@
-/** Public page themes; each name matches a daisyUI theme in src/themes.css. */
+type ThemeSpec = {
+  /** Shown to staff; customers see the template's own name. */
+  label: string;
+  /** Left out for themes that are not from one country. */
+  country?: string;
+  /** Flat, or a pop-up whose sheets stand up with real depth. */
+  depth: "2d" | "3d";
+  /** What moves on the cover, in words; drawn in src/views/scenes/motion.tsx. */
+  motion: string;
+};
+
+/**
+ * Looks of public pages. A theme is more than colors: each has its own drawing (src/views/scenes), its own animation
+ * and a daisyUI palette of the same name in src/themes.css. New ones are added in code; templates that use them are managed by admins.
+ */
 export const PAGE_THEMES = {
-  brand: "Sorai",
-  wedding: "Zaitun",
-  birthday: "Ceria",
-  eid: "Hijau emas",
-  warm: "Hangat",
-  festive: "Meriah",
-  garden: "Taman",
-  midnight: "Malam",
-  blush: "Pastel",
-  sogan: "Sogan",
-  jawa: "Wayang Jawa",
-  bali: "Gapura Bali",
-  melayu: "Wau Melayu",
-  japan: "Jepang",
-  china: "Tiongkok",
-  korea: "Korea",
-  india: "India",
-  arab: "Arab",
-  portugal: "Portugal",
-  mexico: "Meksiko",
-  france: "Prancis",
-  alpine: "Desa Salju",
-} as const;
+  roses: { label: "Gerbang Mawar", depth: "3d", motion: "Kelopak mawar jatuh" },
+  party: { label: "Pesta Balon", depth: "3d", motion: "Balon terbang" },
+  campus: { label: "Wisuda", depth: "2d", motion: "Topi toga dan confetti" },
+  fireworks: { label: "Kembang Api", depth: "3d", motion: "Kembang api meletup" },
+  jawa: { label: "Wayang Jawa", country: "ID", depth: "2d", motion: "Pertunjukan wayang dan kunang-kunang" },
+  bali: { label: "Gapura Bali", country: "ID", depth: "3d", motion: "Bunga kamboja jatuh" },
+  melayu: { label: "Wau Melayu", country: "MY", depth: "2d", motion: "Daun melayang" },
+  japan: { label: "Jepang", country: "JP", depth: "3d", motion: "Kelopak sakura jatuh" },
+  china: { label: "Tiongkok", country: "CN", depth: "3d", motion: "Lampion terbang" },
+  korea: { label: "Korea", country: "KR", depth: "2d", motion: "Daun maple gugur" },
+  india: { label: "India", country: "IN", depth: "3d", motion: "Bunga marigold jatuh" },
+  arab: { label: "Arab", country: "SA", depth: "3d", motion: "Bintang berkelip" },
+  portugal: { label: "Portugal", country: "PT", depth: "2d", motion: "Burung camar terbang" },
+  mexico: { label: "Meksiko", country: "MX", depth: "2d", motion: "Confetti kertas" },
+  france: { label: "Prancis", country: "FR", depth: "2d", motion: "Kelopak lavender" },
+  alpine: { label: "Desa Salju", country: "DE", depth: "3d", motion: "Salju turun" },
+} as const satisfies Record<string, ThemeSpec>;
 
 export type PageTheme = keyof typeof PAGE_THEMES;
+
+/** Drawings with a sign that only fits these occasions (囍, a Christmas tree, mortarboards). Other occasions get the same scene without it. */
+const SIGN_OCCASIONS: Partial<Record<PageTheme, readonly string[]>> = {
+  china: ["wedding", "anniversary"],
+  alpine: ["christmas"],
+  campus: ["graduation", "congratulations"],
+};
+export const hasSign = (theme: PageTheme, occasion: string): boolean => SIGN_OCCASIONS[theme]?.includes(occasion) ?? false;
+
+/** File name, without extension, of the still picture that scripts/render-art.ts writes. */
+export const scenePicture = (theme: PageTheme, occasion: string): string => (hasSign(theme, occasion) ? `${theme}-sign` : theme);
+/** An occasion that shows the sign, for themes that have one. */
+export const signOccasion = (theme: PageTheme): string | undefined => SIGN_OCCASIONS[theme]?.[0];
 export const PAGE_THEME_NAMES = Object.keys(PAGE_THEMES) as [PageTheme, ...PageTheme[]];
 
 export function isPageTheme(value: string): value is PageTheme {
   return Object.hasOwn(PAGE_THEMES, value);
 }
 
-/** Themes that also draw a scene on the cover: the country it shows, and whether it is flat or a pop-up with depth. */
-export const SCENES = {
-  jawa: { country: "ID", depth: "2d" },
-  bali: { country: "ID", depth: "3d" },
-  melayu: { country: "MY", depth: "2d" },
-  japan: { country: "JP", depth: "3d" },
-  china: { country: "CN", depth: "3d" },
-  korea: { country: "KR", depth: "2d" },
-  india: { country: "IN", depth: "3d" },
-  arab: { country: "SA", depth: "3d" },
-  portugal: { country: "PT", depth: "2d" },
-  mexico: { country: "MX", depth: "2d" },
-  france: { country: "FR", depth: "2d" },
-  alpine: { country: "DE", depth: "3d" },
-} as const satisfies Partial<Record<PageTheme, { country: string; depth: "2d" | "3d" }>>;
+export const themeSpec = (theme: PageTheme): ThemeSpec => PAGE_THEMES[theme];
 
-export type SceneTheme = keyof typeof SCENES;
-export const SCENE_THEMES = Object.keys(SCENES) as SceneTheme[];
-
-export function isSceneTheme(theme: string): theme is SceneTheme {
-  return Object.hasOwn(SCENES, theme);
-}
-
-export const TEMPLATE_TIERS = ["free", "basic", "premium"] as const;
+/** Premium templates are billed as one item (src/domain/billing.ts). */
+export const TEMPLATE_TIERS = ["free", "premium"] as const;
 export type TemplateTier = (typeof TEMPLATE_TIERS)[number];
-
-const TIER_RANK: Record<TemplateTier, number> = { free: 0, basic: 1, premium: 2 };
-
-/** Plan codes are fixed in migrations; paid plans unlock basic templates, the premium plan unlocks all. */
-function planRank(planCode: string): number {
-  if (planCode === "free") return 0;
-  return planCode === "invitation_premium" ? 2 : 1;
-}
-
-export function templateAllowed(tier: TemplateTier, planCode: string): boolean {
-  return planRank(planCode) >= TIER_RANK[tier];
-}

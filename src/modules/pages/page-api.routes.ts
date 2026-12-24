@@ -1,13 +1,17 @@
-import { type Context, Hono } from "hono";
+import { Hono } from "hono";
 import { z } from "zod";
-import { interactiveUntil, nextStatus, publishBlockers, type PageAction } from "../../domain/page-rules";
+import { isLocalDate } from "../../domain/datetime";
+import { parseHiddenParts, parseOccasionDetails } from "../../domain/occasion-content";
+import { formatChoices, PAGE_FORMATS } from "../../domain/page-formats";
+import { nextStatus } from "../../domain/page-rules";
 import { validateSlug } from "../../domain/slug";
-import { templateAllowed } from "../../domain/themes";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../i18n/locales";
+import { starterText } from "../../i18n/starter-texts";
 import { apiError, apiOk, parseJson } from "../../lib/http";
 import { checkinRoutes } from "../checkin/checkin.routes";
-import { listActiveTracks, loadPageMedia, planAllowance } from "../media/media.repository";
+import { listActiveTracks, loadPageMedia } from "../media/media.repository";
 import { mediaRoutes } from "../media/media.routes";
+import { loadBill } from "../payments/billing.repository";
 import { paymentsRoutes } from "../payments/payments.routes";
 import { guestDataRoutes } from "../privacy/guest-data.routes";
 import { recipientsRoutes } from "../recipients/recipients.routes";
@@ -15,8 +19,9 @@ import { responsesDashboardRoutes } from "../responses/responses.routes";
 import { contentRoutes } from "./content.routes";
 import { duplicatePage } from "./duplicate-page.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
-import { loadPageContent, publishCounts, setStatus, updateDetails, type PageRow } from "./pages.repository";
-import { findPlanCode, listTemplateChoices } from "./template.repository";
+import { loadPageContent, setFormat, setOccasionDetails, setParts, setStatus, updateDetails, type PageRow } from "./pages.repository";
+import { blockersOf, publishPage } from "./publish";
+import { listTemplateChoices } from "./template.repository";
 import { templateRoutes } from "./template.routes";
 
 const duplicateSchema = z.strictObject({ slug: z.string().max(60) });
@@ -27,37 +32,39 @@ const detailsSchema = z.strictObject({
   message: z.string().trim().max(1000).default(""),
   openingText: z.string().trim().max(1000),
   closingText: z.string().trim().max(1000),
-  allowWishes: z.boolean(),
+  /** Older editors still send it here; the parts list is where it is set now. */
+  allowWishes: z.boolean().optional(),
   locale: z.enum(LOCALE_CODES).default(DEFAULT_LOCALE),
+  rsvpDeadline: z
+    .string()
+    .nullable()
+    .default(null)
+    .transform((value) => value || null)
+    .refine((value) => value === null || isLocalDate(value)),
+  askFoodNote: z.boolean().default(false),
 });
 
 /** What the editor shows; internal columns such as the check-in PIN hash stay on the server. */
 function pageView(page: PageRow, baseUrl: string) {
-  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, lockVersion, templateId, suspendedReason } = page;
+  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, extras, format, lockVersion, templateId, suspendedReason, publishedAt } = page;
   const publicUrl = new URL(`/u/${slug}`, baseUrl).toString();
-  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, lockVersion, templateId, suspendedReason, publicUrl };
+  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl };
 }
 
 /** Everything about one page under /api/v1/pages/:id; non-members get 404 on every path. */
 export const pageApiRoutes = new Hono<PageEnv>();
 pageApiRoutes.use("*", loadMemberPage);
 
-async function blockersFor(c: Context<PageEnv>, page: PageRow) {
-  const counts = await publishCounts(c.get("db"), page.id);
-  return publishBlockers({ kind: page.kind, peopleCount: counts.people, eventCount: counts.events, senderName: page.senderName, message: page.message });
-}
-
 pageApiRoutes.get("/", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [content, blockers, media, allowance, tracks, templates, planCode] = await Promise.all([
+  const [content, blockers, media, bill, tracks, templates] = await Promise.all([
     loadPageContent(db, page.id),
-    blockersFor(c, page),
+    blockersOf(db, page),
     loadPageMedia(db, page),
-    planAllowance(db, page.id, page.planId),
+    loadBill(db, page),
     listActiveTracks(db),
     listTemplateChoices(db, page.occasion),
-    findPlanCode(db, page.planId),
   ]);
   return c.json({
     page: pageView(page, c.env.BASE_URL),
@@ -65,39 +72,64 @@ pageApiRoutes.get("/", async (c) => {
     blockers,
     photos: media.photos,
     musicTrackId: media.music?.id ?? null,
-    allowance,
+    bill: { lines: bill.lines, totalIdr: bill.totalIdr },
+    prices: bill.prices,
+    paid: bill.covered,
     tracks: tracks.map(({ id, title, artist }) => ({ id, title, artist })),
-    templates: templates.map((template) => ({ ...template, allowed: templateAllowed(template.tier, planCode) })),
+    starter: starterText(page.locale, page.occasion),
+    templates,
   });
 });
 
 pageApiRoutes.put("/details", async (c) => {
   const body = await parseJson(c, detailsSchema);
   if (!body) return apiError(c, "invalid_input");
-  const { lockVersion, ...details } = body;
-  const result = await updateDetails(c.get("db"), c.get("page").id, lockVersion, details, c.get("now")());
+  const { lockVersion, allowWishes, ...details } = body;
+  const result = await updateDetails(c.get("db"), c.get("page").id, lockVersion, { ...details, ...(allowWishes === undefined ? {} : { allowWishes }) }, c.get("now")());
   return result.ok ? apiOk(c) : apiError(c, result.error);
 });
 
-async function transition(c: Context<PageEnv>, action: PageAction) {
-  const page = c.get("page");
-  const db = c.get("db");
-  const target = nextStatus(page.status, action);
-  if (!target) return apiError(c, "transition_denied");
-  const now = c.get("now")();
-  if (action !== "publish") {
-    await setStatus(db, page.id, target, now);
-    return apiOk(c);
-  }
-  const blockers = await blockersFor(c, page);
-  if (blockers[0]) return apiError(c, blockers[0]);
-  const content = await loadPageContent(db, page.id);
-  await setStatus(db, page.id, target, now, interactiveUntil(page.kind, now, content.events.map((e) => e.startsAt)));
-  return apiOk(c);
-}
+const occasionDetailsSchema = z.record(z.string().max(40), z.string().max(2000));
 
-pageApiRoutes.post("/publish", (c) => transition(c, "publish"));
-pageApiRoutes.post("/unpublish", (c) => transition(c, "unpublish"));
+pageApiRoutes.put("/occasion-details", async (c) => {
+  const page = c.get("page");
+  const body = await parseJson(c, occasionDetailsSchema);
+  const details = body && parseOccasionDetails(page.occasion, body);
+  if (!details?.ok) return apiError(c, details?.key === "contactPhone" ? "phone_invalid" : "invalid_input");
+  await setOccasionDetails(c.get("db"), page.id, details.value, c.get("now")());
+  return apiOk(c);
+});
+
+/** T-032: which parts the page uses. What was filled in stays when a part is switched off. */
+pageApiRoutes.put("/parts", async (c) => {
+  const page = c.get("page");
+  const body = await parseJson(c, z.strictObject({ hidden: z.array(z.string().max(40)).max(40), allowWishes: z.boolean() }));
+  const hidden = body && parseHiddenParts(page.occasion, body.hidden);
+  if (!hidden) return apiError(c, "invalid_input");
+  await setParts(c.get("db"), page.id, hidden, body.allowWishes, c.get("now")());
+  return apiOk(c);
+});
+
+pageApiRoutes.put("/format", async (c) => {
+  const page = c.get("page");
+  const body = await parseJson(c, z.strictObject({ format: z.enum(PAGE_FORMATS) }));
+  if (!body || !formatChoices(page.occasion, page.format).includes(body.format)) return apiError(c, "invalid_input");
+  await setFormat(c.get("db"), page.id, body.format, c.get("now")());
+  return apiOk(c);
+});
+
+pageApiRoutes.post("/publish", async (c) => {
+  const result = await publishPage(c.get("db"), c.get("page"), c.get("now")());
+  return result.ok ? apiOk(c) : apiError(c, result.error);
+});
+
+pageApiRoutes.post("/unpublish", async (c) => {
+  const page = c.get("page");
+  const target = nextStatus(page.status, "unpublish");
+  if (!target) return apiError(c, "transition_denied");
+  await setStatus(c.get("db"), page.id, target, c.get("now")());
+  return apiOk(c);
+});
 
 pageApiRoutes.post("/duplicate", async (c) => {
   const body = await parseJson(c, duplicateSchema);

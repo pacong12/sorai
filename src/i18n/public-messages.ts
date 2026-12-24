@@ -21,7 +21,7 @@ export function publicMessages(locale: Locale): PublicMessages {
   return CATALOGS[locale];
 }
 
-const FLASH_CODES = ["ok_rsvp", "ok_wish", "invalid_input", "pax_over_quota", "rate_limited", "closed"] as const;
+const FLASH_CODES = ["ok_rsvp", "ok_wish", "invalid_input", "pax_over_quota", "rate_limited", "closed", "rsvp_closed", "demo_reply"] as const;
 type FlashCode = (typeof FLASH_CODES)[number];
 
 const isFlashCode = (code: string | undefined): code is FlashCode => FLASH_CODES.some((known) => known === code);

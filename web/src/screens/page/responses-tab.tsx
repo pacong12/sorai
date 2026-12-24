@@ -1,19 +1,42 @@
 import { z } from "zod"
+import { ListCard, ListFooter, ListToolbar, type Column } from "@/components/data-list"
+import type { Option } from "@/components/form-fields"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { TableCell, TableRow } from "@/components/ui/table"
 import { m } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
+import { useList } from "@/lib/use-list"
 import { Hint, Row, Rows, Section, Stats, TabState, usePage } from "./page-kit"
 
 const responsesSchema = z.object({
   summary: z.object({ yes: z.number(), no: z.number(), maybe: z.number(), unanswered: z.number(), attendingPax: z.number() }),
   recipientCount: z.number(),
-  rsvps: z.array(z.object({ id: z.number(), name: z.string(), attendance: z.enum(["yes", "no", "maybe"]), pax: z.number() })),
+  rsvps: z.array(z.object({ id: z.number(), name: z.string(), attendance: z.enum(["yes", "no", "maybe"]), pax: z.number(), foodNote: z.string().nullable() })),
   wishes: z.array(z.object({ id: z.number(), name: z.string(), message: z.string(), isHidden: z.boolean() })),
 })
 type Responses = z.infer<typeof responsesSchema>
 
-function RsvpSections({ summary, rsvps }: Pick<Responses, "summary" | "rsvps">) {
+type Rsvp = Responses["rsvps"][number]
+type Reload = { reload: () => Promise<void> }
+
+const RSVP_COLUMNS: Column[] = [
+  { label: m.name, by: "name" },
+  { label: m.rsvp, by: "attendance" },
+  { label: m.foodNote, className: "hidden sm:table-cell" },
+]
+const RSVP_SORTS = {
+  name: (rsvp: Rsvp) => rsvp.name,
+  // Attending first, the largest parties on top.
+  attendance: (rsvp: Rsvp) => (rsvp.attendance === "yes" ? -rsvp.pax : rsvp.attendance === "maybe" ? 1 : 2),
+}
+
+function RsvpSections({ summary, rsvps, reload }: Pick<Responses, "summary" | "rsvps"> & Reload) {
+  const list = useList(rsvps, {
+    match: (rsvp, query) => `${rsvp.name} ${rsvp.foodNote ?? ""}`.toLowerCase().includes(query),
+    filter: (rsvp, attendance) => rsvp.attendance === attendance,
+    sorts: RSVP_SORTS,
+  })
   return (
     <>
       <Section title={m.attendanceTitle}>
@@ -27,50 +50,56 @@ function RsvpSections({ summary, rsvps }: Pick<Responses, "summary" | "rsvps">) 
           ]}
         />
       </Section>
-      <Section title={m.rsvpTitle}>
-        {rsvps.length === 0 ? (
-          <Hint>{m.noRsvps}</Hint>
-        ) : (
-          <Rows>
-            {rsvps.map((rsvp) => (
-              <Row
-                key={rsvp.id}
-                title={rsvp.name}
-                detail={rsvp.attendance === "yes" ? m.people(rsvp.pax) : null}
-                badges={<Badge variant={rsvp.attendance === "yes" ? "default" : "secondary"}>{m.attendance[rsvp.attendance]}</Badge>}
-              />
-            ))}
-          </Rows>
+      <ListCard
+        title={m.rsvpTitle}
+        list={list}
+        searchLabel={m.searchName}
+        filter={{ label: m.rsvp, options: Object.entries(m.attendance) }}
+        columns={RSVP_COLUMNS}
+        data={rsvps}
+        error={null}
+        onRetry={reload}
+        empty={<Hint>{m.noRsvps}</Hint>}
+        row={(rsvp) => (
+          <TableRow key={rsvp.id}>
+            <TableCell className="whitespace-normal [overflow-wrap:anywhere]">
+              <span className="block font-medium">{rsvp.name}</span>
+              {rsvp.foodNote && <span className="block text-muted-foreground sm:hidden">{`${m.foodNote}: ${rsvp.foodNote}`}</span>}
+            </TableCell>
+            <TableCell>
+              <Badge variant={rsvp.attendance === "yes" ? "default" : "secondary"}>{m.attendance[rsvp.attendance]}</Badge>
+              {rsvp.attendance === "yes" && <span className="ms-2 whitespace-nowrap">{m.people(rsvp.pax)}</span>}
+            </TableCell>
+            <TableCell className="hidden max-w-64 whitespace-normal [overflow-wrap:anywhere] sm:table-cell">{rsvp.foodNote ?? "-"}</TableCell>
+          </TableRow>
         )}
-      </Section>
+      />
     </>
   )
 }
 
-export function ResponsesTab() {
-  const { data: pageData, base } = usePage()
-  const { data, error, reload } = useApi(`${base}/responses`, responsesSchema)
+const WISH_STATES: Option[] = [
+  ["shown", m.shown],
+  ["hidden", m.hidden],
+]
+
+function WishesSection({ wishes, reload }: Pick<Responses, "wishes"> & Reload) {
+  const { base } = usePage()
   const { busy, send } = useChange(reload)
-  if (!data) return <TabState error={error} onRetry={reload} />
-  const { wishes } = data
+  const list = useList(wishes, {
+    match: (wish, query) => `${wish.name} ${wish.message}`.toLowerCase().includes(query),
+    filter: (wish, state) => wish.isHidden === (state === "hidden"),
+  })
   return (
-    <>
-      {pageData.page.kind === "invitation" ? (
-        <RsvpSections summary={data.summary} rsvps={data.rsvps} />
+    <Section title={m.wishes}>
+      {wishes.length === 0 ? (
+        <Hint>{m.noWishes}</Hint>
       ) : (
-        <Stats
-          items={[
-            [m.recipients, data.recipientCount],
-            [m.wishes, wishes.length],
-          ]}
-        />
-      )}
-      <Section title={m.wishes}>
-        {wishes.length === 0 ? (
-          <Hint>{m.noWishes}</Hint>
-        ) : (
+        <>
+          <ListToolbar list={list} searchLabel={m.searchWishes} filter={{ label: m.status, options: WISH_STATES }} />
+          {list.total === 0 && <Hint>{m.noMatch}</Hint>}
           <Rows>
-            {wishes.map((wish) => (
+            {list.shown.map((wish) => (
               <Row
                 key={wish.id}
                 title={wish.name}
@@ -84,8 +113,31 @@ export function ResponsesTab() {
               />
             ))}
           </Rows>
-        )}
-      </Section>
+          <ListFooter list={list} />
+        </>
+      )}
+    </Section>
+  )
+}
+
+export function ResponsesTab() {
+  const { data: pageData, base } = usePage()
+  const { data, error, reload } = useApi(`${base}/responses`, responsesSchema)
+  if (!data) return <TabState error={error} onRetry={reload} />
+  const { wishes } = data
+  return (
+    <>
+      {pageData.page.kind === "invitation" ? (
+        <RsvpSections summary={data.summary} rsvps={data.rsvps} reload={reload} />
+      ) : (
+        <Stats
+          items={[
+            [m.recipients, data.recipientCount],
+            [m.wishes, wishes.length],
+          ]}
+        />
+      )}
+      <WishesSection wishes={wishes} reload={reload} />
     </>
   )
 }

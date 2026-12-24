@@ -1,0 +1,911 @@
+/* The shapes a page can take (src/views/public/formats). Colors come from the theme; Wayang Jawa adds its own details at the end. */
+
+/* Long page: the cover is exactly one screen. The words take what they need and the drawing gets the rest. */
+[data-format="scroll"] > header > [data-cover] {
+  flex: 1 0 auto;
+}
+[data-format="scroll"] > header > .scene {
+  flex: 100 1 9rem;
+  height: auto;
+  max-height: var(--scene-height, clamp(16rem, 52svh, 36rem));
+}
+@media (width < 56rem) {
+  [data-format="scroll"] > header > [data-cover] {
+    gap: 0.75rem;
+    padding-top: 7svh;
+    padding-bottom: 0.5rem;
+  }
+  [data-format="scroll"] [data-cover] > [data-cover-photo] {
+    margin-block: 0.5rem;
+  }
+  [data-format="scroll"] [data-cover] > [data-cover-photo] > img {
+    zoom: 0.85;
+  }
+}
+
+/* One sheet */
+.sheet-ground {
+  padding: 1.25rem 1rem 3rem;
+}
+.sheet {
+  border-radius: var(--radius-box);
+  box-shadow: 0 1.5rem 3rem -1rem rgb(20 10 30 / 0.45);
+}
+.sheet .big-day,
+.poster .big-day {
+  text-wrap: nowrap;
+}
+
+/* Poster */
+.poster-title {
+  font-size: clamp(3.25rem, 15vw, 8rem);
+  line-height: 0.98;
+}
+
+/* Ticket: two pieces that meet at round notches */
+.ticket-main {
+  border-radius: var(--radius-box) var(--radius-box) 0 0;
+  mask: radial-gradient(circle 0.9rem at 0 100%, #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 0.9rem at 100% 100%, #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.ticket-stub {
+  position: relative;
+  border-radius: 0 0 var(--radius-box) var(--radius-box);
+  mask: radial-gradient(circle 0.9rem at 0 0, #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 0.9rem at 100% 0, #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  inset: 0 1.4rem auto;
+  border-top: 3px dotted color-mix(in oklab, var(--color-base-content) 45%, transparent);
+}
+
+.ticket-seal > svg {
+  height: 5.5rem;
+}
+
+/* Envelope: back, card, pocket, flap and seal lie on each other in that order until the flap is up */
+.envelope {
+  --paper: color-mix(in oklab, var(--color-secondary) 62%, white);
+  position: relative;
+  display: block;
+  width: min(100%, 25rem);
+  aspect-ratio: 3 / 2;
+  margin-top: 1.5rem;
+  perspective: 60rem;
+  filter: drop-shadow(0 1.25rem 1.25rem rgb(20 10 30 / 0.35));
+  transition: transform 500ms ease-out;
+}
+.envelope > * {
+  position: absolute;
+  display: block;
+}
+.envelope-back {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: var(--color-primary);
+}
+.envelope-card {
+  inset: 8% 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  padding: 1rem;
+  text-align: center;
+  background: var(--color-base-100);
+  outline: 1px solid var(--color-secondary);
+  outline-offset: -0.5rem;
+  z-index: 1;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 550ms;
+}
+.envelope-pocket {
+  inset: 0;
+  z-index: 1;
+  border-radius: 0.4rem;
+  background:
+    linear-gradient(to top, color-mix(in oklab, var(--paper) 88%, black), var(--paper) 55%);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+.envelope-pocket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--paper) 92%, white);
+  clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+}
+.envelope-flap {
+  inset: 0 0 auto;
+  height: 62%;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--paper) 80%, white), color-mix(in oklab, var(--paper) 90%, black));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  transition:
+    transform 600ms ease-in-out,
+    z-index 0s 300ms;
+  z-index: 2;
+}
+.envelope-seal {
+  left: 50%;
+  top: 60%;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  box-shadow: inset 0 0 0 0.3rem color-mix(in oklab, var(--color-primary) 75%, black);
+  transform: translate(-50%, -50%);
+  transition: opacity 250ms;
+  z-index: 3;
+}
+.envelope-seal svg {
+  width: auto;
+  height: 3.1rem;
+}
+[data-opener]:hover .envelope {
+  transform: translateY(-0.35rem);
+}
+[data-opens="open"] .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+[data-opens="open"] .envelope-seal {
+  opacity: 0;
+}
+[data-opens="open"] .envelope-card {
+  transform: translateY(-52%);
+}
+[data-opens="open"] .page-open {
+  visibility: hidden;
+}
+
+/* Folded card: the front is hinged on the top edge of the inside */
+.fold {
+  --fold: min(56svh, 27rem);
+  position: relative;
+  width: min(100%, 25rem);
+  margin-block: 2rem;
+  perspective: 90rem;
+}
+[data-opens="closed"] .fold {
+  margin-block: auto;
+}
+.fold-inside {
+  min-height: var(--fold);
+  box-shadow: 0 1.5rem 2.5rem -1rem rgb(20 10 30 / 0.45);
+}
+[data-opens="closed"] .fold-inside {
+  height: var(--fold);
+  overflow: hidden;
+}
+.fold-front {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: block;
+  height: var(--fold);
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  transition: transform 1100ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.fold-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.fold-back {
+  transform: rotateX(180deg);
+}
+.fold {
+  transition: padding-top 1100ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+[data-opens="open"] .fold {
+  padding-top: var(--fold);
+}
+[data-opens="open"] .fold-front {
+  top: var(--fold);
+  transform: rotateX(180deg);
+}
+.fold-front {
+  transition-property: transform, top;
+}
+/* The crease */
+[data-opens="open"] .fold-inside {
+  border-top: 1px solid color-mix(in oklab, var(--color-base-content) 25%, transparent);
+}
+
+/* Story: one screen per part, over one drawing that stays */
+.story {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+.story-track {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.story-track::-webkit-scrollbar {
+  display: none;
+}
+.story-slide {
+  position: relative;
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 3.25rem 1.25rem 5.5rem;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.story-slide[data-slide="cover"] {
+  align-items: flex-start;
+  padding-top: 12svh;
+}
+.story-slide[data-slide="photo"] {
+  padding: 0;
+}
+.story-paper {
+  width: min(100%, 30rem);
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: var(--radius-box);
+  padding: 2rem 1.25rem;
+  box-shadow: 0 1rem 2.5rem -0.75rem rgb(20 10 30 / 0.45);
+}
+.story-bars {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 0.75rem;
+}
+.story-bars > a {
+  flex: 1;
+  padding-block: 0.75rem 1.25rem;
+}
+.story-bars > a::before {
+  content: "";
+  display: block;
+  height: 0.3rem;
+  border-radius: 1rem;
+  background: white;
+  box-shadow: 0 0 0 1px rgb(20 10 30 / 0.35);
+}
+.story-bars > a[data-seen]::before {
+  background: var(--color-primary);
+}
+.story .steps-nav {
+  position: absolute;
+  inset: auto 0 1rem;
+  z-index: 3;
+  width: max-content;
+  margin-inline: auto;
+}
+.story-mark {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.story-mark > footer {
+  padding: 0;
+  font-size: 0.625rem;
+}
+
+/* Book: as large as the screen allows. Upright on an upright screen, an album held sideways on a wide one. */
+.book-stage {
+  min-height: 100svh;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+.book {
+  --book-height: clamp(17rem, 100svh - 10rem, 80rem);
+  width: min(100%, var(--book-height) * 0.72);
+}
+.book-page {
+  min-height: var(--book-height);
+}
+.book-page:last-child {
+  box-shadow: 0 1rem 2rem -0.75rem rgb(20 10 30 / 0.45);
+}
+.book-cover [data-cover-photo] {
+  --photo: min(17svh, 60vw);
+}
+.book-cover [data-cover-photo] > .framed-photo {
+  --photo: inherit;
+}
+.book-cover .scene {
+  --scene-height: calc(var(--book-height) * 0.32);
+}
+@media (orientation: landscape) {
+  .book {
+    width: min(100%, var(--book-height) * 1.7);
+  }
+  .book-cover [data-cover-photo] {
+    --photo: 22svh;
+    width: auto;
+  }
+  .book-names {
+    flex-direction: row;
+    gap: 3rem;
+  }
+  .book-names h1 {
+    font-size: clamp(1.75rem, 9svh, 5rem);
+  }
+}
+/* A phone on its side: the buttons stay in view too. */
+@media (orientation: landscape) and (height < 32rem) {
+  .book-stage {
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+  .book {
+    --book-height: max(14rem, 100svh - 8rem);
+    width: min(100%, var(--book-height) * 2.4);
+  }
+}
+.book-paper [data-countdown] > div {
+  gap: 0.5rem;
+}
+.book-paper {
+  height: 100%;
+  overflow-y: auto;
+  padding: 2rem 1.75rem;
+}
+.book-photo {
+  max-height: 100%;
+  width: 88%;
+  rotate: -2deg;
+  border: 0.6rem solid white;
+  border-bottom-width: 2.5rem;
+  object-fit: cover;
+  box-shadow: 0 0.5rem 1rem -0.25rem rgb(20 10 30 / 0.4);
+}
+.book-page:nth-child(even) .book-photo {
+  rotate: 2deg;
+}
+.book[data-ready] {
+  position: relative;
+  height: var(--book-height);
+  perspective: 100rem;
+}
+.book[data-ready] .book-page {
+  position: absolute;
+  inset: 0;
+  z-index: var(--leaf);
+  min-height: 0;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  border-radius: 0 0.4rem 0.4rem 0;
+  background-image: linear-gradient(to right, rgb(20 10 30 / 0.22), transparent 1.25rem);
+  transition: transform 800ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+[dir="rtl"] .book[data-ready] .book-page {
+  transform-origin: 100% 50%;
+  border-radius: 0.4rem 0 0 0.4rem;
+}
+.book[data-ready] .book-page[data-turned] {
+  transform: rotateY(-180deg);
+}
+[dir="rtl"] .book[data-ready] .book-page[data-turned] {
+  transform: rotateY(180deg);
+}
+.book-stage:not(:has(.book[data-ready])) .steps-nav {
+  display: none;
+}
+
+/* Wide screens: every shape uses the room it has instead of staying a phone in the middle. Text grows with the window, on top of the reader's own size. */
+@media (width >= 56rem) {
+  html:has([data-format]) {
+    font-size: clamp(100%, 64% + 0.56vw, 140%);
+  }
+
+  /* Photos, in the theme's frame or a plain one */
+  [data-format] [data-cover-photo] {
+    --photo: 15rem;
+  }
+  [data-format] [data-cover-photo] > .framed-photo {
+    --photo: inherit;
+  }
+  [data-format] [data-cover-photo] > img {
+    zoom: 1.5;
+  }
+
+  /* The cover: the photo beside the words, on the side its occasion gives it */
+  [data-cover]:has([data-cover-photo]) {
+    max-width: 66rem;
+    min-height: 26rem;
+    align-items: flex-start;
+    padding-top: 6rem;
+    text-align: start;
+  }
+  [data-cover]:has([data-cover-photo$="above"]) {
+    padding-inline-start: 27rem;
+  }
+  [data-cover]:has([data-cover-photo$="below"]) {
+    padding-inline-end: 27rem;
+  }
+  [data-cover] > [data-cover-photo] {
+    position: absolute;
+    inset-block: 6rem 1.5rem;
+    width: 23rem;
+    margin: 0;
+    align-items: center;
+  }
+  [data-cover] > [data-cover-photo$="above"] {
+    inset-inline-start: 1.5rem;
+  }
+  [data-cover] > [data-cover-photo$="below"] {
+    inset-inline-end: 1.5rem;
+  }
+  [data-cover] > [data-cover-photo] > img {
+    zoom: 1.9;
+  }
+  [data-cover] > h1 {
+    font-size: 5rem;
+  }
+
+  /* The parts below it: text keeps a readable width, everything else spreads out */
+  .page-body {
+    max-width: 66rem;
+    gap: 5rem;
+    padding-block: 5rem;
+  }
+  .page-parts {
+    gap: 5rem;
+  }
+  :is(.page-body, .page-parts) > :is(p, figure, #rsvp, section:has(> .page-lines, > .timeline, > p, > .card:only-of-type)) {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  :is(.page-body, .page-parts) > p {
+    font-size: 1.25rem;
+    line-height: 1.7;
+  }
+  .page-body .page-heading {
+    font-size: 2.5rem;
+  }
+  .page-body .page-quote blockquote {
+    font-size: 1.75rem;
+  }
+  .page-body .framed-photo:not([data-cover-photo] > *) {
+    --photo: 17rem;
+  }
+  .page-body .page-gallery {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+  }
+  /* Events and gift accounts stand side by side when there is more than one */
+  :is(.page-body, .book-paper, .story-paper) :is(#events, #gifts):has(> .card ~ .card) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  :is(.page-body, .book-paper, .story-paper) :is(#events, #gifts) > :not(.card) {
+    grid-column: 1 / -1;
+  }
+  :is(.page-body, .book-paper, .story-paper) :is(#events, #gifts):not(:has(> .card ~ .card)) > .card {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  /* What guests wrote stands next to the form */
+  .page-body #wishes:has(> .card + ul > li) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .page-body #wishes:has(> .card + ul > li) > :first-child {
+    grid-column: 1 / -1;
+  }
+  .page-body #wishes:not(:has(> .card + ul > li)) {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  /* A broad sheet: the drawing across the top, the facts beside the rest */
+  .sheet-ground {
+    padding: 2.5rem 2.5rem 4rem;
+  }
+  .sheet {
+    max-width: 72rem;
+  }
+  .sheet h1,
+  .ticket h1 {
+    font-size: 3.75rem;
+  }
+  .sheet .scene {
+    --scene-height: 20rem;
+  }
+  .sheet-text {
+    gap: 4rem;
+    padding: 4rem;
+  }
+  .sheet-text > div {
+    gap: 3.5rem;
+  }
+  .sheet .page-gallery {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .sheet-text:has(> .sheet-facts) {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  /* Poster: the photo hangs beside the day */
+  .poster-title {
+    font-size: clamp(6rem, 10vw, 11rem);
+  }
+  .poster-text,
+  .poster-photo {
+    max-width: 80rem;
+  }
+  .poster-photo {
+    margin-top: -9rem;
+    pointer-events: none;
+  }
+  .poster .big-day {
+    zoom: 1.35;
+  }
+
+  /* A long ticket: drawing, facts, and the stub torn off at the side */
+  .ticket-ground {
+    display: grid;
+    align-items: center;
+    padding: 4rem 2.5rem;
+    min-height: 82svh;
+  }
+  .ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    max-width: 78rem;
+    min-height: 32rem;
+  }
+  .ticket-main {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    border-radius: var(--radius-box) 0 0 var(--radius-box);
+    mask: radial-gradient(circle 0.9rem at 100% 0, #0000 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 0.9rem at 100% 100%, #0000 97%, #000) 0 100% / 100% 51% no-repeat;
+  }
+  .ticket-main > header {
+    justify-content: space-between;
+    padding-top: 3rem;
+  }
+  .ticket-main > header .scene {
+    --scene-height: 19rem;
+  }
+  .ticket-main > div {
+    justify-content: center;
+    padding: 2.5rem;
+  }
+  .ticket-stub {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem;
+    text-align: center;
+    border-radius: 0 var(--radius-box) var(--radius-box) 0;
+    mask: radial-gradient(circle 0.9rem at 0 0, #0000 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 0.9rem at 0 100%, #0000 97%, #000) 0 100% / 100% 51% no-repeat;
+  }
+  .ticket-stub::before {
+    inset: 1.4rem auto 1.4rem 0;
+    border-top: 0;
+    border-inline-start: 3px dotted color-mix(in oklab, var(--color-base-content) 45%, transparent);
+  }
+  .ticket-stub > img {
+    width: 11rem;
+    height: auto;
+  }
+  .ticket-seal > svg {
+    height: 9rem;
+  }
+  [dir="rtl"] .ticket-main,
+  [dir="rtl"] .ticket-stub {
+    scale: -1 1;
+  }
+  /* Mirrored as a whole, notches included, so its parts are laid out left to right and turned back one by one. */
+  [dir="rtl"] .ticket-main {
+    direction: ltr;
+  }
+  [dir="rtl"] .ticket-main > *,
+  [dir="rtl"] .ticket-stub > * {
+    direction: rtl;
+    scale: -1 1;
+  }
+
+  .envelope {
+    width: min(100%, 38rem, 62svh);
+  }
+  .envelope-card > .font-card {
+    font-size: 2.75rem;
+  }
+  .envelope-seal {
+    width: 6.5rem;
+  }
+  .envelope-seal svg {
+    height: 4.5rem;
+  }
+
+  .fold {
+    --fold: min(66svh, 36rem);
+    width: min(100%, 46rem);
+  }
+  .fold-front h1 {
+    font-size: 4rem;
+  }
+  .fold-front .scene {
+    --scene-height: calc(var(--fold) * 0.6);
+  }
+  .fold-inside > div:first-child {
+    gap: 3rem;
+    padding: 4rem;
+    font-size: 1.25rem;
+  }
+
+  .story-paper {
+    width: min(100%, 52rem);
+    padding: 3rem;
+    font-size: 1.125rem;
+  }
+  .story-slide[data-slide="cover"] {
+    padding-top: 7svh;
+  }
+  .story-cover h1 {
+    font-size: 5rem;
+  }
+
+  .book-paper {
+    padding: 2rem max(3rem, calc(50% - 22rem));
+    font-size: 1.125rem;
+  }
+  .book-paper > div {
+    gap: 1.25rem;
+  }
+  .book-photo {
+    width: auto;
+    max-width: 100%;
+    height: 94%;
+  }
+}
+
+/* Movement. Each format moves the way its paper would; the drawing itself moves in src/styles.css. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    transform-origin: 50% 0;
+    animation: sheet-unroll 1000ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .poster .poster-title {
+    animation: poster-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
+  }
+  .poster .big-day {
+    animation: poster-stamp 500ms cubic-bezier(0.3, 1.5, 0.6, 1) 750ms backwards;
+  }
+  .poster [data-cover-photo] > * {
+    transform-origin: 50% -3rem;
+    animation:
+      format-appear 500ms 950ms backwards,
+      format-swing 5s ease-in-out 950ms infinite alternate;
+  }
+
+  .ticket {
+    animation: ticket-print 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .ticket-stub {
+    transform-origin: 0 0;
+    animation: ticket-tear 1400ms cubic-bezier(0.3, 1.4, 0.6, 1) 1100ms;
+  }
+
+  [data-opens="closed"] .envelope {
+    animation:
+      envelope-arrive 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+      envelope-float 3.5s ease-in-out 1100ms infinite alternate;
+  }
+  [data-opens="closed"] .envelope-seal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid var(--color-base-100);
+    animation: seal-ring 2.2s ease-out 1300ms infinite backwards;
+  }
+  [data-opens="open"] + [data-opened] #inside {
+    animation: letter-out 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* The front lifts a little now and then, so it is clear that it opens. */
+  [data-opens="closed"] .fold-front {
+    animation: fold-peek 4.5s ease-in-out 1200ms infinite;
+  }
+
+  .story[data-live] .story-slide > * {
+    transition:
+      opacity 500ms ease-out,
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .story[data-live] .story-slide:not([data-current]) > * {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.94);
+  }
+  .story[data-live] .story-slide[data-slide="photo"] > * {
+    transition-duration: 500ms, 7s;
+    transform: scale(1.1);
+  }
+  .story[data-live] .story-slide[data-slide="photo"]:not([data-current]) > * {
+    transform: none;
+  }
+
+  /* The cover offers itself until the first page is turned. */
+  .book[data-ready] .book-cover:not([data-turned]) {
+    animation: book-peek 4.5s ease-in-out 1200ms infinite;
+  }
+  .book[data-ready] .book-page:not([data-turned], [inert]) .book-photo {
+    animation: photo-drop 700ms cubic-bezier(0.3, 1.3, 0.6, 1) 250ms backwards;
+  }
+
+  [data-body="jawa"] .envelope-seal > svg,
+  [data-body="jawa"] .ticket-seal > svg {
+    transform-origin: 50% 100%;
+    animation: wayang-lean 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes sheet-unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-1.5rem);
+  }
+  to {
+    clip-path: inset(0 0 -4rem 0);
+  }
+}
+@keyframes poster-rise {
+  from {
+    opacity: 0;
+    transform: translateY(3rem) rotate(-2deg);
+  }
+}
+@keyframes poster-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes format-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes format-swing {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+@keyframes ticket-print {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(-60%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes ticket-tear {
+  30% {
+    transform: translateY(0.6rem) rotate(2deg);
+  }
+}
+@keyframes envelope-arrive {
+  from {
+    opacity: 0;
+    translate: 0 -40svh;
+    rotate: -14deg;
+  }
+}
+@keyframes envelope-float {
+  to {
+    translate: 0 -0.6rem;
+    rotate: 0.8deg;
+  }
+}
+@keyframes seal-ring {
+  from {
+    opacity: 0.9;
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes letter-out {
+  from {
+    opacity: 0;
+    transform: translateY(5rem);
+  }
+}
+@keyframes fold-peek {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: rotateX(16deg);
+  }
+}
+@keyframes book-peek {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: rotateY(-18deg);
+  }
+}
+@keyframes photo-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3rem) rotate(8deg);
+  }
+}
+@keyframes wayang-lean {
+  from {
+    rotate: -1.6deg;
+  }
+  to {
+    rotate: 1.6deg;
+  }
+}
+
+/* Wayang Jawa */
+[data-body="jawa"] .sheet,
+[data-body="jawa"] .story-paper {
+  border-radius: 0;
+  border: 0.4rem solid var(--color-neutral);
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -0.75rem;
+}
+[data-body="jawa"] .envelope {
+  --paper: #c67a3a;
+}
+[data-body="jawa"] .envelope-back {
+  display: flex;
+  flex-direction: column;
+}
+[data-body="jawa"] .envelope-seal,
+[data-body="jawa"] .fold-back {
+  background-color: var(--color-neutral);
+}
+[data-body="jawa"] .envelope-seal {
+  box-shadow: inset 0 0 0 0.3rem var(--color-secondary);
+}
+[data-body="jawa"] .fold-face {
+  border: 0.4rem solid var(--color-neutral);
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -0.75rem;
+}
+[data-body="jawa"] .book-page {
+  box-shadow:
+    inset 0 0 0 0.4rem var(--color-neutral),
+    inset 0 0 0 0.55rem var(--color-secondary);
+}

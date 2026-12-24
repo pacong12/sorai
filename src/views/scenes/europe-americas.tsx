@@ -1,3 +1,4 @@
+import type { Child } from "hono/jsx";
 import { At, Both, Ground, Marigold, range, Ridge, type Sheet } from "./kit";
 
 /** One blue-and-white tile, 40 × 40. */
@@ -233,8 +234,15 @@ function Fir({ fill = "#1f5a4c" }: { fill?: string }) {
   );
 }
 
-/** Germany: a half-timbered village around the Christmas tree. */
-export const alpine: Sheet[] = [
+const treeOrnaments = (
+  <>
+    <path d="M0-172L4-160L16-160L6-152L10-140L0-148L-10-140L-6-152L-16-160L-4-160Z" fill="#ffd66b" />
+    {[[-34, -26], [-8, -30], [24, -24], [-22, -74], [16, -76], [0, -52], [-8, -118], [10, -112]].map(([x = 0, y = 0], i) => <circle cx={x} cy={y} r="4.6" fill={["#e04848", "#ffd66b", "#8fd3f0"][i % 3]} />)}
+  </>
+);
+
+/** Germany: a half-timbered village in the snow around a fir, dressed at Christmas. */
+const alpineWith = (ornaments: Child): Sheet[] => [
   {
     depth: 0,
     art: (
@@ -261,12 +269,13 @@ export const alpine: Sheet[] = [
     art: (
       <At x={0} y={458} s={1.75}>
         <Fir fill="#256b58" />
-        <path d="M0-172L4-160L16-160L6-152L10-140L0-148L-10-140L-6-152L-16-160L-4-160Z" fill="#ffd66b" />
-        {[[-34, -26], [-8, -30], [24, -24], [-22, -74], [16, -76], [0, -52], [-8, -118], [10, -112]].map(([x = 0, y = 0], i) => <circle cx={x} cy={y} r="4.6" fill={["#e04848", "#ffd66b", "#8fd3f0"][i % 3]} />)}
+        {ornaments}
       </At>
     ),
   },
   { depth: 4, art: <><Ridge y={468} height={24} step={440} fill="#fff" /><Both><At x={210} y={478} s={1.1}><Fir /></At><At x={340} y={484} s={1.5}><Fir /></At><At x={520} y={484} s={1.3}><Fir /></At></Both></> },
   { depth: 5, art: <Ridge y={500} height={26} step={300} fill="#eef5fb" /> },
 ];
+export const alpine = alpineWith(null);
+export const alpineSign = alpineWith(treeOrnaments);
 

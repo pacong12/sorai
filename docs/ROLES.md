@@ -19,7 +19,7 @@ Penerima dan pengunjung tidak punya akun.
 | Pelanggan (`customer`) | platform | P0 | Semua akun biasa | Default untuk pendaftar baru |
 | Partner (`partner`) | platform | P2 | WO / reseller / percetakan | Mengelola banyak halaman klien, tagihan grosir |
 | Admin support (`support_admin`) | platform | P1 | Staf CS | Mencari pengguna, membantu kendala, melihat pesanan, moderasi |
-| Super admin (`super_admin`) | platform | P1 | Pemilik bisnis | Semua izin admin + paket, harga, template, manajemen admin |
+| Super admin (`super_admin`) | platform | P1 | Pemilik bisnis | Semua izin admin + harga, template, manajemen admin |
 
 ## 2. Kebutuhan rinci per role
 
@@ -54,12 +54,13 @@ Penerima dan pengunjung tidak punya akun.
 - Melihat 50 pesanan terbaru dan meminta status langsung ke Nyecan bila webhook tidak sampai.
 - Menangguhkan atau memulihkan halaman dengan alasan tertulis; pemilik melihat alasannya di editor.
 - Mengelola pustaka musik berlisensi.
+- Setelah masuk langsung ke Ringkasan admin. Menu Halaman saya dan Akun milik pelanggan tidak tampil; ganti kata sandi lewat menu nama di bawah sidebar. Berlaku juga untuk super admin.
 - Tidak bisa melihat kata sandi, tidak bisa mengubah harga atau role.
 - Setiap tindakan tercatat di `audit_logs` (append-only) dan terlihat di layar Audit log.
 
 ### Super admin (T-008)
 - Semua izin admin support, ditambah mengubah role pengguna lain (tidak untuk akun sendiri).
-- Ubah paket, harga, dan template dari panel (T-017); admin support hanya melihat.
+- Ubah harga dan template dari panel (T-017); admin support hanya melihat.
 - Belum ada (menyusul): refund; metrik bisnis.
 
 ### Partner (P2)
@@ -83,12 +84,12 @@ Penerima dan pengunjung tidak punya akun.
 | Lihat rekap RSVP & ucapan | – | S | S | S² | S | ✓ | ✓ |
 | Sembunyikan ucapan | – | S | S | – | S | ✓ | ✓ |
 | Check-in tamu | – | S | S | S | S | – | – |
-| Bayar / ganti paket | – | S | – | – | S | – | – |
+| Bayar tagihan halaman | – | S | – | – | S | – | – |
 | Undang kolaborator / resepsionis | – | S | – | – | S | – | – |
 | Hapus halaman & data | – | S | – | – | – | – | ✓ |
 | Tangguhkan halaman | – | – | – | – | – | ✓ | ✓ |
 | Refund | – | – | – | – | – | – | ✓ |
-| Kelola paket, harga, template | – | – | – | – | – | – | ✓ |
+| Kelola harga, template | – | – | – | – | – | – | ✓ |
 | Kelola admin | – | – | – | – | – | – | ✓ |
 
 ¹ Hanya saat menangani tiket support, dan tercatat di audit log.

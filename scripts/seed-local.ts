@@ -53,7 +53,7 @@ class Client {
 type PageSeed = {
   occasion: string;
   slug: string;
-  details: Form;
+  details: Record<string, string | boolean>;
   people: Record<string, string | number>[];
   events: Form[];
   gifts: Form[];
@@ -72,6 +72,8 @@ const PAGES: PageSeed[] = [
       senderName: "",
       message: "",
       openingText: "Dengan memohon rahmat Tuhan Yang Maha Esa, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
+      rsvpDeadline: "2027-05-30",
+      askFoodNote: true,
       closingText: "Merupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.",
     },
     people: [
@@ -80,13 +82,16 @@ const PAGES: PageSeed[] = [
     ],
     events: [
       { title: "Akad Nikah", startsAt: "2027-06-13T08:00", endsAt: "2027-06-13T10:00", timezone: "Asia/Jakarta", venueName: "Masjid Al-Ikhlas", address: "Jl. Melati No. 10, Yogyakarta", mapsUrl: "", dressCode: "" },
-      { title: "Resepsi", startsAt: "2027-06-13T19:00", endsAt: "2027-06-13T21:00", timezone: "Asia/Jakarta", venueName: "Gedung Serbaguna Mawar", address: "Jl. Mawar No. 5, Yogyakarta", mapsUrl: "", dressCode: "Batik" },
+      { title: "Resepsi", startsAt: "2027-06-13T19:00", endsAt: "2027-06-13T21:00", timezone: "Asia/Jakarta", venueName: "Gedung Serbaguna Mawar", address: "Jl. Mawar No. 5, Yogyakarta", mapsUrl: "", dressCode: "Batik", note: "Tersedia ruang makan khusus keluarga." },
     ],
-    gifts: [{ kind: "bank", provider: "Bank Contoh", accountNumber: "1234567890", holderName: "Budi Santoso" }],
+    gifts: [
+      { kind: "bank", provider: "Bank Contoh", accountNumber: "1234567890", holderName: "Budi Santoso" },
+      { kind: "link", provider: "Daftar hadiah", accountNumber: "https://example.com/budi-ani" },
+    ],
     stories: [{ title: "Pertama bertemu", happenedOn: "2021-03-14", body: "Kami bertemu di sebuah acara komunitas buku di Yogyakarta." }],
     recipients: ["Pak Joko, 081234567890", "Bu Rina, 081298765432", "Keluarga Wijaya", "Dimas, 085711112222", "Sari"],
     rsvps: [
-      { name: "Pak Joko", attendance: "yes", pax: "2" },
+      { name: "Pak Joko", attendance: "yes", pax: "2", foodNote: "Alergi kacang" },
       { name: "Bu Rina", attendance: "maybe", pax: "1" },
       { name: "Dimas", attendance: "no", pax: "1" },
     ],
@@ -151,6 +156,8 @@ async function seedPage(client: Client, seed: PageSeed): Promise<void> {
   }
   // A new page starts at lock version 0.
   await client.call(`${api}/details`, { lockVersion: 0, allowWishes: true, ...seed.details }, "PUT");
+  // The samples count as paid, so they can go out and guests see photos and music added locally.
+  d1(`UPDATE pages SET granted_items = json_object(kind, 1, 'photo', 30, 'music', 1, 'theme', 1, 'recipients', 1, 'checkin', 1) WHERE id = ${Number(id)};`);
   await client.call(`${api}/publish`, {});
   await client.call(`${api}/recipients/import`, { lines: seed.recipients.join("\n") });
   const guest = new Client();
@@ -180,8 +187,6 @@ async function main(): Promise<void> {
   const customer = clients.get(ACCOUNTS[0].email);
   if (!customer) throw new Error("customer client missing");
   for (const page of PAGES) await seedPage(customer, page);
-  // The wedding sample gets the premium plan so photo upload and music can be tried locally.
-  d1("UPDATE pages SET plan_id = (SELECT id FROM plans WHERE code = 'invitation_premium') WHERE slug = 'budi-ani';");
 
   console.info(`\nSeed selesai. Buka ${BASE}/app/\n`);
   for (const account of ACCOUNTS) console.info(`  ${account.role.padEnd(14)} ${account.email}`);

@@ -1,138 +1,124 @@
-import { OCCASIONS, type PageKind } from "@domain/occasions"
-import { PAGE_THEMES, PAGE_THEME_NAMES } from "@domain/themes"
-import { useState, type FormEvent } from "react"
-import { toast } from "sonner"
-import { z } from "zod"
-import { Badge } from "@/components/ui/badge"
+import { PAGE_THEMES, TEMPLATE_TIERS } from "@domain/themes"
+import { CopyPlusIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { useState } from "react"
+import { deletion, useConfirm } from "@/components/confirm"
+import { ListCard, RowMenu, type Column } from "@/components/data-list"
+import { ThemePicture } from "@/components/theme-picture"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
-import { CheckField, StaffOnly, useAdminData, useCanEditCatalog } from "./admin-kit"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { TableCell, TableRow } from "@/components/ui/table"
+import { useApi, useChange } from "@/lib/use-api"
+import { useList } from "@/lib/use-list"
+import { ACTIVE_FILTER, ActiveBadge, CatalogButton, EmptyList, StaffOnly, isActiveAs, useIsSuperAdmin } from "./admin-kit"
+import { EditTemplateDialog, emptyDraft, KIND_LABEL, NewTemplateDialog, templatesSchema, TIER_LABEL, type Template, type TemplateDraft } from "./template-form"
 
-const TIERS = ["free", "basic", "premium"] as const
-const TIER_LABEL: Record<(typeof TIERS)[number], string> = { free: "Gratis", basic: "Basic", premium: "Premium" }
+const COLUMNS: Column[] = [
+  { label: "Template", by: "name" },
+  { label: "Jenis", by: "kind", className: "hidden md:table-cell" },
+  { label: "Tingkat", by: "tier", className: "hidden sm:table-cell" },
+  { label: "Dipakai", by: "pages", className: "hidden lg:table-cell" },
+  { label: "Urutan", by: "order", className: "hidden lg:table-cell" },
+  { label: "Status", className: "hidden sm:table-cell" },
+  { label: "Aksi", className: "text-end" },
+]
+const SORTS = {
+  name: (template: Template) => template.name,
+  kind: (template: Template) => KIND_LABEL[template.kind],
+  tier: (template: Template) => TEMPLATE_TIERS.indexOf(template.tier),
+  pages: (template: Template) => template.pages,
+  order: (template: Template) => template.sortOrder,
+}
 
-const templateSchema = z.object({
-  id: z.number(),
-  code: z.string(),
-  name: z.string(),
-  kind: z.enum(["invitation", "card"]),
-  tier: z.enum(TIERS),
-  theme: z.enum(PAGE_THEME_NAMES),
-  isActive: z.boolean(),
-  sortOrder: z.number(),
-  occasions: z.array(z.string()),
-})
-type Template = z.infer<typeof templateSchema>
-const listSchema = z.object({ templates: z.array(templateSchema) })
+type Open = { edit: Template } | { draft: TemplateDraft }
+type RowActionsProps = { template: Template; reload: () => Promise<void>; onOpen: (open: Open) => void }
 
-const occasionsOf = (kind: PageKind) => Object.entries(OCCASIONS).filter(([, spec]) => spec.kind === kind)
-
-function TemplateCard({ template, onSaved }: { template: Template; onSaved: () => void }) {
-  const canEdit = useCanEditCatalog()
-  const [saving, setSaving] = useState(false)
-  const id = (field: string) => `template-${template.id}-${field}`
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    setSaving(true)
-    const result = await api(`/admin/templates/${template.id}`, z.object({ ok: z.literal(true) }), {
-      method: "PUT",
-      body: {
-        name: String(form.get("name") ?? ""),
-        tier: String(form.get("tier") ?? "free"),
-        theme: String(form.get("theme") ?? "brand"),
-        sortOrder: Number(form.get("sortOrder")),
-        isActive: form.has("isActive"),
-        occasions: form.getAll("occasions").map(String),
-      },
-    })
-    setSaving(false)
-    if (!result.ok) return toast.error(messageText(result.code))
-    toast.success(messageText("ok_saved"))
-    onSaved()
-  }
+function RowActions({ template, reload, onOpen }: RowActionsProps) {
+  const canEdit = useIsSuperAdmin()
+  const confirm = useConfirm()
+  const { send } = useChange(reload)
+  if (!canEdit) return <CatalogButton name={template.name} onClick={() => onOpen({ edit: template })} />
+  const remove = () => confirm(deletion(`template ${template.name}`, () => send(`/admin/templates/${template.id}`, { method: "DELETE", done: "ok_deleted" })))
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-2">
-        <CardTitle className="min-w-0 flex-1">{template.name}</CardTitle>
-        <Badge variant="outline">{template.kind === "invitation" ? "Undangan" : "Kartu"}</Badge>
-        <code className="text-xs text-muted-foreground">{template.code}</code>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <FieldGroup className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4">
-            <Field>
-              <FieldLabel htmlFor={id("name")}>Nama</FieldLabel>
-              <Input id={id("name")} name="name" defaultValue={template.name} required maxLength={60} disabled={!canEdit} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={id("tier")}>Tingkat</FieldLabel>
-              <NativeSelect id={id("tier")} name="tier" defaultValue={template.tier} disabled={!canEdit}>
-                {TIERS.map((tier) => (
-                  <NativeSelectOption key={tier} value={tier}>
-                    {TIER_LABEL[tier]}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={id("theme")}>Tema</FieldLabel>
-              <NativeSelect id={id("theme")} name="theme" defaultValue={template.theme} disabled={!canEdit}>
-                {PAGE_THEME_NAMES.map((theme) => (
-                  <NativeSelectOption key={theme} value={theme}>
-                    {PAGE_THEMES[theme]}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={id("sort")}>Urutan</FieldLabel>
-              <Input id={id("sort")} name="sortOrder" type="number" inputMode="numeric" min={0} max={999} defaultValue={template.sortOrder} required disabled={!canEdit} />
-            </Field>
-          </FieldGroup>
-          <FieldSet>
-            <FieldLegend variant="label">Momen</FieldLegend>
-            <div className="flex flex-wrap gap-x-6">
-              {occasionsOf(template.kind).map(([occasion, spec]) => (
-                <label key={occasion} className="flex min-h-11 items-center gap-2 text-sm">
-                  <input type="checkbox" name="occasions" value={occasion} defaultChecked={template.occasions.includes(occasion)} disabled={!canEdit} className="size-4 accent-primary" />
-                  {spec.label}
-                </label>
-              ))}
-            </div>
-          </FieldSet>
-          <CheckField name="isActive" label="Aktif" defaultChecked={template.isActive} disabled={!canEdit} />
-          {canEdit && (
-            <Button type="submit" disabled={saving} className="self-start">
-              Simpan
-            </Button>
-          )}
-        </form>
-      </CardContent>
-    </Card>
+    <RowMenu name={template.name}>
+      <DropdownMenuItem onClick={() => onOpen({ edit: template })}>
+        <PencilIcon />
+        Ubah
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onOpen({ draft: { ...template, name: `${template.name} 2`.slice(-60) } })}>
+        <CopyPlusIcon />
+        Duplikat
+      </DropdownMenuItem>
+      <DropdownMenuItem variant="destructive" onClick={remove}>
+        <Trash2Icon />
+        Hapus
+      </DropdownMenuItem>
+    </RowMenu>
   )
 }
 
-function TemplateList() {
-  const { data, reload } = useAdminData("/admin/templates", listSchema)
+function TemplatesTable() {
+  const canEdit = useIsSuperAdmin()
+  const { data, error, reload } = useApi("/admin/templates", templatesSchema)
+  const [open, setOpen] = useState<Open | null>(null)
+  const templates = data?.templates ?? []
+  const list = useList(templates, {
+    match: (template, query) => `${template.name} ${template.code} ${PAGE_THEMES[template.theme].label} ${KIND_LABEL[template.kind]}`.toLowerCase().includes(query),
+    filter: isActiveAs,
+    sorts: SORTS,
+  })
+  const dialog = { reload, onClose: () => setOpen(null) }
   return (
-    <div className="flex flex-col gap-6">
-      {(data?.templates ?? []).map((template) => (
-        <TemplateCard key={JSON.stringify(template)} template={template} onSaved={() => void reload()} />
-      ))}
-    </div>
+    <>
+      <ListCard
+        title="Template"
+        description="Yang dipilih pelanggan: satu tema dengan nama dan tingkat paketnya, untuk semua momen sejenis."
+        action={canEdit && data && <Button onClick={() => setOpen({ draft: { ...emptyDraft("roses", templates), kind: "invitation" } })}>Tambah template</Button>}
+        list={list}
+        searchLabel="Cari nama, kode, atau tema"
+        filter={ACTIVE_FILTER}
+        columns={COLUMNS}
+        data={data}
+        error={error}
+        onRetry={reload}
+        empty={<EmptyList text="Belum ada template." />}
+        row={(template) => (
+          <TableRow key={template.id}>
+            <TableCell className="min-w-48 whitespace-normal [overflow-wrap:anywhere]">
+              <div className="flex items-center gap-3">
+                <ThemePicture theme={template.theme} className="h-14 w-11 shrink-0" />
+                <div className="min-w-0">
+                  <span className="block font-medium">{template.name}</span>
+                  <span className="block text-muted-foreground">Tema {PAGE_THEMES[template.theme].label}</span>
+                  <span className="block text-muted-foreground sm:hidden">
+                    {KIND_LABEL[template.kind]}, {TIER_LABEL[template.tier]}
+                    {!template.isActive && ", nonaktif"}
+                  </span>
+                </div>
+              </div>
+            </TableCell>
+            <TableCell className="hidden md:table-cell">{KIND_LABEL[template.kind]}</TableCell>
+            <TableCell className="hidden sm:table-cell">{TIER_LABEL[template.tier]}</TableCell>
+            <TableCell className="hidden tabular-nums lg:table-cell">{template.pages} halaman</TableCell>
+            <TableCell className="hidden tabular-nums lg:table-cell">{template.sortOrder}</TableCell>
+            <TableCell className="hidden sm:table-cell">
+              <ActiveBadge isActive={template.isActive} />
+            </TableCell>
+            <TableCell className="text-end">
+              <RowActions template={template} reload={reload} onOpen={setOpen} />
+            </TableCell>
+          </TableRow>
+        )}
+      />
+      {open && "edit" in open && <EditTemplateDialog template={open.edit} canEdit={canEdit} {...dialog} />}
+      {open && "draft" in open && <NewTemplateDialog draft={open.draft} {...dialog} />}
+    </>
   )
 }
 
 export function AdminTemplatesScreen() {
   return (
     <StaffOnly>
-      <TemplateList />
+      <TemplatesTable />
     </StaffOnly>
   )
 }

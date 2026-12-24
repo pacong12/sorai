@@ -1,12 +1,12 @@
 import { brand } from "../../config/brand";
+import type { Prices } from "../../domain/billing";
 import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
-import type { PlanRow } from "../../modules/payments/payments.repository";
 import { Faq } from "./faq";
 import { PricingTable } from "./pricing-table";
 import { BAND, ClosingBand, SiteShell } from "./site-shell";
 
-export function PricingPage({ plans, locale, m }: { plans: PlanRow[]; locale: Locale; m: SiteMessages; showSamples?: boolean }) {
+export function PricingPage({ prices, locale, m }: { prices: Prices; locale: Locale; m: SiteMessages }) {
   return (
     <SiteShell title={`${m.pricingTitle} · ${brand.name}`} description={m.pricingDescription} locale={locale} m={m} path="/harga">
       <section class={BAND}>
@@ -16,7 +16,7 @@ export function PricingPage({ plans, locale, m }: { plans: PlanRow[]; locale: Lo
         </div>
       </section>
       <div class="mx-auto -mt-28 w-full max-w-6xl px-5">
-        <PricingTable plans={plans} m={m} locale={locale} />
+        <PricingTable prices={prices} m={m} locale={locale} />
       </div>
       <Faq m={m} />
       <ClosingBand m={m} />

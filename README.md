@@ -20,7 +20,7 @@ bun run seed:local                    # opsional: akun dan halaman contoh (serve
 
 `seed:local` membuat `pelanggan@sorai.test`, `admin@sorai.test` (super admin), dan `support@sorai.test` (admin support), plus undangan nikah, undangan ulang tahun, dan kartu Idulfitri dengan penerima, RSVP, dan ucapan. Kata sandinya acak dan dicetak di terminal; menjalankannya lagi menghapus lalu membuat ulang data contoh. Script ini menolak URL selain `localhost` (atur `SEED_BASE_URL` bila port lain).
 
-Undangan contoh `budi-ani` memakai paket Premium, jadi unggah foto dan pilihan musik bisa dicoba. Pustaka musik awalnya kosong; lagu ditambahkan lewat panel admin.
+Undangan contoh `budi-ani` sudah dianggap lunas, jadi foto dan musiknya langsung terlihat tamu. Pustaka musik awalnya kosong; lagu ditambahkan lewat panel admin.
 
 Untuk menjadikan akun Anda sendiri super admin di lokal:
 

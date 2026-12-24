@@ -33,7 +33,7 @@ Tagline kerja: **"Undangan & ucapan penuh suka cita."**
 | Teknologi: Cloudflare Workers + D1 + R2, Hono, Drizzle | Usulan, lihat ARCHITECTURE.md §1 |
 | Domain `sorai.id` | Masih kosong per 24 Des 2026, belum didaftarkan |
 | Merek di PDKI (kelas 9, 35, 42) | **Belum dicek** |
-| Harga paket: Kartu Rp15–25rb, Basic Rp49rb, Premium Rp99–149rb | Diputuskan 24 Des 2026 (rentang), PRD §7 |
+| Harga per item, bayar sekali saat terbit, tanpa paket gratis | Diputuskan 24 Des 2026, PRD §7 |
 | Halaman bisa dibuka selamanya; interaksi ditutup setelah masa aktif | Diputuskan 24 Des 2026, PRD BR-04 |
 | Peluncuran menjelang Idulfitri 2027 lewat kartu ucapan | Diputuskan 24 Des 2026, PRD §3 |
 | Pembayaran: QRIS lewat Nyecan (pola sama dengan API kelas Framix) | Diputuskan 24 Des 2026 |

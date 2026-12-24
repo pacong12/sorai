@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { requireApiUser, requireSameOrigin, requireStaff } from "../../auth/api-middleware";
 import { authFor } from "../../auth/auth";
+import { PAGE_FORMATS } from "../../domain/page-formats";
 import type { AppEnv } from "../../env";
 import { parseJson } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
@@ -10,8 +11,10 @@ import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-thro
 import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
 import { listPagesForUser } from "../pages/pages.repository";
+import { loadPrices } from "../payments/billing.repository";
+import { listTemplateChoices } from "../pages/template.repository";
 
-const newPageSchema = z.strictObject({ occasion: z.string().max(40), slug: z.string().max(60) });
+const newPageSchema = z.strictObject({ occasion: z.string().max(40), slug: z.string().max(60), format: z.enum(PAGE_FORMATS).optional(), templateId: z.number().int().positive().optional() });
 const passwordSchema = z.strictObject({ currentPassword: z.string().min(1).max(200), newPassword: z.string().min(8).max(200) });
 
 export const apiRoutes = new Hono<AppEnv>();
@@ -23,6 +26,12 @@ apiRoutes.get("/session", (c) => {
 });
 
 apiRoutes.get("/pages", async (c) => c.json({ pages: await listPagesForUser(c.get("db"), c.get("user").id) }));
+
+/** What a page of this occasion can look like, before the page exists. */
+apiRoutes.get("/templates/:occasion", async (c) => {
+  const [templates, prices] = await Promise.all([listTemplateChoices(c.get("db"), c.req.param("occasion")), loadPrices(c.get("db"))]);
+  return c.json({ templates, prices });
+});
 
 apiRoutes.post("/pages", async (c) => {
   const body = await parseJson(c, newPageSchema);

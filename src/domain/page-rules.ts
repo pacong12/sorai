@@ -1,4 +1,6 @@
+import { endOfDay } from "./datetime";
 import type { PageKind } from "./occasions";
+import { DEFAULT_TIMEZONE } from "./timezones";
 
 export type PageStatus = "draft" | "published" | "archived" | "suspended";
 export type PageAction = "publish" | "unpublish" | "archive" | "suspend" | "restore" | "extend";
@@ -44,6 +46,16 @@ export function publishBlockers(input: PublishInput): PublishBlocker[] {
 /** BR-04: archived pages stay readable but stop collecting responses. */
 export function acceptsResponses(status: PageStatus): boolean {
   return status === "published";
+}
+
+type TimedEvent = { startsAt: string; timezone: string };
+
+/** T-025: the deadline day counts in full, in the zone of the page's first event. */
+export function rsvpDeadlinePassed(deadline: string | null, events: readonly TimedEvent[], now: string): boolean {
+  if (!deadline) return false;
+  const first = events.reduce<TimedEvent | null>((earliest, event) => (!earliest || event.startsAt < earliest.startsAt ? event : earliest), null);
+  const end = endOfDay(deadline, first?.timezone ?? DEFAULT_TIMEZONE);
+  return end !== null && Date.parse(now) >= end.getTime();
 }
 
 const CARD_ACTIVE_DAYS = 90;

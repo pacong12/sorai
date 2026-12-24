@@ -1,47 +1,63 @@
-import { isStaff } from "@domain/platform-roles"
-import { useEffect, useState } from "react"
-import { Navigate } from "react-router"
-import { toast } from "sonner"
+import { FileCheckIcon, FilePenIcon, MailCheckIcon, SendIcon, UsersIcon, type LucideIcon } from "lucide-react"
+import { Link } from "react-router"
 import { z } from "zod"
-import { useSessionUser } from "@/app/session"
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
+import { LoadError } from "@/components/loading"
+import { Button } from "@/components/ui/button"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useApi } from "@/lib/use-api"
+import { StaffOnly } from "./admin/admin-kit"
 
 const overviewSchema = z.object({ users: z.number(), publishedPages: z.number(), draftPages: z.number(), recipients: z.number(), rsvps: z.number() })
-type Overview = z.infer<typeof overviewSchema>
+type OverviewData = z.infer<typeof overviewSchema>
+type Stat = { key: keyof OverviewData; label: string; icon: LucideIcon; note: string; to?: string }
 
-const STATS: { key: keyof Overview; label: string }[] = [
-  { key: "users", label: "Pengguna" },
-  { key: "publishedPages", label: "Halaman terbit" },
-  { key: "draftPages", label: "Halaman draf" },
-  { key: "recipients", label: "Penerima" },
-  { key: "rsvps", label: "RSVP" },
+const STATS: Stat[] = [
+  { key: "users", label: "Pengguna", icon: UsersIcon, note: "Akun pelanggan dan admin", to: "/admin/users" },
+  { key: "publishedPages", label: "Halaman terbit", icon: FileCheckIcon, note: "Bisa dibuka tamu", to: "/admin/pages" },
+  { key: "draftPages", label: "Halaman draf", icon: FilePenIcon, note: "Belum diterbitkan", to: "/admin/pages" },
+  { key: "recipients", label: "Penerima", icon: SendIcon, note: "Tamu dengan link pribadi" },
+  { key: "rsvps", label: "RSVP", icon: MailCheckIcon, note: "Jawaban kehadiran masuk" },
 ]
 
-/** Stat cards follow the shadcn dashboard-01 "section cards" block. */
-export function AdminScreen() {
-  const user = useSessionUser()
-  const [overview, setOverview] = useState<Overview | null>(null)
-  const staff = isStaff(user.platformRole)
-  useEffect(() => {
-    if (!staff) return
-    void api("/admin/overview", overviewSchema).then((result) => {
-      if (result.ok) setOverview(result.data)
-      else toast.error(messageText(result.code))
-    })
-  }, [staff])
-  if (!staff) return <Navigate to="/" replace />
+function StatCard({ stat, value }: { stat: Stat; value: number | undefined }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4">
+    <Card>
+      <CardHeader>
+        <CardDescription>{stat.label}</CardDescription>
+        <CardTitle className="text-3xl font-semibold tabular-nums">{value === undefined ? <Skeleton className="h-9 w-16" /> : value.toLocaleString("id-ID")}</CardTitle>
+        <CardAction>
+          <stat.icon aria-hidden="true" className="size-5 text-muted-foreground" />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="mt-auto flex min-h-8 flex-wrap items-center justify-between gap-2 text-muted-foreground">
+        {stat.note}
+        {stat.to && (
+          <Button size="sm" variant="link" className="px-0" aria-label={`Lihat ${stat.label}`} render={<Link to={stat.to} />}>
+            Lihat
+          </Button>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function Overview() {
+  const { data, error, reload } = useApi("/admin/overview", overviewSchema)
+  if (!data && error) return <LoadError error={error} onRetry={reload} />
+  return (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
       {STATS.map((stat) => (
-        <Card key={stat.key} className="bg-linear-to-t from-primary/5 to-card shadow-xs">
-          <CardHeader>
-            <CardDescription>{stat.label}</CardDescription>
-            <CardTitle className="text-3xl font-semibold tabular-nums">{overview ? overview[stat.key].toLocaleString("id-ID") : "–"}</CardTitle>
-          </CardHeader>
-        </Card>
+        <StatCard key={stat.key} stat={stat} value={data?.[stat.key]} />
       ))}
     </div>
+  )
+}
+
+export function AdminScreen() {
+  return (
+    <StaffOnly>
+      <Overview />
+    </StaffOnly>
   )
 }

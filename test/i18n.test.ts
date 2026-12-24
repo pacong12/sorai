@@ -52,6 +52,8 @@ describe("T-022 multilingual invitation pages", () => {
     for (const locale of LOCALE_CODES) {
       expect(Object.keys(publicMessages(locale)).sort()).toEqual(keys);
       expect(textDirection(locale)).toBe(locale === "ar" ? "rtl" : "ltr");
+      const m = publicMessages(locale);
+      for (const text of [m.rsvpBefore("Rina"), m.rsvpClosedOn("Rina")]) expect(text).toContain("Rina");
     }
   });
 
@@ -65,15 +67,16 @@ describe("T-022 multilingual invitation pages", () => {
     for (const locale of LOCALE_CODES) {
       const [m, site] = await loadDashboardMessages(locale);
       expect(shape(m)).toEqual(shape(indonesian));
-      for (const text of [m.photosUsed(7, 41), m.recipientsOf(7, 41)]) {
+      for (const text of [m.photosNow(7, "41"), m.recipientsOf(7, 41)]) {
         expect(text).toContain("7");
         expect(text).toContain("41");
       }
+      for (const value of ["1", "10", "41"]) expect(m.showing(1, 10, 41)).toContain(value);
       for (const text of [m.people(41), m.passwordLength(41), m.addedCount(41), m.line(41, "x")]) expect(text).toContain("41");
       for (const text of [m.deleteTitle("Rina"), m.accountHolder("Rina"), m.suspendedBecause("Rina"), m.guestDataPurged("Rina"), m.guestDataPurgeOn("Rina"), m.continueWith("Rina")]) {
         expect(text).toContain("Rina");
       }
-      if (site.planNames.invitation_premium) expect(m.checkinNotInPlan).toContain(site.planNames.invitation_premium);
+      for (const text of [m.musicPrice("41"), m.checkinIntro("41"), m.recipientsHint(41), site.perPhoto("41"), site.recipientsIncluded(41)]) expect(text).toContain("41");
     }
   });
 

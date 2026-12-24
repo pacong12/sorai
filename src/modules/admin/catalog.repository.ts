@@ -1,63 +1,38 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { plans, templateOccasions, templates } from "../../db/schema";
+import { pages, prices, templateOccasions, templates } from "../../db/schema";
+import type { BillItem } from "../../domain/billing";
+import type { PageKind } from "../../domain/occasions";
 import type { CatalogTemplate } from "../../domain/catalog-rules";
 import type { PageTheme, TemplateTier } from "../../domain/themes";
 import { auditInsert } from "./admin.repository";
 
-const planColumns = {
-  id: plans.id,
-  code: plans.code,
-  name: plans.name,
-  kind: plans.kind,
-  priceIdr: plans.priceIdr,
-  maxRecipients: plans.maxRecipients,
-  maxPhotos: plans.maxPhotos,
-  hasWatermark: plans.hasWatermark,
-  hasMusic: plans.hasMusic,
-  hasCheckin: plans.hasCheckin,
-  isActive: plans.isActive,
-};
-
-export type PlanChanges = {
-  name: string;
-  priceIdr: number;
-  maxRecipients: number | null;
-  maxPhotos: number;
-  hasWatermark: boolean;
-  hasMusic: boolean;
-  hasCheckin: boolean;
-  isActive: boolean;
-};
-
-export async function listCatalogPlans(db: Db) {
-  return db.select(planColumns).from(plans).orderBy(asc(plans.priceIdr), asc(plans.id)).all();
-}
-
-export async function findCatalogPlan(db: Db, planId: number) {
-  return db.select(planColumns).from(plans).where(eq(plans.id, planId)).get();
-}
-
-export async function updatePlan(db: Db, planId: number, changes: PlanChanges, actorUserId: string, now: string) {
-  const before = await findCatalogPlan(db, planId);
+export async function updatePrice(db: Db, code: BillItem, amountIdr: number, actorUserId: string, now: string) {
+  const before = await db.select({ amountIdr: prices.amountIdr }).from(prices).where(eq(prices.code, code)).get();
   await db.batch([
-    db.update(plans).set(changes).where(eq(plans.id, planId)),
-    auditInsert(db, { actorUserId, action: "plan.update", entityType: "plan", entityId: String(planId), meta: { before, after: changes } }, now),
+    db.update(prices).set({ amountIdr }).where(eq(prices.code, code)),
+    auditInsert(db, { actorUserId, action: "price.update", entityType: "price", entityId: code, meta: { before: before?.amountIdr ?? null, after: amountIdr } }, now),
   ]);
 }
 
-export type CatalogTemplateRow = CatalogTemplate & { code: string; name: string; theme: PageTheme; sortOrder: number };
+export type CatalogTemplateRow = CatalogTemplate & { code: string; name: string; theme: PageTheme; sortOrder: number; /** Customers' pages that use it. */ pages: number };
 
 export async function listCatalogTemplates(db: Db): Promise<CatalogTemplateRow[]> {
-  const [rows, links] = await Promise.all([
+  const [rows, links, uses] = await Promise.all([
     db
       .select({ id: templates.id, code: templates.code, name: templates.name, kind: templates.kind, tier: templates.tier, theme: templates.theme, isActive: templates.isActive, sortOrder: templates.sortOrder })
       .from(templates)
       .orderBy(asc(templates.sortOrder), asc(templates.id))
       .all(),
     db.select({ templateId: templateOccasions.templateId, occasion: templateOccasions.occasion }).from(templateOccasions).all(),
+    db.select({ templateId: pages.templateId, n: count() }).from(pages).groupBy(pages.templateId).all(),
   ]);
-  return rows.map((row) => ({ ...row, occasions: links.filter((link) => link.templateId === row.id).map((link) => link.occasion) }));
+  const pagesOf = new Map(uses.map((use) => [use.templateId, use.n]));
+  return rows.map((row) => ({ ...row, pages: pagesOf.get(row.id) ?? 0, occasions: links.filter((link) => link.templateId === row.id).map((link) => link.occasion) }));
+}
+
+export async function countPagesByOccasion(db: Db) {
+  return db.select({ occasion: pages.occasion, pages: count() }).from(pages).groupBy(pages.occasion).all();
 }
 
 export type TemplateChanges = { name: string; tier: TemplateTier; theme: PageTheme; isActive: boolean; sortOrder: number; occasions: string[] };
@@ -70,5 +45,24 @@ export async function updateTemplate(db: Db, templateId: number, changes: Templa
     db.delete(templateOccasions).where(eq(templateOccasions.templateId, templateId)),
     ...(links.length > 0 ? [db.insert(templateOccasions).values(links)] : []),
     auditInsert(db, { actorUserId, action: "template.update", entityType: "template", entityId: String(templateId), meta: { after: changes } }, now),
+  ]);
+}
+
+export type NewTemplate = TemplateChanges & { id: number; code: string; kind: PageKind };
+
+export async function createTemplate(db: Db, template: NewTemplate, actorUserId: string, now: string) {
+  const { occasions, ...columns } = template;
+  await db.batch([
+    db.insert(templates).values(columns),
+    ...(occasions.length > 0 ? [db.insert(templateOccasions).values(occasions.map((occasion) => ({ templateId: template.id, occasion })))] : []),
+    auditInsert(db, { actorUserId, action: "template.create", entityType: "template", entityId: String(template.id), meta: { after: template } }, now),
+  ]);
+}
+
+/** Its occasions go with it; the foreign key from pages refuses a template that is in use. */
+export async function deleteTemplate(db: Db, template: Pick<CatalogTemplateRow, "id" | "code" | "name">, actorUserId: string, now: string) {
+  await db.batch([
+    db.delete(templates).where(eq(templates.id, template.id)),
+    auditInsert(db, { actorUserId, action: "template.delete", entityType: "template", entityId: String(template.id), meta: { code: template.code, name: template.name } }, now),
   ]);
 }

@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { rememberChoice } from "@/lib/return-to";
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; code: string };
 
@@ -23,7 +24,10 @@ export async function api<S extends z.ZodType>(path: string, schema: S, init: Ap
     body: hasBody ? JSON.stringify(init.body) : null,
   }).catch(() => null);
   if (!response) return OFFLINE;
-  if (response.status === 401 && !init.keepOn401) window.location.assign("/app/login");
+  if (response.status === 401 && !init.keepOn401) {
+    rememberChoice();
+    window.location.assign("/app/login");
+  }
   const json: unknown = await response.json().catch(() => null);
   if (!response.ok) return { ok: false, status: response.status, code: errorCode(json) };
   const parsed = schema.safeParse(json);

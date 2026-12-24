@@ -1,16 +1,20 @@
 import type { FormEvent } from "react"
-import { Link } from "react-router"
 import { z } from "zod"
+import { useConfirm } from "@/components/confirm"
 import { CopyLinkButton } from "@/components/copy-button"
 import { formValues, TextField } from "@/components/form-fields"
-import { Badge } from "@/components/ui/badge"
+import { ListCard, type Column } from "@/components/data-list"
 import { Button } from "@/components/ui/button"
-import { m } from "@/lib/i18n"
+import { TableCell, TableRow } from "@/components/ui/table"
+import { formatRupiah, m } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
-import { Hint, Row, Rows, Section, Stats, TabState, usePage } from "./page-kit"
+import { useList } from "@/lib/use-list"
+import { BillNotice } from "./bill-tab"
+import { Hint, Section, Stats, TabState, usePage } from "./page-kit"
 
 const checkinSchema = z.object({
   hasCheckin: z.boolean(),
+  isPaid: z.boolean(),
   hasPin: z.boolean(),
   deskUrl: z.string(),
   summary: z.object({ guests: z.number(), arrived: z.number(), arrivedPax: z.number() }),
@@ -22,6 +26,8 @@ type DeskProps = { hasPin: boolean; deskUrl: string; reload: () => Promise<void>
 function DeskSection({ hasPin, deskUrl, reload }: DeskProps) {
   const { data, base } = usePage()
   const { busy, send } = useChange(reload)
+  const confirm = useConfirm()
+  const close = () => confirm({ title: m.closeDeskTitle, description: m.closeDeskIntro, action: m.closeDesk, onConfirm: () => send(`${base}/checkin/pin`, { method: "DELETE" }) })
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
@@ -36,7 +42,7 @@ function DeskSection({ hasPin, deskUrl, reload }: DeskProps) {
             {m.openDesk}
           </Button>
           <CopyLinkButton value={deskUrl} />
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => void send(`${base}/checkin/pin`, { method: "DELETE" })}>
+          <Button size="sm" variant="outline" disabled={busy} onClick={close}>
             {m.closeDesk}
           </Button>
         </div>
@@ -52,21 +58,58 @@ function DeskSection({ hasPin, deskUrl, reload }: DeskProps) {
   )
 }
 
+type Arrived = z.infer<typeof checkinSchema>["arrived"]
+
+const COLUMNS: Column[] = [
+  { label: m.name, by: "name" },
+  { label: m.peopleArrived, by: "pax", className: "text-end" },
+]
+
+function ArrivedList({ arrived, reload }: { arrived: Arrived; reload: () => Promise<void> }) {
+  const list = useList(arrived, {
+    match: (guest, query) => `${guest.name} ${guest.groupLabel ?? ""}`.toLowerCase().includes(query),
+    sorts: { name: (guest) => guest.name, pax: (guest) => guest.checkedInPax ?? 0 },
+  })
+  return (
+    <ListCard
+      title={m.arrivedTitle}
+      list={list}
+      searchLabel={m.searchName}
+      columns={COLUMNS}
+      data={arrived}
+      error={null}
+      onRetry={reload}
+      empty={<Hint>{m.noneArrived}</Hint>}
+      row={(guest) => (
+        <TableRow key={guest.id}>
+          <TableCell className="whitespace-normal [overflow-wrap:anywhere]">
+            <span className="block font-medium">{guest.name}</span>
+            {guest.groupLabel && <span className="block text-muted-foreground">{guest.groupLabel}</span>}
+          </TableCell>
+          <TableCell className="text-end tabular-nums">{guest.checkedInPax ?? 0}</TableCell>
+        </TableRow>
+      )}
+    />
+  )
+}
+
 export function CheckinTab() {
-  const { base } = usePage()
+  const { data: { page, prices }, base, reload: reloadPage } = usePage()
   const { data, error, reload } = useApi(`${base}/checkin`, checkinSchema)
+  const { busy, send } = useChange(async () => void (await Promise.all([reload(), reloadPage()])))
   if (!data) return <TabState error={error} onRetry={reload} />
   if (!data.hasCheckin) {
     return (
-      <Section title={m.tabs.checkin} description={m.checkinNotInPlan}>
-        <Button className="self-start" render={<Link to={`${base}/plan`} />}>
-          {m.seePlans}
+      <Section title={m.tabs.checkin} description={m.checkinIntro(formatRupiah(prices.checkin))}>
+        <Button className="self-start" disabled={busy} onClick={() => void send(`${base}/extras`, { method: "PUT", body: { extras: [...page.extras, "checkin"] } })}>
+          {m.turnOnCheckin}
         </Button>
       </Section>
     )
   }
   return (
     <>
+      {!data.isPaid && <BillNotice base={base} totalIdr={prices.checkin} text={m.checkinUnpaid} />}
       <Stats
         items={[
           [m.guestsArrived, data.summary.arrived],
@@ -75,17 +118,7 @@ export function CheckinTab() {
         ]}
       />
       <DeskSection hasPin={data.hasPin} deskUrl={data.deskUrl} reload={reload} />
-      <Section title={m.arrivedTitle}>
-        {data.arrived.length === 0 ? (
-          <Hint>{m.noneArrived}</Hint>
-        ) : (
-          <Rows>
-            {data.arrived.map((guest) => (
-              <Row key={guest.id} title={guest.name} detail={guest.groupLabel} badges={<Badge>{m.people(guest.checkedInPax ?? 0)}</Badge>} />
-            ))}
-          </Rows>
-        )}
-      </Section>
+      <ArrivedList arrived={data.arrived} reload={reload} />
     </>
   )
 }

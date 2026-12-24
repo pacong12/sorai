@@ -16,7 +16,7 @@ Pilihan utama: **semua berjalan di Cloudflare** (Workers + D1 + R2). Alasannya a
 | Framework HTTP | Hono | Routing, middleware; jalan di Workers dan Bun |
 | Tampilan publik | `hono/jsx` (render di server) | Halaman undangan/kartu, login, daftar: cepat dibuka dari WhatsApp, tanpa bundle React |
 | Dashboard | React 19 + Vite + React Router, disajikan di `/app` dari Workers Static Assets | Sidebar per role, layar interaktif; memanggil `/api/v1` |
-| Komponen dashboard | shadcn/ui (Base UI, MIT), kode disalin ke `web/src/components/ui/`; blok `sidebar-07` dan `dashboard-01` | Sidebar, tabel, dialog, kartu, toast. Mode gelap shadcn (`next-themes`, kelas `.dark`): ikuti sistem sampai pengguna mengklik tombol matahari/bulan, yang langsung berganti terang/gelap; `public/theme-init.js` memasang tema sebelum render agar tidak berkedip (CSP melarang skrip inline) |
+| Komponen dashboard | shadcn/ui (Base UI, MIT), kode disalin ke `web/src/components/ui/`; blok `sidebar-07` dan `dashboard-01`. Semua kontrol di layar dashboard memakai komponen ini; `test/dashboard-components.test.ts` menolak `<input>`, `<button>`, dan sejenisnya yang ditulis langsung. Daftar memakai `ListCard` (cari, filter, urut, halaman; `components/data-list.tsx` dan `lib/use-list.ts`), form memakai `FormDialog`, dan aksi yang tidak bisa dibatalkan atau terasa oleh orang lain bertanya dulu lewat `useConfirm()` | Sidebar, tabel, dialog, kartu, toast. Mode gelap shadcn (`next-themes`, kelas `.dark`): ikuti sistem sampai pengguna mengklik tombol matahari/bulan, yang langsung berganti terang/gelap; `public/theme-init.js` memasang tema sebelum render agar tidak berkedip (CSP melarang skrip inline) |
 | CSS | Tailwind CSS v4 (CLI build) | Satu file CSS kecil |
 | Komponen UI server | daisyUI 5 (MIT, CSS saja) dibungkus komponen di `src/views/ui/` | Tombol, form, kartu, list, badge, statistik; tema merek dan tema per momen |
 | Animasi | Motion (motion.dev, MIT), versi `motion/mini` + `inView` | Animasi sampul dan bagian yang muncul saat di-scroll di halaman publik; mati bila `prefers-reduced-motion` |
@@ -81,7 +81,9 @@ docs/
 | Metode | Path | Fungsi |
 | --- | --- | --- |
 | GET | `/` | Landing: contoh undangan, momen, cara kerja, fitur, harga. Bahasa dari `?lang=`, cookie `sorai_lang`, atau `Accept-Language` (juga `/harga`) |
-| GET | `/harga` | Tabel paket aktif dari `plans` + FAQ |
+| GET | `/harga` | Harga per item dari `prices`, contoh nota, dan FAQ (T-033) |
+| GET | `/katalog`, `/katalog/:momen`, `/katalog/:momen/:kode` | Template aktif per momen dengan harga mulai; satu template dengan demo dan pilihan format (T-034) |
+| GET, POST | `/demo/:momen/:tema/:format` | Halaman contoh lengkap dari `src/modules/demo/`, tanpa basis data; `POST …/rsvp` dan `…/wishes` tidak menyimpan apa pun. Satu-satunya halaman publik yang boleh dibingkai, dan hanya oleh domain sendiri (T-034) |
 | GET | `/u/:slug` | Halaman publik tanpa nama penerima. Link lama `?to=KODE` dialihkan (301) ke link nama + kode |
 | GET | `/u/:slug/:nama-kode` | Halaman personal, mis. `/u/budi-ani/pak-joko-k7p2q9xa`. Hanya 8 karakter terakhir (kode) yang menentukan penerima; nama hanya tampilan. Nama yang tidak cocok dialihkan (301) ke alamat yang benar; kode tidak dikenal dialihkan (302) ke `/u/:slug` |
 | POST | `/u/:slug/rsvp` | Kirim / perbarui RSVP (undangan saja) |
@@ -105,8 +107,8 @@ docs/
 | Metode | Path | Fungsi |
 | --- | --- | --- |
 | GET | `/dashboard` | Dialihkan ke `/app/` |
-| GET | `/dashboard/p/:id/preview` | Pratinjau. `?template=<id>` mencoba template lain untuk momen yang sama tanpa menyimpan (T-028) |
-| GET | `/dashboard/p/:id` dan tab lamanya | Dialihkan ke `/app/pages/:id[/recipients\|responses\|checkin\|plan]` |
+| GET | `/dashboard/p/:id/preview` | Pratinjau. `?template=<id>` mencoba template lain dan `?format=<nama>` mencoba format lain untuk momen yang sama tanpa menyimpan (T-028) |
+| GET | `/dashboard/p/:id` dan tab lamanya | Dialihkan ke `/app/pages/:id[/recipients\|responses\|checkin\|bill]` |
 
 ### Dashboard SPA dan API JSON (T-009)
 
@@ -118,30 +120,38 @@ docs/
 | POST | `/api/v1/account/password` | Ganti kata sandi (sesi lain dicabut; ikut kunci `login_email`) |
 | POST | `/api/v1/account/verification` | Kirim ulang link verifikasi (3 per jam) |
 | GET | `/api/v1/admin/overview` | Ringkasan sistem; hanya `support_admin` dan `super_admin`, lainnya 404 |
-| GET | `/api/v1/admin/pages`, `/users`, `/orders`, `/audit`, `/music` | Daftar admin (maks. 50; audit 100), `?q=` untuk halaman dan pengguna (T-008) |
+| GET | `/api/v1/admin/pages`, `/users`, `/orders`, `/audit`, `/music` | Daftar admin (500 terbaru; filter, urutan, dan halaman di browser), `?q=` untuk halaman dan pengguna (T-008) |
 | POST | `/api/v1/admin/pages/:id/suspend` \| `/restore` | Tangguhkan (alasan 5–300 karakter) atau pulihkan ke draf; ditulis bersama audit log (BR-06) |
 | POST | `/api/v1/admin/users/:id/role` | Ubah role; hanya `super_admin` (lainnya 403), tidak untuk akun sendiri |
 | POST | `/api/v1/admin/orders/:publicId/reconcile` | Cek status invoice ke Nyecan bila webhook tidak sampai; pemenuhan memakai aturan yang sama dengan webhook |
 | POST | `/api/v1/admin/music`, `/music/:id/active` | Unggah MP3 berlisensi (maks. 10 MB, dicek dari byte) dan aktif/nonaktifkan lagu (F-23) |
-| GET, PUT | `/api/v1/admin/plans`, `/plans/:id` | Baca paket (staf); ubah nama, harga, batas, fitur, aktif (super admin). Paket gratis tetap Rp0 dan aktif; harga berbayar Rp1.000–Rp99.999.000 (T-017) |
-| GET, PUT | `/api/v1/admin/templates`, `/templates/:id` | Baca template (staf); ubah nama, tingkat, urutan, aktif, dan momen (super admin). Momen harus sesuai jenis, dan setiap momen tetap punya template aktif (T-017) |
+| GET, PUT | `/api/v1/admin/prices`, `/prices/:code` | Baca harga per item (staf); ubah (super admin). Rp0 atau Rp1.000–Rp400.000 (T-033) |
+| GET, POST, PUT, DELETE | `/api/v1/admin/templates`, `/templates/:id` | Baca template (staf); tambah, ubah, dan hapus (super admin). Tiap jenis (undangan, kartu) tetap punya template gratis yang aktif (422 `free_template_needed`). Template yang masih dipakai halaman tidak bisa dihapus (409 `template_in_use`), hanya dinonaktifkan (T-017, T-029) |
+| GET | `/api/v1/templates/:occasion` | Template untuk satu momen sebelum halamannya dibuat (T-031) |
+| PUT | `/api/v1/pages/:id/format` | Ganti format halaman; hanya format yang ditawarkan momennya (T-031) |
+| PUT | `/api/v1/pages/:id/parts` | Nyalakan atau matikan bagian halaman, `{hidden, allowWishes}`; hanya bagian yang dimiliki momennya, dan bagian wajib ditolak (T-032) |
+| PUT | `/api/v1/pages/:id/occasion-details` | Simpan isi khas momen (T-030) |
+| GET | `/dashboard/themes/:theme` | Pratinjau sampul satu tema dengan nama contoh; hanya staf, selain itu 404 (T-029) |
 
 Pengelolaan satu halaman (T-026) ada di `/api/v1/pages/:id`. Hanya anggota halaman; orang lain mendapat 404. Balasan sukses membawa `{ok}` atau data, balasan gagal `{error: <kode>}`; teksnya diterjemahkan di SPA.
 
 | Metode | Path (setelah `/api/v1/pages/:id`) | Fungsi |
 | --- | --- | --- |
 | GET | `/` | Halaman, isi, foto, lagu, template, dan syarat terbit yang belum terpenuhi |
-| PUT | `/details` | Teks utama; `lockVersion` lama ditolak dengan 409 `conflict` |
+| PUT | `/details` | Teks utama, tenggat RSVP, dan pertanyaan makanan; `lockVersion` lama ditolak dengan 409 `conflict` |
 | POST | `/publish`, `/unpublish`, `/duplicate` | Ubah status; salin menjadi draf |
 | POST, PUT, DELETE | `/people`, `/events`, `/gifts`, `/stories` (`/:rowId`) | Isi halaman |
-| POST, DELETE | `/media`, `/media/:id` | Unggah satu foto (multipart: `kind`, `personId`, `file`) dan hapus. Tipe dari magic bytes, ≤ 5 MB, jumlah ≤ `plans.max_photos` (T-004) |
-| PUT | `/music`, `/template` | Lagu (`trackId`, `null` = tanpa musik) dan template; yang di atas paket ditolak (T-018) |
+| POST, DELETE | `/media`, `/media/:id` | Unggah satu foto (multipart: `kind`, `personId`, `file`) dan hapus. Tipe dari magic bytes, ≤ 5 MB, maks. 200 per halaman sebagai pengaman; fotonya ditagih, bukan dibatasi (T-004, T-033) |
+| PUT | `/music`, `/template` | Lagu (`trackId`, `null` = tanpa musik) dan template. Tema premium di halaman yang sudah terbit ditolak sampai dibayar (T-018, T-033) |
 | GET, POST | `/recipients`, `/recipients/import` | Daftar dan tambah; impor menyimpan baris yang sah dan mengembalikan baris yang dilewati |
+| PUT | `/recipients/:rid` | Ubah nama, nomor, dan acara khusus (`eventIds`, T-025) penerima; kode link tetap. Tambah dan impor menerima `eventIds` yang sama |
 | POST, DELETE | `/recipients/:rid/sent`, `/recipients/:rid` | Tandai terkirim; hapus |
 | GET | `/recipients.csv` | Unduh daftar |
 | GET, PUT | `/responses`, `/wishes/:wid` | Rekap RSVP; sembunyikan atau tampilkan ucapan |
 | GET, PUT, DELETE | `/checkin`, `/checkin/pin` | Rekap kehadiran dan PIN meja (T-007); hash PIN tidak pernah dikirim |
-| GET, POST | `/plan`, `/checkout` | Paket dan pesanan; buat invoice QRIS dan kembalikan `checkoutUrl` Nyecan (T-006) |
+| GET, POST | `/bill`, `/checkout` | Tagihan dan riwayat pesanan; buat invoice QRIS untuk total yang dilihat pemilik dan kembalikan `checkoutUrl` Nyecan (T-006, T-033) |
+| PUT | `/extras` | Nyalakan atau matikan tambahan `checkin` dan `recipients` (T-033) |
+| GET | `/receipts/:publicId` | Isi nota satu pesanan lunas; dicetak dari `/app/pages/:id/receipts/:publicId` (T-033) |
 | POST | `/guest-data/delete` | Hapus data tamu, wajib `{confirm: true}` |
 
 Bahasa dashboard mengikuti cookie `sorai_lang` yang sama dengan landing. Katalognya di `src/i18n/dashboard/<kode>.ts`, dan browser hanya mengunduh bahasa yang dipakai. Panel admin tetap berbahasa Indonesia.
@@ -166,7 +176,28 @@ Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL
 
 ### Adegan sampul (T-028)
 
-Tema negara di `src/domain/themes.ts` (`SCENES`) punya gambar sampul di `src/views/scenes/`: beberapa lembar SVG bertumpuk pada panggung 900 × 520. Adegan `3d` memberi setiap lembar jarak sendiri dengan CSS 3D (tanpa WebGL atau pustaka), berdiri seperti kartu pop-up, dan miring mengikuti penunjuk atau guliran. Pengaturan "kurangi gerakan" mematikan animasinya. `scripts/render-art.ts` membuat gambar diamnya untuk pemilih template dan landing. Menambah negara: tambah tema di `themes.ts` dan `themes.css`, gambar adegannya, lalu migrasi template.
+Setiap tema di `src/domain/themes.ts` (`PAGE_THEMES`) punya gambar sampul dan animasi sendiri di `src/views/scenes/`; tidak ada tema yang hanya beda warna. Gambarnya beberapa lembar SVG bertumpuk pada panggung 900 × 520. Adegan `3d` memberi setiap lembar jarak sendiri dengan CSS 3D (tanpa WebGL atau pustaka), berdiri seperti kartu pop-up, dan miring mengikuti penunjuk atau guliran. Pengaturan "kurangi gerakan" mematikan animasinya. Animasi khas tema (kelopak jatuh, balon terbang, kembang api, dan lainnya) ada di `motion.tsx`, dan posisinya di `src/styles.css` karena CSP melarang atribut `style`. `scripts/render-art.ts` membuat gambar diamnya untuk pemilih template dan landing. Menambah tema: tambahkan di `themes.ts` dan `themes.css`, buat gambar adegan dan animasinya, lalu jalankan `scripts/render-art.ts`. Tema itu langsung muncul di menu admin "Tema" (hanya lihat), dan super admin membuat template darinya tanpa migrasi.
+
+### Produk, momen, format, dan tema (T-030, T-031)
+
+Empat hal ini terpisah, supaya undangan dan kartu ucapan tidak tercampur:
+
+1. **Produk** (`kind`): undangan punya orang, acara, cerita, dan RSVP. Kartu ucapan punya pengirim dan pesan; bagian orang, acara, dan cerita ditolak dengan 404, begitu juga hadiah kecuali untuk Idulfitri, Imlek, dan ucapan ulang tahun.
+2. **Momen** (`occasion`): menentukan isi khas dan urutannya (`src/domain/occasion-content.ts`).
+3. **Format**: bentuk halaman bagi tamu (`src/domain/page-formats.ts`, tampilan di `src/views/public/formats/`, gaya dan animasi di `src/formats.css`, gerak buka/geser/balik di `src/client/formats.ts`). Ganti format tidak mengubah isi.
+4. **Tema**: gambar, warna, dan animasi. Tema tidak pernah mengubah isi atau format.
+
+Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan tombol bukanya (`src/client/formats.ts`). Semua format tetap terbaca tanpa JavaScript, dan animasinya mati untuk tamu yang meminta gerak minimal. Setelah tamu mengirim jawaban, amplop, kartu lipat, dan buku langsung terbuka supaya konfirmasinya terlihat. Tema dengan gaya isi sendiri (saat ini Wayang Jawa) diatur di `src/views/scenes/body.tsx` dan `src/bodies.css`.
+
+**Bagian halaman (T-032).** `partsOf()` di `src/domain/occasion-content.ts` menentukan bagian apa saja yang dimiliki tiap momen. Pemilik bisa mematikan bagian yang tidak wajib (wajib: orang, acara, dan pesan kartu). Bagian yang mati hilang dari editor dan halaman tamu, tetapi isinya tetap tersimpan. Ucapan tamu awalnya mati untuk kartu dan gathering; pada kartu, balasan tamu hanya terlihat oleh pengirim.
+
+**Pembuatan langkah demi langkah (T-032).** `/app/pages/new` (jenis, lalu tampilan) berlanjut ke `/app/pages/:id/setup/:step`. Langkahnya mengikuti produk: kartu tidak punya langkah orang dan acara. Tombol Lanjut, Kembali, dan nomor langkah menyimpan isian lebih dulu. Bagian formulirnya sama dengan yang ada di tab halaman. Selama `publishedAt` kosong dan statusnya draf, `/app/pages/:id` selalu kembali ke langkah yang belum lengkap; layar tab untuk mengelola baru ada setelah halaman pernah terbit (T-034). Langkah yang isinya wajib menahan tombol lanjut.
+
+**Demo (T-034).** Isinya mengikuti bahasa pengunjung di 12 bahasa (`src/i18n/demo/`); nama orang dan alamat sama di semua bahasa. Fotonya berlisensi CC0 di `public/assets/photos`; sumbernya dicatat di [DEMO-PHOTOS.md](DEMO-PHOTOS.md).
+
+**Pertunjukan Wayang Jawa.** Tokohnya digambar bersendi di `src/views/scenes/wayang.tsx` dan digerakkan CSS di `src/wayang.css`: lampu menyala, gunungan ditancapkan, lalu dua tokoh masuk dan bercakap (ksatria dan putri untuk pernikahan dan anniversary, punakawan untuk momen lain). Pernikahan memakai versi khidmat (`rite-*`, dipilih lewat `data-occasion`): gerak pelan, sembah bersama, dan melati. `src/client/app.ts` memberi `data-seen` pada bagian yang masuk layar supaya animasi isinya mulai saat dilihat. Semuanya diam untuk tamu yang meminta gerak minimal.
+
+**Layar lebar (T-035).** Mulai lebar 56rem setiap format memakai tata letak desktop di satu blok `@media` dalam `src/formats.css`, dan ukuran huruf ikut membesar dengan jendela. Buku mengikuti arah layar: tegak di layar tegak, mendatar di layar lebar, selalu muat bersama tombolnya. Pratinjau (`web/src/components/screen-preview.tsx`, `/katalog/:momen/:kode?view=phone`) menampilkan halaman pada ukuran aslinya, tidak diperkecil; pilihan HP/Desktop hanya muncul di jendela yang cukup lebar.
 
 ## 4b. Cache
 
@@ -205,12 +236,13 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 ## 7. Pembayaran (P1)
 
-1. Owner memilih paket di tab Paket. Hanya paket aktif berbayar untuk jenis halaman yang sama (atau `any`) yang bisa dipilih.
-2. Server membuat invoice QRIS di Nyecan (`POST /api/v1/invoices`, `external_id` = `orders.public_id`), lalu menyimpan `orders` berstatus `pending` dengan harga snapshot, total tagihan, dan `provider_ref`, dan mengarahkan owner ke `checkout_url`. Nominal yang dibayar = harga + kode unik Rp1–899 dari Nyecan. Yang dikirim ke Nyecan hanya nominal, nomor pesanan, nama paket, dan URL kembali; tidak ada nama, email, atau judul halaman.
-3. Webhook masuk: server memverifikasi `X-Signature` = HMAC-SHA256(secret, `X-Timestamp.body`) dengan selisih waktu ≤ 5 menit, mencocokkan `id` invoice dengan `provider_ref` dan `total_amount` dengan total tagihan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan `pages.plan_id` dalam satu `db.batch`.
-4. URL kembali dari Nyecan adalah tab Paket, yang hanya membaca status. Pesanan `pending` yang lewat `expires_at` ditampilkan sebagai kedaluwarsa; invoice kedaluwarsa yang tetap dibayar tetap dipenuhi.
+0. **Tagihan (T-033).** `src/domain/billing.ts` menghitung item yang dipakai halaman (halaman, foto yang tampil, musik, tema premium, penerima > 300, check-in), mengurangi yang sudah dibayar, lalu mengalikan sisanya dengan `prices`. Yang sudah dibayar = `pages.granted_items` + item semua pesanan lunas, jadi satu pembayaran tidak mungkin terhitung dua kali. Halaman hanya bisa terbit bila tagihannya Rp0.
+1. Owner menekan Bayar di tab Biaya atau langkah terakhir stepper. Total yang terlihat ikut dikirim; bila isi halaman sudah berubah, server menolak dengan `bill_changed`. Draf harus lengkap dulu. Invoice yang masih terbuka dengan isi sama dipakai ulang.
+2. Server membuat invoice QRIS di Nyecan (`POST /api/v1/invoices`, `external_id` = `orders.public_id`), lalu menyimpan `orders` berstatus `pending` dengan rincian item dan harga saat itu, total tagihan, dan `provider_ref`, dan mengarahkan owner ke `checkout_url`. Nominal yang dibayar = harga + kode unik Rp1–899 dari Nyecan. Yang dikirim ke Nyecan hanya nominal, nomor pesanan, jenis halaman, dan URL kembali; tidak ada nama, email, atau judul halaman.
+3. Webhook masuk: server memverifikasi `X-Signature` = HMAC-SHA256(secret, `X-Timestamp.body`) dengan selisih waktu ≤ 5 menit, mencocokkan `id` invoice dengan `provider_ref` dan `total_amount` dengan total tagihan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan memberi nomor nota dalam satu `db.batch`. Setelah itu draf yang lengkap dan tidak punya tagihan lain langsung terbit.
+4. URL kembali dari Nyecan adalah tab Biaya, yang hanya membaca status. Pesanan `pending` yang lewat `expires_at` ditampilkan sebagai kedaluwarsa; invoice kedaluwarsa yang tetap dibayar tetap dipenuhi.
 5. Respons webhook: 401 untuk tanda tangan salah atau timestamp basi, 200 untuk event yang diproses atau sengaja diabaikan (`ping`, nominal tidak cocok), 5xx bila gagal disimpan sehingga Nyecan mengulang.
-6. Watermark mengikuti `plans.has_watermark` paket halaman (F-21).
+6. Tambahan di halaman yang sudah terbit (foto, musik, check-in) baru terlihat tamu setelah dibayar. Watermark hanya ada di pratinjau halaman yang belum lunas. Menghapus isi tidak mengembalikan uang.
 7. Jaring pengaman (T-015): cron tiap 15 menit menanyakan ke Nyecan pesanan `pending` yang berumur lebih dari 10 menit (maks. 20 per jalan), memenuhi yang sudah PAID dengan aturan yang sama dengan webhook, dan menandai `expired` bila Nyecan bilang EXPIRED dan sudah lewat 24 jam dari `expires_at`. Admin tetap bisa menekan "Cek ke Nyecan".
 
 ## 8. Lingkungan dan deploy

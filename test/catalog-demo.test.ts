@@ -1,0 +1,164 @@
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { demoPage } from "../src/modules/demo/demo-page";
+import { contentOf } from "../src/domain/occasion-content";
+import { isOccasion, OCCASIONS, type Occasion } from "../src/domain/occasions";
+import { formatChoices } from "../src/domain/page-formats";
+import { publishBlockers } from "../src/domain/page-rules";
+import { PAGE_THEME_NAMES } from "../src/domain/themes";
+import { LOCALE_CODES } from "../src/i18n/locales";
+import { demoTexts } from "../src/i18n/demo-texts";
+import { siteMessages } from "../src/i18n/site-messages";
+import { publicMessages } from "../src/i18n/public-messages";
+import { existsSync, readFileSync } from "node:fs";
+import { DEMO_PHOTOS } from "../src/modules/demo/samples";
+import { createHarness, type Harness } from "./harness";
+
+let h: Harness;
+const SLOW_MS = 60_000;
+setDefaultTimeout(SLOW_MS);
+beforeAll(async () => {
+  h = await createHarness();
+}, SLOW_MS);
+afterAll(async () => {
+  await h.dispose();
+}, SLOW_MS);
+
+const occasions = Object.keys(OCCASIONS).filter(isOccasion);
+const NOW = "2027-01-10T03:00:00.000Z";
+const text = async (path: string) => (await h.request(path)).text();
+
+describe("T-034 demo pages", () => {
+  test.each(occasions)("%s: the sample is complete enough to publish and only uses its own details", (occasion: Occasion) => {
+    for (const locale of LOCALE_CODES) {
+      const { page, content, media } = demoPage(occasion, formatChoices(occasion)[0] ?? "scroll", locale, NOW);
+      expect(publishBlockers({ kind: page.kind, peopleCount: content.people.length, eventCount: content.events.length, senderName: page.senderName, message: page.message })).toEqual([]);
+      for (const key of Object.keys(page.details)) expect(contentOf(occasion).details as readonly string[]).toContain(key);
+      for (const { storageKey } of media.photos) expect(existsSync(`public${storageKey.replace(/\?.*$/, "")}`)).toBe(true);
+      for (const { startsAt } of content.events) expect(startsAt > NOW).toBe(true);
+    }
+  });
+
+  test("every language fills in every sample text, with its own words and no gaps", () => {
+    const shape = (value: unknown): unknown => (typeof value === "string" ? value.split("\n").length : Array.isArray(value) ? value.map(shape) : Object.fromEntries(Object.entries(value as object).map(([key, child]) => [key, shape(child)])));
+    for (const locale of LOCALE_CODES) {
+      expect(shape(demoTexts(locale))).toEqual(shape(demoTexts("id")));
+      if (locale !== "en") expect(demoPage("wedding", "scroll", locale, NOW).page.senderName).not.toBe(demoTexts("en").wedding.sender);
+      for (const occasion of occasions) {
+        const { page, content } = demoPage(occasion, "scroll", locale, NOW);
+        expect(page.title).not.toBe("");
+        for (const event of content.events) expect(event.venueName).not.toBe("");
+        for (const story of content.stories) expect(story.happenedOn).not.toBeNull();
+      }
+    }
+  });
+
+  test("every occasion opens in each format it offers, without touching the database", async () => {
+    for (const occasion of occasions) {
+      for (const format of formatChoices(occasion)) {
+        const res = await h.request(`/demo/${occasion}/jawa/${format}?lang=id`);
+        expect(res.status).toBe(200);
+        expect(await res.text()).toContain(`data-format="${format}"`);
+      }
+    }
+    expect(await h.db.prepare("SELECT count(*) AS n FROM pages").first<{ n: number }>()).toEqual({ n: 0 });
+  });
+
+  test("the Javanese theme sends on nobles for a couple and clowns for everyone else", async () => {
+    // The nobles come back at the end of every page, so count the cover's own pair.
+    const puppets = async (path: string) => (await text(path)).match(/class="wayang wayang-(left|right)"/g)?.length;
+    expect(await puppets("/demo/wedding/jawa/scroll")).toBe(4);
+    expect(await text("/demo/birthday/jawa/poster")).toContain("#2f5d4a");
+    expect(await text("/demo/wedding/jawa/scroll")).not.toContain("#2f5d4a");
+    expect(await text("/demo/wedding/roses/scroll")).not.toContain("wayang-body");
+    // A wedding is told apart by its occasion, and strews jasmine where the others have fireflies.
+    expect(await text("/demo/wedding/jawa/scroll")).toMatch(/data-occasion="wedding"[\s\S]*data-motion="fall"/);
+    expect(await text("/demo/birthday/jawa/poster")).toContain('data-motion="glow"');
+  });
+
+  test("every demo photo is recorded with its source and license", () => {
+    const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
+    for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));
+  });
+
+  test("every theme has a demo, and unknown or unoffered combinations do not", async () => {
+    for (const theme of PAGE_THEME_NAMES) expect((await h.request(`/demo/wedding/${theme}/scroll`)).status).toBe(200);
+    for (const path of ["/demo/nope/jawa/scroll", "/demo/wedding/nope/scroll", "/demo/wedding/jawa/nope", "/demo/wedding/jawa/ticket"]) expect((await h.request(path)).status).toBe(404);
+  });
+
+  test("a demo may be framed by our own pages only and is not indexed", async () => {
+    const res = await h.request("/demo/wedding/jawa/scroll");
+    expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'self'");
+    expect(await res.text()).toContain("noindex");
+    expect((await h.request("/katalog")).headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+  });
+
+  test("answers are not kept, and the visitor is told so", async () => {
+    for (const form of ["rsvp", "wishes"]) {
+      const res = await h.request(`/demo/wedding/jawa/scroll/${form}`, { form: { name: "Rina", attendance: "yes", pax: "1", message: "Halo" } });
+      expect(res.status).toBe(303);
+      const back = await text(res.headers.get("location") ?? "");
+      expect(back).toContain(publicMessages("id").demo_reply);
+    }
+    for (const table of ["rsvps", "wishes"]) expect(await h.db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>()).toEqual({ n: 0 });
+  });
+});
+
+describe("T-034 catalog", () => {
+  test("lists the active templates of an occasion with their starting price, invitations apart from cards", async () => {
+    const wedding = await text("/katalog/wedding?lang=id");
+    expect(wedding).toContain('href="/katalog/wedding/undangan-wayang"');
+    expect(wedding).not.toContain("/kartu-");
+    expect(wedding.replace(/\s/g, "")).toMatch(/MulaiRp35\.000.*MulaiRp45\.000/s);
+    expect(await text("/katalog/eid_fitr?lang=id")).not.toContain("/undangan-");
+    expect((await h.request("/katalog/nope")).status).toBe(404);
+  });
+
+  test("a template switched off by an admin leaves the catalog", async () => {
+    await h.db.prepare("UPDATE templates SET is_active = 0 WHERE code = 'undangan-hanok'").run();
+    expect((await h.request("/katalog/wedding/undangan-hanok")).status).toBe(404);
+    expect(await text("/katalog/wedding")).not.toContain("undangan-hanok");
+    await h.db.prepare("UPDATE templates SET is_active = 1 WHERE code = 'undangan-hanok'").run();
+  });
+
+  test("a template page shows the demo in the chosen format and starts a page with the same choice", async () => {
+    const html = await text("/katalog/wedding/undangan-wayang?format=book&lang=id");
+    expect(html).toContain('src="/demo/wedding/jawa/book"');
+    expect(html).toMatch(/href="\/app\/pages\/new\?occasion=wedding&amp;template=\d+&amp;format=book"/);
+    // A format of another occasion falls back to the first one.
+    expect(await text("/katalog/wedding/undangan-wayang?format=ticket")).toContain('src="/demo/wedding/jawa/scroll"');
+  });
+
+  test("a template page shows the demo in desktop width, or in a phone's when asked, and keeps the choice", async () => {
+    expect(demoPage("wedding", "scroll", "id", NOW).content.events.map(({ title }) => title)).toEqual(["Akad nikah", "Resepsi"]);
+    const m = siteMessages("id");
+    const wide = await text("/katalog/wedding/undangan-wayang?format=book&lang=id");
+    expect(wide).toMatch(/aria-current="true"[^>]*>\s*Desktop/);
+    // Two lazy frames: the one a window does not display never loads.
+    expect(wide.match(/<iframe[^>]*loading="lazy"/g)).toHaveLength(2);
+    const phone = await text("/katalog/wedding/undangan-wayang?format=book&view=phone&lang=id");
+    expect(phone).toMatch(new RegExp(`aria-current="true"[^>]*>\\s*${m.screens.phone}`));
+    expect(phone.match(/<iframe/g)).toHaveLength(1);
+    expect(phone).toContain("?format=scroll&amp;view=phone");
+  });
+
+  test("the landing page leads to the catalog from every occasion", async () => {
+    const html = await text("/?lang=id");
+    for (const occasion of occasions) expect(html).toContain(`href="/katalog/${occasion}"`);
+    expect(html).toContain(siteMessages("id").seeAll);
+  });
+});
+
+test("a page says whether it ever went out, which decides between the steps and the manage screen", async () => {
+  const cookie = await h.signUp("langkah@example.com");
+  const editor = await h.createPage(cookie, "eid_fitr", "langkah-kartu");
+  const read = async () => (await (await h.request(editor, { cookie })).json()) as { page: { status: string; publishedAt: string | null; lockVersion: number }; blockers: string[] };
+  const draft = await read();
+  expect(draft.page.publishedAt).toBeNull();
+  expect(draft.blockers).toContain("needs_sender");
+  await h.request(`${editor}/details`, { method: "PUT", cookie, json: { lockVersion: draft.page.lockVersion, title: "Lebaran", senderName: "Rina", message: "Halo", openingText: "", closingText: "", locale: "id" } });
+  expect((await h.request(`${editor}/publish`, { cookie, json: {} })).status).toBe(200);
+  await h.request(`${editor}/unpublish`, { cookie, json: {} });
+  const back = await read();
+  expect(back.page.status).toBe("draft");
+  expect(back.page.publishedAt).not.toBeNull();
+});

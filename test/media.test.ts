@@ -19,7 +19,6 @@ const GIF = new TextEncoder().encode("GIF89a....");
 const HTML = new TextEncoder().encode("<html><script>alert(1)</script>");
 
 const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http://x").searchParams.get("msg");
-const PLAN = { free: 1, card: 2, basic: 3, premium: 4 } as const;
 
 describe("T-004 image sniffing", () => {
   test("the type comes from the bytes, not the name", () => {
@@ -32,10 +31,9 @@ describe("T-004 image sniffing", () => {
   });
 });
 
-async function pageOnPlan(slug: string, planId: number) {
+async function weddingPage(slug: string) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug);
-  await h.db.prepare("UPDATE pages SET plan_id = ? WHERE slug = ?").bind(planId, slug).run();
   await h.request(`${editor}/people`, { cookie, json: { role: "groom", fullName: "Budi Santoso" } });
   return { cookie, editor };
 }
@@ -57,14 +55,8 @@ async function mediaRows(slug: string) {
 }
 
 describe("F-22 photo upload", () => {
-  test("the free plan has no photos", async () => {
-    const { cookie, editor } = await pageOnPlan("foto-gratis", PLAN.free);
-    expect(await outcome(upload(cookie, editor, "cover", JPEG))).toBe("photo_limit");
-    expect(await mediaRows("foto-gratis")).toEqual([]);
-  });
-
-  test("a paid page stores the photo in R2 under a random key with the sniffed type", async () => {
-    const { cookie, editor } = await pageOnPlan("foto-sampul", PLAN.premium);
+  test("a page stores the photo in R2 under a random key with the sniffed type", async () => {
+    const { cookie, editor } = await weddingPage("foto-sampul");
     expect(await outcome(upload(cookie, editor, "cover", PNG))).toBe("ok");
     const [row] = await mediaRows("foto-sampul");
     expect(row?.mime).toBe("image/png");
@@ -73,7 +65,7 @@ describe("F-22 photo upload", () => {
   });
 
   test("other types and oversized files are refused", async () => {
-    const { cookie, editor } = await pageOnPlan("foto-tolak", PLAN.premium);
+    const { cookie, editor } = await weddingPage("foto-tolak");
     expect(await outcome(upload(cookie, editor, "gallery", GIF))).toBe("photo_type");
     expect(await outcome(upload(cookie, editor, "gallery", HTML))).toBe("photo_type");
     const big = new Uint8Array(5 * 1024 * 1024 + 1);
@@ -83,7 +75,7 @@ describe("F-22 photo upload", () => {
   });
 
   test("a new cover replaces the old one and deletes its object", async () => {
-    const { cookie, editor } = await pageOnPlan("foto-ganti", PLAN.card);
+    const { cookie, editor } = await weddingPage("foto-ganti");
     await upload(cookie, editor, "cover", JPEG);
     const [first] = await mediaRows("foto-ganti");
     expect(await outcome(upload(cookie, editor, "cover", PNG))).toBe("ok");
@@ -93,15 +85,20 @@ describe("F-22 photo upload", () => {
     expect(await h.media.get(`media/${first?.storage_key}`)).toBeNull();
   });
 
-  test("the plan's photo count is enforced", async () => {
-    const { cookie, editor } = await pageOnPlan("foto-batas", PLAN.card);
+  test("photos have no plan limit, only a safety limit per page", async () => {
+    const { cookie, editor } = await weddingPage("foto-batas");
+    await h.db
+      .prepare("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 199) INSERT INTO media (page_id, kind, storage_key, mime, bytes, created_at) SELECT p.id, 'gallery', 'batas-' || i, 'image/jpeg', 1, '2027-01-01' FROM n, pages p WHERE p.slug = 'foto-batas'")
+      .run();
     expect(await outcome(upload(cookie, editor, "cover", JPEG))).toBe("ok");
     expect(await outcome(upload(cookie, editor, "gallery", JPEG))).toBe("photo_limit");
+    // Replacing one adds none.
+    expect(await outcome(upload(cookie, editor, "cover", PNG))).toBe("ok");
   });
 
   test("person photos need a person of this page, and go when the person is deleted", async () => {
-    const { cookie, editor } = await pageOnPlan("foto-orang", PLAN.premium);
-    const other = await pageOnPlan("foto-orang-lain", PLAN.premium);
+    const { cookie, editor } = await weddingPage("foto-orang");
+    const other = await weddingPage("foto-orang-lain");
     const person = await h.db.prepare("SELECT pp.id FROM page_people pp JOIN pages p ON p.id = pp.page_id WHERE p.slug = 'foto-orang'").first<{ id: number }>();
     const foreign = await h.db
       .prepare("SELECT pp.id FROM page_people pp JOIN pages p ON p.id = pp.page_id WHERE p.slug = 'foto-orang-lain'")
@@ -116,7 +113,7 @@ describe("F-22 photo upload", () => {
   });
 
   test("non-members cannot upload or delete", async () => {
-    const owner = await pageOnPlan("foto-milik", PLAN.premium);
+    const owner = await weddingPage("foto-milik");
     await upload(owner.cookie, owner.editor, "cover", JPEG);
     const [row] = await mediaRows("foto-milik");
     const stranger = await h.signUp("foto-asing@example.com");
@@ -128,7 +125,7 @@ describe("F-22 photo upload", () => {
 
 describe("F-22 photo serving", () => {
   test("a draft page's photo is for members only and never cached", async () => {
-    const { cookie, editor } = await pageOnPlan("foto-draf", PLAN.premium);
+    const { cookie, editor } = await weddingPage("foto-draf");
     await upload(cookie, editor, "cover", JPEG);
     const [row] = await mediaRows("foto-draf");
     const path = `/media/${row?.storage_key}`;
@@ -142,7 +139,7 @@ describe("F-22 photo serving", () => {
   });
 
   test("a published page's photo is public, cacheable and shown on the page", async () => {
-    const { cookie, editor } = await pageOnPlan("foto-terbit", PLAN.premium);
+    const { cookie, editor } = await weddingPage("foto-terbit");
     await h.request(`${editor}/events`, {
       cookie,
       json: { title: "Resepsi", startsAt: "2027-02-13T19:00", timezone: "Asia/Jakarta", venueName: "Gedung", address: "Jl. Mawar 1" },
@@ -173,9 +170,9 @@ describe("F-23 music library", () => {
     return { id: row?.id ?? 0, key };
   }
 
-  test("paid pages pick a library track; the public page plays it without autoplay", async () => {
+  test("a page picks a library track; the public page plays it without autoplay", async () => {
     const track = await addTrack();
-    const { cookie, editor } = await pageOnPlan("musik-ok", PLAN.basic);
+    const { cookie, editor } = await weddingPage("musik-ok");
     expect(await outcome(h.request(`${editor}/music`, { method: "PUT", cookie, json: { trackId: track.id } }))).toBe("ok");
     await h.request(`${editor}/events`, {
       cookie,
@@ -189,12 +186,9 @@ describe("F-23 music library", () => {
     expect(audio.headers.get("Content-Type")).toBe("audio/mpeg");
   });
 
-  test("the free plan has no music, and inactive tracks cannot be picked or played", async () => {
-    const track = await addTrack();
-    const free = await pageOnPlan("musik-gratis", PLAN.free);
-    expect(await outcome(h.request(`${free.editor}/music`, { method: "PUT", cookie: free.cookie, json: { trackId: track.id } }))).toBe("music_not_in_plan");
+  test("inactive tracks cannot be picked or played", async () => {
     const inactive = await addTrack(false);
-    const paid = await pageOnPlan("musik-nonaktif", PLAN.basic);
+    const paid = await weddingPage("musik-nonaktif");
     expect((await h.request(`${paid.editor}/music`, { method: "PUT", cookie: paid.cookie, json: { trackId: inactive.id } })).status).toBe(404);
     expect((await h.request(`/music/${inactive.key}`)).status).toBe(404);
   });

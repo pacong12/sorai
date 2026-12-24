@@ -1,14 +1,15 @@
 import { brand } from "../../config/brand";
+import type { Prices } from "../../domain/billing";
 import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
-import type { PlanRow } from "../../modules/payments/payments.repository";
+import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { Faq } from "./faq";
 import { CardFan, OccasionGallery, SceneGallery, Steps } from "./landing-showcase";
 import { SampleTestimonials } from "./sample-testimonials";
 import { PricingTable, StartButtons } from "./pricing-table";
 import { BAND, ClosingBand, SECTIONS, SiteShell } from "./site-shell";
 
-type LandingProps = { plans: PlanRow[]; locale: Locale; m: SiteMessages; showSamples: boolean };
+type LandingProps = { /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages; showSamples: boolean };
 
 const LANDING_SCRIPT = "/assets/landing.js";
 const container = "mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-20";
@@ -30,7 +31,7 @@ function Hero({ locale, m }: { locale: Locale; m: SiteMessages }) {
   );
 }
 
-export function LandingPage({ plans, locale, m, showSamples }: LandingProps) {
+export function LandingPage({ templates, prices, locale, m, showSamples }: LandingProps) {
   return (
     <SiteShell title={`${brand.name} · ${m.tagline}`} description={m.description} locale={locale} m={m} path="/" scripts={[LANDING_SCRIPT]}>
       <Hero locale={locale} m={m} />
@@ -42,7 +43,10 @@ export function LandingPage({ plans, locale, m, showSamples }: LandingProps) {
 
       <section class={container}>
         <h2 class={heading}>{m.scenesTitle}</h2>
-        <SceneGallery locale={locale} />
+        <SceneGallery templates={templates} locale={locale} />
+        <a href="/katalog" class="btn btn-primary min-h-13 self-center px-8 text-lg">
+          {m.seeAll}
+        </a>
       </section>
 
       <section id={SECTIONS.how} class={container}>
@@ -72,7 +76,7 @@ export function LandingPage({ plans, locale, m, showSamples }: LandingProps) {
             <h2 class={heading}>{m.pricingTitle}</h2>
             <p class="max-w-2xl text-lg">{m.pricingSubtitle}</p>
           </div>
-          <PricingTable plans={plans} m={m} locale={locale} />
+          <PricingTable prices={prices} m={m} locale={locale} />
           <a href="/harga" class="link link-primary self-start font-medium">
             {m.pricingLink}
           </a>

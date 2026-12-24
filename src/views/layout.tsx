@@ -7,8 +7,8 @@ import { brand } from "../config/brand";
 
 const DOCTYPE = raw("<!DOCTYPE html>");
 
-/** "site" is for our own marketing pages, so page owners cannot pick it. */
-export type ThemeName = PageTheme | "site";
+/** Palettes of our own pages; customers' pages use a PageTheme. */
+export type ThemeName = PageTheme | "site" | "brand";
 
 type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[]; headScript?: string; shareImage?: string; lang?: Locale };
 

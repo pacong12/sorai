@@ -1,0 +1,122 @@
+import { useRef, useState, type FormEvent } from "react"
+import { formatChoices } from "@domain/page-formats"
+import { themeSpec, type PageTheme } from "@domain/themes"
+import { formValues } from "@/components/form-fields"
+import { FormatChoices } from "@/components/format-choices"
+import { ThemePicture } from "@/components/theme-picture"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
+import { Label } from "@/components/ui/label"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { formatRupiah, locale, m, site } from "@/lib/i18n"
+import { useChange } from "@/lib/use-api"
+import { useStepForm, useStepSave } from "@/lib/use-step-save"
+import { CoverPhotoSection, MusicSection } from "./content-media"
+import { Section, usePage } from "./page-kit"
+
+const countryNames = new Intl.DisplayNames([locale], { type: "region" })
+/** Where the drawing is from or what it shows, and whether the cover has depth. */
+function templateDetail(theme: PageTheme): string {
+  const { country, depth } = themeSpec(theme)
+  return `${country ? countryNames.of(country) : (m.themes as Record<string, string>)[theme]}, ${depth.toUpperCase()}`
+}
+
+function FormatSection() {
+  const { data, reload, base } = usePage()
+  const { busy, send } = useChange(reload)
+  const { id, occasion, format } = data.page
+  const [picked, setPicked] = useState(format)
+  const save = () => send(`${base}/format`, { method: "PUT", body: { format: picked } })
+  const inSteps = useStepSave(async () => picked === format || save())
+  return (
+    <Section title={m.format} description={m.formatIntro}>
+      <FormatChoices
+        formats={formatChoices(occasion, format)}
+        value={picked}
+        onChange={setPicked}
+        action={(choice) => (
+          <Button size="sm" variant="ghost" render={<a href={`/dashboard/p/${id}/preview?format=${choice}`} target="_blank" rel="noopener noreferrer" aria-label={`${m.preview}: ${site.formats[choice]}`} />}>
+            {m.preview}
+          </Button>
+        )}
+      />
+      {!inSteps && (
+        <Button disabled={busy || picked === format} className="self-start" onClick={() => void save()}>
+          {m.save}
+        </Button>
+      )}
+    </Section>
+  )
+}
+
+function TemplateSection() {
+  const { data, reload, base } = usePage()
+  const { busy, send } = useChange(reload)
+  const form = useRef<HTMLFormElement>(null)
+  const save = (element: HTMLFormElement) => send(`${base}/template`, { method: "PUT", body: { templateId: Number(formValues(element).templateId) } })
+  const inSteps = useStepForm(form, save)
+  if (data.templates.length < 2) return null
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void save(event.currentTarget)
+  }
+  return (
+    <Section title={m.template} description={m.templateIntro}>
+      <form ref={form} onSubmit={submit} className="flex flex-col gap-4">
+        <RadioGroup name="templateId" defaultValue={String(data.page.templateId)} required aria-label={m.template} className="sm:grid-cols-2 2xl:grid-cols-3">
+          {data.templates.map((template) => (
+            <Item key={template.id} variant="outline" className="flex-nowrap p-0 pe-2 has-data-checked:border-primary">
+              <Label className="min-h-14 min-w-0 flex-1 cursor-pointer gap-3 px-3 py-2 leading-normal">
+                <RadioGroupItem value={String(template.id)} />
+                <ItemMedia>
+                  <ThemePicture theme={template.theme} occasion={data.page.occasion} className="h-20 w-16" />
+                </ItemMedia>
+                <ItemContent className="min-w-0 gap-0">
+                  <ItemTitle>{template.name}</ItemTitle>
+                  {template.suits && <Badge variant="secondary" className="h-auto max-w-full shrink text-start whitespace-normal">{m.suits}</Badge>}
+                  <ItemDescription className="text-start">{templateDetail(template.theme)}</ItemDescription>
+                  {template.tier === "premium" && data.prices.theme > 0 && <ItemDescription className="text-start">{`${site.billItems.theme}, ${formatRupiah(data.prices.theme)}`}</ItemDescription>}
+                </ItemContent>
+              </Label>
+              <ItemActions>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  render={<a href={`/dashboard/p/${data.page.id}/preview?template=${template.id}`} target="_blank" rel="noopener noreferrer" aria-label={`${m.preview}: ${template.name}`} />}
+                >
+                  {m.preview}
+                </Button>
+              </ItemActions>
+            </Item>
+          ))}
+        </RadioGroup>
+        {!inSteps && (
+          <Button type="submit" disabled={busy} className="self-start">
+            {m.save}
+          </Button>
+        )}
+      </form>
+    </Section>
+  )
+}
+
+export function LookSections() {
+  return (
+    <>
+      <FormatSection />
+      <TemplateSection />
+    </>
+  )
+}
+
+/** How the page looks and sounds; what it says is on the content tab. */
+export function LookTab() {
+  return (
+    <>
+      <LookSections />
+      <CoverPhotoSection />
+      <MusicSection />
+    </>
+  )
+}

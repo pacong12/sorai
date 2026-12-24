@@ -1,8 +1,9 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Db } from "../../db/client";
-import { personRoles } from "../../db/schema";
+import { giftKinds, personRoles } from "../../db/schema";
 import { isLocalDateTime } from "../../domain/datetime";
+import { asksGifts } from "../../domain/occasion-content";
 import { occasionSpec } from "../../domain/occasions";
 import { parseHttpsUrl } from "../../domain/safe-url";
 import { isTimezone } from "../../domain/timezones";
@@ -36,15 +37,19 @@ const eventSchema = z.object({
   address: requiredText(300),
   mapsUrl: optionalText(500),
   dressCode: optionalText(80),
+  note: optionalText(300),
+  isPrivate: z.boolean().default(false),
 });
 
 const TIME_FIELDS = new Set(["startsAt", "endsAt", "timezone"]);
 
+/** Links may be longer. */
+const MAX_ACCOUNT_LENGTH = 200;
 const giftSchema = z.object({
-  kind: z.enum(["bank", "ewallet", "address"]),
+  kind: z.enum(giftKinds),
   provider: requiredText(40),
-  accountNumber: requiredText(200),
-  holderName: requiredText(80),
+  accountNumber: requiredText(500),
+  holderName: z.string().trim().max(80).default(""),
 });
 
 const storySchema = z.object({ title: requiredText(80), happenedOn: optionalText(10), body: requiredText(1000) });
@@ -63,6 +68,7 @@ const parseWith =
 
 const people: Section<z.infer<typeof personSchema>> = {
   parse: (body, page) => {
+    if (page.kind !== "invitation") return null;
     const parsed = parseWith(personSchema)(body);
     const allowed: readonly string[] = occasionSpec(page.occasion)?.personRoles ?? [];
     return parsed.ok && !allowed.includes(parsed.value.role) ? err("invalid_input") : parsed;
@@ -83,8 +89,22 @@ const events: Section<z.infer<typeof eventSchema>> = {
   save: saveEvent,
 };
 
-const gifts: Section<z.infer<typeof giftSchema>> = { parse: parseWith(giftSchema), save: saveGift };
-const stories: Section<z.infer<typeof storySchema>> = { parse: parseWith(storySchema), save: saveStory };
+const gifts: Section<z.infer<typeof giftSchema>> = {
+  parse: (body, page) => {
+    if (!asksGifts(page.occasion)) return null;
+    const parsed = parseWith(giftSchema)(body);
+    if (!parsed.ok) return parsed;
+    const gift = parsed.value;
+    if (gift.kind !== "link") return gift.holderName && gift.accountNumber.length <= MAX_ACCOUNT_LENGTH ? parsed : err("invalid_input");
+    const url = parseHttpsUrl(gift.accountNumber);
+    return url ? ok({ ...gift, accountNumber: url, holderName: "" }) : err("gift_url_invalid");
+  },
+  save: saveGift,
+};
+const stories: Section<z.infer<typeof storySchema>> = {
+  parse: (body, page) => (page.kind === "invitation" ? parseWith(storySchema)(body) : null),
+  save: saveStory,
+};
 
 export const contentRoutes = new Hono<PageEnv>();
 

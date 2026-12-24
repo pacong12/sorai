@@ -1,5 +1,6 @@
 import { inView, stagger } from "motion";
 import { animate } from "motion/mini";
+import { setupFormats } from "./formats";
 import { countdownParts, type CountdownParts } from "../domain/countdown";
 
 const COPY_RESET_MS = 1500;
@@ -26,10 +27,13 @@ function setupCopyButtons(): void {
   });
 }
 
+/** Seconds until a theme with an opening of its own (src/wayang.css) is ready for the names. */
+const coverWait = () => Number(getComputedStyle(document.querySelector("main") ?? document.body).getPropertyValue("--cover-wait")) || 0;
+
 function animateCover(): void {
   const items = document.querySelectorAll<HTMLElement>("[data-cover] > *");
   if (items.length === 0) return;
-  animate(items, { opacity: [0, 1], transform: ["translateY(24px)", "none"] }, { duration: 0.8, delay: stagger(0.15), ease: EASE_OUT });
+  animate(items, { opacity: [0, 1], transform: ["translateY(24px)", "none"] }, { duration: 0.8, delay: stagger(0.15, { startDelay: coverWait() }), ease: EASE_OUT });
 }
 
 /** Content stays visible without JS; it is only hidden right before Motion takes over. */
@@ -39,6 +43,7 @@ function revealOnScroll(): void {
   inView(
     blocks,
     (element) => {
+      element.toggleAttribute("data-seen", true);
       animate(element, { opacity: [0, 1], transform: ["translateY(32px)", "none"] }, { duration: 0.7, ease: EASE_OUT });
     },
     { amount: 0.2 },
@@ -104,6 +109,7 @@ function setupScenes(): void {
 
 setupCopyButtons();
 setupCountdowns();
+setupFormats(prefersReducedMotion());
 if (!prefersReducedMotion()) {
   animateCover();
   revealOnScroll();

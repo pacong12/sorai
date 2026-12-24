@@ -17,16 +17,16 @@ Riset singkat (24 Desember 2026) untuk menentukan apakah format halaman Sorai co
 | Jepang | Kartu balasan resmi (hadir/tidak hadir + pesan); hadiah uang tunai (goshugi) diberikan di resepsi, bukan transfer | RSVP + ucapan sudah cukup; blok rekening dibiarkan kosong |
 | Tiongkok | Amplop merah (hongbao) diberikan langsung; warna merah; hindari putih | Tema merah (Meriah sudah ada); blok rekening opsional |
 | Korea | Rekening mempelai dan orang tua (sampai 6), bisa dilipat, salin sekali sentuh; hindari angka 4 | Sudah sesuai; perlu label pemilik rekening per pihak (sudah ada nama pemegang) |
-| India | Kartu terpisah per acara, sering hanya untuk sebagian tamu; "no boxed gifts" | Tamu diundang per acara (belum ada) |
-| Arab/Muslim | Ruang atau jam terpisah untuk tamu pria dan wanita harus ditulis jelas; Nikah untuk keluarga dekat, Walimah untuk tamu luas | Catatan per acara dan tamu per acara (belum ada) |
+| India | Kartu terpisah per acara, sering hanya untuk sebagian tamu; "no boxed gifts" | Tamu diundang per acara |
+| Arab/Muslim | Ruang atau jam terpisah untuk tamu pria dan wanita harus ditulis jelas; Nikah untuk keluarga dekat, Walimah untuk tamu luas | Catatan per acara dan tamu per acara |
 
-## Rencana (T-025)
+## Sudah diterapkan (T-025)
 
-1. Tenggat RSVP per halaman; RSVP ditutup otomatis setelahnya.
-2. Kolom opsional "catatan makanan/alergi" di RSVP.
-3. Hadiah berjenis link (registry, e-wallet luar negeri) selain rekening.
-4. Catatan per acara (mis. "tamu pria dan wanita terpisah").
-5. Penerima diundang ke acara tertentu saja (India, Nikah vs Walimah).
+1. Tenggat RSVP per halaman. Hari tenggat berlaku penuh di zona waktu acara pertama; setelah itu RSVP ditutup, ucapan tetap terbuka.
+2. Pertanyaan catatan makanan/alergi di RSVP, mati secara bawaan. Jawabannya hanya terlihat oleh pengelola halaman dan ada di CSV penerima.
+3. Hadiah berjenis link (registry, e-wallet luar negeri), wajib `https://`. Nama situs ditampilkan agar tamu tahu tujuan tombolnya.
+4. Catatan per acara (mis. "Tamu pria dan wanita terpisah").
+5. Acara khusus tamu terpilih (India, Nikah vs Walimah). Hanya tampil di link personal tamu yang dipilih; link umum, tamu lain, dan file kalendernya tidak membocorkannya.
 
 ## Sumber
 

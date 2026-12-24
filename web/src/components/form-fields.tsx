@@ -1,4 +1,6 @@
+import { cn } from "cn"
 import { useId, type ComponentProps, type ReactNode } from "react"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select"
@@ -23,6 +25,19 @@ export function TextField({ label, ...props }: { label: string } & Omit<Componen
 
 export function TextAreaField({ label, ...props }: { label: string } & Omit<ComponentProps<typeof Textarea>, "id">) {
   return <Labeled label={label}>{(id) => <Textarea id={id} {...props} />}</Labeled>
+}
+
+/** Sends "on", or its own value, in a form when checked; nothing when not. */
+export function CheckboxField({ label, className, ...props }: { label: string; className?: string } & Omit<ComponentProps<typeof Checkbox>, "id" | "className">) {
+  const id = useId()
+  return (
+    <Field orientation="horizontal" className={cn("min-h-11", className)}>
+      <Checkbox id={id} {...props} />
+      <FieldLabel htmlFor={id} className="font-normal">
+        {label}
+      </FieldLabel>
+    </Field>
+  )
 }
 
 const optionElement = ([value, label]: Option) => (

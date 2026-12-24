@@ -1,85 +1,24 @@
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
+import { asksGifts, type HideablePart, usesStories } from "@domain/occasion-content"
 import { OCCASIONS, type Occasion } from "@domain/occasions"
-import { isSceneTheme, SCENES } from "@domain/themes"
 import { LOCALES } from "@i18n/locales"
-import themeColors from "@/assets/art/theme-colors.json"
-import { formValues, SelectField, TextAreaField, TextField, type Option } from "@/components/form-fields"
+import { CheckboxField, formValues, SelectField, TextAreaField, TextField, type Option } from "@/components/form-fields"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { api } from "@/lib/api"
-import { locale, m, messageText } from "@/lib/i18n"
+import { m, messageText } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
+import { useStepForm } from "@/lib/use-step-save"
 import { EventsSection, GiftsSection, PeopleSection, StoriesSection } from "./content-lists"
-import { MusicSection, PhotosSection } from "./content-media"
+import { GallerySection } from "./content-media"
+import { OccasionSection } from "./occasion-section"
 import { Section, usePage } from "./page-kit"
+import { PartsSection } from "./parts-section"
 
 const LOCALE_OPTIONS: readonly Option[] = Object.entries(LOCALES)
-const SWATCHES: Record<string, string[]> = themeColors
-
-function ThemeSwatch({ theme }: { theme: string }) {
-  const [ground, ...colors] = SWATCHES[theme] ?? []
-  return (
-    <span aria-hidden="true" className="flex shrink-0 gap-1 rounded-md border p-1.5" style={{ background: ground }}>
-      {colors.map((color) => (
-        <span key={color} className="size-4 rounded-full" style={{ background: color }} />
-      ))}
-    </span>
-  )
-}
-
-const themeName = (theme: string) => (m.themes as Record<string, string>)[theme] ?? theme
-
-const SCENE_THUMBNAILS = Object.fromEntries(
-  Object.entries(import.meta.glob<string>("../../assets/scenes/*.svg", { eager: true, query: "?url", import: "default" })).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1, -".svg".length), url]),
-)
-const countryNames = new Intl.DisplayNames([locale], { type: "region" })
-/** Country templates say where they are from and whether the cover has depth. */
-const templateDetail = (theme: string) => (isSceneTheme(theme) ? `${countryNames.of(SCENES[theme].country)}, ${SCENES[theme].depth.toUpperCase()}` : themeName(theme))
-
-function TemplateSection() {
-  const { data, reload, base } = usePage()
-  const { busy, send } = useChange(reload)
-  if (data.templates.length < 2) return null
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    void send(`${base}/template`, { method: "PUT", body: { templateId: Number(formValues(event.currentTarget).templateId) } })
-  }
-  return (
-    <Section title={m.template}>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <fieldset className="grid gap-2 sm:grid-cols-2">
-          <legend className="sr-only">{m.template}</legend>
-          {data.templates.map((template) => (
-            <div key={template.id} className="flex min-w-0 items-center rounded-lg border pe-2 has-checked:border-primary has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
-              <label className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-2 has-disabled:cursor-not-allowed">
-                <input type="radio" name="templateId" value={template.id} defaultChecked={template.id === data.page.templateId} disabled={!template.allowed} required className="size-4 accent-primary" />
-                {isSceneTheme(template.theme) ? <img src={SCENE_THUMBNAILS[template.theme]} alt="" loading="lazy" className="h-20 w-16 shrink-0 rounded-md object-cover" /> : <ThemeSwatch theme={template.theme} />}
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{template.name}</span>
-                  <span className="block text-sm text-muted-foreground">{templateDetail(template.theme)}</span>
-                  {!template.allowed && <span className="block text-sm text-muted-foreground">{m.tiers[template.tier]}</span>}
-                </span>
-              </label>
-              <Button
-                size="sm"
-                variant="ghost"
-                render={<a href={`/dashboard/p/${data.page.id}/preview?template=${template.id}`} target="_blank" rel="noopener noreferrer" aria-label={`${m.preview}: ${template.name}`} />}
-              >
-                {m.preview}
-              </Button>
-            </div>
-          ))}
-        </fieldset>
-        <Button type="submit" disabled={busy} className="self-start">
-          {m.save}
-        </Button>
-      </form>
-    </Section>
-  )
-}
 
 function DetailsSection() {
   const { data, reload, base } = usePage()
@@ -88,30 +27,50 @@ function DetailsSection() {
   // The version these inputs were loaded with, not the latest one: another tab's edit must still count as a conflict.
   const [lockVersion, setLockVersion] = useState(page.lockVersion)
   const isCard = page.kind === "card"
+  const form = useRef<HTMLFormElement>(null)
+  const fillExamples = () => {
+    for (const [name, text] of [["message", data.starter.message], ["openingText", data.starter.opening], ["closingText", data.starter.closing]] as const) {
+      const field = form.current?.elements.namedItem(name)
+      // Only into empty fields; what the owner wrote stays.
+      if (field instanceof HTMLTextAreaElement && !field.value.trim()) field.value = text
+    }
+  }
   const placeholder = Object.hasOwn(OCCASIONS, page.occasion) ? OCCASIONS[page.occasion as Occasion].defaultTitle : undefined
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const { allowWishes, ...values } = formValues(event.currentTarget)
-    const saved = await send(`${base}/details`, { method: "PUT", body: { ...values, allowWishes: allowWishes === "on", lockVersion } })
+  const uses = (part: HideablePart) => !page.hiddenParts.includes(part)
+  // Fields of a switched-off part are not in the form, so their saved values go along unchanged.
+  const save = async (element: HTMLFormElement) => {
+    const { askFoodNote, ...values } = formValues(element)
+    const kept = { openingText: page.openingText, closingText: page.closingText, rsvpDeadline: page.rsvpDeadline ?? "" }
+    const saved = await send(`${base}/details`, { method: "PUT", body: { ...kept, ...values, askFoodNote: uses("rsvp") ? askFoodNote === "on" : page.askFoodNote, lockVersion } })
     if (saved) setLockVersion(lockVersion + 1)
+    return saved
+  }
+  const inSteps = useStepForm(form, save)
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void save(event.currentTarget)
   }
   return (
-    <Section title={m.mainText}>
-      <form onSubmit={(event) => void submit(event)}>
+    <Section title={m.mainText} action={<Button size="sm" variant="outline" onClick={fillExamples}>{m.useExample}</Button>}>
+      <form ref={form} onSubmit={submit}>
         <FieldGroup>
           <SelectField label={m.pageLanguage} name="locale" options={LOCALE_OPTIONS} defaultValue={page.locale} />
           <TextField label={m.coverTitle} name="title" defaultValue={page.title} maxLength={120} placeholder={placeholder} />
           <TextField label={isCard ? m.senderName : m.hostName} name="senderName" defaultValue={page.senderName} maxLength={120} />
           {isCard && <TextAreaField label={m.greetingMessage} name="message" defaultValue={page.message} rows={5} maxLength={1000} />}
-          <TextAreaField label={m.openingText} name="openingText" defaultValue={page.openingText} maxLength={1000} />
-          <TextAreaField label={m.closingText} name="closingText" defaultValue={page.closingText} maxLength={1000} />
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input type="checkbox" name="allowWishes" defaultChecked={page.allowWishes} className="size-4 accent-primary" />
-            {m.showWishForm}
-          </label>
-          <Button type="submit" disabled={busy} className="self-start">
-            {m.save}
-          </Button>
+          {uses("opening") && <TextAreaField label={m.openingText} name="openingText" defaultValue={page.openingText} maxLength={1000} />}
+          {uses("closing") && <TextAreaField label={m.closingText} name="closingText" defaultValue={page.closingText} maxLength={1000} />}
+          {!isCard && uses("rsvp") && (
+            <>
+              <TextField label={m.rsvpDeadline} name="rsvpDeadline" type="date" defaultValue={page.rsvpDeadline ?? ""} />
+              <CheckboxField label={m.askFoodNote} name="askFoodNote" defaultChecked={page.askFoodNote} />
+            </>
+          )}
+          {!inSteps && (
+            <Button type="submit" disabled={busy} className="self-start">
+              {m.save}
+            </Button>
+          )}
         </FieldGroup>
       </form>
     </Section>
@@ -146,19 +105,42 @@ function DuplicateSection() {
   )
 }
 
-export function ContentTab() {
-  const { data } = usePage()
-  const isCard = data.page.kind === "card"
+/** The stories, gallery and gifts this page uses: the ones its occasion asks for, and what older pages already hold. */
+export function usePageParts() {
+  const { page, content } = usePage().data
+  const isUsed = (part: HideablePart) => !page.hiddenParts.includes(part)
+  const isCard = page.kind === "card"
+  return {
+    isCard,
+    stories: !isCard && isUsed("stories") && (usesStories(page.occasion) || content.stories.length > 0),
+    gallery: isUsed("gallery"),
+    gifts: isUsed("gifts") && (asksGifts(page.occasion) || content.gifts.length > 0),
+  }
+}
+
+/** What the page says. A greeting card starts with its message; an invitation's own facts come first. */
+export function WordsSections() {
+  const { isCard, stories, gifts } = usePageParts()
   return (
     <>
-      <PeopleSection />
+      {isCard && <DetailsSection />}
+      <OccasionSection />
+      {!isCard && <DetailsSection />}
+      {stories && <StoriesSection />}
+      {gifts && <GiftsSection />}
+    </>
+  )
+}
+
+export function ContentTab() {
+  const { isCard, gallery } = usePageParts()
+  return (
+    <>
+      <PartsSection />
+      {!isCard && <PeopleSection />}
       {!isCard && <EventsSection />}
-      <DetailsSection />
-      <TemplateSection />
-      <PhotosSection />
-      <MusicSection />
-      {!isCard && <StoriesSection />}
-      <GiftsSection />
+      <WordsSections />
+      {gallery && <GallerySection />}
       <DuplicateSection />
     </>
   )

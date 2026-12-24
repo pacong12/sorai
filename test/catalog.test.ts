@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { planProblem, uncoveredOccasions } from "../src/domain/catalog-rules";
-import { OCCASIONS } from "../src/domain/occasions";
+import { kindsWithoutFreeTemplate, newTemplateKeys } from "../src/domain/catalog-rules";
 import { createHarness, type Harness } from "./harness";
 
 let h: Harness;
@@ -13,111 +12,105 @@ afterAll(async () => {
   await h.dispose();
 }, SLOW_MS);
 
-const BOUNDS = { min: 1_000, max: 99_999_000 };
-
 async function account(email: string, role: "customer" | "support_admin" | "super_admin") {
   const cookie = await h.signUp(email);
   await h.db.prepare("UPDATE user SET platform_role = ? WHERE email = ?").bind(role, email).run();
   return cookie;
 }
 
-const planBody = (overrides: Record<string, unknown> = {}) => ({
-  name: "Undangan Basic",
-  priceIdr: 59_000,
-  maxRecipients: 300,
-  maxPhotos: 10,
-  hasWatermark: false,
-  hasMusic: true,
-  hasCheckin: false,
-  isActive: true,
-  ...overrides,
-});
-
-const planId = async (code: string) => (await h.db.prepare("SELECT id FROM plans WHERE code = ?").bind(code).first<{ id: number }>())?.id ?? 0;
-
-const templateBody = (overrides: Record<string, unknown> = {}) => ({ name: "Klasik", tier: "free", theme: "wedding", isActive: true, sortOrder: 1, occasions: ["wedding"], ...overrides });
+const templateBody = (overrides: Record<string, unknown> = {}) => ({ name: "Gerbang Mawar", tier: "free", theme: "roses", isActive: true, sortOrder: 1, occasions: ["wedding"], ...overrides });
 
 describe("T-017 catalog rules", () => {
-  test.each([
-    [true, 0, true, null],
-    [true, 5_000, true, "free_plan_locked"],
-    [true, 0, false, "free_plan_locked"],
-    [false, 999, true, "price_out_of_range"],
-    [false, 1_000, true, null],
-    [false, 99_999_000, false, null],
-    [false, 100_000_000, true, "price_out_of_range"],
-  ] as const)("free=%p price=%p active=%p gives %p", (isFree, priceIdr, isActive, expected) => {
-    expect(planProblem({ isFree, priceIdr, isActive }, BOUNDS)).toBe(expected);
-  });
-
-  test("an occasion with no active free template is reported", () => {
-    const all = Object.keys(OCCASIONS);
-    expect(uncoveredOccasions([{ id: 1, kind: "invitation", tier: "free", isActive: true, occasions: all }])).toEqual([]);
-    expect(uncoveredOccasions([{ id: 1, kind: "invitation", tier: "premium", isActive: true, occasions: all }])).toHaveLength(all.length);
-    expect(uncoveredOccasions([{ id: 1, kind: "invitation", tier: "free", isActive: false, occasions: all }])).toEqual(expect.arrayContaining(["wedding", "eid_fitr"]));
+  test("a kind with no active free template is reported", () => {
+    const free = { id: 1, tier: "free", isActive: true, occasions: [] } as const;
+    const both = [{ ...free, kind: "invitation" }, { ...free, id: 2, kind: "card" }] as const;
+    expect(kindsWithoutFreeTemplate(both)).toEqual([]);
+    expect(kindsWithoutFreeTemplate([both[0], { ...both[1], tier: "premium" }])).toEqual(["card"]);
+    expect(kindsWithoutFreeTemplate([{ ...both[0], isActive: false }, both[1]])).toEqual(["invitation"]);
   });
 });
 
-describe("T-017 plan and template admin", () => {
+describe("T-017 price and template admin", () => {
   test("support admins read the catalog but only a super admin changes it", async () => {
     const support = await account("katalog-support@example.com", "support_admin");
-    expect((await h.request("/api/v1/admin/plans", { cookie: support })).status).toBe(200);
+    expect((await h.request("/api/v1/admin/prices", { cookie: support })).status).toBe(200);
     expect((await h.request("/api/v1/admin/templates", { cookie: support })).status).toBe(200);
-    const basic = await planId("invitation_basic");
-    expect((await h.request(`/api/v1/admin/plans/${basic}`, { method: "PUT", cookie: support, json: planBody() })).status).toBe(403);
-    expect((await h.request("/api/v1/admin/templates/1", { method: "PUT", cookie: support, json: templateBody() })).status).toBe(403);
+    expect((await h.request("/api/v1/admin/prices/photo", { method: "PUT", cookie: support, json: { amountIdr: 2_000 } })).status).toBe(403);
+    expect((await h.request("/api/v1/admin/templates/33", { method: "PUT", cookie: support, json: templateBody() })).status).toBe(403);
     const customer = await account("katalog-pelanggan@example.com", "customer");
-    expect((await h.request("/api/v1/admin/plans", { cookie: customer })).status).toBe(404);
+    expect((await h.request("/api/v1/admin/prices", { cookie: customer })).status).toBe(404);
   });
 
   test("a super admin changes a price, the pricing page shows it, and the change is audited", async () => {
     const cookie = await account("katalog-super@example.com", "super_admin");
-    const basic = await planId("invitation_basic");
-    const res = await h.request(`/api/v1/admin/plans/${basic}`, { method: "PUT", cookie, json: planBody({ priceIdr: 59_000 }) });
-    expect(res.status).toBe(200);
+    const put = (code: string, body: Record<string, unknown>) => h.request(`/api/v1/admin/prices/${code}`, { method: "PUT", cookie, json: body });
+    expect((await put("invitation", { amountIdr: 59_000 })).status).toBe(200);
     expect((await (await h.request("/harga")).text()).replace(/\s/g, "")).toContain("Rp59.000");
-    const audit = await h.db.prepare("SELECT entity_id, meta_json FROM audit_logs WHERE action = 'plan.update'").first<{ entity_id: string; meta_json: string }>();
-    expect(audit?.entity_id).toBe(String(basic));
-    expect(JSON.parse(audit?.meta_json ?? "{}").before.priceIdr).toBe(49_000);
+    const audit = await h.db.prepare("SELECT entity_id, meta_json FROM audit_logs WHERE action = 'price.update'").first<{ entity_id: string; meta_json: string }>();
+    expect(audit?.entity_id).toBe("invitation");
+    expect(JSON.parse(audit?.meta_json ?? "{}")).toEqual({ before: 35_000, after: 59_000 });
+
+    // Below the gateway's minimum a bill could not be paid at all.
+    for (const amountIdr of [500, 400_001]) expect(await (await put("photo", { amountIdr })).json()).toEqual({ error: "price_out_of_range" });
+    expect((await put("photo", { amountIdr: 0 })).status).toBe(200);
+    expect((await put("photo", { amountIdr: -1 })).status).toBe(400);
+    expect((await put("photo", { amountIdr: 1_000, code: "x" })).status).toBe(400);
+    expect((await put("watermark", { amountIdr: 1_000 })).status).toBe(404);
   });
 
-  test("the free plan cannot be priced or switched off, and a paid price must be payable", async () => {
-    const cookie = await account("katalog-super2@example.com", "super_admin");
-    const free = await planId("free");
-    const freeBody = planBody({ name: "Gratis", priceIdr: 0, maxRecipients: 30, maxPhotos: 0, hasWatermark: true, hasMusic: false });
-    expect((await h.request(`/api/v1/admin/plans/${free}`, { method: "PUT", cookie, json: { ...freeBody, priceIdr: 5_000 } })).status).toBe(422);
-    expect((await h.request(`/api/v1/admin/plans/${free}`, { method: "PUT", cookie, json: { ...freeBody, isActive: false } })).status).toBe(422);
-    expect((await h.request(`/api/v1/admin/plans/${free}`, { method: "PUT", cookie, json: freeBody })).status).toBe(200);
-    const basic = await planId("invitation_basic");
-    const cheap = await h.request(`/api/v1/admin/plans/${basic}`, { method: "PUT", cookie, json: planBody({ priceIdr: 500 }) });
-    expect(cheap.status).toBe(422);
-    expect(await cheap.json()).toEqual({ error: "price_out_of_range" });
-    expect((await h.request(`/api/v1/admin/plans/${basic}`, { method: "PUT", cookie, json: { ...planBody(), code: "x" } })).status).toBe(400);
-  });
-
-  test("template edits keep every occasion covered and occasions matching the template kind", async () => {
+  test("template edits keep a free template per kind and occasions matching the template kind", async () => {
     const cookie = await account("katalog-super3@example.com", "super_admin");
-    // Leaves Klasik as the only free wedding template.
-    await h.db.prepare("UPDATE templates SET is_active = 0 WHERE code IN ('undangan-wayang', 'undangan-wau')").run();
-    const off = await h.request("/api/v1/admin/templates/1", { method: "PUT", cookie, json: templateBody({ isActive: false }) });
-    expect(off.status).toBe(422);
-    expect(await off.json()).toEqual({ error: "occasion_uncovered", occasions: ["wedding"] });
-    const card = await h.request("/api/v1/admin/templates/1", { method: "PUT", cookie, json: templateBody({ occasions: ["wedding", "eid_fitr"] }) });
+    const card = await h.request("/api/v1/admin/templates/33", { method: "PUT", cookie, json: templateBody({ occasions: ["wedding", "eid_fitr"] }) });
     expect(await card.json()).toEqual({ error: "occasion_kind" });
+    const { results: others } = await h.db.prepare("SELECT id FROM templates WHERE kind = 'invitation' AND tier = 'free' AND is_active = 1 AND id <> 33").all<{ id: number }>();
+    const switchOthers = (isActive: 0 | 1) => h.db.batch(others.map(({ id }) => h.db.prepare("UPDATE templates SET is_active = ? WHERE id = ?").bind(isActive, id)));
+    await switchOthers(0);
+    const off = await h.request("/api/v1/admin/templates/33", { method: "PUT", cookie, json: templateBody({ isActive: false }) });
+    expect([off.status, await off.json()]).toEqual([422, { error: "free_template_needed", kinds: ["invitation"] }]);
+    expect(await (await h.request("/api/v1/admin/templates/33", { method: "DELETE", cookie })).json()).toEqual({ error: "free_template_needed", kinds: ["invitation"] });
+    await switchOthers(1);
 
-    const widen = await h.request("/api/v1/admin/templates/5", {
-      method: "PUT",
-      cookie,
-      json: templateBody({ name: "Sederhana", theme: "brand", sortOrder: 5, occasions: ["gathering", "anniversary", "wedding"] }),
-    });
-    expect(widen.status).toBe(200);
-    expect((await h.request("/api/v1/admin/templates/1", { method: "PUT", cookie, json: templateBody({ isActive: false }) })).status).toBe(200);
-    const created = await h.createPage(await h.signUp("katalog-pemilik@example.com"), "wedding", "katalog-nikah");
-    expect(created).toContain("/api/v1/pages/");
-    const row = await h.db.prepare("SELECT template_id FROM pages WHERE slug = 'katalog-nikah'").first<{ template_id: number }>();
-    expect(row?.template_id).toBe(5);
-    const list = (await (await h.request("/api/v1/admin/templates", { cookie })).json()) as { templates: { id: number; isActive: boolean; occasions: string[] }[] };
-    expect(list.templates.find((template) => template.id === 1)?.isActive).toBe(false);
-    expect(list.templates.find((template) => template.id === 5)?.occasions).toContain("wedding");
+    // The one suited to weddings is off, so a new wedding starts on another that suits it.
+    expect((await h.request("/api/v1/admin/templates/33", { method: "PUT", cookie, json: templateBody({ isActive: false }) })).status).toBe(200);
+    await h.createPage(await h.signUp("katalog-pemilik@example.com"), "wedding", "katalog-nikah");
+    const row = await h.db.prepare("SELECT t.code, t.tier FROM pages p JOIN templates t ON t.id = p.template_id WHERE p.slug = 'katalog-nikah'").first();
+    expect(row).toEqual({ code: "undangan-wayang", tier: "free" });
+    const list = await (await h.request("/api/v1/admin/templates", { cookie })).json<{ templates: { id: number; isActive: boolean }[] }>();
+    expect(list.templates.find((template) => template.id === 33)?.isActive).toBe(false);
+    const counts = await (await h.request("/api/v1/admin/occasions", { cookie })).json<{ occasions: { occasion: string; pages: number }[] }>();
+    expect(counts.occasions).toContainEqual({ occasion: "wedding", pages: 1 });
+  });
+
+  test("a super admin adds a template from a theme, customers can pick it, and it can go again while unused", async () => {
+    const cookie = await account("katalog-super4@example.com", "super_admin");
+    const body = { ...templateBody({ name: "Wisuda Sakura!", theme: "japan", sortOrder: 50, occasions: ["graduation"] }), kind: "invitation" };
+    const support = await account("katalog-support2@example.com", "support_admin");
+    expect((await h.request("/api/v1/admin/templates", { cookie: support, json: body })).status).toBe(403);
+    const add = (changes: Record<string, unknown>) => h.request("/api/v1/admin/templates", { cookie, json: { ...body, ...changes } });
+    expect((await add({ theme: "midnight" })).status).toBe(400);
+    expect(await (await add({ occasions: ["christmas"] })).json()).toEqual({ error: "occasion_kind" });
+    const { id } = await (await add({})).json<{ id: number }>();
+    expect(id).toBeGreaterThanOrEqual(1000);
+
+    const owner = await h.signUp("katalog-wisuda@example.com");
+    const editor = await h.createPage(owner, "graduation", "katalog-wisuda");
+    const { templates } = await (await h.request(editor, { cookie: owner })).json<{ templates: { id: number; name: string }[] }>();
+    expect(templates).toContainEqual(expect.objectContaining({ id, name: "Wisuda Sakura!" }));
+    expect((await h.request(`${editor}/template`, { method: "PUT", cookie: owner, json: { templateId: id } })).status).toBe(200);
+
+    const remove = (who: string) => h.request(`/api/v1/admin/templates/${id}`, { method: "DELETE", cookie: who });
+    const inUse = await remove(cookie);
+    expect([inUse.status, await inUse.json()]).toEqual([409, { error: "template_in_use" }]);
+    await h.db.prepare("UPDATE pages SET template_id = 35 WHERE slug = 'katalog-wisuda'").run();
+    expect((await remove(support)).status).toBe(403);
+    expect((await remove(cookie)).status).toBe(200);
+    expect((await remove(cookie)).status).toBe(404);
+    const { results } = await h.db.prepare("SELECT action FROM audit_logs WHERE entity_id = ? AND entity_type = 'template' ORDER BY id").bind(String(id)).all<{ action: string }>();
+    expect(results.map((row) => row.action)).toEqual(["template.create", "template.delete"]);
+  });
+
+  test("admin-made templates are numbered apart from the ones in migrations", () => {
+    expect(newTemplateKeys("invitation", "Élégant  Rosé", [1, 40])).toEqual({ id: 1000, code: "undangan-elegant-rose-1000" });
+    expect(newTemplateKeys("card", "春", [40, 1004])).toEqual({ id: 1005, code: "kartu-1005" });
   });
 });

@@ -103,10 +103,10 @@ function Peony({ petal, inner }: { petal: string; inner: string }) {
   );
 }
 
-/** China: double happiness in the moon, pagodas and lucky clouds. */
-export const china: Sheet[] = [
+/** China: pagodas, lucky clouds and a full moon holding double happiness for couples, a peony for everyone else. */
+const chinaWith = (sign: Child): Sheet[] => [
   { depth: 0, art: <><circle cx="0" cy="206" r="148" fill="#f2c14e" /><circle cx="0" cy="206" r="134" fill="#fbdc8a" /></> },
-  { depth: 1, art: <><g transform="translate(0 116) scale(1.55)"><DoubleHappiness fill="#c8202b" /></g><Both><At x={330} y={150} s={1.2}><LuckyCloud fill="#dd4a3c" line="#f2c14e" /></At></Both></> },
+  { depth: 1, art: <>{sign}<Both><At x={330} y={150} s={1.2}><LuckyCloud fill="#dd4a3c" line="#f2c14e" /></At></Both></> },
   { depth: 2, art: <><Both><At x={238} y={4} s={1}><Pagoda /></At></Both><Ridge y={440} height={46} step={420} fill="#8f0f18" /></> },
   { depth: 3, art: <Both><At x={104} y={410} s={1.3}><LuckyCloud fill="#f2c14e" line="#c8202b" /></At><At x={330} y={430} s={1.5}><LuckyCloud fill="#f2c14e" line="#c8202b" /></At><At x={600} y={420} s={1.6}><LuckyCloud fill="#f2c14e" line="#c8202b" /></At></Both> },
   {
@@ -121,6 +121,8 @@ export const china: Sheet[] = [
     ),
   },
 ];
+export const china = chinaWith(<At x={0} y={206} s={3}><Peony petal="#e4506c" inner="#c8202b" /></At>);
+export const chinaSign = chinaWith(<g transform="translate(0 116) scale(1.55)"><DoubleHappiness fill="#c8202b" /></g>);
 
 function HanokRoof({ half, y, tile }: { half: number; y: number; tile: string }) {
   return (

@@ -1,54 +1,29 @@
-import { useState, type FormEvent, type ReactElement, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
+import { ChevronDownIcon } from "lucide-react"
 import { formatEventTime } from "@domain/datetime"
+import { asksAge, asksParents } from "@domain/occasion-content"
 import { occasionSpec } from "@domain/occasions"
 import { DEFAULT_TIMEZONE } from "@domain/timezones"
-import { formValues, SelectField, TextAreaField, TextField } from "@/components/form-fields"
+import { deletion, useConfirm } from "@/components/confirm"
+import { FormDialog } from "@/components/form-dialog"
+import { CheckboxField, formValues, SelectField, TextAreaField, TextField } from "@/components/form-fields"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { FieldGroup } from "@/components/ui/field"
-import { locale, m } from "@/lib/i18n"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { locale, m, messageText } from "@/lib/i18n"
 import { TIMEZONE_GROUPS } from "@/lib/timezone-options"
 import { useChange } from "@/lib/use-api"
-import { ConfirmDelete, Row, Rows, Section, usePage, type PageData } from "./page-kit"
+import { PersonPhoto } from "./content-media"
+import { Row, Rows, Section, usePage, type PageData } from "./page-kit"
 
 type Values = Record<string, string>
-type RowView = { id: number; title: string; detail?: string | null; fields: ReactNode }
-
-type RowDialogProps = { title: string; trigger: ReactElement; triggerLabel: string; submitLabel: string; fields: ReactNode; onSave: (values: Values) => Promise<boolean> }
-
-function RowDialog({ title, trigger, triggerLabel, submitLabel, fields, onSave }: RowDialogProps) {
-  const [open, setOpen] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setBusy(true)
-    const saved = await onSave(formValues(event.currentTarget))
-    setBusy(false)
-    if (saved) setOpen(false)
-  }
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={trigger}>{triggerLabel}</DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={(event) => void submit(event)} className="flex min-w-0 flex-col gap-6">
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-          </DialogHeader>
-          <FieldGroup>{fields}</FieldGroup>
-          <DialogFooter>
-            <Button type="submit" disabled={busy}>
-              {submitLabel}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  )
-}
+type RowView = { id: number; title: string; detail?: ReactNode; badges?: ReactNode; /** Below the row's text and buttons. */ extra?: ReactNode; fields: ReactNode }
 
 type ListSectionProps = {
   path: "people" | "events" | "gifts" | "stories"
   title: string
+  /** Said while the list is empty. */
+  empty?: string
   addLabel: string
   rows: RowView[]
   newFields: ReactNode
@@ -56,45 +31,47 @@ type ListSectionProps = {
 }
 
 /** Shared shape of the four lists: rows with edit and delete, and an add dialog. */
-function ListSection({ path, title, addLabel, rows, newFields, toBody = (values) => values }: ListSectionProps) {
+function ListSection({ path, title, empty, addLabel, rows, newFields, toBody = (values) => values }: ListSectionProps) {
   const { reload, base } = usePage()
   const { send } = useChange(reload)
+  const confirm = useConfirm()
   const url = `${base}/${path}`
   return (
     <Section
       title={title}
+      description={rows.length === 0 && empty}
       action={
-        <RowDialog
-          title={addLabel}
-          trigger={<Button size="sm" variant="outline" />}
-          triggerLabel={addLabel}
-          submitLabel={m.add}
-          fields={newFields}
-          onSave={(values) => send(url, { body: toBody(values) })}
-        />
+        <FormDialog title={addLabel} trigger={<Button size="sm" variant="outline">{addLabel}</Button>} submitLabel={m.add} onSave={(form) => send(url, { body: toBody(formValues(form)) })}>
+          {newFields}
+        </FormDialog>
       }
     >
       {rows.length > 0 && (
         <Rows>
           {rows.map((row) => (
-            <Row
-              key={row.id}
-              title={row.title}
-              detail={row.detail}
-              actions={
-                <>
-                  <RowDialog
-                    title={row.title}
-                    trigger={<Button size="sm" variant="outline" />}
-                    triggerLabel={m.edit}
-                    submitLabel={m.save}
-                    fields={row.fields}
-                    onSave={(values) => send(`${url}/${row.id}`, { method: "PUT", body: toBody(values) })}
-                  />
-                  <ConfirmDelete name={row.title} trigger={<Button size="sm" variant="ghost">{m.delete}</Button>} onConfirm={() => send(`${url}/${row.id}`, { method: "DELETE", done: "ok_deleted" })} />
-                </>
-              }
-            />
+            <div key={row.id} className="flex flex-col">
+              <Row
+                title={row.title}
+                detail={row.detail}
+                badges={row.badges}
+                actions={
+                  <>
+                    <FormDialog
+                      title={row.title}
+                      trigger={<Button size="sm" variant="outline">{m.edit}</Button>}
+                      submitLabel={m.save}
+                      onSave={(form) => send(`${url}/${row.id}`, { method: "PUT", body: toBody(formValues(form)) })}
+                    >
+                      {row.fields}
+                    </FormDialog>
+                    <Button size="sm" variant="ghost" onClick={() => confirm(deletion(row.title, () => send(`${url}/${row.id}`, { method: "DELETE", done: "ok_deleted" })))}>
+                      {m.delete}
+                    </Button>
+                  </>
+                }
+              />
+              {row.extra && <div className="pb-3 empty:hidden">{row.extra}</div>}
+            </div>
           ))}
         </Rows>
       )}
@@ -104,15 +81,33 @@ function ListSection({ path, title, addLabel, rows, newFields, toBody = (values)
 
 type Content = PageData["content"]
 
+/** Fields most owners leave empty, folded away unless one is filled in. They stay in the form either way. */
+function MoreFields({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <Collapsible defaultOpen={open} className="flex flex-col gap-5">
+      <CollapsibleTrigger render={<Button variant="ghost" className="group/more self-start" />}>
+        {m.moreFields}
+        <ChevronDownIcon className="transition-transform group-data-panel-open/more:rotate-180" />
+      </CollapsibleTrigger>
+      <CollapsibleContent keepMounted className="flex flex-col gap-5 data-closed:hidden">
+        {children}
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+
 function PersonFields({ occasion, value }: { occasion: string; value?: Content["people"][number] }) {
   const roles = occasionSpec(occasion)?.personRoles ?? []
+  const [role, setRole] = useState<string>(value?.role ?? roles[0] ?? "")
+  // Shown when it says something for this person, or was filled in before.
+  const showParents = roles.some((name) => name === role && asksParents(name)) || !!value?.parentsText
+  const showAge = asksAge(occasion) || (value?.age ?? null) !== null
   return (
     <>
-      <SelectField label={m.personRole} name="role" defaultValue={value?.role} options={roles.map((role) => [role, m.personRoles[role]] as const)} />
+      <SelectField label={m.personRole} name="role" value={role} onChange={(event) => setRole(event.target.value)} options={roles.map((role) => [role, m.personRoles[role]] as const)} />
       <TextField label={m.fullName} name="fullName" defaultValue={value?.fullName} required maxLength={120} />
-      <TextField label={m.nickname} name="nickname" defaultValue={value?.nickname ?? ""} maxLength={40} />
-      <TextField label={m.parents} name="parentsText" defaultValue={value?.parentsText ?? ""} maxLength={200} placeholder={m.parentsExample} />
-      <TextField label={m.age} name="age" type="number" inputMode="numeric" defaultValue={value?.age ?? ""} min={0} max={150} />
+      {showParents && <TextField label={m.parents} name="parentsText" defaultValue={value?.parentsText ?? ""} maxLength={200} placeholder={m.parentsExample} />}
+      {showAge && <TextField label={m.age} name="age" type="number" inputMode="numeric" defaultValue={value?.age ?? ""} min={0} max={150} />}
     </>
   )
 }
@@ -124,6 +119,7 @@ export function PeopleSection() {
     <ListSection
       path="people"
       title={m.peopleTitle}
+      empty={messageText("needs_person")}
       addLabel={m.addPerson}
       newFields={<PersonFields occasion={occasion} />}
       toBody={({ age, ...values }) => ({ ...values, age: age ? Number(age) : null })}
@@ -131,41 +127,60 @@ export function PeopleSection() {
         id: person.id,
         title: person.fullName,
         detail: [m.personRoles[person.role], person.parentsText].filter(Boolean).join(" · "),
+        extra: <PersonPhoto person={person} />,
         fields: <PersonFields occasion={occasion} value={person} />,
       }))}
     />
   )
 }
 
-function EventFields({ value, timezone }: { value?: Content["events"][number]; timezone: string }) {
+function EventFields({ value, timezone, names }: { value?: Content["events"][number]; timezone: string; names: readonly string[] }) {
+  const [title, setTitle] = useState(value?.title ?? "")
   return (
     <>
-      <TextField label={m.eventName} name="title" defaultValue={value?.title} required maxLength={80} placeholder={m.eventExample} />
+      <TextField label={m.eventName} name="title" value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={80} placeholder={names[0] ?? m.eventExample} />
+      {!title && names.length > 0 && (
+        <div className="-mt-2 flex flex-wrap gap-2">
+          {names.map((name) => (
+            <Button key={name} size="sm" variant="secondary" onClick={() => setTitle(name)}>
+              {name}
+            </Button>
+          ))}
+        </div>
+      )}
       <TextField label={m.startsAt} name="startsAt" type="datetime-local" defaultValue={value?.startsAt} required />
       <TextField label={m.endsAt} name="endsAt" type="datetime-local" defaultValue={value?.endsAt ?? ""} />
       <SelectField label={m.timezone} name="timezone" defaultValue={timezone} groups={TIMEZONE_GROUPS} />
       <TextField label={m.venue} name="venueName" defaultValue={value?.venueName} required maxLength={120} />
       <TextAreaField label={m.address} name="address" defaultValue={value?.address} required maxLength={300} rows={2} />
       <TextField label={m.mapsLink} name="mapsUrl" type="url" defaultValue={value?.mapsUrl ?? ""} maxLength={500} placeholder="https://maps.app.goo.gl/…" />
+      <MoreFields open={!!(value?.dressCode || value?.note || value?.isPrivate)}>
       <TextField label={m.dressCode} name="dressCode" defaultValue={value?.dressCode ?? ""} maxLength={80} />
+      <TextAreaField label={m.eventNote} name="note" defaultValue={value?.note ?? ""} maxLength={300} rows={2} placeholder={m.eventNoteExample} />
+      <CheckboxField label={m.privateEvent} name="isPrivate" defaultChecked={value?.isPrivate} />
+      </MoreFields>
     </>
   )
 }
 
 export function EventsSection() {
-  const { events } = usePage().data.content
+  const { content, starter } = usePage().data
+  const { events } = content
   return (
     <ListSection
       path="events"
       title={m.eventsTitle}
+      empty={messageText("needs_event")}
       addLabel={m.addEvent}
       // Events of one invitation usually share a zone.
-      newFields={<EventFields timezone={events.at(-1)?.timezone ?? DEFAULT_TIMEZONE} />}
+      newFields={<EventFields timezone={events.at(-1)?.timezone ?? DEFAULT_TIMEZONE} names={starter.events} />}
+      toBody={({ isPrivate, ...values }) => ({ ...values, isPrivate: isPrivate === "on" })}
       rows={events.map((event) => ({
         id: event.id,
         title: event.title,
         detail: `${formatEventTime(event.startsAt, event.timezone, event.endsAt, { locale, untilFinished: m.untilFinished })} · ${event.venueName}`,
-        fields: <EventFields value={event} timezone={event.timezone} />,
+        badges: event.isPrivate && <Badge variant="outline">{m.privateEventBadge}</Badge>,
+        fields: <EventFields value={event} timezone={event.timezone} names={starter.events} />,
       }))}
     />
   )
@@ -201,15 +216,25 @@ export function StoriesSection() {
   )
 }
 
-const giftKindOptions = () => [["bank", m.giftKinds.bank] as const, ["ewallet", m.giftKinds.ewallet] as const, ["address", m.giftKinds.address] as const]
+const giftKindOptions = () => [["bank", m.giftKinds.bank] as const, ["ewallet", m.giftKinds.ewallet] as const, ["address", m.giftKinds.address] as const, ["link", m.giftKinds.link] as const]
 
 function GiftFields({ value }: { value?: Content["gifts"][number] }) {
+  const [kind, setKind] = useState<string>(value?.kind ?? "bank")
   return (
     <>
-      <SelectField label={m.giftKind} name="kind" defaultValue={value?.kind} options={giftKindOptions()} />
-      <TextField label={m.giftProvider} name="provider" defaultValue={value?.provider} required maxLength={40} placeholder="BCA" />
-      <TextField label={m.giftNumber} name="accountNumber" defaultValue={value?.accountNumber} required maxLength={200} />
-      <TextField label={m.giftHolder} name="holderName" defaultValue={value?.holderName} required maxLength={80} />
+      <SelectField label={m.giftKind} name="kind" value={kind} onChange={(event) => setKind(event.target.value)} options={giftKindOptions()} />
+      {kind === "link" ? (
+        <>
+          <TextField key="link-name" label={m.giftLinkName} name="provider" defaultValue={value?.provider} required maxLength={40} placeholder="Amazon" />
+          <TextField key="link-url" label={m.giftLinkUrl} name="accountNumber" type="url" defaultValue={value?.kind === "link" ? value.accountNumber : ""} required maxLength={500} placeholder="https://…" />
+        </>
+      ) : (
+        <>
+          <TextField label={m.giftProvider} name="provider" defaultValue={value?.provider} required maxLength={40} placeholder="BCA" />
+          <TextField label={m.giftNumber} name="accountNumber" defaultValue={value?.kind === "link" ? "" : value?.accountNumber} required maxLength={200} />
+          <TextField label={m.giftHolder} name="holderName" defaultValue={value?.holderName} required maxLength={80} />
+        </>
+      )}
     </>
   )
 }
@@ -224,8 +249,8 @@ export function GiftsSection() {
       newFields={<GiftFields />}
       rows={gifts.map((gift) => ({
         id: gift.id,
-        title: `${gift.provider} · ${gift.accountNumber}`,
-        detail: m.accountHolder(gift.holderName),
+        title: gift.kind === "link" ? gift.provider : `${gift.provider} · ${gift.accountNumber}`,
+        detail: gift.kind === "link" ? <bdi dir="ltr">{gift.accountNumber}</bdi> : m.accountHolder(gift.holderName),
         fields: <GiftFields value={gift} />,
       }))}
     />

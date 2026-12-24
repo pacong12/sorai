@@ -81,8 +81,8 @@ Sorai memberi:
 
 | ID | Fitur | Role |
 | --- | --- | --- |
-| F-20 | Pilih paket per halaman, bayar via QRIS / VA / e-wallet | Pemilik |
-| F-21 | Watermark di paket gratis, batas penerima per paket | Sistem |
+| F-20 | Bayar per halaman sesuai yang dipakai via QRIS, dengan nota | Pemilik |
+| F-21 | Tagihan dihitung otomatis; halaman terbit setelah lunas | Sistem |
 | F-22 | Upload foto sampul, foto orang, galeri | Pemilik |
 | F-23 | Musik latar dari pustaka berlisensi | Pemilik |
 | F-24 | Ganti template tanpa kehilangan data | Pemilik |
@@ -139,7 +139,7 @@ Sorai memberi:
 
 ## 6. Aturan bisnis
 
-- BR-01: Satu akun bisa memiliki banyak halaman. Paket melekat pada halaman, bukan akun.
+- BR-01: Satu akun bisa memiliki banyak halaman. Pembayaran melekat pada halaman, bukan akun.
 - BR-02: Waktu acara disimpan sebagai waktu lokal + nama zona IANA (mis. `Asia/Jakarta`, `Europe/London`) dan ditampilkan apa adanya: "Sabtu, 14 Februari 2027 · 09.00 WIB". Hitung mundur dan file kalender memperhitungkan DST zona itu.
 - BR-03: Semua link dari pengguna (Maps, musik) wajib `https://`.
 - BR-04: Halaman bisa dibuka selamanya. Masa interaktif (RSVP dan ucapan terbuka) berlangsung sampai 1 tahun setelah acara terakhir (undangan) atau 90 hari setelah terbit (kartu) [ASUMSI]. Setelah itu halaman `archived`: tetap tampil dalam mode baca, form RSVP dan ucapan ditutup, dan nama penerima tidak lagi tampil di link personal.
@@ -147,20 +147,21 @@ Sorai memberi:
 - BR-06: Admin bisa menangguhkan halaman yang melanggar ketentuan, dengan alasan yang terlihat oleh pemilik.
 - BR-07: Template hanya bisa dipakai untuk momen yang didukungnya.
 
-## 7. Paket
+## 7. Harga
 
-Harga awal disetujui 24 Des 2026, berdasarkan COMPETITORS.md. Angka pasti di dalam rentang ditentukan sebelum P1.
+Sejak T-033 tidak ada paket. Membuat dan melihat pratinjau gratis; pemilik membayar sekali saat terbit, sesuai yang dipakai, dengan nota rinci. Harga awal disetujui 24 Des 2026 dan bisa diubah super admin.
 
-| | Gratis | Kartu | Undangan Basic | Undangan Premium |
-| --- | --- | --- | --- | --- |
-| Berlaku untuk | Semua | Kartu | Undangan | Undangan |
-| Harga (sekali bayar) | Rp0 | Rp15.000–Rp25.000 | Rp49.000 | Rp99.000–Rp149.000 |
-| Halaman bisa dibuka | Selamanya | Selamanya | Selamanya | Selamanya |
-| Watermark | Ya | Tidak | Tidak | Tidak |
-| Maks. penerima personal | 30 | 500 | 300 | Tanpa batas |
-| Foto | 0 | 1 | 10 | 30 |
-| Musik | Tidak | Ya | Ya | Ya |
-| QR check-in | Tidak | – | Tidak | Ya |
+| Item | Harga |
+| --- | --- |
+| Halaman undangan | Rp35.000 |
+| Halaman kartu ucapan | Rp15.000 |
+| Foto (tanpa batas; pengaman 200 per halaman) | Rp1.000 per foto |
+| Musik | Rp10.000 |
+| Tema premium | Rp10.000 |
+| Penerima di atas 300 | Rp15.000 |
+| QR check-in | Rp30.000 |
+
+Tambahan setelah terbit ditagih terpisah; isi yang dihapus tidak dikembalikan uangnya. Halaman yang terbit atau dibayar sebelum T-033 tetap memakai haknya.
 
 Kartu dijual murah karena musiman dan dikirim ke banyak orang; undangan adalah transaksi besar yang jarang terjadi.
 

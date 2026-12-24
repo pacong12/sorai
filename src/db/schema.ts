@@ -1,3 +1,6 @@
+import type { BillItem, BillLine, Extra, Items } from "../domain/billing";
+import type { HideablePart, OccasionDetails } from "../domain/occasion-content";
+import { PAGE_FORMATS } from "../domain/page-formats";
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
@@ -14,7 +17,8 @@ export const templates = sqliteTable("templates", {
   name: text("name").notNull(),
   kind: text("kind", { enum: ["invitation", "card"] }).notNull(),
   tier: text("tier", { enum: TEMPLATE_TIERS }).notNull(),
-  theme: text("theme", { enum: PAGE_THEME_NAMES }).notNull().default("brand"),
+  // The column default is from 0010 and no longer a theme; every insert names one.
+  theme: text("theme", { enum: PAGE_THEME_NAMES }).notNull().default(sql`'brand'`),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
 });
@@ -30,6 +34,13 @@ export const templateOccasions = sqliteTable(
   (t) => [primaryKey({ columns: [t.templateId, t.occasion] })],
 );
 
+/** T-033: what each part of a page costs, in rupiah; the codes are fixed in src/domain/billing.ts. */
+export const prices = sqliteTable("prices", {
+  code: text("code").$type<BillItem>().primaryKey(),
+  amountIdr: integer("amount_idr").notNull(),
+});
+
+/** Sold before T-033. Kept for the orders that bought one; nothing new is limited by a plan. */
 export const plans = sqliteTable("plans", {
   id: integer("id").primaryKey(),
   code: text("code").notNull().unique(),
@@ -57,6 +68,8 @@ export const pages = sqliteTable(
     templateId: integer("template_id")
       .notNull()
       .references(() => templates.id),
+    /** T-031: src/domain/page-formats.ts says which ones an occasion offers. */
+    format: text("format", { enum: PAGE_FORMATS }).notNull().default("scroll"),
     planId: integer("plan_id")
       .notNull()
       .references(() => plans.id),
@@ -68,6 +81,17 @@ export const pages = sqliteTable(
     closingText: text("closing_text").notNull().default(""),
     allowWishes: integer("allow_wishes", { mode: "boolean" }).notNull().default(true),
     locale: text("locale").notNull().default("id"),
+    /** T-025: last day (YYYY-MM-DD) guests may answer, in the first event's zone; null = no deadline. */
+    rsvpDeadline: text("rsvp_deadline"),
+    askFoodNote: integer("ask_food_note", { mode: "boolean" }).notNull().default(false),
+    /** T-030: what only this occasion asks for (src/domain/occasion-content.ts). */
+    details: text("details", { mode: "json" }).$type<OccasionDetails>().notNull().default({}),
+    /** T-032: parts the owner switched off; their content stays. */
+    hiddenParts: text("hidden_parts", { mode: "json" }).$type<HideablePart[]>().notNull().default([]),
+    /** T-033: switched on by the owner, and billed. */
+    extras: text("extras", { mode: "json" }).$type<Extra[]>().notNull().default([]),
+    /** T-033: what the page may use without a paid order: rights from before, and what was free at the time. */
+    grantedItems: text("granted_items", { mode: "json" }).$type<Items>().notNull().default({}),
     musicTrackId: integer("music_track_id").references(() => musicTracks.id, { onDelete: "set null" }),
     suspendedReason: text("suspended_reason"),
     /** F-26: receptionist PIN, salted SHA-256; null = check-in desk closed. */
@@ -132,16 +156,22 @@ export const pageEvents = sqliteTable("page_events", {
   address: text("address").notNull(),
   mapsUrl: text("maps_url"),
   dressCode: text("dress_code"),
+  note: text("note"),
+  /** T-025: only recipients listed in recipient_events see this event. */
+  isPrivate: integer("is_private", { mode: "boolean" }).notNull().default(false),
   sortOrder: integer("sort_order").notNull().default(0),
 });
+
+export const giftKinds = ["bank", "ewallet", "address", "link"] as const;
 
 export const giftAccounts = sqliteTable("gift_accounts", {
   id: integer("id").primaryKey(),
   pageId: integer("page_id")
     .notNull()
     .references(() => pages.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: ["bank", "ewallet", "address"] }).notNull(),
+  kind: text("kind", { enum: giftKinds }).notNull(),
   provider: text("provider").notNull(),
+  /** The https address when kind is "link". */
   accountNumber: text("account_number").notNull(),
   holderName: text("holder_name").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -179,6 +209,20 @@ export const recipients = sqliteTable(
   (t) => [index("recipients_page_name_idx").on(t.pageId, t.name)],
 );
 
+/** T-025: which private events a recipient is invited to. */
+export const recipientEvents = sqliteTable(
+  "recipient_events",
+  {
+    recipientId: integer("recipient_id")
+      .notNull()
+      .references(() => recipients.id, { onDelete: "cascade" }),
+    eventId: integer("event_id")
+      .notNull()
+      .references(() => pageEvents.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.recipientId, t.eventId] }), index("recipient_events_event_idx").on(t.eventId)],
+);
+
 export const attendances = ["yes", "no", "maybe"] as const;
 
 export const rsvps = sqliteTable(
@@ -192,6 +236,8 @@ export const rsvps = sqliteTable(
     name: text("name").notNull(),
     attendance: text("attendance", { enum: attendances }).notNull(),
     pax: integer("pax").notNull(),
+    /** Dietary needs can reveal health data: shown to page members only, deleted with the RSVP. */
+    foodNote: text("food_note"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -279,6 +325,10 @@ export const orders = sqliteTable(
     planId: integer("plan_id")
       .notNull()
       .references(() => plans.id),
+    /** T-033: the bill as it was sold; empty for an order that bought a plan. */
+    items: text("items", { mode: "json" }).$type<BillLine[]>().notNull().default([]),
+    /** Numbers receipts in the order payments arrive; null until paid. */
+    invoiceNumber: integer("invoice_number").unique(),
     amountIdr: integer("amount_idr").notNull(),
     totalIdr: integer("total_idr").notNull(),
     status: text("status", { enum: orderStatuses }).notNull().default("pending"),
@@ -303,9 +353,9 @@ export const paymentEvents = sqliteTable("payment_events", {
   receivedAt: text("received_at").notNull(),
 });
 
-export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "music.add", "music.toggle", "plan.update", "template.update"] as const;
+export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete"] as const;
 export type AuditAction = (typeof auditActions)[number];
-export const auditEntityTypes = ["page", "user", "order", "music", "plan", "template"] as const;
+export const auditEntityTypes = ["page", "user", "order", "music", "plan", "price", "template"] as const;
 export type AuditEntityType = (typeof auditEntityTypes)[number];
 
 // Append-only: SQLite triggers in 0008_admin reject UPDATE and DELETE (DATABASE.md §6).

@@ -4,7 +4,8 @@ import { user } from "../../db/auth-schema";
 import { auditLogs, musicTracks, orders, pageMembers, pages, plans, type AuditAction, type AuditEntityType, type PageStatus } from "../../db/schema";
 import type { PlatformRole } from "../../domain/platform-roles";
 
-const LIST_LIMIT = 50;
+/** Newest rows sent to the admin tables, which page and filter them in the browser; search covers everything. */
+const LIST_LIMIT = 500;
 
 export type AuditEntry = { actorUserId: string; action: AuditAction; entityType: AuditEntityType; entityId: string; meta?: Record<string, unknown> };
 
@@ -32,15 +33,15 @@ export async function listAdminPages(db: Db, query: string) {
       id: pages.id,
       slug: pages.slug,
       title: pages.title,
+      occasion: pages.occasion,
       kind: pages.kind,
       status: pages.status,
-      planName: plans.name,
+      paidIdr: sql<number>`(SELECT COALESCE(SUM(${orders.totalIdr}), 0) FROM ${orders} WHERE ${orders.pageId} = ${pages.id} AND ${orders.status} = 'paid')`,
       ownerEmail: user.email,
       suspendedReason: pages.suspendedReason,
       updatedAt: pages.updatedAt,
     })
     .from(pages)
-    .innerJoin(plans, eq(plans.id, pages.planId))
     .leftJoin(pageMembers, and(eq(pageMembers.pageId, pages.id), eq(pageMembers.role, "owner")))
     .leftJoin(user, eq(user.id, pageMembers.userId))
     .where(query ? containsAny(query, [pages.slug, pages.title, user.email]) : undefined)
@@ -92,7 +93,9 @@ export async function listAdminOrders(db: Db) {
       publicId: orders.publicId,
       status: orders.status,
       totalIdr: orders.totalIdr,
+      items: orders.items,
       planName: plans.name,
+      invoiceNumber: orders.invoiceNumber,
       pageSlug: pages.slug,
       providerRef: orders.providerRef,
       expiresAt: orders.expiresAt,
@@ -113,7 +116,7 @@ export async function listAuditLog(db: Db) {
     .from(auditLogs)
     .leftJoin(user, eq(user.id, auditLogs.actorUserId))
     .orderBy(desc(auditLogs.id))
-    .limit(100)
+    .limit(LIST_LIMIT)
     .all();
 }
 

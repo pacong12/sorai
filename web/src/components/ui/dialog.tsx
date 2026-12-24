@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { m } from "@/lib/i18n"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
@@ -65,14 +66,14 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className="absolute top-2 end-2"
                 size="icon-sm"
               />
             }
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{m.close}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>

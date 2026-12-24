@@ -1,71 +1,100 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { NYECAN_MAX_AMOUNT, NYECAN_MIN_AMOUNT } from "./nyecan";
-import { apiError, parseJson } from "../../lib/http";
+import { type BillLine, EXTRAS, receiptNumber } from "../../domain/billing";
+import { apiError, apiOk, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
-import { createOrder, findPlan, listPageOrders, listPaidPlans, type PlanRow } from "./payments.repository";
+import { blockersOf } from "../pages/publish";
+import { loadBill, setExtras } from "./billing.repository";
+import { NYECAN_MAX_AMOUNT, NYECAN_MIN_AMOUNT } from "./nyecan";
+import { createOrder, findReceipt, listPageOrders, type OrderRow } from "./payments.repository";
 
 const PAYMENT_WINDOW_MINUTES = 60;
-const checkoutSchema = z.strictObject({ planId: z.number().int().positive() });
+/** An open invoice is offered again only while there is time left to pay it. */
+const REUSE_MARGIN_MS = 5 * 60_000;
+/** The total on the owner's screen: they never pay another amount than the one they saw. */
+const checkoutSchema = z.strictObject({ totalIdr: z.number().int().positive() });
+const extrasSchema = z.strictObject({ extras: z.array(z.enum(EXTRAS)).max(EXTRAS.length) });
 
-const planPath = (pageId: number) => `/app/pages/${pageId}/plan`;
 const newOrderId = () => `SRI-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
 
-const planView = ({ id, code, name, priceIdr, maxRecipients, maxPhotos, hasMusic, hasWatermark, hasCheckin }: PlanRow) => ({
-  id,
-  code,
-  name,
-  priceIdr,
-  maxRecipients,
-  maxPhotos,
-  hasMusic,
-  hasWatermark,
-  hasCheckin,
-});
+const sameLines = (a: readonly BillLine[], b: readonly BillLine[]) =>
+  a.length === b.length && a.every((line, index) => line.code === b[index]?.code && line.quantity === b[index]?.quantity && line.unitIdr === b[index]?.unitIdr);
 
 export const paymentsRoutes = new Hono<PageEnv>();
 
-paymentsRoutes.get("/plan", async (c) => {
-  const page = c.get("page");
+function orderView({ publicId, items, totalIdr, status, checkoutUrl, expiresAt, invoiceNumber, paidAt, createdAt }: OrderRow, now: string) {
+  return {
+    publicId,
+    items,
+    totalIdr,
+    status: status === "pending" && expiresAt <= now ? ("expired" as const) : status,
+    checkoutUrl,
+    receipt: invoiceNumber !== null && paidAt ? receiptNumber(invoiceNumber, paidAt) : null,
+    date: paidAt ?? createdAt,
+  };
+}
+
+paymentsRoutes.get("/bill", async (c) => {
   const db = c.get("db");
-  const [current, plans, orders] = await Promise.all([findPlan(db, page.planId), listPaidPlans(db, page.kind), listPageOrders(db, page.id)]);
+  const page = c.get("page");
   const now = c.get("now")();
-  const plansById = new Map([...plans, ...(current ? [current] : [])].map((plan) => [plan.id, plan]));
+  const [{ lines, totalIdr }, orders] = await Promise.all([loadBill(db, page), listPageOrders(db, page.id)]);
+  return c.json({ lines, totalIdr, orders: orders.map((order) => orderView(order, now)), paymentsEnabled: c.get("payments") !== null });
+});
+
+paymentsRoutes.put("/extras", async (c) => {
+  const page = c.get("page");
+  const body = await parseJson(c, extrasSchema);
+  if (!body || (page.kind === "card" && body.extras.includes("checkin"))) return apiError(c, "invalid_input");
+  await setExtras(c.get("db"), page.id, EXTRAS.filter((extra) => body.extras.includes(extra)), c.get("now")());
+  return apiOk(c);
+});
+
+/** The numbered receipt of a paid order. */
+paymentsRoutes.get("/receipts/:publicId", async (c) => {
+  const found = await findReceipt(c.get("db"), c.get("page").id, c.req.param("publicId"));
+  if (!found) return c.notFound();
+  const { order, planName, ...rest } = found;
+  if (order.invoiceNumber === null || !order.paidAt) return c.notFound();
   return c.json({
-    current: current ? planView(current) : null,
-    plans: plans.map(planView),
-    orders: orders.map(({ publicId, planId, totalIdr, status, checkoutUrl, expiresAt }) => ({
-      publicId,
-      planCode: plansById.get(planId)?.code ?? "",
-      planName: plansById.get(planId)?.name ?? "",
-      totalIdr,
-      status: status === "pending" && expiresAt <= now ? ("expired" as const) : status,
-      checkoutUrl,
-    })),
-    paymentsEnabled: c.get("payments") !== null,
+    ...rest,
+    number: receiptNumber(order.invoiceNumber, order.paidAt),
+    orderId: order.publicId,
+    paidAt: order.paidAt,
+    items: order.items,
+    planName: order.items.length === 0 ? planName : null,
+    amountIdr: order.amountIdr,
+    totalIdr: order.totalIdr,
   });
 });
 
-/** F-20: bills the plan's price through a Nyecan QRIS invoice, and returns the address of Nyecan's payment page. */
+/** F-20: bills what the page uses through a Nyecan QRIS invoice, and returns the address of Nyecan's payment page. */
 paymentsRoutes.post("/checkout", async (c) => {
   const page = c.get("page");
   const nyecan = c.get("payments");
   if (!nyecan) return apiError(c, "payments_unavailable");
   const body = await parseJson(c, checkoutSchema);
+  if (!body) return apiError(c, "invalid_input");
   const db = c.get("db");
-  const plan = body ? (await listPaidPlans(db, page.kind)).find((candidate) => candidate.id === body.planId) : undefined;
-  if (!plan || plan.id === page.planId || plan.priceIdr < NYECAN_MIN_AMOUNT || plan.priceIdr > NYECAN_MAX_AMOUNT) {
-    return apiError(c, "plan_invalid");
-  }
+  // A draft goes out as soon as it is paid, so it has to be complete first.
+  const [blocker] = page.status === "draft" ? await blockersOf(db, page) : [];
+  if (blocker) return apiError(c, blocker);
+  const { lines, totalIdr } = await loadBill(db, page);
+  if (totalIdr !== body.totalIdr) return apiError(c, "bill_changed");
+  if (totalIdr < NYECAN_MIN_AMOUNT || totalIdr > NYECAN_MAX_AMOUNT) return apiError(c, "payment_failed");
+
+  const now = c.get("now")();
+  const open = (await listPageOrders(db, page.id)).find((order) => order.status === "pending" && Date.parse(order.expiresAt) - REUSE_MARGIN_MS > Date.parse(now) && sameLines(order.items, lines));
+  if (open) return c.json({ checkoutUrl: open.checkoutUrl }, 201);
 
   const publicId = newOrderId();
-  // Only the plan name leaves Sorai: no page title, names or email go to the gateway.
+  // Only the kind of page leaves Sorai: no page title, names or email go to the gateway.
   const created = await nyecan.createInvoice({
     externalId: publicId,
-    amount: plan.priceIdr,
+    amount: totalIdr,
     expiresInMinutes: PAYMENT_WINDOW_MINUTES,
-    returnUrl: new URL(planPath(page.id), c.env.BASE_URL).toString(),
-    description: `Sorai ${plan.name}`,
+    returnUrl: new URL(`/app/pages/${page.id}/bill`, c.env.BASE_URL).toString(),
+    description: page.kind === "card" ? "Sorai Kartu ucapan" : "Sorai Undangan",
   });
   if (!created.ok) return apiError(c, created.error === "pool_full" ? "payment_pool_full" : "payment_failed");
 
@@ -74,14 +103,15 @@ paymentsRoutes.post("/checkout", async (c) => {
     publicId,
     userId: c.get("user").id,
     pageId: page.id,
-    planId: plan.id,
-    amountIdr: plan.priceIdr,
+    planId: page.planId,
+    items: lines,
+    amountIdr: totalIdr,
     totalIdr: invoice.total_amount,
     provider: "nyecan",
     providerRef: invoice.id,
     checkoutUrl: invoice.checkout_url,
     expiresAt: invoice.expires_at,
-    createdAt: c.get("now")(),
+    createdAt: now,
   });
   return c.json({ checkoutUrl: invoice.checkout_url }, 201);
 });

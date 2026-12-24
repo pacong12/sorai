@@ -1,14 +1,16 @@
 import type { PublicMessages } from "../../i18n/public-messages";
+import { PageHeading } from "./blocks";
 import type { MediaRow, TrackRow } from "../../modules/media/media.repository";
+import { photoUrl } from "../../lib/photo-url";
 
 export function GalleryBlock({ photos, m }: { photos: MediaRow[]; m: PublicMessages }) {
   if (photos.length === 0) return null;
   return (
-    <section data-reveal class="flex flex-col gap-4">
-      <h2 class="text-center text-2xl font-semibold text-primary">{m.gallery}</h2>
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
+    <section id="gallery" data-reveal class="flex flex-col gap-4">
+      <PageHeading>{m.gallery}</PageHeading>
+      <div class="page-gallery grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
         {photos.map((photo) => (
-          <img src={`/media/${photo.storageKey}`} alt="" class="aspect-square w-full rounded-box object-cover" loading="lazy" />
+          <img src={photoUrl(photo.storageKey)} alt="" class="aspect-square w-full rounded-box object-cover" loading="lazy" />
         ))}
       </div>
     </section>

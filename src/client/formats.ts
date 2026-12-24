@@ -1,0 +1,152 @@
+/** How envelopes, folded cards, stories and books move. Without this script their content is still all there. */
+const OPENING_MS = 1300;
+const INTERACTIVE = "a, button, input, textarea, select, label, audio";
+
+const isPlainTap = (event: Event) => event.target instanceof Element && !event.target.closest(INTERACTIVE) && !window.getSelection()?.toString();
+
+/** Everything that follows an element on the page. */
+function after(element: Element): HTMLElement[] {
+  const rest: HTMLElement[] = [];
+  for (let next = element.nextElementSibling; next; next = next.nextElementSibling) if (next instanceof HTMLElement) rest.push(next);
+  return rest;
+}
+
+/** A link straight to a part, or a page that just saved an answer, has nothing left to open. */
+const isOpenAlready = () => window.location.hash !== "" || document.querySelector("[data-answered]") !== null;
+
+/** The long page: there is nothing below the cover to scroll to until the guest opens it. A cover taller than the screen still scrolls to its button. */
+function setupCover(calm: boolean): void {
+  const cover = document.querySelector<HTMLElement>('[data-format="scroll"] > header');
+  const opener = cover?.querySelector<HTMLAnchorElement>(".page-open");
+  if (!cover || !opener || isOpenAlready()) return;
+  const rest = after(cover);
+  for (const part of rest) part.hidden = true;
+  // A reload would otherwise jump back to where the guest was.
+  window.scrollTo(0, 0);
+  opener.addEventListener("click", (event) => {
+    event.preventDefault();
+    for (const part of rest) part.hidden = false;
+    document.querySelector("#inside")?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  });
+}
+
+/** Envelope and folded card: what is inside stays out of reach until the guest opens it. */
+function setupOpening(calm: boolean): void {
+  const stage = document.querySelector<HTMLElement>("[data-opens]");
+  const opener = stage?.querySelector<HTMLAnchorElement>("[data-opener]");
+  const inside = document.querySelector<HTMLElement>("#inside");
+  if (!stage || !opener || !inside) return;
+  const later = document.querySelector<HTMLElement>("[data-opened]");
+  const rest = after(stage);
+  const show = () => {
+    stage.dataset.opens = "open";
+    inside.inert = false;
+    for (const part of rest) part.hidden = false;
+  };
+  if (stage.dataset.opens === "open" || isOpenAlready()) return show();
+  inside.inert = true;
+  for (const part of rest) part.hidden = true;
+  opener.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (stage.dataset.opens === "open") return;
+    stage.dataset.opens = "open";
+    window.setTimeout(
+      () => {
+        show();
+        (later ?? stage).scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      },
+      calm ? 0 : OPENING_MS,
+    );
+  });
+}
+
+/** The two buttons, the arrow keys and a tap on the page all take the same step. */
+function setupSteps(root: HTMLElement, surface: HTMLElement, step: (by: number) => void) {
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-step]")];
+  const isRtl = document.documentElement.dir === "rtl";
+  for (const button of buttons) button.addEventListener("click", () => step(Number(button.dataset.step)));
+  root.addEventListener("keydown", (event) => {
+    if (event.target instanceof Element && event.target.closest("input, textarea, select, audio")) return;
+    const by = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!by) return;
+    event.preventDefault();
+    step(isRtl ? -by : by);
+  });
+  surface.addEventListener("click", (event) => {
+    if (!isPlainTap(event)) return;
+    const box = surface.getBoundingClientRect();
+    const isLeft = event.clientX < box.left + box.width / 3;
+    step(isLeft === isRtl ? 1 : -1);
+  });
+  return (index: number, count: number) => {
+    for (const button of buttons) button.disabled = Number(button.dataset.step) < 0 ? index === 0 : index === count - 1;
+  };
+}
+
+function setupStory(calm: boolean): void {
+  const story = document.querySelector<HTMLElement>("[data-story]");
+  const track = story?.querySelector<HTMLElement>(".story-track");
+  if (!story || !track) return;
+  const slides = [...track.querySelectorAll<HTMLElement>("[data-slide]")];
+  const bars = [...story.querySelectorAll<HTMLAnchorElement>(".story-bars a")];
+  let current = 0;
+  const go = (index: number, behavior: ScrollBehavior = calm ? "auto" : "smooth") => slides[index]?.scrollIntoView({ behavior, block: "nearest", inline: "start" });
+  const setEnds = setupSteps(story, track, (by) => go(current + by));
+  const show = (index: number) => {
+    current = index;
+    slides.forEach((slide, i) => slide.toggleAttribute("data-current", i === index));
+    bars.forEach((bar, i) => {
+      bar.toggleAttribute("data-seen", i <= index);
+      if (i === index) bar.setAttribute("aria-current", "step");
+      else bar.removeAttribute("aria-current");
+    });
+    setEnds(index, slides.length);
+  };
+  bars.forEach((bar, index) =>
+    bar.addEventListener("click", (event) => {
+      event.preventDefault();
+      go(index);
+    }),
+  );
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) if (entry.isIntersecting && entry.target instanceof HTMLElement) show(slides.indexOf(entry.target));
+    },
+    { root: track, threshold: 0.6 },
+  );
+  for (const slide of slides) watcher.observe(slide);
+  story.dataset.live = "";
+  show(0);
+  const target = window.location.hash.slice(1) || story.dataset.story;
+  const start = target ? slides.findIndex((slide) => slide.id === target || slide.querySelector(`#${CSS.escape(target)}`)) : -1;
+  if (start > 0) go(start, "auto");
+}
+
+function setupBook(): void {
+  const book = document.querySelector<HTMLElement>("[data-book]");
+  if (!book) return;
+  const pages = [...book.querySelectorAll<HTMLElement>(".book-page")];
+  const stage = book.parentElement ?? book;
+  const last = pages.length - 1;
+  const step = (by: number) => show(Math.min(last, Math.max(0, current + by)));
+  const setEnds = setupSteps(stage, book, (by) => step(by));
+  let current = book.dataset.book === "last" ? last : 0;
+  function show(index: number): void {
+    current = index;
+    pages.forEach((page, i) => {
+      page.toggleAttribute("data-turned", i < index);
+      page.inert = i !== index;
+    });
+    setEnds(index, pages.length);
+  }
+  pages.forEach((page, i) => page.style.setProperty("--leaf", String(pages.length - i)));
+  book.dataset.ready = "";
+  show(current);
+}
+
+export function setupFormats(calm: boolean): void {
+  setupCover(calm);
+  setupOpening(calm);
+  setupStory(calm);
+  setupBook();
+}

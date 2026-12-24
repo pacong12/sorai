@@ -1,81 +1,103 @@
 import { PLATFORM_ROLE_LABELS, PLATFORM_ROLES, type PlatformRole } from "@domain/platform-roles"
+import { UserCogIcon } from "lucide-react"
 import { useState } from "react"
-import { toast } from "sonner"
 import { z } from "zod"
 import { useSessionUser } from "@/app/session"
+import { ListCard, RowMenu, type Column } from "@/components/data-list"
+import { FormDialog } from "@/components/form-dialog"
+import { formValues, SelectField, type Option } from "@/components/form-fields"
 import { Badge } from "@/components/ui/badge"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { api } from "@/lib/api"
-import { messageText } from "@/lib/messages"
-import { EmptyRows, SearchBar, StaffOnly, formatDate, useAdminData } from "./admin-kit"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { TableCell, TableRow } from "@/components/ui/table"
+import { useApi, useChange } from "@/lib/use-api"
+import { useList, useSettled } from "@/lib/use-list"
+import { StaffOnly, formatDate, useIsSuperAdmin } from "./admin-kit"
 
 const userSchema = z.object({ id: z.string(), name: z.string(), email: z.string(), platformRole: z.string(), createdAt: z.string(), pages: z.number() })
 const listSchema = z.object({ users: z.array(userSchema) })
-const roleSchema = z.object({ platformRole: z.enum(PLATFORM_ROLES) })
+type User = z.infer<typeof userSchema>
 
 const isRole = (value: string): value is PlatformRole => (PLATFORM_ROLES as readonly string[]).includes(value)
 const roleLabel = (value: string) => (isRole(value) ? PLATFORM_ROLE_LABELS[value] : value)
+const ROLE_OPTIONS: Option[] = PLATFORM_ROLES.map((role) => [role, PLATFORM_ROLE_LABELS[role]])
 
-/** Only a super admin can change roles, and never their own (the API enforces both). */
-function RoleCell({ id, role, onDone }: { id: string; role: string; onDone: () => void }) {
-  const me = useSessionUser()
-  if (me.platformRole !== "super_admin" || me.id === id) return <Badge variant="outline">{roleLabel(role)}</Badge>
-  const change = async (next: string) => {
-    const result = await api(`/admin/users/${id}/role`, roleSchema, { method: "POST", body: { role: next } })
-    if (result.ok) toast.success(messageText("ok_saved"))
-    else toast.error(messageText(result.code))
-    onDone()
-  }
+const BASE_COLUMNS: Column[] = [
+  { label: "Pengguna", by: "name" },
+  { label: "Halaman", by: "pages", className: "hidden sm:table-cell" },
+  { label: "Daftar", by: "created", className: "hidden md:table-cell" },
+  { label: "Role", by: "role" },
+]
+const SORTS = {
+  name: (user: User) => user.name,
+  pages: (user: User) => user.pages,
+  created: (user: User) => user.createdAt,
+  role: (user: User) => roleLabel(user.platformRole),
+}
+
+function RoleDialog({ user, reload, onClose }: { user: User; reload: () => Promise<void>; onClose: () => void }) {
+  const { send } = useChange(reload)
   return (
-    <NativeSelect aria-label="Role" value={role} onChange={(event) => void change(event.target.value)}>
-      {PLATFORM_ROLES.map((option) => (
-        <NativeSelectOption key={option} value={option}>
-          {PLATFORM_ROLE_LABELS[option]}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
+    <FormDialog
+      title={`Ubah role ${user.name}`}
+      description={`${user.email}. Admin bisa membuka data semua pelanggan; perubahan tercatat di audit log.`}
+      submitLabel="Simpan role"
+      onSave={(form) => send(`/admin/users/${user.id}/role`, { body: formValues(form), done: "ok_role" })}
+      onClose={onClose}
+    >
+      <SelectField label="Role" name="role" options={ROLE_OPTIONS} defaultValue={user.platformRole} />
+    </FormDialog>
   )
 }
 
 function UsersTable() {
-  const [query, setQuery] = useState("")
-  const { data, reload } = useAdminData(`/admin/users?q=${encodeURIComponent(query)}`, listSchema)
+  const me = useSessionUser()
+  const canEdit = useIsSuperAdmin()
+  const search = useState("")
+  const query = useSettled(search[0].trim())
+  const { data, error, reload } = useApi(`/admin/users?q=${encodeURIComponent(query)}`, listSchema)
+  const [editing, setEditing] = useState<User | null>(null)
+  const list = useList(data?.users ?? [], { search, filter: (user, role) => user.platformRole === role, sorts: SORTS })
   return (
-    <div className="flex flex-col gap-4">
-      <SearchBar label="Cari nama atau email" onSearch={setQuery} />
-      {data && data.users.length === 0 ? (
-        <EmptyRows text="Tidak ada pengguna." />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Pengguna</TableHead>
-                <TableHead>Halaman</TableHead>
-                <TableHead>Daftar</TableHead>
-                <TableHead>Role</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {(data?.users ?? []).map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell className="max-w-72">
-                    <div className="truncate font-medium">{user.name}</div>
-                    <div className="truncate text-sm text-muted-foreground">{user.email}</div>
-                  </TableCell>
-                  <TableCell className="tabular-nums">{user.pages}</TableCell>
-                  <TableCell className="whitespace-nowrap">{formatDate(user.createdAt)}</TableCell>
-                  <TableCell>
-                    <RoleCell id={user.id} role={user.platformRole} onDone={() => void reload()} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
+    <>
+      <ListCard
+        title="Pengguna"
+        description="Semua akun pelanggan dan admin. Tabel memuat 500 pendaftar terbaru; pencarian mencakup semuanya."
+        list={list}
+        searchLabel="Cari nama atau email"
+        filter={{ label: "Role", options: ROLE_OPTIONS }}
+        columns={canEdit ? [...BASE_COLUMNS, { label: "Aksi", className: "text-end" }] : BASE_COLUMNS}
+        data={data}
+        error={error}
+        onRetry={reload}
+        row={(user) => (
+          <TableRow key={user.id}>
+            <TableCell className="max-w-72 min-w-36 whitespace-normal [overflow-wrap:anywhere]">
+              <span className="block font-medium">{user.name}</span>
+              <span className="block text-muted-foreground">{user.email}</span>
+            </TableCell>
+            <TableCell className="hidden tabular-nums sm:table-cell">{user.pages}</TableCell>
+            <TableCell className="hidden md:table-cell">{formatDate(user.createdAt)}</TableCell>
+            <TableCell>
+              <Badge variant={user.platformRole === "customer" ? "outline" : "secondary"}>{roleLabel(user.platformRole)}</Badge>
+            </TableCell>
+            {canEdit && (
+              <TableCell className="text-end">
+                {/* Nobody changes their own role; the API refuses it too. */}
+                {user.id !== me.id && (
+                  <RowMenu name={user.name}>
+                    <DropdownMenuItem onClick={() => setEditing(user)}>
+                      <UserCogIcon />
+                      Ubah role
+                    </DropdownMenuItem>
+                  </RowMenu>
+                )}
+              </TableCell>
+            )}
+          </TableRow>
+        )}
+      />
+      {editing && <RoleDialog user={editing} reload={reload} onClose={() => setEditing(null)} />}
+    </>
   )
 }
 

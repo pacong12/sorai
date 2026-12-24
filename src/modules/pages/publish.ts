@@ -1,0 +1,32 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "../../db/client";
+import { pages } from "../../db/schema";
+import { interactiveUntil, nextStatus, publishBlockers, type PublishBlocker } from "../../domain/page-rules";
+import { err, ok, type Result } from "../../lib/result";
+import { grantFreeItems, loadBill } from "../payments/billing.repository";
+import { loadPageContent, publishCounts, setStatus, type PageRow } from "./pages.repository";
+
+export async function blockersOf(db: Db, page: PageRow): Promise<PublishBlocker[]> {
+  const counts = await publishCounts(db, page.id);
+  return publishBlockers({ kind: page.kind, peopleCount: counts.people, eventCount: counts.events, senderName: page.senderName, message: page.message });
+}
+
+/** T-033: a page goes out complete and paid, whether the owner presses the button or their payment arrives. */
+export async function publishPage(db: Db, page: PageRow, now: string): Promise<Result<void, PublishBlocker | "transition_denied" | "needs_payment">> {
+  const target = nextStatus(page.status, "publish");
+  if (!target) return err("transition_denied");
+  const [blocker] = await blockersOf(db, page);
+  if (blocker) return err(blocker);
+  const bill = await loadBill(db, page);
+  if (bill.totalIdr > 0) return err("needs_payment");
+  await grantFreeItems(db, page, bill);
+  const content = await loadPageContent(db, page.id);
+  await setStatus(db, page.id, target, now, interactiveUntil(page.kind, now, content.events.map((event) => event.startsAt)));
+  return ok(undefined);
+}
+
+export async function publishAfterPayment(db: Db, pageId: number, now: string): Promise<void> {
+  const page = await db.select().from(pages).where(eq(pages.id, pageId)).get();
+  // Anything still missing leaves it a draft; the payment counts either way.
+  if (page?.status === "draft") await publishPage(db, page, now);
+}

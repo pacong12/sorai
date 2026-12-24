@@ -1,9 +1,10 @@
 import type { Child } from "hono/jsx";
-import type { PageTheme } from "../../domain/themes";
 import type { SiteMessages } from "../../i18n/site-messages";
 
 export type OccasionKey = keyof SiteMessages["occasions"];
-type Look = { theme: PageTheme; ground: string; art: () => Child };
+/** Palettes in src/themes.css that only color these drawings; they are not themes a page can have. */
+type ArtPalette = "wedding" | "birthday" | "eid" | "festive" | "garden" | "midnight" | "blush";
+type Look = { theme: ArtPalette; ground: string; art: () => Child };
 
 // Flat drawings on a 240×160 stage. Colors are theme tokens, so each drawing follows its theme.
 const range = (count: number) => Array.from({ length: count }, (_, index) => index);

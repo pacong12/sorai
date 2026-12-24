@@ -1,12 +1,17 @@
-import type { SceneTheme } from "../../domain/themes";
-import { SCENES } from "../../domain/themes";
-import { arab, china, india, japan, korea } from "./asia";
-import { alpine, france, mexico, portugal } from "./europe-americas";
+import type { Child } from "hono/jsx";
+import { hasSign, PAGE_THEMES, type PageTheme } from "../../domain/themes";
+import { arab, china, chinaSign, india, japan, korea } from "./asia";
+import { campus, fireworks, party, roses } from "./celebrations";
+import { alpine, alpineSign, france, mexico, portugal } from "./europe-americas";
 import { Honeycomb, type Hanging, type Sheet } from "./kit";
-import { bali, jawa, melayu } from "./southeast-asia";
+import { bali, jawa, jawaProps, melayu } from "./southeast-asia";
 
 type SceneLook = {
   sheets: Sheet[];
+  /** Used instead for the theme's own occasions (hasSign in src/domain/themes.ts). */
+  signSheets?: Sheet[];
+  /** Things placed in front of the drawing for one occasion. */
+  props?: (occasion: string) => Child;
   /** Background and text of the cover; the sheets stand in front of it. */
   cover: string;
   title: string;
@@ -15,30 +20,40 @@ type SceneLook = {
 
 const LIGHT = { cover: "bg-base-200 text-base-content", title: "text-primary" };
 
-export const SCENE_LOOKS: Record<SceneTheme, SceneLook> = {
-  jawa: { ...LIGHT, sheets: jawa },
+export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
+  roses: { ...LIGHT, sheets: roses },
+  party: { ...LIGHT, sheets: party },
+  campus: { ...LIGHT, sheets: campus },
+  fireworks: { ...LIGHT, sheets: fireworks },
+  jawa: { ...LIGHT, sheets: jawa, props: jawaProps },
   bali: { ...LIGHT, sheets: bali, hanging: { shape: "ball", fills: ["#fff3d6", "#f6c445"], cap: "#8f3a2b" } },
   melayu: { ...LIGHT, sheets: melayu },
   japan: { ...LIGHT, sheets: japan, hanging: { shape: "lantern", fills: ["#e4475b", "#c9303f"], cap: "#2f2a33" } },
-  china: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: china, hanging: { shape: "lantern", fills: ["#ff5a45", "#e23a2e"], cap: "#f2c14e" } },
+  china: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: china, signSheets: chinaSign, hanging: { shape: "lantern", fills: ["#ff5a45", "#e23a2e"], cap: "#f2c14e" } },
   korea: { ...LIGHT, sheets: korea },
   india: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: india, hanging: { shape: "ball", fills: ["#ff8a1f", "#ffc233"], cap: "#f7b733" } },
   arab: { ...LIGHT, sheets: arab, hanging: { shape: "fanous", fills: ["#f6d98a", "#d69a35"], cap: "#fff3cf" } },
   portugal: { ...LIGHT, sheets: portugal },
   mexico: { ...LIGHT, sheets: mexico },
   france: { ...LIGHT, sheets: france },
-  alpine: { ...LIGHT, sheets: alpine, hanging: { shape: "star", fills: ["#ffd66b", "#f0b63c"], cap: "#ffd66b" } },
+  alpine: { ...LIGHT, sheets: alpine, signSheets: alpineSign, hanging: { shape: "star", fills: ["#ffd66b", "#f0b63c"], cap: "#ffd66b" } },
+};
+
+const sheetsFor = (theme: PageTheme, occasion: string): Sheet[] => {
+  const { sheets, signSheets, props } = SCENE_LOOKS[theme];
+  const drawn = signSheets && hasSign(theme, occasion) ? signSheets : sheets;
+  const extra = props?.(occasion);
+  return extra ? [...drawn, { depth: 5, art: extra }] : drawn;
 };
 
 const STAGE = "-450 0 900 520";
 
 /** The standing part of a scene. Decorative: the names and the occasion are always text. */
-export function SceneStage({ theme, class: extra = "" }: { theme: SceneTheme; class?: string }) {
-  const { sheets } = SCENE_LOOKS[theme];
+export function SceneStage({ theme, occasion, class: extra = "" }: { theme: PageTheme; occasion: string; class?: string }) {
   return (
-    <div aria-hidden="true" data-scene={SCENES[theme].depth} class={`scene ${extra}`}>
+    <div aria-hidden="true" data-scene={PAGE_THEMES[theme].depth} class={`scene ${extra}`}>
       <div class="scene-world">
-        {sheets.map(({ depth, art }) => (
+        {sheetsFor(theme, occasion).map(({ depth, art }) => (
           <svg viewBox={STAGE} preserveAspectRatio="xMidYMax meet" data-depth={depth} class="scene-sheet">
             {art}
           </svg>
@@ -49,7 +64,7 @@ export function SceneStage({ theme, class: extra = "" }: { theme: SceneTheme; cl
 }
 
 /** Two honeycomb paper decorations in the upper corners of a 3D cover. */
-export function SceneHangings({ theme }: { theme: SceneTheme }) {
+export function SceneHangings({ theme }: { theme: PageTheme }) {
   const { hanging } = SCENE_LOOKS[theme];
   if (!hanging) return null;
   return (
@@ -61,11 +76,11 @@ export function SceneHangings({ theme }: { theme: SceneTheme }) {
 }
 
 /** All sheets in one still picture, for the template picker and the flat covers on the landing page. */
-export function SceneThumbnail({ theme, background }: { theme: SceneTheme; background: string }) {
+export function SceneThumbnail({ theme, occasion, background }: { theme: PageTheme; occasion: string; background: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="-260 -130 520 650">
       <rect x="-260" y="-130" width="520" height="650" fill={background} />
-      {SCENE_LOOKS[theme].sheets.map(({ art }) => art)}
+      {sheetsFor(theme, occasion).map(({ art }) => art)}
     </svg>
   );
 }

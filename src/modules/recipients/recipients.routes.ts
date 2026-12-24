@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { INCLUDED_RECIPIENTS, isPaidFor } from "../../domain/billing";
 import { toCsv } from "../../domain/csv";
 import { guestPath } from "../../domain/guest-link";
 import { occasionSpec } from "../../domain/occasions";
@@ -8,24 +9,28 @@ import { parseRecipientLines } from "../../domain/recipient-import";
 import { buildShareText, whatsappUrl } from "../../domain/whatsapp";
 import { optionalText, requiredText } from "../../lib/form-fields";
 import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
+import { loadCoverage } from "../payments/billing.repository";
 import type { PageEnv } from "../pages/page-access";
 import { guestDataPurgeDate } from "../privacy/guest-data.repository";
 import type { PageRow } from "../pages/pages.repository";
 import {
   addRecipients,
+  arePrivateEvents,
   countRecipients,
   deleteRecipient,
   findRecipient,
   listRecipients,
   markSent,
-  maxRecipientsFor,
+  updateRecipient,
   type RecipientWithRsvp,
 } from "./recipients.repository";
 
 const MAX_IMPORT_LINES = 500;
 const country = z.string().refine(isCountryCode).default(DEFAULT_COUNTRY);
-const addSchema = z.strictObject({ name: requiredText(80), phone: optionalText(30), country });
-const importSchema = z.strictObject({ lines: z.string().max(60000), country });
+/** T-025: private events these recipients may see. Kept under D1's 100 bound values. */
+const eventIds = z.array(z.number().int().positive()).max(40);
+const recipientSchema = z.strictObject({ name: requiredText(80), phone: optionalText(30), country, eventIds: eventIds.default([]) });
+const importSchema = z.strictObject({ lines: z.string().max(60000), country, eventIds: eventIds.default([]) });
 
 export const recipientsRoutes = new Hono<PageEnv>();
 
@@ -42,18 +47,27 @@ function withLinks(page: PageRow, baseUrl: string, recipient: RecipientWithRsvp)
     hostNames: hostNames(page),
     link,
   });
-  const { id, name, phone, sentAt, openedAt, attendance, pax } = recipient;
-  return { id, name, phone, sentAt, openedAt, attendance, pax, link, whatsappUrl: whatsappUrl(phone, text) };
+  const { id, name, phone, sentAt, openedAt, attendance, pax, eventIds } = recipient;
+  return { id, name, phone, sentAt, openedAt, attendance, pax, eventIds, link, whatsappUrl: whatsappUrl(phone, text) };
 }
 
-/** PRD §7: each plan caps personal recipients; adding past the cap is refused as a whole. */
-async function fitsPlan(db: PageEnv["Variables"]["db"], page: PageRow, adding: number): Promise<boolean> {
-  const max = await maxRecipientsFor(db, page.planId);
+type Db = PageEnv["Variables"]["db"];
+
+/** T-033: a draft takes any number, billed before it goes out; a published page needs the larger list paid first. null = no limit. */
+async function maxRecipientsFor(db: Db, page: PageRow): Promise<number | null> {
+  if (page.status === "draft") return null;
+  const { covered, prices } = await loadCoverage(db, page);
+  return isPaidFor("recipients", covered, prices) ? null : INCLUDED_RECIPIENTS;
+}
+
+/** Adding past the limit is refused as a whole. */
+async function hasRoomFor(db: Db, page: PageRow, adding: number): Promise<boolean> {
+  const max = await maxRecipientsFor(db, page);
   return max === null || (await countRecipients(db, page.id)) + adding <= max;
 }
 
 const ATTENDANCE_LABELS: Record<string, string> = { yes: "Hadir", no: "Tidak hadir", maybe: "Ragu" };
-const CSV_HEADER = ["Nama", "Nomor WhatsApp", "Link personal", "Dikirim", "Dibuka", "Kehadiran", "Jumlah orang"];
+const CSV_HEADER = ["Nama", "Nomor WhatsApp", "Link personal", "Dikirim", "Dibuka", "Kehadiran", "Jumlah orang", "Catatan makanan"];
 
 recipientsRoutes.get("/recipients.csv", async (c) => {
   const page = c.get("page");
@@ -61,7 +75,7 @@ recipientsRoutes.get("/recipients.csv", async (c) => {
   const lines = rows.map((row) => {
     const { link } = withLinks(page, c.env.BASE_URL, row);
     const attendance = row.attendance ? (ATTENDANCE_LABELS[row.attendance] ?? row.attendance) : "";
-    return [row.name, row.phone, link, row.sentAt, row.openedAt, attendance, row.pax];
+    return [row.name, row.phone, link, row.sentAt, row.openedAt, attendance, row.pax, row.foodNote];
   });
   return c.body(toCsv([CSV_HEADER, ...lines]), 200, {
     "Content-Type": "text/csv; charset=utf-8",
@@ -83,7 +97,7 @@ recipientsRoutes.post("/recipients/:rid{[0-9]+}/sent", async (c) => {
 recipientsRoutes.get("/recipients", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [rows, maxRecipients] = await Promise.all([listRecipients(db, page.id), maxRecipientsFor(db, page.planId)]);
+  const [rows, maxRecipients] = await Promise.all([listRecipients(db, page.id), maxRecipientsFor(db, page)]);
   return c.json({
     recipients: rows.map((row) => withLinks(page, c.env.BASE_URL, row)),
     maxRecipients,
@@ -95,12 +109,13 @@ recipientsRoutes.get("/recipients", async (c) => {
 
 recipientsRoutes.post("/recipients", async (c) => {
   const page = c.get("page");
-  const body = await parseJson(c, addSchema);
+  const body = await parseJson(c, recipientSchema);
   if (!body) return apiError(c, "invalid_input");
+  if (!(await arePrivateEvents(c.get("db"), page.id, body.eventIds))) return apiError(c, "invalid_input");
   const phone = body.phone ? normalizePhone(body.phone, body.country) : null;
   if (body.phone && !phone) return apiError(c, "phone_invalid");
-  if (!(await fitsPlan(c.get("db"), page, 1))) return apiError(c, "recipient_limit");
-  await addRecipients(c.get("db"), page.id, [{ name: body.name, phone }], c.get("now")());
+  if (!(await hasRoomFor(c.get("db"), page, 1))) return apiError(c, "recipient_limit");
+  await addRecipients(c.get("db"), page.id, [{ name: body.name, phone }], body.eventIds, c.get("now")());
   return apiOk(c);
 });
 
@@ -110,11 +125,26 @@ recipientsRoutes.post("/recipients/import", async (c) => {
   const db = c.get("db");
   const body = await parseJson(c, importSchema);
   if (!body) return apiError(c, "invalid_input");
+  if (!(await arePrivateEvents(db, page.id, body.eventIds))) return apiError(c, "invalid_input");
   const { accepted, rejected } = parseRecipientLines(body.lines, body.country);
   if (accepted.length === 0 || accepted.length > MAX_IMPORT_LINES) return apiError(c, "import_empty");
-  if (!(await fitsPlan(db, page, accepted.length))) return apiError(c, "recipient_limit");
-  await addRecipients(db, page.id, accepted, c.get("now")());
+  if (!(await hasRoomFor(db, page, accepted.length))) return apiError(c, "recipient_limit");
+  await addRecipients(db, page.id, accepted, body.eventIds, c.get("now")());
   return c.json({ added: accepted.length, rejected });
+});
+
+recipientsRoutes.put("/recipients/:rid{[0-9]+}", async (c) => {
+  const page = c.get("page");
+  const db = c.get("db");
+  const recipientId = parseId(c.req.param("rid"));
+  const recipient = recipientId === null ? undefined : await findRecipient(db, page.id, recipientId);
+  if (!recipient) return c.notFound();
+  const body = await parseJson(c, recipientSchema);
+  if (!body || !(await arePrivateEvents(db, page.id, body.eventIds))) return apiError(c, "invalid_input");
+  const phone = body.phone ? normalizePhone(body.phone, body.country) : null;
+  if (body.phone && !phone) return apiError(c, "phone_invalid");
+  await updateRecipient(db, recipient.id, { name: body.name, phone, eventIds: body.eventIds });
+  return apiOk(c);
 });
 
 recipientsRoutes.delete("/recipients/:rid{[0-9]+}", async (c) => {

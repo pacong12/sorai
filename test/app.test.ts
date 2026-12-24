@@ -63,7 +63,7 @@ describe("AC-01 accounts", () => {
     const cookie = await h.signUp("alamat-lama@example.com");
     const location = async (path: string) => (await h.request(path, { cookie })).headers.get("Location");
     expect(await location("/dashboard/p/7")).toBe("/app/pages/7");
-    for (const tab of ["recipients", "responses", "checkin", "plan"]) expect(await location(`/dashboard/p/7/${tab}`)).toBe(`/app/pages/7/${tab}`);
+    for (const tab of ["recipients", "responses", "checkin"]) expect(await location(`/dashboard/p/7/${tab}`)).toBe(`/app/pages/7/${tab}`);
     expect((await h.request("/dashboard/p/7/lain", { cookie })).status).toBe(404);
   });
   test("the old sign-in addresses open the SPA screens and keep their message", async () => {
@@ -182,7 +182,7 @@ describe("security", () => {
     const owner = await h.signUp("pemilik-a@example.com");
     const editor = await h.createPage(owner, "birthday", "ultah-rahasia");
     const stranger = await h.signUp("orang-lain@example.com");
-    for (const path of ["", "/recipients", "/recipients.csv", "/responses", "/checkin", "/plan"]) {
+    for (const path of ["", "/recipients", "/recipients.csv", "/responses", "/checkin", "/bill", "/receipts/SRI-X"]) {
       const res = await h.request(`${editor}${path}`, { cookie: stranger });
       expect(res.status).toBe(404);
       expect(await res.json()).toEqual({ error: "not_found" });
@@ -199,7 +199,7 @@ describe("security", () => {
     const cookie = await h.signUp("rahasia-pin@example.com");
     const editor = await h.createPage(cookie, "wedding", "rahasia-pin");
     await h.db.prepare("UPDATE pages SET checkin_pin_hash = 'hash-rahasia' WHERE slug = 'rahasia-pin'").run();
-    for (const path of ["", "/checkin", "/recipients", "/plan"]) expect(await (await h.request(`${editor}${path}`, { cookie })).text()).not.toContain("hash-rahasia");
+    for (const path of ["", "/checkin", "/recipients", "/bill"]) expect(await (await h.request(`${editor}${path}`, { cookie })).text()).not.toContain("hash-rahasia");
   });
   test("reserved and taken slugs are refused", async () => {
     const cookie = await h.signUp("slug@example.com");
@@ -276,17 +276,25 @@ describe("AC-03 / AC-04 recipients and RSVP", () => {
     expect(await res.json()).toMatchObject({ added: 1, rejected: [{ line: 2, text: "Budi, 12" }] });
     expect(await outcome(h.request(`${editor}/recipients/import`, { cookie, json: { lines: "Budi, 12" } }))).toBe("import_empty");
   });
-  test("PRD §7 the free plan refuses more than 30 recipients, all or nothing", async () => {
+  test("PRD §7 a published page takes 300 recipients, all or nothing, until the larger list is paid", async () => {
     const { cookie, editor } = await publishedWedding("nikah-batas");
-    const lines = Array.from({ length: 31 }, (_, i) => `Tamu ${i + 1}`).join("\n");
-    expect(await outcome(h.request(`${editor}/recipients/import`, { cookie, json: { lines } }))).toBe("recipient_limit");
+    await h.db.prepare("UPDATE pages SET granted_items = json_remove(granted_items, '$.recipients') WHERE slug = 'nikah-batas'").run();
+    const lines = Array.from({ length: 301 }, (_, i) => `Tamu ${i + 1}`);
+    const add = (count: number) => outcome(h.request(`${editor}/recipients/import`, { cookie, json: { lines: lines.slice(0, count).join("\n") } }));
+    expect(await add(301)).toBe("recipient_limit");
     const stored = await h.db
       .prepare("SELECT COUNT(*) AS n FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = 'nikah-batas'")
       .first<{ n: number }>();
     expect(stored?.n).toBe(0);
-    expect(await outcome(h.request(`${editor}/recipients/import`, { cookie, json: { lines: lines.split("\n").slice(0, 30).join("\n") } }))).toBe("ok");
-    expect(await outcome(h.request(`${editor}/recipients`, { cookie, json: { name: "Tamu 31" } }))).toBe("recipient_limit");
+    expect(await add(300)).toBe("ok");
+    const one = () => outcome(h.request(`${editor}/recipients`, { cookie, json: { name: "Tamu 301" } }));
+    expect(await one()).toBe("recipient_limit");
+    await h.request(`${editor}/unpublish`, { cookie, json: {} });
+    expect(await one()).toBe("ok");
+    const { bill } = await (await h.request(editor, { cookie })).json<{ bill: { lines: unknown[] } }>();
+    expect(bill.lines).toEqual([{ code: "recipients", quantity: 1, unitIdr: 15_000 }]);
   });
+
   test("cards do not accept RSVP", async () => {
     const cookie = await h.signUp("kartu@example.com");
     const editor = await h.createPage(cookie, "eid_fitr", "lebaran-budi");
