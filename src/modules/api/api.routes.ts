@@ -1,0 +1,69 @@
+import { Hono } from "hono";
+import { z } from "zod";
+import { requireApiUser, requireSameOrigin, requireStaff } from "../../auth/api-middleware";
+import { authFor } from "../../auth/auth";
+import type { AppEnv } from "../../env";
+import { parseJson } from "../../lib/http";
+import { saltedHash } from "../../lib/salted-hash";
+import { loadAdminOverview } from "../admin/overview.repository";
+import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
+import { createPageForUser } from "../pages/create-page";
+import { listPagesForUser } from "../pages/pages.repository";
+
+const newPageSchema = z.strictObject({ occasion: z.string().max(40), slug: z.string().max(60) });
+const passwordSchema = z.strictObject({ currentPassword: z.string().min(1).max(200), newPassword: z.string().min(8).max(200) });
+
+export const apiRoutes = new Hono<AppEnv>();
+apiRoutes.use("*", requireSameOrigin, requireApiUser);
+
+apiRoutes.get("/session", (c) => {
+  const { name, email, emailVerified, platformRole } = c.get("user");
+  return c.json({ user: { name, email, emailVerified, platformRole } });
+});
+
+apiRoutes.get("/pages", async (c) => c.json({ pages: await listPagesForUser(c.get("db"), c.get("user").id) }));
+
+apiRoutes.post("/pages", async (c) => {
+  const body = await parseJson(c, newPageSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const created = await createPageForUser(c.get("db"), { userId: c.get("user").id, ...body, now: c.get("now")() });
+  if (!created.ok) return c.json({ error: created.error }, created.error === "slug_taken" ? 409 : 422);
+  return c.json({ id: created.value, editorUrl: `/dashboard/p/${created.value}` }, 201);
+});
+
+apiRoutes.post("/account/password", async (c) => {
+  const body = await parseJson(c, passwordSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const db = c.get("db");
+  const now = c.get("now")();
+  const user = c.get("user");
+  // Shares the login lock: a stolen session must not allow unlimited guesses at the current password.
+  const keys: ThrottleKey[] = [{ scope: "login_email", keyHash: await saltedHash(user.email, c.env.IP_HASH_SALT) }];
+  if (await isThrottled(db, keys, now)) return c.json({ error: "login_locked" }, 429);
+  const response = await authFor(c).api.changePassword({
+    body: { currentPassword: body.currentPassword, newPassword: body.newPassword, revokeOtherSessions: true },
+    headers: c.req.raw.headers,
+    asResponse: true,
+  });
+  if (!response.ok) {
+    await recordAttempts(db, keys, now);
+    return c.json({ error: "invalid_credentials" }, 400);
+  }
+  const reply = c.json({ ok: true });
+  for (const cookie of response.headers.getSetCookie()) reply.headers.append("Set-Cookie", cookie);
+  return reply;
+});
+
+apiRoutes.post("/account/verification", async (c) => {
+  const user = c.get("user");
+  if (user.emailVerified) return c.json({ error: "already_verified" }, 409);
+  const db = c.get("db");
+  const now = c.get("now")();
+  const keys: ThrottleKey[] = [{ scope: "verify_user", keyHash: await saltedHash(user.id, c.env.IP_HASH_SALT) }];
+  if (await isThrottled(db, keys, now)) return c.json({ error: "verify_locked" }, 429);
+  await recordAttempts(db, keys, now);
+  await authFor(c).api.sendVerificationEmail({ body: { email: user.email }, headers: c.req.raw.headers, asResponse: true });
+  return c.json({ ok: true });
+});
+
+apiRoutes.get("/admin/overview", requireStaff, async (c) => c.json(await loadAdminOverview(c.get("db"))));

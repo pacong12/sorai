@@ -1,8 +1,11 @@
 import type { Db } from "./db/client";
+import type { PlatformRole } from "./domain/platform-roles";
 import type { Mailer } from "./email/mailer";
 
 export type Bindings = {
   DB: D1Database;
+  /** Static assets; absent in tests, where the SPA is not built. */
+  ASSETS?: Fetcher;
   BASE_URL: string;
   BETTER_AUTH_SECRET: string;
   IP_HASH_SALT: string;
@@ -10,7 +13,7 @@ export type Bindings = {
   EMAIL_FROM?: string;
 };
 
-export type CurrentUser = { id: string; email: string; name: string; emailVerified: boolean };
+export type CurrentUser = { id: string; email: string; name: string; emailVerified: boolean; platformRole: PlatformRole };
 
 export type AppEnv = {
   Bindings: Bindings;
