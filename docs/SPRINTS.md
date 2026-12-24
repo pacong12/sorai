@@ -45,6 +45,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 32 | T-040 | Susunan dan bingkai foto | F-02, F-22 | Selesai: pemilik memilih grid, mozaik, b-roll, sorotan, atau tumpukan di dashboard; setiap foto galeri memakai bingkai dan hiasan sudut dari temanya, juga di story dan buku; halaman lama tetap memakai grid |
 | 33 | T-041 | Tema Wau Melayu | F-02 | Selesai: wau bulan diterbangkan sampai naik di pantai Kelantan saat fajar; dua wau bertemu dan bunga manggar untuk pasangan, rebana ubi untuk momen meriah, pelita untuk Lebaran; versi khidmat untuk pernikahan; bingkai foto, kartu acara berbentuk rumah, dan penutup sendiri |
 | 34 | T-042 | Tema Jepang | F-02 | Selesai: kipas membuka dan Gunung Fuji muncul di atas danau sakura; pasangan di bawah payung kertas dengan dua bangau, maneki-neko dan koinobori untuk momen meriah, gadis berpayung untuk momen lain; torii dihapus karena gerbang kuil; versi khidmat untuk pernikahan; bingkai foto, kartu acara berbentuk gulungan, dan penutup sendiri |
+| 35 | T-043 | Tema Tiongkok | F-02 | Selesai: bulan purnama naik, lampion menyala bergiliran, dan guntingan kertas terbuka di bulan; pasangan dengan naga dan feniks, barongsai dan petasan untuk Imlek, tari liong untuk momen meriah, anak-anak berlampion untuk momen lain; pagoda diganti paviliun taman karena pagoda bangunan ibadah; versi khidmat untuk pernikahan; bingkai foto, kartu acara berbentuk angpau, dan penutup sendiri |
 
 ## Definisi selesai (setiap sprint)
 

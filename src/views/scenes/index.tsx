@@ -1,12 +1,13 @@
 import type { Child } from "hono/jsx";
 import { hasSign, PAGE_THEMES, type PageTheme } from "../../domain/themes";
-import { arab, china, chinaSign, india, korea } from "./asia";
+import { arab, india, korea } from "./asia";
 import { campus, fireworks, roses } from "./celebrations";
 import { alpine, alpineSign, france, mexico, portugal } from "./europe-americas";
 import { Honeycomb, type Hanging, type Sheet } from "./kit";
 import { bali, baliProps, baliValance } from "./bali";
 import { party, partyProps } from "./party";
 import { rosesProps } from "./rose-garden";
+import { china, chinaProps, chinaSign, chinaValance } from "./china";
 import { japan, japanProps, japanValance } from "./japan";
 import { melayu, melayuProps } from "./melayu";
 import { jawa, jawaProps } from "./southeast-asia";
@@ -38,7 +39,7 @@ export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   bali: { ...LIGHT, sheets: bali, props: baliProps, propsDepth: 5, valance: baliValance },
   melayu: { ...LIGHT, sheets: melayu, props: melayuProps, propsDepth: 3 },
   japan: { ...LIGHT, sheets: japan, props: japanProps, propsDepth: 3, valance: japanValance },
-  china: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: china, signSheets: chinaSign, hanging: { shape: "lantern", fills: ["#ff5a45", "#e23a2e"], cap: "#f2c14e" } },
+  china: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: china, signSheets: chinaSign, props: chinaProps, propsDepth: 4, valance: chinaValance },
   korea: { ...LIGHT, sheets: korea },
   india: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: india, hanging: { shape: "ball", fills: ["#ff8a1f", "#ffc233"], cap: "#f7b733" } },
   arab: { ...LIGHT, sheets: arab, hanging: { shape: "fanous", fills: ["#f6d98a", "#d69a35"], cap: "#fff3cf" } },
