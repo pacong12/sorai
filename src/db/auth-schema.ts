@@ -8,6 +8,8 @@ export const user = sqliteTable("user", {
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text("image"),
   platformRole: text("platform_role").notNull().default("customer"),
+  /** Language the dashboard was last opened in; emails use it. */
+  locale: text("locale"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });

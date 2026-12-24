@@ -24,7 +24,7 @@ Pilihan utama: **semua berjalan di Cloudflare** (Workers + D1 + R2). Alasannya a
 | Validasi | Zod | Form, query, webhook |
 | Auth | Better Auth (email + kata sandi, adapter Drizzle/D1) | Sesi, reset kata sandi, verifikasi email |
 | Pembayaran | Nyecan (QRIS) lewat REST API | Invoice QRIS + webhook HMAC-SHA256 (P1) |
-| Email | Resend | Verifikasi dan reset (P1) |
+| Email | Resend | Verifikasi, reset, dan pemberitahuan (§4a) |
 | Tooling | Bun (install, script, test), TypeScript strict | |
 | Test | `bun test`: logika domain diuji murni; alur HTTP diuji end-to-end dengan D1 asli (Miniflare in-memory lewat `getPlatformProxy`) | |
 | CI/CD | GitHub Actions: `CI` di setiap PR dan push ke `main`; `Deploy` manual per lingkungan | |
@@ -235,6 +235,14 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 **Susunan foto.** Lima susunan galeri ada di `src/domain/gallery.ts` dan disimpan di `pages.gallery_layout` (halaman lama `grid`, halaman baru mengikuti jenis momen). `src/views/public/gallery.tsx` menggambar setiap foto sebagai `.photo-card`: alas, garis dalam, dan dua hiasan sudut dari `src/views/scenes/corners.tsx`; tema tanpa hiasan sendiri memakai benda yang bergerak di sampulnya. Warna alas per tema adalah variabel `--mat-*` di `src/gallery.css`. Story dan buku memakai susunan yang sama: grid dan mozaik sampai empat foto per halaman, b-roll satu halaman, sorotan dan tumpukan satu foto per halaman. `src/client/gallery.ts` menggerakkan sorotan dan tumpukan; tanpa skrip fotonya berderet dan bisa digeser. Contoh: `/demo/wedding/bali/scroll?gallery=reel`.
 
 **Layar lebar (T-035).** Mulai lebar 56rem setiap format memakai tata letak desktop di satu blok `@media` dalam `src/formats.css`, dan ukuran huruf ikut membesar dengan jendela. Buku mengikuti arah layar: tegak di layar tegak, mendatar di layar lebar, selalu muat bersama tombolnya. Pratinjau (`web/src/components/screen-preview.tsx`, `/katalog/:momen/:kode?view=phone`) menampilkan halaman pada ukuran aslinya, tidak diperkecil; pilihan HP/Desktop hanya muncul di jendela yang cukup lebar.
+
+## 4a. Email pemberitahuan (T-055)
+
+- Kejadian menulis satu baris ke tabel `emails`; untuk pembayaran, dalam batch yang sama dengan pelunasannya. `dedupe_key` unik, jadi webhook yang datang dua kali tetap menghasilkan satu email.
+- `sendEmailsSoon()` mengirim setelah respons keluar (`waitUntil`). Yang gagal dicoba lagi oleh cron 15 menit: jeda 15 menit yang berlipat dua, paling banyak 9 kali (sekitar 2,5 hari), lalu `failed`. Kunci yang sama dikirim ke Resend sebagai `Idempotency-Key`.
+- Tabel tidak menyimpan alamat atau isi email. Keduanya dibaca saat mengirim; email yang sudah tidak relevan (halaman ditarik, data tamu sudah dihapus) menjadi `skipped`. Baris yang selesai dihapus setelah 90 hari.
+- Bahasa mengikuti `user.locale`, yang dicatat setiap dashboard dibuka. Teks ada di `src/i18n/email-messages.ts`. Negara pengguna tidak dicatat.
+- Email "halaman terbit" memuat judul buatan pengguna, jadi hanya dikirim ke alamat yang sudah dikonfirmasi.
 
 ## 4b. Cache
 

@@ -21,6 +21,8 @@ import { contentRoutes } from "./content.routes";
 import { duplicatePage } from "./duplicate-page.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
 import { loadPageContent, setFormat, setGalleryLayout, setOccasionDetails, setParts, setStatus, updateDetails, type PageRow } from "./pages.repository";
+import { queueEmail } from "../notifications/notifications.repository";
+import { sendEmailsSoon } from "../notifications/send-soon";
 import { blockersOf, publishPage } from "./publish";
 import { listTemplateChoices } from "./template.repository";
 import { templateRoutes } from "./template.routes";
@@ -128,8 +130,17 @@ pageApiRoutes.put("/format", async (c) => {
 });
 
 pageApiRoutes.post("/publish", async (c) => {
-  const result = await publishPage(c.get("db"), c.get("page"), c.get("now")());
-  return result.ok ? apiOk(c) : apiError(c, result.error);
+  const db = c.get("db");
+  const page = c.get("page");
+  const now = c.get("now")();
+  const result = await publishPage(db, page, now);
+  if (!result.ok) return apiError(c, result.error);
+  // Only the first time; putting a page back online needs no email.
+  if (!page.publishedAt) {
+    await queueEmail(db, { kind: "published", dedupeKey: `published:${page.id}`, userId: c.get("user").id, pageId: page.id }, now);
+    await sendEmailsSoon(c);
+  }
+  return apiOk(c);
 });
 
 pageApiRoutes.post("/unpublish", async (c) => {

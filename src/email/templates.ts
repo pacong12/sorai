@@ -1,23 +1,102 @@
 import { brand } from "../config/brand";
+import { emailMessages, type EmailMessages } from "../i18n/email-messages";
+import { type Locale, textDirection } from "../i18n/locales";
 import type { Mail } from "./mailer";
 
 type Recipient = { name: string; email: string };
+type Body = {
+  subject: string;
+  paragraphs: string[];
+  rows?: [label: string, value: string][];
+  /** Shown in full, because it is meant to be copied. */
+  address?: { intro: string; url: string };
+  action: { label: string; url: string };
+  footer?: string;
+};
 
 const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
 
-function linkMail(to: Recipient, subject: string, intro: string, action: string, url: string): Mail {
-  const outro = "Abaikan email ini kalau Anda tidak memintanya.";
+const ACCENT = "#cc0063";
+const INK = "#430d45";
+
+/** Mail programs ignore style sheets, so the styles stand on the elements. */
+function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, paragraphs, rows = [], address, action, footer }: Body): Mail {
+  const paragraph = (text: string) => `<p style="margin:0 0 16px">${escapeHtml(text)}</p>`;
+  const link = (url: string, label: string, style: string) => `<a href="${escapeHtml(url)}" style="${style}">${escapeHtml(label)}</a>`;
+  const table = rows.map(([label, value]) => `<tr><td style="padding:4px 0;padding-inline-end:24px;color:#6b6470">${escapeHtml(label)}</td><td style="padding:4px 0;font-weight:600"><bdi>${escapeHtml(value)}</bdi></td></tr>`).join("");
   return {
     to: to.email,
-    subject,
-    text: `Halo ${to.name},\n\n${intro}\n${url}\n\n${outro}\n\n${brand.name}`,
-    html: `<p>Halo ${escapeHtml(to.name)},</p><p>${escapeHtml(intro)}</p><p><a href="${escapeHtml(url)}">${escapeHtml(action)}</a></p><p>${escapeHtml(outro)}</p><p>${escapeHtml(brand.name)}</p>`,
+    // A line break in a page title must not end the header.
+    subject: `${subject} | ${brand.name}`.replace(/\s+/g, " "),
+    text: [
+      m.hello(to.name),
+      ...paragraphs,
+      ...(rows.length > 0 ? [rows.map(([label, value]) => `${label}: ${value}`).join("\n")] : []),
+      ...(address ? [`${address.intro}\n${address.url}`] : []),
+      ...(address?.url === action.url ? [] : [`${action.label}:\n${action.url}`]),
+      ...(footer ? [footer] : []),
+      brand.name,
+    ].join("\n\n"),
+    html: [
+      `<!doctype html><html lang="${locale}" dir="${textDirection(locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>`,
+      `<body style="margin:0;padding:24px 16px;background:#f7f2f4;color:#2b2430;font:16px/1.6 -apple-system,'Segoe UI',Roboto,Arial,sans-serif">`,
+      `<div style="max-width:520px;margin:0 auto;padding:28px;background:#ffffff;border-radius:12px">`,
+      // The name stands beside the picture as text: many mail programs hide pictures at first.
+      `<p style="margin:0 0 24px;font-size:24px;line-height:40px;font-weight:700;color:${INK}"><img src="${escapeHtml(new URL(brand.icon, action.url).href)}" alt="" width="40" height="40" style="border:0;vertical-align:middle;margin-inline-end:12px">${escapeHtml(brand.name)}</p>`,
+      paragraph(m.hello(to.name)),
+      ...paragraphs.map(paragraph),
+      table && `<table role="presentation" style="margin:0 0 16px;border-collapse:collapse;text-align:start">${table}</table>`,
+      address && `<p style="margin:0 0 16px">${escapeHtml(address.intro)}<br><bdi dir="ltr">${link(address.url, address.url, `color:${ACCENT};word-break:break-all`)}</bdi></p>`,
+      `<p style="margin:0 0 16px">${link(action.url, action.label, `display:inline-block;padding:10px 20px;background:${ACCENT};color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600`)}</p>`,
+      footer && `<p style="margin:0;font-size:14px;color:#6b6470">${escapeHtml(footer)}</p>`,
+      "</div></body></html>",
+    ]
+      .filter(Boolean)
+      .join(""),
   };
 }
 
-export const resetPasswordMail = (to: Recipient, url: string) =>
-  linkMail(to, `Atur ulang kata sandi ${brand.name}`, "Buka link ini untuk membuat kata sandi baru. Link berlaku 1 jam.", "Buat kata sandi baru", url);
+export function resetPasswordMail(to: Recipient, locale: Locale, url: string): Mail {
+  const m = emailMessages(locale);
+  return compose(to, locale, m, { subject: m.reset.subject, paragraphs: [m.reset.intro], action: { label: m.reset.action, url }, footer: m.ignore });
+}
 
-export const verifyEmailMail = (to: Recipient, url: string) =>
-  linkMail(to, `Konfirmasi email ${brand.name}`, "Buka link ini untuk mengonfirmasi email Anda. Link berlaku 24 jam.", "Konfirmasi email", url);
+export function verifyEmailMail(to: Recipient, locale: Locale, url: string): Mail {
+  const m = emailMessages(locale);
+  return compose(to, locale, m, { subject: m.verify.subject, paragraphs: [m.verify.intro], action: { label: m.verify.action, url }, footer: m.ignore });
+}
+
+type Payment = { receipt: string; title: string; totalIdr: number; receiptUrl: string; /** undefined while the page is still a draft */ pageUrl: string | undefined };
+
+export function paymentMail(to: Recipient, locale: Locale, { receipt, title, totalIdr, receiptUrl, pageUrl }: Payment): Mail {
+  const m = emailMessages(locale);
+  const total = new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(totalIdr);
+  return compose(to, locale, m, {
+    subject: m.payment.subject(receipt),
+    paragraphs: [m.payment.intro, ...(pageUrl ? [] : [m.payment.draft])],
+    rows: [
+      [m.payment.receipt, receipt],
+      [m.payment.page, title],
+      [m.payment.total, total],
+    ],
+    ...(pageUrl ? { address: { intro: m.payment.live, url: pageUrl } } : {}),
+    action: { label: m.payment.action, url: receiptUrl },
+  });
+}
+
+export function publishedMail(to: Recipient, locale: Locale, title: string, url: string): Mail {
+  const m = emailMessages(locale);
+  return compose(to, locale, m, { subject: m.published.subject(title), paragraphs: [], address: { intro: m.published.intro(title), url }, action: { label: m.published.action, url } });
+}
+
+export function passwordChangedMail(to: Recipient, locale: Locale, url: string): Mail {
+  const m = emailMessages(locale);
+  return compose(to, locale, m, { subject: m.password.subject, paragraphs: [m.password.intro, m.password.warning], action: { label: m.password.action, url } });
+}
+
+export function guestDataMail(to: Recipient, locale: Locale, title: string, deletedAt: string, url: string): Mail {
+  const m = emailMessages(locale);
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(deletedAt));
+  return compose(to, locale, m, { subject: m.guestData.subject(title), paragraphs: [m.guestData.intro(title, date), m.guestData.keep], action: { label: m.guestData.action, url } });
+}

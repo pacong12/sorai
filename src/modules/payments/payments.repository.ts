@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { orders, pages, paymentEvents, plans, user } from "../../db/schema";
+import { queueEmail } from "../notifications/notifications.repository";
 import { publishAfterPayment } from "../pages/publish";
 
 export type OrderRow = typeof orders.$inferSelect;
@@ -57,6 +58,8 @@ export async function recordPaymentEvent(db: Db, event: PaymentEvent, fulfil?: O
     .update(orders)
     .set({ status: "paid", paidAt: event.receivedAt, updatedAt: event.receivedAt, invoiceNumber: sql`(SELECT COALESCE(MAX(invoice_number), 0) + 1 FROM orders)` })
     .where(and(eq(orders.id, fulfil.id), inArray(orders.status, ["pending", "expired"])));
-  await db.batch([log, paid]);
+  // The buyer's account may be gone by now; the payment counts either way.
+  if (fulfil.userId) await db.batch([log, paid, queueEmail(db, { kind: "payment", dedupeKey: `payment:${fulfil.publicId}`, userId: fulfil.userId, pageId: fulfil.pageId, orderId: fulfil.id }, event.receivedAt)]);
+  else await db.batch([log, paid]);
   if (fulfil.pageId !== null) await publishAfterPayment(db, fulfil.pageId, event.receivedAt);
 }

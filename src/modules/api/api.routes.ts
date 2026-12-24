@@ -12,6 +12,9 @@ import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
 import { listPagesForUser } from "../pages/pages.repository";
 import { loadPrices } from "../payments/billing.repository";
+import { resolveSiteLocale } from "../marketing/site-locale";
+import { queueEmail, rememberLocale } from "../notifications/notifications.repository";
+import { sendEmailsSoon } from "../notifications/send-soon";
 import { listTemplateChoices } from "../pages/template.repository";
 
 const newPageSchema = z.strictObject({ occasion: z.string().max(40), slug: z.string().max(60), format: z.enum(PAGE_FORMATS).optional(), templateId: z.number().int().positive().optional() });
@@ -20,8 +23,9 @@ const passwordSchema = z.strictObject({ currentPassword: z.string().min(1).max(2
 export const apiRoutes = new Hono<AppEnv>();
 apiRoutes.use("*", requireSameOrigin, requireApiUser);
 
-apiRoutes.get("/session", (c) => {
+apiRoutes.get("/session", async (c) => {
   const { id, name, email, emailVerified, platformRole } = c.get("user");
+  await rememberLocale(c.get("db"), id, resolveSiteLocale(c));
   return c.json({ user: { id, name, email, emailVerified, platformRole } });
 });
 
@@ -61,6 +65,8 @@ apiRoutes.post("/account/password", async (c) => {
     await recordAttempts(db, keys, now);
     return c.json({ error: "invalid_credentials" }, 400);
   }
+  await queueEmail(db, { kind: "password", dedupeKey: `password:${user.id}:${now}`, userId: user.id }, now);
+  await sendEmailsSoon(c);
   const reply = c.json({ ok: true });
   for (const cookie of response.headers.getSetCookie()) reply.headers.append("Set-Cookie", cookie);
   return reply;

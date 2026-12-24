@@ -4,6 +4,7 @@ import { authFor } from "../../auth/auth";
 import type { AppEnv } from "../../env";
 import { parseForm, redirectWithCookies, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
+import { sendEmailsSoon } from "../notifications/send-soon";
 import { ForgotPasswordPage, ResetPasswordPage } from "../../views/auth-pages";
 import { isThrottled, recordAttempts, type ThrottleKey } from "./auth-throttle";
 import { clientIp } from "./auth-api.routes";
@@ -48,6 +49,7 @@ accountRoutes.post("/reset-password", async (c) => {
     asResponse: true,
   });
   if (!response.ok) return c.html(<ResetPasswordPage token={form.token} error="token_invalid" />, 400);
+  await sendEmailsSoon(c);
   return redirectWithMessage(c, "/login", "ok_password_reset");
 });
 

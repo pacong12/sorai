@@ -7,6 +7,7 @@ import { PLATFORM_ROLES } from "../../domain/platform-roles";
 import type { AppEnv } from "../../env";
 import { parseId, parseJson } from "../../lib/http";
 import { musicObjectKey } from "../media/serve.routes";
+import { sendEmailsSoon } from "../notifications/send-soon";
 import { findOrderByPublicId, recordPaymentEvent } from "../payments/payments.repository";
 import {
   addTrack,
@@ -107,6 +108,7 @@ adminRoutes.post("/orders/:publicId/reconcile", async (c) => {
     { providerEventId: `reconcile:${order.publicId}:${now}`, eventType: "admin.reconcile", outcome, orderId: order.id, payloadJson: JSON.stringify(invoice), receivedAt: now },
     outcome === "fulfilled" ? order : undefined,
   );
+  if (outcome === "fulfilled") await sendEmailsSoon(c);
   await auditInsert(db, { actorUserId: c.get("user").id, action: "order.reconcile", entityType: "order", entityId: order.publicId, meta: { providerStatus: invoice.status, outcome } }, now);
   return c.json({ providerStatus: invoice.status, outcome });
 });

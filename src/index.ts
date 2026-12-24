@@ -1,7 +1,9 @@
 import { createApp } from "./app";
 import { createDb } from "./db/client";
 import type { Bindings } from "./env";
+import { mailerFromEnv } from "./email/mailer";
 import { runDailyJobs } from "./modules/pages/archive.job";
+import { sendQueuedEmails } from "./modules/notifications/notifications.repository";
 import { nyecanFromEnv } from "./modules/payments/nyecan";
 import { reconcilePendingOrders } from "./modules/payments/reconcile.job";
 
@@ -16,6 +18,10 @@ export default {
     const db = createDb(env.DB);
     const now = new Date().toISOString();
     if (controller.cron === DAILY_CRON) ctx.waitUntil(runDailyJobs(db, now));
-    else ctx.waitUntil(reconcilePendingOrders(db, nyecanFromEnv(env), now));
+    // Payments first, so that their emails go out in the same run.
+    else {
+      const sendEmails = () => sendQueuedEmails(db, mailerFromEnv(env), env.BASE_URL, now);
+      ctx.waitUntil(reconcilePendingOrders(db, nyecanFromEnv(env), now).finally(sendEmails));
+    }
   },
 } satisfies ExportedHandler<Bindings>;
