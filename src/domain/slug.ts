@@ -7,6 +7,7 @@ const RESERVED = new Set([
   "app",
   "assets",
   "dashboard",
+  "harga",
   "health",
   "help",
   "login",

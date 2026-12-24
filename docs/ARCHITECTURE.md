@@ -80,7 +80,8 @@ docs/
 ### Publik
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| GET | `/` | Landing + contoh per momen |
+| GET | `/` | Landing: momen, cara kerja, fitur, harga (Three.js hanya di halaman ini) |
+| GET | `/harga` | Tabel paket aktif dari `plans` + FAQ |
 | GET | `/u/:slug` | Halaman publik tanpa nama penerima. Link lama `?to=KODE` dialihkan (301) ke link nama + kode |
 | GET | `/u/:slug/:nama-kode` | Halaman personal, mis. `/u/budi-ani/pak-joko-k7p2q9xa`. Hanya 8 karakter terakhir (kode) yang menentukan penerima; nama hanya tampilan. Nama yang tidak cocok dialihkan (301) ke alamat yang benar; kode tidak dikenal dialihkan (302) ke `/u/:slug` |
 | POST | `/u/:slug/rsvp` | Kirim / perbarui RSVP (undangan saja) |

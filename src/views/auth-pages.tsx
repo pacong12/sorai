@@ -1,7 +1,7 @@
 import type { Child } from "hono/jsx";
 import { brand } from "../config/brand";
 import { AppShell } from "./layout";
-import { Button, Card, Field, Flash, Form, HiddenField, LinkButton, PageHeader, Stack } from "./ui";
+import { Button, Card, Field, Flash, Form, HiddenField, PageHeader } from "./ui";
 
 function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle: string; children: Child; footer: Child }) {
   return (
@@ -55,24 +55,5 @@ export function ResetPasswordPage({ token, error }: { token: string; error?: str
         <Button>Simpan</Button>
       </Form>
     </AuthLayout>
-  );
-}
-
-export function LandingPage() {
-  return (
-    <AppShell title={brand.tagline} signedIn={false}>
-      <div class="flex flex-col items-center gap-6 py-12 text-center">
-        <PageHeader
-          title={brand.tagline}
-          subtitle="Buat undangan pernikahan, ulang tahun, atau kartu Idulfitri, lalu kirim link personal ke setiap orang lewat WhatsApp."
-        />
-        <Stack>
-          <LinkButton href="/register">Mulai gratis</LinkButton>
-          <LinkButton href="/login" variant="secondary">
-            Masuk
-          </LinkButton>
-        </Stack>
-      </div>
-    </AppShell>
   );
 }
