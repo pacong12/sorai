@@ -5,7 +5,7 @@ import { acceptsResponses, isPubliclyVisible } from "../../domain/page-rules";
 import { isRecipientCode } from "../../domain/recipient-code";
 import { optionalText, requiredText } from "../../lib/form-fields";
 import { parseForm, redirectWithMessage } from "../../lib/http";
-import { hashIp } from "../../lib/ip-hash";
+import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
 import { findPageBySlug, loadPageContent, type PageRow } from "../pages/pages.repository";
 import { findRecipientByCode, type RecipientRow } from "../recipients/recipients.repository";
@@ -101,7 +101,7 @@ publicRoutes.post("/u/:slug/wishes", async (c) => {
   if (!acceptsResponses(page.status)) return redirectWithMessage(c, back, "closed");
   if (!form) return redirectWithMessage(c, back, "invalid_input");
   const now = c.get("now")();
-  const ipHash = await hashIp(c.req.header("cf-connecting-ip") ?? "unknown", c.env.IP_HASH_SALT);
+  const ipHash = await saltedHash(c.req.header("cf-connecting-ip") ?? "unknown", c.env.IP_HASH_SALT);
   const since = new Date(Date.parse(now) - WISH_WINDOW_MS).toISOString();
   if ((await countWishesSince(db, ipHash, since)) >= WISH_LIMIT) return redirectWithMessage(c, back, "rate_limited");
   await addWish(db, { pageId: page.id, recipientId: recipient?.id ?? null, name: form.name, message: form.message, ipHash, now });
