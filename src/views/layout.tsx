@@ -8,9 +8,9 @@ const DOCTYPE = raw("<!DOCTYPE html>");
 
 export type ThemeName = OccasionTheme;
 
-type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean };
+type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[] };
 
-export function Document({ title, children, theme = "brand", noindex = false }: DocumentProps) {
+export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [] }: DocumentProps) {
   return (
     <>
       {DOCTYPE}
@@ -19,9 +19,13 @@ export function Document({ title, children, theme = "brand", noindex = false }: 
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           {noindex && <meta name="robots" content="noindex, nofollow" />}
+          {description && <meta name="description" content={description} />}
           <title>{title}</title>
           <link rel="stylesheet" href="/assets/app.css" />
           <script type="module" src="/assets/app.js"></script>
+          {scripts.map((src) => (
+            <script type="module" src={src}></script>
+          ))}
         </head>
         <body class="min-h-dvh bg-base-200 text-base-content antialiased">{children}</body>
       </html>

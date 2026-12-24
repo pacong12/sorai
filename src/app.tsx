@@ -6,6 +6,7 @@ import { type Mailer, mailerFromEnv } from "./email/mailer";
 import { type Fetcher as PaymentFetch, nyecanFromEnv } from "./modules/payments/nyecan";
 import { webhookRoutes } from "./modules/payments/webhook.routes";
 import { deskRoutes } from "./modules/checkin/desk.routes";
+import { marketingRoutes } from "./modules/marketing/marketing.routes";
 import type { AppEnv } from "./env";
 import { authFor } from "./auth/auth";
 import { authApiRoutes } from "./modules/auth/auth-api.routes";
@@ -61,6 +62,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route(PAYMENT_WEBHOOK_PREFIX, webhookRoutes);
   app.route("/api/v1/auth", authApiRoutes);
   app.route("/api/v1", apiRoutes);
+  app.route("/", marketingRoutes);
   app.route("/", authRoutes);
   app.route("/", accountRoutes);
   app.route("/", publicRoutes);

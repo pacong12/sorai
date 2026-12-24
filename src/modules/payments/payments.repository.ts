@@ -72,3 +72,8 @@ export async function recordPaymentEvent(db: Db, event: PaymentEvent, fulfil?: O
   const upgrade = db.update(pages).set({ planId: fulfil.planId, updatedAt: event.receivedAt }).where(eq(pages.id, fulfil.pageId));
   await db.batch([log, paid, upgrade]);
 }
+
+/** Every plan on sale, free first, for the public pricing page. */
+export async function listActivePlans(db: Db): Promise<PlanRow[]> {
+  return db.select().from(plans).where(eq(plans.isActive, true)).orderBy(asc(plans.priceIdr)).all();
+}
