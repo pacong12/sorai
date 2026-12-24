@@ -70,13 +70,13 @@ Index `(scope, key_hash, created_at)`. Login gagal mencatat baris `login_email` 
 | code | TEXT | UNIQUE, mis. `wedding-klasik` |
 | name | TEXT | NOT NULL |
 | kind | TEXT | `invitation` \| `card` |
-| tier | TEXT | `free` \| `basic` \| `premium` |
-| preview_image_key | TEXT | NULL |
+| tier | TEXT | `free` \| `basic` \| `premium`. Gratis: semua paket; basic: paket berbayar; premium: Undangan Premium |
+| theme | TEXT | Tema daisyUI di `src/themes.css` (mis. `wedding`, `garden`, `midnight`, `blush`, `sogan`); default `brand` |
 | is_active | INTEGER | 0/1 |
 | sort_order | INTEGER | |
 
 ### `template_occasions` (P0)
-PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07).
+PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07). Setiap momen harus punya minimal satu template gratis yang aktif, karena halaman baru mulai di paket gratis.
 
 ### `plans` (P1; P0 memakai baris `free`)
 | Kolom | Tipe | Aturan |
