@@ -10,6 +10,7 @@ import { JAPAN_BODY } from "./japan";
 import { KOREA_BODY } from "./korea";
 import { MELAYU_BODY } from "./melayu";
 import { PARTY_BODY } from "./party";
+import { MEXICO_BODY } from "./mexico";
 import { PORTUGAL_BODY } from "./portugal";
 import { ROSE_BODY } from "./rose-garden";
 import { Puppets } from "./wayang";
@@ -85,6 +86,7 @@ const BODIES: Partial<Record<PageTheme, BodyLook>> = {
   india: INDIA_BODY,
   arab: ARAB_BODY,
   portugal: PORTUGAL_BODY,
+  mexico: MEXICO_BODY,
   jawa: {
     heading: (
       <svg viewBox="-120 0 240 56" class="h-14">

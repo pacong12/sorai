@@ -1,0 +1,498 @@
+/* Mexico: cut paper, punched tin and dahlias. Shapes first, then what moves (drawings in src/views/scenes/mexico.tsx). */
+[data-body="mexico"] {
+  --stage: #4a1259;
+  --mat: 0.8rem;
+  --mat-color: #ffb400;
+  --mat-edge: #b01260;
+  --mat-line: #fff6e0;
+  --mat-radius: 0;
+  --pane: 0;
+}
+[data-body="mexico"] .page-heading {
+  font-family: var(--font-card);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* A sheet with a woven edge */
+[data-body="mexico"] .card {
+  border: 0;
+  border-radius: 0;
+  padding-block: 1rem;
+  background:
+    linear-gradient(90deg, #e6397f 0 25%, #ffb400 0 50%, #0b8f87 0 75%, #f26a2e 0) 0 0 / 6rem 0.5rem repeat-x,
+    linear-gradient(90deg, #e6397f 0 25%, #ffb400 0 50%, #0b8f87 0 75%, #f26a2e 0) 0 100% / 6rem 0.5rem repeat-x,
+    var(--color-base-100);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
+[data-body="mexico"] .card > .card-body {
+  padding: 1.5rem 1.7rem;
+}
+[data-body="mexico"] .page-stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: -1rem;
+  padding-block: 4rem;
+  background: var(--stage);
+  box-shadow: 0 0 0 100vmax var(--stage);
+  clip-path: inset(0 -100vmax);
+}
+/* Rows of cut diamonds */
+[data-body="mexico"] .page-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background: conic-gradient(from 135deg at 50% 32%, #ffd75e 90deg, #0000 0) 0 0 / 3.5rem 3.5rem, conic-gradient(from -45deg at 50% 68%, #ffd75e 90deg, #0000 0) 1.75rem 1.75rem / 3.5rem 3.5rem;
+  opacity: 0.08;
+}
+[data-body="mexico"] .page-stage .page-heading {
+  color: #ffd75e;
+}
+[data-body="mexico"] .page-stage .sulur-meksiko {
+  stroke: #63c08f;
+}
+/* Every event is a paper flag: holes along the top, a scalloped lower edge */
+[data-body="mexico"] [data-page-events] .card {
+  --scallop: 1.25rem;
+  padding: 0;
+  background: #fff6e0;
+  box-shadow: none;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--scallop) + 1px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--scallop) - 1px), #0000 var(--scallop)) 50% 100% / calc(var(--scallop) * 2) var(--scallop) repeat-x;
+}
+[data-body="mexico"] [data-page-events] .card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4rem;
+  pointer-events: none;
+  background:
+    conic-gradient(from 135deg at 50% 38%, #fff6e0 90deg, #0000 0) 50% 0.95rem / 2.5rem 2.1rem repeat-x,
+    radial-gradient(circle, #fff6e0 0.2rem, #0000 0.24rem) 50% 0.2rem / 1.25rem 0.8rem repeat-x,
+    radial-gradient(circle, #fff6e0 0.2rem, #0000 0.24rem) 50% 3rem / 1.25rem 0.8rem repeat-x,
+    #e6397f;
+}
+[data-body="mexico"] [data-page-events] .card:nth-of-type(even)::before {
+  background-color: #0b8f87;
+}
+[data-body="mexico"] [data-page-events] .card-body {
+  align-items: center;
+  padding: 5.75rem 1.5rem calc(var(--scallop) + 2rem);
+  text-align: center;
+}
+[data-body="mexico"] [data-page-events] .card-body h3 {
+  font-family: var(--font-card);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-primary);
+}
+[data-body="mexico"] .page-tile {
+  border: 0;
+  border-radius: 0;
+  padding-bottom: 1.1rem;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 0.5rem + 1px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(0.5rem - 1px), #0000 0.5rem) 50% 100% / 1rem 0.5rem repeat-x;
+}
+[data-body="mexico"] .page-tile > * {
+  color: inherit;
+}
+[data-body="mexico"] .page-tile:nth-child(even) {
+  background: var(--color-accent);
+  color: var(--color-accent-content);
+}
+[data-body="mexico"] .page-lines {
+  border-radius: 0;
+  border: 0;
+  border-inline-start: 0.4rem solid #e6397f;
+  background: #fff1d6;
+}
+[data-body="mexico"] .page-quote {
+  border: 0;
+}
+[data-body="mexico"] .page-open {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 1.9rem;
+  outline: 2px dashed var(--color-secondary-content);
+  outline-offset: -0.4rem;
+}
+[data-body="mexico"] .envelope {
+  --paper: #e6397f;
+}
+[data-body="mexico"] .envelope-back {
+  background: #b01260;
+}
+[data-body="mexico"] .envelope-back > svg {
+  display: none;
+}
+[data-body="mexico"] .ticket-seal {
+  color: #e6397f;
+}
+[data-body="mexico"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 3px dashed #e6397f;
+  outline-offset: -0.75rem;
+}
+[data-body="mexico"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+
+.framed-photo[data-frame^="mexico-"] {
+  width: var(--photo, 10rem);
+}
+.framed-photo[data-frame^="mexico-"] > svg {
+  overflow: visible;
+}
+.framed-photo[data-frame="mexico-gate"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="mexico-gate"] > img {
+  inset: 19.6% 19.4% auto;
+  width: 61.2%;
+  height: 69.4%;
+  border-radius: 50% 50% 0 0 / 33% 33% 0 0;
+}
+.framed-photo[data-frame="mexico-tin"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="mexico-tin"] > img {
+  inset: 17% 22% auto;
+  width: 56%;
+  height: 66%;
+}
+.framed-photo[data-frame="mexico-sun"],
+.framed-photo[data-frame="mexico-picado"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="mexico-sun"] > img {
+  inset: 23.3%;
+  width: 53.4%;
+  height: 53.4%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="mexico-picado"] > img {
+  inset: 17% 16% auto;
+  width: 68%;
+  height: 66.6%;
+}
+.framed-photo[data-frame="mexico-sarape"] {
+  width: min(100%, var(--photo, 19rem));
+  aspect-ratio: 300 / 230;
+}
+.framed-photo[data-frame="mexico-sarape"] > img {
+  inset: 10% 16.5% auto;
+  width: 67%;
+  height: 80%;
+}
+/* The gate stays under the name on a wide story */
+@media (width >= 56rem) {
+  [data-body="mexico"][data-format="story"] .scene {
+    --scene-height: clamp(9rem, 29svh, 26rem);
+  }
+  [data-body="mexico"][data-format="story"] .story-slide[data-slide="cover"] .framed-photo:not([data-frame="mexico-sarape"]) {
+    --photo: clamp(6.5rem, 23svh, 17rem);
+  }
+}
+@media (width < 56rem) {
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame^="mexico-"] {
+    --photo: clamp(5.25rem, 15svh, 10rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="mexico-sarape"] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="mexico"][data-format="scroll"] {
+    --cover-wait: 1;
+  }
+
+  /* The pieces close the holes at first; one ring after another is cut and drops to the ground */
+  .guntingan {
+    visibility: visible;
+  }
+  .potong {
+    --spin: 200deg;
+    animation: potong var(--drop, 1.1s) cubic-bezier(0.5, 0, 0.9, 0.6) calc(700ms + var(--step, 0ms) * var(--snip, 1.7)) both;
+  }
+  .potong-balik {
+    --spin: -160deg;
+    --drift: 26px;
+  }
+  .lembar-picado {
+    transform-origin: 0 156px;
+    animation: kertas-picado 5s ease-in-out infinite alternate;
+  }
+  .kertas-picado {
+    animation: kertas-picado 3.2s ease-in-out calc(var(--step, 0ms) * -7) infinite alternate;
+  }
+  .surya-meksiko {
+    animation: surya-meksiko 120s linear infinite;
+  }
+  .asap {
+    animation: asap 6s ease-in-out infinite alternate;
+  }
+  [data-body="mexico"] :is(.scene, [data-cover], [data-seen]) .dahlia {
+    animation: dahlia 1.1s cubic-bezier(0.25, 1.2, 0.4, 1) calc(var(--open-at, 1.6s) + var(--step, 0ms)) backwards;
+  }
+  .angguk-meksiko {
+    transform-origin: 0 -100px;
+    animation: angguk-meksiko 4.2s ease-in-out infinite alternate;
+  }
+  .kolibri {
+    animation: kolibri 3.4s ease-in-out calc(var(--step, 0ms) * -3) infinite;
+  }
+  .sayap-kolibri {
+    animation: sayap-kolibri 130ms linear infinite alternate;
+  }
+  /* The piñata swings; the stick meets it once in every swing, and sweets drop */
+  .pinata {
+    animation: pinata 2.4s ease-in-out infinite;
+  }
+  .pukul-pinata {
+    transform-origin: 13px -73px;
+    animation: pukul-pinata 2.4s ease-in-out infinite;
+  }
+  .permen {
+    animation: permen 2.4s ease-in calc(var(--step, 0ms) - 900ms) infinite backwards;
+  }
+  .sorak {
+    transform-origin: 13px -73px;
+    animation: sorak 480ms ease-in-out infinite alternate;
+  }
+  .penari-jalisco {
+    animation: penari-jalisco 2.4s ease-in-out infinite alternate;
+  }
+  .rok-jalisco {
+    transform-origin: 0 -74px;
+    animation: rok-jalisco 1.2s ease-in-out infinite alternate;
+  }
+  .petik {
+    transform-origin: -14px -75px;
+    animation: petik 300ms ease-in-out infinite alternate;
+  }
+  .nada-meksiko {
+    animation: nada-meksiko 3s ease-out calc(var(--step, 0ms) * 4) infinite backwards;
+  }
+
+  /* Inside the page */
+  [data-body="mexico"] [data-seen] {
+    --open-at: 300ms;
+  }
+  [data-body="mexico"] [data-seen] .sulur-meksiko {
+    stroke-dasharray: 1;
+    animation: sulur-meksiko 1.7s ease-in-out 250ms backwards;
+  }
+  /* Cards and photos unroll from a string and swing until they hang still */
+  [data-body="mexico"] [data-seen] > .card,
+  [data-body="mexico"] [data-seen] > .page-gallery > .photo-card {
+    transform-origin: 50% 0;
+    animation: gantung 1.4s ease-out 150ms backwards;
+  }
+  [data-body="mexico"] [data-seen] > .card:nth-of-type(even),
+  [data-body="mexico"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 400ms;
+  }
+
+  /* A wedding: everything takes its time */
+  [data-body="mexico"][data-occasion="wedding"] {
+    --drop: 2.2s;
+    --snip: 2.8;
+  }
+  [data-body="mexico"][data-occasion="wedding"] .motion > svg {
+    animation-duration: 20s;
+  }
+  [data-body="mexico"][data-occasion="wedding"] .motion > :nth-child(n + 9) {
+    display: none;
+  }
+  [data-body="mexico"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 1.7;
+  }
+  [data-body="mexico"][data-occasion="wedding"] .scene {
+    --open-at: 2.8s;
+  }
+  [data-body="mexico"][data-occasion="wedding"] :is(.scene, [data-cover], [data-seen]) .dahlia {
+    animation-duration: 2.2s;
+    animation-timing-function: ease-out;
+  }
+  [data-body="mexico"][data-occasion="wedding"] [data-seen] > .card,
+  [data-body="mexico"][data-occasion="wedding"] [data-seen] > .page-gallery > .photo-card {
+    animation-name: turun-meksiko;
+    animation-duration: 1.8s;
+  }
+}
+
+@keyframes potong {
+  12% {
+    transform: translateY(4px) rotate(8deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift, -22px), 210px) rotate(var(--spin));
+  }
+}
+@keyframes kertas-picado {
+  from {
+    transform: skewX(-4deg) scaleY(0.97);
+  }
+  to {
+    transform: skewX(4deg);
+  }
+}
+@keyframes surya-meksiko {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes asap {
+  to {
+    transform: translate(12px, -7px);
+  }
+}
+@keyframes dahlia {
+  from {
+    transform: scale(0) rotate(-80deg);
+  }
+}
+@keyframes angguk-meksiko {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes kolibri {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(9px, -9px) rotate(-4deg);
+  }
+  70% {
+    transform: translate(-5px, 5px) rotate(3deg);
+  }
+}
+@keyframes sayap-kolibri {
+  from {
+    transform: rotate(-26deg) scaleY(0.9);
+  }
+  to {
+    transform: rotate(30deg) scaleY(0.55);
+  }
+}
+@keyframes pinata {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes pukul-pinata {
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+  45%,
+  60% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes permen {
+  from {
+    opacity: 0;
+    transform: translateY(-130px) rotate(-120deg);
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  55%,
+  75% {
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes sorak {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes penari-jalisco {
+  from {
+    transform: translateX(-9px) rotate(-3deg);
+  }
+  to {
+    transform: translateX(9px) rotate(3deg);
+  }
+}
+@keyframes rok-jalisco {
+  from {
+    transform: rotate(-9deg) scaleX(1.04);
+  }
+  to {
+    transform: rotate(9deg) scaleX(0.94);
+  }
+}
+@keyframes petik {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes nada-meksiko {
+  from {
+    opacity: 0;
+    transform: translate(0, 34px) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(16px, -46px) rotate(14deg);
+  }
+}
+@keyframes sulur-meksiko {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes gantung {
+  from {
+    opacity: 0;
+    transform: perspective(60rem) rotateX(-80deg);
+  }
+  45% {
+    opacity: 1;
+    transform: perspective(60rem) rotateX(22deg);
+  }
+  70% {
+    transform: perspective(60rem) rotateX(-9deg);
+  }
+}
+@keyframes turun-meksiko {
+  from {
+    opacity: 0;
+    transform: perspective(60rem) rotateX(-50deg);
+  }
+}
