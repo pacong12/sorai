@@ -4,6 +4,7 @@ import { Frangipani, Scroll } from "./bali";
 import { MortarBoard } from "./celebrations";
 import { At, Leaf, range } from "./kit";
 import { Peony } from "./china";
+import { Edelweiss } from "./alpine";
 import { Khatam } from "./arab";
 import { Genda } from "./india";
 import { Mugunghwa } from "./korea";
@@ -17,11 +18,6 @@ import { Azulejo } from "./portugal";
 import { RoseCluster } from "./rose-garden";
 import { Kawung } from "./southeast-asia";
 
-const snowflake = (
-  <g fill="none" stroke="#5aa9dd" stroke-width="4" stroke-linecap="round">
-    {range(6).map((i) => <path d="M0 0V-34M0-20L-9-29M0-20L9-29" transform={`rotate(${i * 60})`} />)}
-  </g>
-);
 /** Drawn within a radius of 50. Themes that are not here use the pieces that move over their cover. */
 const CORNERS: Partial<Record<PageTheme, Child>> = {
   roses: <RoseCluster s={1.05} />,
@@ -29,7 +25,7 @@ const CORNERS: Partial<Record<PageTheme, Child>> = {
   bali: <><At x={-10} y={6} r={-90} s={0.9}><Scroll fill="#f6c445" line="#b9801c" /></At><At x={-6} y={10} s={0.9}><Scroll fill="#f6c445" line="#b9801c" /></At><At x={-8} y={8} s={1.15}><Frangipani /></At></>,
   jawa: <><At x={0} y={0} s={1.5}><circle r="21" fill="#3b1a0e" stroke="#e5a93c" stroke-width="2" /><Kawung /></At></>,
   campus: <MortarBoard />,
-  alpine: <><circle r="38" fill="#ffffff" />{snowflake}</>,
+  alpine: <At x={0} y={0} s={2}><Edelweiss /></At>,
   portugal: <At x={0} y={0} s={1.7}><Azulejo /></At>,
   melayu: <>{[-50, 40, 150].map((r) => <g transform={`rotate(${r})`}><Leaf fill="#2f9f80" /></g>)}<At x={0} y={0} s={1.35}><Hibiscus /></At></>,
   japan: <><At x={-10} y={-8} s={1.35}><Sakura /></At><At x={22} y={12} s={0.95}><Sakura petal="#ffe0e8" heart="#f07f9d" /></At><At x={-8} y={30} s={0.75}><Sakura /></At></>,

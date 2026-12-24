@@ -1,9 +1,9 @@
 import type { Child } from "hono/jsx";
 import { hasSign, PAGE_THEMES, type PageTheme } from "../../domain/themes";
+import { alpine, alpineProps, alpineValance } from "./alpine";
 import { arab, arabProps, arabValance } from "./arab";
 import { campus, fireworks, roses } from "./celebrations";
-import { alpine, alpineSign } from "./europe-americas";
-import { Honeycomb, type Hanging, type Sheet } from "./kit";
+import type { Sheet } from "./kit";
 import { bali, baliProps, baliValance } from "./bali";
 import { party, partyProps } from "./party";
 import { rosesProps } from "./rose-garden";
@@ -28,7 +28,6 @@ type SceneLook = {
   /** Background and text of the cover; the sheets stand in front of it. */
   cover: string;
   title: string;
-  hanging?: Hanging;
   /** Cloth hung across the top of a cover. */
   valance?: Child;
 };
@@ -51,7 +50,7 @@ export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   portugal: { ...LIGHT, sheets: portugal, props: portugalProps, propsDepth: 4, valance: portugalValance },
   mexico: { ...LIGHT, sheets: mexico, props: mexicoProps, propsDepth: 4, valance: mexicoValance },
   france: { ...LIGHT, sheets: france, props: franceProps, propsDepth: 4, valance: franceValance },
-  alpine: { ...LIGHT, sheets: alpine, signSheets: alpineSign, hanging: { shape: "star", fills: ["#ffd66b", "#f0b63c"], cap: "#ffd66b" } },
+  alpine: { ...LIGHT, sheets: alpine, props: alpineProps, propsDepth: 4, valance: alpineValance },
 };
 
 const sheetsFor = (theme: PageTheme, occasion: string): Sheet[] => {
@@ -78,17 +77,10 @@ export function SceneStage({ theme, occasion, class: extra = "" }: { theme: Page
   );
 }
 
-/** What hangs over a cover: two honeycomb paper decorations, or a cloth. */
+/** Cloth, paper or wood that hangs over a cover. */
 export function SceneHangings({ theme }: { theme: PageTheme }) {
-  const { hanging, valance } = SCENE_LOOKS[theme];
-  if (valance) return <div aria-hidden="true" class="valance">{valance}</div>;
-  if (!hanging) return null;
-  return (
-    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 flex justify-between px-[4%] md:px-[12%]">
-      <div class="hanging h-28 md:h-52"><Honeycomb {...hanging} /></div>
-      <div class="hanging h-24 md:h-36"><Honeycomb {...hanging} /></div>
-    </div>
-  );
+  const { valance } = SCENE_LOOKS[theme];
+  return valance ? <div aria-hidden="true" class="valance">{valance}</div> : null;
 }
 
 /** All sheets in one still picture, for the template picker and the flat covers on the landing page. */

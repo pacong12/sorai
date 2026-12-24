@@ -16,6 +16,7 @@
 @import "./portugal.css";
 @import "./mexico.css";
 @import "./france.css";
+@import "./alpine.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */
@@ -210,54 +211,6 @@ html {
   --z: 120px;
 }
 
-.hanging {
-  position: relative;
-  aspect-ratio: 1;
-  perspective: 700px;
-}
-.hanging::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 50%;
-  top: 0;
-  height: 22%;
-  border-inline-start: 1px solid currentColor;
-  opacity: 0.5;
-}
-.honeycomb {
-  position: absolute;
-  inset: 20% 0 0;
-  transform-style: preserve-3d;
-  transform: rotateX(-12deg) rotateY(20deg);
-}
-.honeycomb > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.honeycomb > :nth-child(2) {
-  transform: rotateY(22.5deg);
-}
-.honeycomb > :nth-child(3) {
-  transform: rotateY(45deg);
-}
-.honeycomb > :nth-child(4) {
-  transform: rotateY(67.5deg);
-}
-.honeycomb > :nth-child(5) {
-  transform: rotateY(90deg);
-}
-.honeycomb > :nth-child(6) {
-  transform: rotateY(112.5deg);
-}
-.honeycomb > :nth-child(7) {
-  transform: rotateY(135deg);
-}
-.honeycomb > :nth-child(8) {
-  transform: rotateY(157.5deg);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .scene[data-scene="3d"] .scene-sheet {
     animation: scene-stand 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--stand-delay, 0ms) backwards;
@@ -299,24 +252,12 @@ html {
   .step-7 {
     --step: 910ms;
   }
-  .honeycomb {
-    animation: honeycomb-turn 24s linear infinite;
-  }
 }
 @keyframes scene-stand {
   from {
     transform: translateZ(var(--z, 0px)) rotateX(-88deg);
   }
 }
-@keyframes honeycomb-turn {
-  from {
-    transform: rotateX(-12deg) rotateY(0deg);
-  }
-  to {
-    transform: rotateX(-12deg) rotateY(360deg);
-  }
-}
-
 /* What moves on a cover (src/views/scenes/motion.tsx). Only transforms and opacity, so phones can draw it cheaply. */
 .motion {
   position: absolute;
