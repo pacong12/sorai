@@ -114,9 +114,9 @@ export function Form({ action, children, class: extra = "" }: FormProps) {
 }
 
 /** A single-button POST form, for actions such as delete or publish. */
-export function ActionForm({ action, children }: { action: string; children: Child }) {
+export function ActionForm({ action, children, newTab = false }: { action: string; children: Child; newTab?: boolean }) {
   return (
-    <form method="post" action={action} class="inline">
+    <form method="post" action={action} class="inline" {...(newTab ? { target: "_blank" } : {})}>
       {children}
     </form>
   );

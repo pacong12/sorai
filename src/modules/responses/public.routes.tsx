@@ -8,7 +8,7 @@ import { parseForm, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
 import { findPageBySlug, loadPageContent, type PageRow } from "../pages/pages.repository";
-import { findRecipientByCode, type RecipientRow } from "../recipients/recipients.repository";
+import { findRecipientByCode, markOpened, type RecipientRow } from "../recipients/recipients.repository";
 import { addWish, countWishesSince, listWishes, saveRsvp } from "./responses.repository";
 
 const DEFAULT_PAX_QUOTA = 2;
@@ -46,6 +46,7 @@ publicRoutes.get("/u/:slug", async (c) => {
   if (!page) return c.notFound();
   const db = c.get("db");
   const recipient = await resolveRecipient(c, page, c.req.query("to"));
+  if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
   const [content, wishes] = await Promise.all([
     loadPageContent(db, page.id),
     page.allowWishes ? listWishes(db, page.id, { includeHidden: false }) : Promise.resolve([]),

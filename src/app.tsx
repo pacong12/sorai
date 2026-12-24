@@ -23,7 +23,8 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
         scriptSrc: ["'self'"],
         styleSrc: ["'self'"],
         imgSrc: ["'self'", "data:"],
-        formAction: ["'self'"],
+        // WhatsApp hand-off (F-27) submits a form that redirects to wa.me, which forwards to api.whatsapp.com.
+        formAction: ["'self'", "https://wa.me", "https://api.whatsapp.com"],
         frameAncestors: ["'none'"],
         baseUri: ["'none'"],
       },

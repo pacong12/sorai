@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { toCsv } from "../../domain/csv";
 import { occasionSpec } from "../../domain/occasions";
 import { normalizePhone } from "../../domain/phone";
 import { parseRecipientLines } from "../../domain/recipient-import";
@@ -9,7 +10,16 @@ import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
 import { RecipientsView, type RecipientLinkRow } from "../../views/dashboard/recipients";
 import type { PageEnv } from "../pages/page-access";
 import type { PageRow } from "../pages/pages.repository";
-import { addRecipients, countRecipients, deleteRecipient, listRecipients, maxRecipientsFor, type RecipientWithRsvp } from "./recipients.repository";
+import {
+  addRecipients,
+  countRecipients,
+  deleteRecipient,
+  findRecipient,
+  listRecipients,
+  markSent,
+  maxRecipientsFor,
+  type RecipientWithRsvp,
+} from "./recipients.repository";
 
 const MAX_IMPORT_LINES = 500;
 const addSchema = z.object({ name: requiredText(80), phone: optionalText(20) });
@@ -40,6 +50,35 @@ async function fitsPlan(db: PageEnv["Variables"]["db"], page: PageRow, adding: n
   const max = await maxRecipientsFor(db, page.planId);
   return max === null || (await countRecipients(db, page.id)) + adding <= max;
 }
+
+const ATTENDANCE_LABELS: Record<string, string> = { yes: "Hadir", no: "Tidak hadir", maybe: "Ragu" };
+const CSV_HEADER = ["Nama", "Nomor WhatsApp", "Link personal", "Dikirim", "Dibuka", "Kehadiran", "Jumlah orang"];
+
+recipientsRoutes.get("/recipients.csv", async (c) => {
+  const page = c.get("page");
+  const rows = await listRecipients(c.get("db"), page.id);
+  const lines = rows.map((row) => {
+    const { link } = withLinks(page, c.env.BASE_URL, row);
+    const attendance = row.attendance ? (ATTENDANCE_LABELS[row.attendance] ?? row.attendance) : "";
+    return [row.name, row.phone, link, row.sentAt, row.openedAt, attendance, row.pax];
+  });
+  return c.body(toCsv([CSV_HEADER, ...lines]), 200, {
+    "Content-Type": "text/csv; charset=utf-8",
+    "Content-Disposition": `attachment; filename="${page.slug}-penerima.csv"`,
+    "Cache-Control": "private, no-store",
+  });
+});
+
+/** F-27: records the send, then hands over to WhatsApp. */
+recipientsRoutes.post("/recipients/:rid/whatsapp", async (c) => {
+  const page = c.get("page");
+  const recipientId = parseId(c.req.param("rid"));
+  const recipient = recipientId === null ? undefined : await findRecipient(c.get("db"), page.id, recipientId);
+  if (!recipient) return c.notFound();
+  await markSent(c.get("db"), recipient.id, c.get("now")());
+  const { whatsappUrl: target } = withLinks(page, c.env.BASE_URL, { ...recipient, attendance: null, pax: null });
+  return c.redirect(target, 303);
+});
 
 recipientsRoutes.get("/recipients", async (c) => {
   const page = c.get("page");

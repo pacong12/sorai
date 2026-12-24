@@ -22,6 +22,13 @@
       "when": 1798086619262,
       "tag": "0002_auth_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798087554304,
+      "tag": "0003_recipient_tracking",
+      "breakpoints": true
     }
   ]
 }
