@@ -1,0 +1,140 @@
+import { describe, expect, test } from "bun:test";
+import { formatEventTime, isLocalDateTime } from "../src/domain/datetime";
+import { interactiveUntil, nextStatus, publishBlockers } from "../src/domain/page-rules";
+import { normalizePhone } from "../src/domain/phone";
+import { generateRecipientCode, isRecipientCode } from "../src/domain/recipient-code";
+import { parseRecipientLines } from "../src/domain/recipient-import";
+import { summarizeRsvps } from "../src/domain/rsvp-summary";
+import { parseHttpsUrl } from "../src/domain/safe-url";
+import { validateSlug } from "../src/domain/slug";
+import { buildShareText, whatsappUrl } from "../src/domain/whatsapp";
+
+describe("AC-01.3 slug rules", () => {
+  test("accepts lowercase letters, digits and single hyphens", () => {
+    expect(validateSlug(" Budi-Ani ")).toEqual({ ok: true, value: "budi-ani" });
+  });
+  test.each(["ab", "-budi", "budi-", "bu--di", "budi_ani", "a".repeat(41)])("rejects malformed %p", (raw) => {
+    expect(validateSlug(raw)).toEqual({ ok: false, error: "invalid_format" });
+  });
+  test.each(["admin", "login", "dashboard"])("rejects reserved %p", (raw) => {
+    expect(validateSlug(raw)).toEqual({ ok: false, error: "reserved" });
+  });
+});
+
+describe("AC-03.2 phone normalization", () => {
+  test.each([
+    ["0812-3456-7890", "6281234567890"],
+    ["+62 812 3456 7890", "6281234567890"],
+    ["81234567890", "6281234567890"],
+  ])("%p becomes %p", (raw, expected) => {
+    expect(normalizePhone(raw)).toBe(expected);
+  });
+  test.each(["021555123", "12345", "abc"])("rejects non-mobile %p", (raw) => {
+    expect(normalizePhone(raw)).toBeNull();
+  });
+});
+
+describe("AC-03.1 recipient codes", () => {
+  test("are 8 symbols from the unambiguous alphabet", () => {
+    for (let i = 0; i < 2000; i++) expect(isRecipientCode(generateRecipientCode())).toBe(true);
+  });
+  test("skip biased bytes instead of folding them", () => {
+    let call = 0;
+    const fill = (bytes: Uint8Array) => {
+      bytes.fill(call++ === 0 ? 255 : 0);
+      return bytes;
+    };
+    expect(generateRecipientCode(fill)).toBe("22222222");
+  });
+});
+
+describe("BR-02 event time display", () => {
+  test("formats wall-clock time with the Indonesian zone label", () => {
+    expect(formatEventTime("2027-02-13T09:00", "Asia/Jakarta")).toBe("Sabtu, 13 Februari 2027 · 09.00 – selesai WIB");
+    expect(formatEventTime("2027-02-13T19:00", "Asia/Makassar", "2027-02-13T21:30")).toBe("Sabtu, 13 Februari 2027 · 19.00–21.30 WITA");
+  });
+  test("rejects impossible dates", () => {
+    expect(isLocalDateTime("2027-02-30T10:00")).toBe(false);
+    expect(isLocalDateTime("2027-02-28T24:00")).toBe(false);
+    expect(isLocalDateTime("2027-02-28T10:00")).toBe(true);
+  });
+});
+
+describe("AC-02.1 publish requirements", () => {
+  test("invitations need a person and an event", () => {
+    expect(publishBlockers({ kind: "invitation", peopleCount: 0, eventCount: 0, senderName: "", message: "" })).toEqual(["needs_person", "needs_event"]);
+    expect(publishBlockers({ kind: "invitation", peopleCount: 1, eventCount: 1, senderName: "", message: "" })).toEqual([]);
+  });
+  test("cards need a sender and a message", () => {
+    expect(publishBlockers({ kind: "card", peopleCount: 0, eventCount: 0, senderName: " ", message: "" })).toEqual(["needs_sender", "needs_message"]);
+    expect(publishBlockers({ kind: "card", peopleCount: 0, eventCount: 0, senderName: "Keluarga Budi", message: "Mohon maaf lahir batin" })).toEqual([]);
+  });
+});
+
+describe("page state machine", () => {
+  test("allows only documented transitions", () => {
+    expect(nextStatus("draft", "publish")).toBe("published");
+    expect(nextStatus("published", "unpublish")).toBe("draft");
+    expect(nextStatus("archived", "publish")).toBeNull();
+    expect(nextStatus("suspended", "publish")).toBeNull();
+    expect(nextStatus("draft", "archive")).toBeNull();
+  });
+});
+
+describe("BR-04 interactive period", () => {
+  test("invitations stay open until one year after the last event", () => {
+    expect(interactiveUntil("invitation", "2027-01-01T00:00:00.000Z", ["2027-02-13T09:00", "2027-02-14T19:00"])).toBe("2028-02-14T23:59:59.999Z");
+  });
+  test("a 29 February event rolls over to 1 March", () => {
+    expect(interactiveUntil("invitation", "2028-01-01T00:00:00.000Z", ["2028-02-29T10:00"])).toBe("2029-03-01T23:59:59.999Z");
+  });
+  test("cards stay open for 90 days after publishing", () => {
+    expect(interactiveUntil("card", "2027-03-01T00:00:00.000Z", [])).toBe("2027-05-30T00:00:00.000Z");
+  });
+});
+
+describe("AC-03.4 pasted recipient lines", () => {
+  test("keeps valid rows and reports invalid ones", () => {
+    const result = parseRecipientLines("Budi, 0812-3456-7890\n\nKeluarga Ahmad\nSiti; 021555\n" + "x".repeat(81));
+    expect(result.accepted).toEqual([
+      { name: "Budi", phone: "6281234567890" },
+      { name: "Keluarga Ahmad", phone: null },
+    ]);
+    expect(result.rejected.map((r) => [r.line, r.reason])).toEqual([
+      [4, "phone_invalid"],
+      [5, "name_length"],
+    ]);
+  });
+});
+
+describe("AC-06.1 RSVP summary", () => {
+  test("counts answers, headcount and recipients without an answer", () => {
+    const summary = summarizeRsvps(
+      [
+        { attendance: "yes", pax: 2, recipientId: 1 },
+        { attendance: "no", pax: 0, recipientId: 2 },
+        { attendance: "yes", pax: 3, recipientId: null },
+        { attendance: "maybe", pax: 0, recipientId: 3 },
+      ],
+      5,
+    );
+    expect(summary).toEqual({ yes: 2, no: 1, maybe: 1, unanswered: 2, attendingPax: 5 });
+  });
+});
+
+describe("BR-03 user links", () => {
+  test("only https URLs pass", () => {
+    expect(parseHttpsUrl("https://maps.app.goo.gl/abc")).toBe("https://maps.app.goo.gl/abc");
+    expect(parseHttpsUrl("javascript:alert(1)")).toBeNull();
+    expect(parseHttpsUrl("http://example.com")).toBeNull();
+  });
+});
+
+describe("F-11 WhatsApp share text", () => {
+  test("invitation text greets the recipient and carries the link", () => {
+    const text = buildShareText({ kind: "invitation", occasionLabel: "Pernikahan", recipientName: "Pak Joko", hostNames: "Budi & Ani", link: "https://x.test/u/a?to=ABCDEFGH" });
+    expect(text.startsWith("Kepada Yth. Pak Joko")).toBe(true);
+    expect(text).toContain("acara pernikahan kami");
+    expect(whatsappUrl("6281234567890", text)).toStartWith("https://wa.me/6281234567890?text=Kepada%20Yth.");
+  });
+});
