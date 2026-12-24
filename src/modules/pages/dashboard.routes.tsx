@@ -71,7 +71,7 @@ dashboardRoutes.get("/p/:id/image", loadMemberPage, async (c) => {
       photoKey={media.photos.find((photo) => photo.kind === "cover")?.storageKey}
       // Anyone may see the picture, so an event for invited guests only stays out of it.
       event={visibleEvents(content.events, [])[0]}
-      address={new URL(`/u/${page.slug}`, c.env.BASE_URL).href.replace(/^https?:\/\//, "")}
+      url={new URL(`/u/${page.slug}`, c.env.BASE_URL).href}
       showWatermark={bill.totalIdr > 0}
     />,
   );

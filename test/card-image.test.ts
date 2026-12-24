@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { excerpt, IMAGE_SHAPES, IMAGE_SIZES, isImageShape } from "../src/domain/card-image";
+import { inflateSync } from "node:zlib";
+import { excerpt, IMAGE_SIZES, isImageShape, PAPER_SIZES } from "../src/domain/card-image";
+import { BLEED_MM, picturePdf, rgbRows } from "../src/domain/pdf";
 import { createHarness, outcome, type Harness } from "./harness";
 
 let h: Harness;
@@ -36,9 +38,40 @@ describe("T-053 text and shapes", () => {
     expect([...excerpt("🎉🎉🎉🎉", 2)]).toEqual(["🎉", "🎉", "…"]);
   });
 
-  test("both shapes come out 1080 pixels wide", () => {
-    expect(IMAGE_SHAPES.map((shape) => IMAGE_SIZES[shape].width * IMAGE_SIZES[shape].scale)).toEqual([1080, 1080]);
+  test("both screen shapes come out 1080 pixels wide", () => {
+    expect((["story", "square"] as const).map((shape) => IMAGE_SIZES[shape].width * IMAGE_SIZES[shape].scale)).toEqual([1080, 1080]);
     expect(["story", "square", "poster", undefined].map(isImageShape)).toEqual([true, true, false, false]);
+  });
+});
+
+describe("T-054 the PDF for printing", () => {
+  test("paper has at least 300 dots per inch, bleed included, and is not stretched", () => {
+    for (const shape of ["a5", "a6"] as const) {
+      const { width, height, scale } = IMAGE_SIZES[shape];
+      const paper = PAPER_SIZES[shape] ?? { width: 0, height: 0 };
+      const across = (width * scale * 25.4) / (paper.width + BLEED_MM * 2);
+      const down = (height * scale * 25.4) / (paper.height + BLEED_MM * 2);
+      expect(Math.min(across, down)).toBeGreaterThanOrEqual(300);
+      expect(Math.abs(across / down - 1)).toBeLessThan(0.002);
+    }
+  });
+
+  test("the picture keeps every colour, and each object is where the table says", async () => {
+    const rgba = new Uint8ClampedArray([250, 10, 0, 255, 5, 200, 30, 255, 1, 2, 3, 255, 255, 255, 255, 255]);
+    const packed = new Uint8Array(await new Response(new Blob([rgbRows(rgba, 2, 2)]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+    const bytes = Buffer.from(await picturePdf({ data: packed, width: 2, height: 2, paper: { width: 148, height: 210 } }).arrayBuffer());
+    const text = bytes.toString("latin1");
+    expect(text.startsWith("%PDF-1.4")).toBe(true);
+    // 154 x 216 mm with the bleed; 148 x 210 mm once cut.
+    expect(text).toContain("/MediaBox [0 0 436.54 612.28]");
+    expect(text).toContain("/TrimBox [8.50 8.50 428.03 603.78]");
+    const table = Number(/startxref\n(\d+)/.exec(text)?.[1]);
+    expect(text.slice(table, table + 4)).toBe("xref");
+    const offsets = [...text.slice(table).matchAll(/^(\d{10}) 00000 n $/gm)].map((row) => Number(row[1]));
+    expect(offsets.map((offset) => text.slice(offset, offset + 7))).toEqual([1, 2, 3, 4, 5].map((id) => `${id} 0 obj`));
+    const start = text.lastIndexOf("stream\n", text.lastIndexOf("\nendstream") - 1) + 7;
+    expect(packed.length).toBe(Number(/\/Columns 2 >> \/Length (\d+)/.exec(text)?.[1]));
+    expect([...inflateSync(bytes.subarray(start, start + packed.length))]).toEqual([1, 250, 10, 0, 11, 190, 30, 1, 1, 2, 3, 254, 253, 252]);
   });
 });
 
@@ -66,6 +99,9 @@ describe("T-053 the card to save as a picture", () => {
     expect(html).not.toContain("style=");
     expect(await picture("square")).toContain('data-shape="square"');
     expect(await picture("poster")).toContain('data-shape="story"');
+    // Only paper needs a code to scan.
+    expect(html).not.toContain("card-image-code");
+    expect(await picture("a5")).toContain("card-image-code");
   });
 
   test("carries the watermark while something is unpaid", async () => {
@@ -82,6 +118,7 @@ describe("T-053 the card to save as a picture", () => {
     expect(html).toContain("Damai di hati");
     expect(html).toContain("Keluarga Wijaya");
     expect(html).not.toContain("/u/gambar-kartu");
+    expect(await (await h.request(imageOf(editor, "a6"), { cookie })).text()).not.toContain("card-image-code");
   });
 
   test("only our own dashboard may frame it, and the dashboard may show a picture from memory", async () => {
