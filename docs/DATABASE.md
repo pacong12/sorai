@@ -106,7 +106,7 @@ PK `(template_id, occasion)`. Menentukan momen yang didukung template (BR-07). S
 | message | TEXT | Kartu: pesan utama (≤ 1000); undangan: opsional |
 | opening_text, closing_text | TEXT | Salam, kutipan, penutup |
 | allow_wishes | INTEGER | 0/1, default 1 |
-| locale | TEXT | `id` (P2: `en`, `jv`) |
+| locale | TEXT | Bahasa halaman untuk tamu: `id`, `en`, `ms`, `es`, `pt`, `fr`, `de`, `ar` (RTL), `hi`, `zh`, `ja`, `ko`; default `id` (T-022) |
 | music_track_id | INTEGER | FK → music_tracks, NULL; foto sampul ada di `media` (`kind = cover`) |
 | checkin_pin_hash | TEXT | NULL; PIN meja penerima tamu, SHA-256 bergaram per halaman (T-007) |
 | suspended_reason | TEXT | NULL |
