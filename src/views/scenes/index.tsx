@@ -1,6 +1,6 @@
 import type { Child } from "hono/jsx";
 import { hasSign, PAGE_THEMES, type PageTheme } from "../../domain/themes";
-import { arab } from "./asia";
+import { arab, arabProps, arabValance } from "./arab";
 import { campus, fireworks, roses } from "./celebrations";
 import { alpine, alpineSign, france, mexico, portugal } from "./europe-americas";
 import { Honeycomb, type Hanging, type Sheet } from "./kit";
@@ -44,7 +44,7 @@ export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   china: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: china, signSheets: chinaSign, props: chinaProps, propsDepth: 4, valance: chinaValance },
   korea: { ...LIGHT, sheets: korea, props: koreaProps, propsDepth: 3, valance: koreaValance },
   india: { cover: "bg-primary text-primary-content", title: "text-secondary", sheets: india, props: indiaProps, propsDepth: 4, valance: indiaValance },
-  arab: { ...LIGHT, sheets: arab, hanging: { shape: "fanous", fills: ["#f6d98a", "#d69a35"], cap: "#fff3cf" } },
+  arab: { ...LIGHT, sheets: arab, props: arabProps, propsDepth: 4, valance: arabValance },
   portugal: { ...LIGHT, sheets: portugal },
   mexico: { ...LIGHT, sheets: mexico },
   france: { ...LIGHT, sheets: france },

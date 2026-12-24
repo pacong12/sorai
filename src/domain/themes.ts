@@ -25,7 +25,7 @@ export const PAGE_THEMES = {
   china: { label: "Tiongkok", country: "CN", depth: "3d", motion: "Bulan purnama, liong, barongsai, dan lampion" },
   korea: { label: "Korea", country: "KR", depth: "2d", motion: "Penyekat lipat terbuka, murai, dan daun maple" },
   india: { label: "India", country: "IN", depth: "3d", motion: "Tirai bunga, rangoli, merak, dan gajah" },
-  arab: { label: "Arab", country: "SA", depth: "3d", motion: "Bintang berkelip" },
+  arab: { label: "Arab", country: "SA", depth: "3d", motion: "Ubin bintang terpasang, bulan sabit, dan kafilah unta" },
   portugal: { label: "Portugal", country: "PT", depth: "2d", motion: "Burung camar terbang" },
   mexico: { label: "Meksiko", country: "MX", depth: "2d", motion: "Confetti kertas" },
   france: { label: "Prancis", country: "FR", depth: "2d", motion: "Kelopak lavender" },
