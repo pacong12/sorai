@@ -5,6 +5,7 @@
 @import "./wayang.css";
 @import "./rose-garden.css";
 @import "./party.css";
+@import "./bali.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */
@@ -265,6 +266,28 @@ html {
   }
   .scene [data-depth="5"] {
     --stand-delay: 580ms;
+  }
+  /* Pieces of one drawing that move in turn, in any theme */
+  .step-1 {
+    --step: 130ms;
+  }
+  .step-2 {
+    --step: 260ms;
+  }
+  .step-3 {
+    --step: 390ms;
+  }
+  .step-4 {
+    --step: 520ms;
+  }
+  .step-5 {
+    --step: 650ms;
+  }
+  .step-6 {
+    --step: 780ms;
+  }
+  .step-7 {
+    --step: 910ms;
   }
   .honeycomb {
     animation: honeycomb-turn 24s linear infinite;

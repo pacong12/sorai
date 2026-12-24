@@ -226,27 +226,6 @@
   [data-body="party"][data-format="scroll"] {
     --cover-wait: 0.7;
   }
-  .step-1 {
-    --step: 130ms;
-  }
-  .step-2 {
-    --step: 260ms;
-  }
-  .step-3 {
-    --step: 390ms;
-  }
-  .step-4 {
-    --step: 520ms;
-  }
-  .step-5 {
-    --step: 650ms;
-  }
-  .step-6 {
-    --step: 780ms;
-  }
-  .step-7 {
-    --step: 910ms;
-  }
   .shot-0 {
     --x: 178px;
     --y: -132px;
