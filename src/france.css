@@ -1,0 +1,472 @@
+/* France: iron, silk and lavender. Shapes first, then what moves (drawings in src/views/scenes/france.tsx). */
+[data-body="france"] {
+  --stage: #3a2768;
+  --gilt: #c99a3c;
+  --mat: 0.8rem;
+  --mat-color: #fffaf0;
+  --mat-edge: #c99a3c;
+  --mat-line: #c3aeea;
+  --mat-radius: 0;
+  --pane: 0;
+}
+[data-body="france"] .page-heading {
+  font-family: var(--font-card);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* Panelled like the walls of a salon: a line inside a line, with rounded-in corners */
+[data-body="france"] .card {
+  --bite: 1.1rem;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 0 0, #0000 var(--bite), var(--gilt) calc(var(--bite) + 1px) calc(var(--bite) + 3px), var(--color-base-100) calc(var(--bite) + 4px)) 0 0,
+    radial-gradient(circle at 100% 0, #0000 var(--bite), var(--gilt) calc(var(--bite) + 1px) calc(var(--bite) + 3px), var(--color-base-100) calc(var(--bite) + 4px)) 100% 0,
+    radial-gradient(circle at 0 100%, #0000 var(--bite), var(--gilt) calc(var(--bite) + 1px) calc(var(--bite) + 3px), var(--color-base-100) calc(var(--bite) + 4px)) 0 100%,
+    radial-gradient(circle at 100% 100%, #0000 var(--bite), var(--gilt) calc(var(--bite) + 1px) calc(var(--bite) + 3px), var(--color-base-100) calc(var(--bite) + 4px)) 100% 100%;
+  background-size: 50.5% 50.5%;
+  background-repeat: no-repeat;
+}
+[data-body="france"] .card::before,
+[data-body="france"] .card::after {
+  content: "";
+  position: absolute;
+  border: 0 solid var(--gilt);
+  pointer-events: none;
+}
+[data-body="france"] .card::before {
+  inset: 0 1.15rem;
+  border-block-width: 2px;
+}
+[data-body="france"] .card::after {
+  inset: 1.15rem 0;
+  border-inline-width: 2px;
+}
+[data-body="france"] .card > .card-body {
+  z-index: 1;
+  margin: 0.6rem;
+  padding: 1.5rem 1.2rem;
+}
+[data-body="france"] .page-stage {
+  position: relative;
+  isolation: isolate;
+  margin-top: -1rem;
+  padding-block: 4rem;
+  background: var(--stage);
+  box-shadow: 0 0 0 100vmax var(--stage);
+  clip-path: inset(0 -100vmax);
+}
+/* The parquet of a ballroom */
+[data-body="france"] .page-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background:
+    linear-gradient(45deg, #0000 48.6%, #e6cc85 49% 51%, #0000 51.4%) 0 0 / 5rem 5rem,
+    linear-gradient(-45deg, #0000 48.6%, #e6cc85 49% 51%, #0000 51.4%) 0 0 / 5rem 5rem,
+    radial-gradient(circle, #e6cc85 0.28rem, #0000 0.32rem) 0 0 / 5rem 5rem;
+  opacity: 0.13;
+}
+[data-body="france"] .page-stage .page-heading {
+  color: #f0dca4;
+}
+[data-body="france"] .page-stage .ekor-pita {
+  fill: #8b63c9;
+}
+/* Every event waits under the awning of its own café */
+[data-body="france"] [data-page-events] .card {
+  --stripe: 1.5rem;
+  background: var(--color-base-100);
+  border-bottom: 0.5rem solid var(--gilt);
+}
+[data-body="france"] [data-page-events] .card::before {
+  inset: 0 0 auto;
+  height: 3.9rem;
+  border: 0;
+  background: repeating-linear-gradient(90deg, var(--color-primary) 0 var(--stripe), #fffaf0 0 calc(var(--stripe) * 2)) 50% 0 / calc(var(--stripe) * 40) 100%;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--stripe) / 2 + 1px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--stripe) / 2 - 0.5px), #0000 calc(var(--stripe) / 2)) calc(50% + var(--stripe) / 2) 100% / var(--stripe) calc(var(--stripe) / 2) repeat-x;
+}
+[data-body="france"] [data-page-events] .card::after {
+  inset: 0 0 auto;
+  height: 0.35rem;
+  border: 0;
+  background: var(--gilt);
+}
+[data-body="france"] [data-page-events] .card-body {
+  align-items: center;
+  margin: 0;
+  padding: 5.6rem 1.5rem 2rem;
+  text-align: center;
+}
+[data-body="france"] [data-page-events] .card-body h3 {
+  font-family: var(--font-card);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-primary);
+}
+/* The blue enamel of the house numbers */
+[data-body="france"] .page-tile {
+  border: 0.16rem solid #fffaf0;
+  border-radius: 0.35rem;
+  background: #2d4f9e;
+  color: #fff;
+  box-shadow: 0 0 0 0.2rem #24653f;
+}
+[data-body="france"] .page-tile > * {
+  color: inherit;
+}
+[data-body="france"] .page-lines {
+  border-radius: 0;
+  border: 0;
+  border-inline-start: 0.35rem double var(--gilt);
+  background: var(--color-base-200);
+}
+[data-body="france"] .page-quote {
+  border: 0;
+}
+[data-body="france"] .page-open {
+  border: 0;
+  padding-inline: 1.9rem;
+  outline: 1.5px solid var(--color-secondary-content);
+  outline-offset: -0.35rem;
+}
+[data-body="france"] .envelope {
+  --paper: #c3aeea;
+}
+[data-body="france"] .envelope-back {
+  background: #8b63c9;
+}
+[data-body="france"] .envelope-back > svg {
+  display: none;
+}
+[data-body="france"] .ticket-seal {
+  color: var(--color-primary);
+}
+[data-body="france"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 4px double var(--gilt);
+  outline-offset: -0.8rem;
+}
+[data-body="france"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+
+.framed-photo[data-frame^="paris-"] {
+  width: var(--photo, 10rem);
+}
+.framed-photo[data-frame^="paris-"] > svg {
+  overflow: visible;
+}
+.framed-photo[data-frame="paris-metro"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="paris-metro"] > img {
+  inset: 15.5% 20% auto;
+  width: 60%;
+  height: 75%;
+  border-radius: 50% 50% 0 0 / 33% 33% 0 0;
+}
+.framed-photo[data-frame="paris-gilt"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="paris-gilt"] > img {
+  inset: 17.4% 20% auto;
+  width: 60%;
+  height: 65.2%;
+}
+.framed-photo[data-frame="paris-wreath"],
+.framed-photo[data-frame="paris-stamp"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="paris-wreath"] > img {
+  inset: 17%;
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="paris-stamp"] > img {
+  inset: 11% 11% auto;
+  width: 78%;
+  height: 69%;
+}
+.framed-photo[data-frame="paris-cafe"] {
+  width: min(100%, var(--photo, 19rem));
+  aspect-ratio: 300 / 230;
+}
+.framed-photo[data-frame="paris-cafe"] > img {
+  inset: 18% 7.5% auto;
+  width: 85%;
+  height: 65%;
+}
+/* The tower stays under the name on a wide story */
+@media (width >= 56rem) {
+  [data-body="france"][data-format="story"] .scene {
+    --scene-height: clamp(9rem, 29svh, 26rem);
+  }
+  [data-body="france"][data-format="story"] .story-slide[data-slide="cover"] .framed-photo:not([data-frame="paris-cafe"]) {
+    --photo: clamp(6.5rem, 23svh, 17rem);
+  }
+}
+@media (width < 56rem) {
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame^="paris-"] {
+    --photo: clamp(5.25rem, 15svh, 10rem);
+  }
+  [data-format="scroll"] [data-cover] .framed-photo[data-frame="paris-cafe"] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="france"][data-format="scroll"] {
+    --cover-wait: 1;
+  }
+
+  /* The tower grows: every storey stands on the one below it */
+  .menara {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: menara var(--storey, 600ms) cubic-bezier(0.3, 0.9, 0.4, 1) calc(300ms + var(--storey, 600ms) * var(--nth, 0) * 0.85) backwards;
+  }
+  .menara-2 {
+    --nth: 1;
+  }
+  .menara-3 {
+    --nth: 2;
+  }
+  .menara-4 {
+    --nth: 3;
+  }
+  .kilau-paris {
+    animation: kilau-paris 1.7s ease-in-out calc(var(--step, 0ms) * -7) infinite alternate;
+  }
+  .nyala-menara {
+    animation: nyala-menara 900ms ease-out calc(300ms + var(--storey, 600ms) * 3.4) backwards;
+  }
+  .awan-paris {
+    animation: awan-paris 14s ease-in-out calc(var(--step, 0ms) * -20) infinite alternate;
+  }
+  /* A balloon lies flat behind the houses, fills and goes up */
+  .balon-udara {
+    animation: balon-udara 3.4s cubic-bezier(0.3, 0.6, 0.3, 1) calc(500ms + var(--step, 0ms) * 2) backwards;
+  }
+  .apung {
+    animation: apung 5.5s ease-in-out calc(var(--step, 0ms) * -9) infinite alternate;
+  }
+  .ayun-lavender {
+    animation: ayun-lavender 3.4s ease-in-out calc(var(--step, 0ms) * -5) infinite alternate;
+  }
+  .tenda-kafe {
+    animation: tenda-kafe 1.3s cubic-bezier(0.3, 1.2, 0.5, 1) 200ms backwards;
+  }
+  [data-body="france"] :is(.scene, [data-cover], [data-seen]) .mawar-paris {
+    animation: mawar-paris 1.1s cubic-bezier(0.25, 1.2, 0.4, 1) calc(var(--open-at, 1.7s) + var(--step, 0ms)) backwards;
+  }
+  .tonnelle {
+    stroke-dasharray: 1;
+    animation: sulur-paris var(--draw, 1.8s) ease-in-out 700ms backwards;
+  }
+  .angguk-paris {
+    transform-origin: 0 -100px;
+    animation: angguk-paris 4.2s ease-in-out infinite alternate;
+  }
+  .kuda-putar {
+    animation: kuda-putar 1.3s ease-in-out calc(var(--step, 0ms) * -5) infinite alternate;
+  }
+  .panji {
+    transform-origin: 0 0;
+    animation: panji 900ms ease-in-out infinite alternate;
+  }
+  .roda-sepeda {
+    animation: roda-sepeda 2.6s linear infinite;
+  }
+  .kayuh {
+    animation: kayuh 900ms ease-in-out infinite alternate;
+  }
+  .syal {
+    transform-origin: -14px -118px;
+    animation: panji 700ms ease-in-out infinite alternate;
+  }
+  .kincir {
+    animation: roda-sepeda 1.8s linear infinite;
+  }
+  .merpati-paris {
+    transform-origin: 0 -8px;
+    animation: merpati-paris 2.6s ease-in-out calc(var(--step, 0ms) * -4) infinite;
+  }
+
+  /* Inside the page */
+  [data-body="france"] [data-seen] {
+    --open-at: 300ms;
+  }
+  [data-body="france"] [data-seen] .sulur-paris {
+    stroke-dasharray: 1;
+    animation: sulur-paris 1.7s ease-in-out 250ms backwards;
+  }
+  /* Cards rise slowly, as a balloon does */
+  [data-body="france"] [data-seen] > .card,
+  [data-body="france"] [data-seen] > .page-gallery > .photo-card {
+    animation: naik-paris 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) 150ms backwards;
+  }
+  [data-body="france"] [data-seen] > .card:nth-of-type(even),
+  [data-body="france"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    --lean: 3deg;
+    animation-delay: 400ms;
+  }
+
+  /* A wedding: everything takes its time */
+  [data-body="france"][data-occasion="wedding"] {
+    --storey: 1s;
+    --draw: 3.2s;
+  }
+  [data-body="france"][data-occasion="wedding"] .motion > svg {
+    animation-duration: 20s;
+  }
+  [data-body="france"][data-occasion="wedding"] .motion > :nth-child(n + 11) {
+    display: none;
+  }
+  [data-body="france"][data-occasion="wedding"] .balon-udara {
+    animation-duration: 6s;
+  }
+  [data-body="france"][data-occasion="wedding"][data-format="scroll"] {
+    --cover-wait: 1.7;
+  }
+  [data-body="france"][data-occasion="wedding"] .scene {
+    --open-at: 2.8s;
+  }
+  [data-body="france"][data-occasion="wedding"] :is(.scene, [data-cover], [data-seen]) .mawar-paris {
+    animation-duration: 2.2s;
+    animation-timing-function: ease-out;
+  }
+  [data-body="france"][data-occasion="wedding"] [data-seen] > .card,
+  [data-body="france"][data-occasion="wedding"] [data-seen] > .page-gallery > .photo-card {
+    --lean: 0deg;
+    animation-duration: 1.8s;
+    animation-timing-function: ease-out;
+  }
+}
+
+@keyframes menara {
+  from {
+    opacity: 0;
+    transform: scale(0.7, 0);
+  }
+}
+@keyframes kilau-paris {
+  from {
+    opacity: 0.15;
+  }
+}
+@keyframes awan-paris {
+  from {
+    transform: translateX(-18px);
+  }
+  to {
+    transform: translateX(18px);
+  }
+}
+@keyframes balon-udara {
+  from {
+    opacity: 0;
+    transform: translateY(250px) scale(0.75, 0.15);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(190px) scale(1.04, 0.9);
+  }
+  45% {
+    transform: translateY(180px);
+  }
+}
+@keyframes apung {
+  from {
+    transform: translateY(6px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(1.5deg);
+  }
+}
+@keyframes ayun-lavender {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes tenda-kafe {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes mawar-paris {
+  from {
+    transform: scale(0) rotate(-70deg);
+  }
+}
+@keyframes sulur-paris {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes angguk-paris {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes kuda-putar {
+  from {
+    transform: translateY(7px);
+  }
+  to {
+    transform: translateY(-11px);
+  }
+}
+@keyframes panji {
+  from {
+    transform: skewY(-7deg);
+  }
+  to {
+    transform: skewY(8deg) scaleX(0.92);
+  }
+}
+@keyframes roda-sepeda {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes kayuh {
+  to {
+    transform: translateY(-1.8px) rotate(-0.8deg);
+  }
+}
+@keyframes merpati-paris {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  55%,
+  72% {
+    transform: rotate(32deg);
+  }
+  63% {
+    transform: rotate(20deg);
+  }
+}
+@keyframes naik-paris {
+  from {
+    opacity: 0;
+    transform: translateY(5rem) rotate(var(--lean, -3deg)) scale(0.92);
+  }
+}
+@keyframes nyala-menara {
+  from {
+    opacity: 0;
+  }
+}

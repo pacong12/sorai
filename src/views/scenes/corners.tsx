@@ -11,6 +11,7 @@ import { Sakura } from "./japan";
 import { Hibiscus } from "./melayu";
 import { MOTION_LOOKS } from "./motion";
 import { Garland } from "./party";
+import { Lavender } from "./france";
 import { Dahlia } from "./mexico";
 import { Azulejo } from "./portugal";
 import { RoseCluster } from "./rose-garden";
@@ -37,7 +38,7 @@ const CORNERS: Partial<Record<PageTheme, Child>> = {
   india: <><At x={0} y={4} r={-110}><Leaf fill="#3c8f4a" /></At><At x={0} y={4} r={110}><Leaf fill="#256b3c" /></At><At x={0} y={0} s={1.5}><Genda /></At></>,
   arab: <At x={0} y={0} s={2.6}><Khatam /></At>,
   mexico: <><At x={0} y={4} r={-110}><Leaf fill="#176b4c" /></At><At x={0} y={4} r={110}><Leaf fill="#1f8f63" /></At><At x={0} y={0} s={1.6}><Dahlia /></At></>,
-  france: <>{range(5).map((i) => <g transform={`translate(0 34) rotate(${(i - 2) * 22})`}><path d="M0 0V-44" stroke="#6f9a62" stroke-width="3" />{range(5).map((n) => <ellipse cx={n % 2 ? 4 : -4} cy={-36 - n * 7} rx="5.5" ry="6.5" fill={n % 2 ? "#9b7fd1" : "#c3aeea"} />)}</g>)}</>,
+  france: <>{range(5).map((i) => <g transform={`translate(0 34) rotate(${(i - 2) * 22}) scale(.72)`}><Lavender /></g>)}</>,
 };
 
 const PIECES = [[-8, -6, 1.5], [24, 10, 1], [-4, 28, 0.85]] as const;

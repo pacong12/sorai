@@ -1,60 +1,6 @@
 import type { Child } from "hono/jsx";
 import { At, Both, Ground, range, Ridge, type Sheet } from "./kit";
 
-function Lavender() {
-  return (
-    <>
-      <path d="M0 0V-52" stroke="#5f8a55" stroke-width="3" />
-      {range(6).map((i) => <><ellipse cx="-4.5" cy={-46 - i * 9} rx="6" ry="5.5" fill={i % 2 ? "#8b63c9" : "#a584dd"} /><ellipse cx="4.5" cy={-50 - i * 9} rx="6" ry="5.5" fill={i % 2 ? "#a584dd" : "#7650b5"} /></>)}
-      <ellipse cx="0" cy="-104" rx="4.5" ry="6" fill="#a584dd" />
-    </>
-  );
-}
-
-function HotAirBalloon() {
-  return (
-    <>
-      <path d="M-46 0C-46-64 46-64 46 0C46 30 18 48 12 62H-12C-18 48-46 30-46 0Z" fill="#fff8e6" />
-      <path d="M-22-41C-34-20-30 26-7 62H-12C-18 48-46 30-46 0C-46-18-38-32-22-41ZM22-41C34-20 30 26 7 62H12C18 48 46 30 46 0C46-18 38-32 22-41ZM-9-47H9C16-14 14 30 5 62H-5C-14 30-16-14-9-47Z" fill="#d9b65b" />
-      <path d="M-11 62L-8 80M11 62L8 80" stroke="#6b4a2f" stroke-width="2" />
-      <rect x="-10" y="80" width="20" height="15" rx="3" fill="#9a6a3f" />
-    </>
-  );
-}
-
-const Cypress = () => <path d="M-3 0V-16H-14C-20-70-12-140 0-176C12-140 20-70 14-16H3V0Z" fill="#4d7352" />;
-
-/** France: rows of lavender running to a stone farmhouse in Provence. */
-export const france: Sheet[] = [
-  { depth: 0, art: <><circle cx="-110" cy="136" r="54" fill="#ffe6a8" /><At x={108} y={96} s={1.15}><HotAirBalloon /></At><At x={330} y={170} s={0.7}><HotAirBalloon /></At></> },
-  { depth: 1, art: <><Ridge y={316} height={96} step={700} fill="#b9b0de" /><Ridge y={330} height={56} step={460} fill="#9fbf98" /></> },
-  {
-    depth: 2,
-    art: (
-      <>
-        <Both><At x={150} y={336} s={0.85}><Cypress /></At><At x={184} y={338} s={0.7}><Cypress /></At><At x={400} y={338} s={0.95}><Cypress /></At></Both>
-        <rect x="-96" y="262" width="150" height="76" fill="#f3e4c8" /><path d="M-108 264L-84 226H42L66 264Z" fill="#c9764f" />
-        <rect x="48" y="212" width="54" height="126" fill="#e9d5b1" /><path d="M42 214L75 178L108 214Z" fill="#b5623f" />
-        {[-76, -40, 16].map((x) => <><rect x={x} y="282" width="17" height="24" fill="#5f7fa8" /><path d={`M${x - 8} 282H${x - 1}V306H${x - 8}ZM${x + 18} 282H${x + 25}V306H${x + 18}Z`} fill="#8b63c9" /></>)}
-        <path d="M-12 338V300C-12 288 8 288 8 300V338Z" fill="#7a5234" /><rect x="66" y="238" width="16" height="26" rx="8" fill="#5f7fa8" />
-      </>
-    ),
-  },
-  {
-    depth: 3,
-    art: (
-      <>
-        <Ground y={334} fill="#8fb07f" />
-        {range(41).map((i) => {
-          const t = i - 20;
-          return <path d={`M${t * 26 - 6} 336H${t * 26 + 6}L${t * 108 + 34} 620H${t * 108 - 34}Z`} fill={i % 2 ? "#8b63c9" : "#7650b5"} />;
-        })}
-      </>
-    ),
-  },
-  { depth: 5, art: <Both>{range(16).map((i) => <At x={118 + i * 40} y={540} s={1.1 + (i % 3) * 0.22} r={(i % 5) * 4 - 8}><Lavender /></At>)}</Both> },
-];
-
 type CottageProps = { wall: string; roof: string };
 
 function Cottage({ wall, roof }: CottageProps) {

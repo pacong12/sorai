@@ -15,6 +15,7 @@
 @import "./arab.css";
 @import "./portugal.css";
 @import "./mexico.css";
+@import "./france.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */

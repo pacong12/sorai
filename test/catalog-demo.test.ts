@@ -207,6 +207,19 @@ describe("T-034 demo pages", () => {
     for (const other of [wedding, birthday]) expect(other).not.toContain(dancer);
   });
 
+  test("the tower of Paris has a rose arch, a merry-go-round or a cyclist before it", async () => {
+    const wedding = await text("/demo/wedding/france/scroll");
+    for (const part of ['data-frame="paris-metro"', 'class="menara menara-1"', 'class="tonnelle"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const birthday = await text("/demo/birthday/france/story");
+    const eid = await text("/demo/eid_fitr/france/fold");
+    const horse = 'class="kuda-putar';
+    const cyclist = 'class="kayuh"';
+    expect(birthday).toContain(horse);
+    expect(eid).toContain(cyclist);
+    for (const other of [wedding, eid]) expect(other).not.toContain(horse);
+    for (const other of [wedding, birthday]) expect(other).not.toContain(cyclist);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));
