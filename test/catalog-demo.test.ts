@@ -134,6 +134,19 @@ describe("T-034 demo pages", () => {
     for (const part of ['class="paw"', 'class="crane-land"']) expect(eid).not.toContain(part);
   });
 
+  test("the Chinese moon carries dragon and phoenix, the lion of new year, a dragon dance, or children with lanterns", async () => {
+    const wedding = await text("/demo/wedding/china/scroll");
+    for (const part of ['data-frame="china-lantern"', 'class="purnama"', 'class="papercut"', 'class="naga"', 'class="fenghuang"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    const newYear = await text("/demo/lunar_new_year/china/sheet");
+    for (const part of ['class="barongsai"', 'class="petasan"']) expect(newYear).toContain(part);
+    const birthday = await text("/demo/birthday/china/story");
+    expect(birthday).toContain('class="liong"');
+    const eid = await text("/demo/eid_fitr/china/fold");
+    expect(eid).toContain('class="galah"');
+    for (const other of [newYear, birthday, eid]) expect(other).not.toContain('class="naga"');
+    for (const part of ['class="barongsai"', 'class="liong"']) expect(eid).not.toContain(part);
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));

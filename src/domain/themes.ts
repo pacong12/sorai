@@ -22,7 +22,7 @@ export const PAGE_THEMES = {
   bali: { label: "Gapura Bali", country: "ID", depth: "3d", motion: "Gapura terbuka, penari dan Barong" },
   melayu: { label: "Wau Melayu", country: "MY", depth: "2d", motion: "Wau naik ke langit, pemain rebana ubi" },
   japan: { label: "Jepang", country: "JP", depth: "3d", motion: "Kipas terbuka, bangau atau maneki-neko, dan sakura" },
-  china: { label: "Tiongkok", country: "CN", depth: "3d", motion: "Lampion terbang" },
+  china: { label: "Tiongkok", country: "CN", depth: "3d", motion: "Bulan purnama, liong, barongsai, dan lampion" },
   korea: { label: "Korea", country: "KR", depth: "2d", motion: "Daun maple gugur" },
   india: { label: "India", country: "IN", depth: "3d", motion: "Bunga marigold jatuh" },
   arab: { label: "Arab", country: "SA", depth: "3d", motion: "Bintang berkelip" },

@@ -3,6 +3,7 @@ import type { CoverPhoto } from "../../domain/occasion-content";
 import type { PageTheme } from "../../domain/themes";
 import { At, Both, Leaf, range } from "./kit";
 import { BALI_BODY } from "./bali";
+import { CHINA_BODY } from "./china";
 import { JAPAN_BODY } from "./japan";
 import { MELAYU_BODY } from "./melayu";
 import { PARTY_BODY } from "./party";
@@ -75,6 +76,7 @@ const BODIES: Partial<Record<PageTheme, BodyLook>> = {
   bali: BALI_BODY,
   melayu: MELAYU_BODY,
   japan: JAPAN_BODY,
+  china: CHINA_BODY,
   jawa: {
     heading: (
       <svg viewBox="-120 0 240 56" class="h-14">
