@@ -19,13 +19,13 @@
   "env": {
     "staging": {
       "name": "sorai-staging",
-      "vars": { "BASE_URL": "https://sorai-staging.example.workers.dev" },
+      "vars": { "BASE_URL": "https://sorai-staging.mutingudin12.workers.dev" },
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media-staging" }],
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "sorai-staging",
-          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "database_id": "59cebd59-802a-4ac0-ab56-523215e98c0c",
           "migrations_dir": "drizzle"
         }
       ]

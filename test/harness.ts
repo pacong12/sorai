@@ -13,6 +13,8 @@ const MIGRATIONS_DIR = join(import.meta.dir, "..", "drizzle");
 export type Harness = Awaited<ReturnType<typeof createHarness>>;
 
 /** Real D1 (Miniflare, in-memory) with all migrations applied; one per test file. */
+export type PaymentCall = { url: string; init: RequestInit | undefined };
+
 export async function createHarness() {
   const proxy = await getPlatformProxy<Bindings>({ persist: false });
   const db = proxy.env.DB;
@@ -29,13 +31,24 @@ export async function createHarness() {
       throw new Error("not used");
     },
   };
-  const env: Bindings = { DB: db, MEDIA: proxy.env.MEDIA, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID() };
+  const env: Bindings = { DB: db, MEDIA: proxy.env.MEDIA, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID(), NYECAN_API_KEY: crypto.randomUUID(), NYECAN_WEBHOOK_SECRET: crypto.randomUUID() };
   let now = "2027-01-10T03:00:00.000Z";
   const clock: Clock = () => now;
   const outbox: Mail[] = [];
-  const app = createApp(clock, async (mail) => {
-    outbox.push(mail);
-  });
+  const paymentCalls: PaymentCall[] = [];
+  let paymentResponder: (call: PaymentCall) => Response = () => new Response("not mocked", { status: 500 });
+  const paymentFetch = async (url: string, init?: RequestInit) => {
+    const call = { url, init };
+    paymentCalls.push(call);
+    return paymentResponder(call);
+  };
+  const app = createApp(
+    clock,
+    async (mail) => {
+      outbox.push(mail);
+    },
+    paymentFetch,
+  );
 
   /** Path and query of the newest link to `path` mailed to `to`. */
   function mailedLink(to: string, path: string): string {
@@ -48,10 +61,11 @@ export async function createHarness() {
     throw new Error(`no ${path} link mailed to ${to}`);
   }
 
-  type RequestInit = { method?: string; form?: Record<string, string>; multipart?: FormData; json?: unknown; cookie?: string; origin?: string | null; ip?: string };
+  type RequestOptions = { method?: string; form?: Record<string, string>; multipart?: FormData; json?: unknown; raw?: string; headers?: Record<string, string>; cookie?: string; origin?: string | null; ip?: string };
 
-  function encodeBody(init: RequestInit, headers: Headers): string | URLSearchParams | FormData | undefined {
+  function encodeBody(init: RequestOptions, headers: Headers): string | URLSearchParams | FormData | undefined {
     if (init.multipart) return init.multipart;
+    if (init.raw !== undefined) return init.raw;
     if (init.form) {
       headers.set("Content-Type", "application/x-www-form-urlencoded");
       return new URLSearchParams(init.form);
@@ -61,10 +75,11 @@ export async function createHarness() {
     return JSON.stringify(init.json);
   }
 
-  async function request(path: string, init: RequestInit = {}) {
+  async function request(path: string, init: RequestOptions = {}) {
     const headers = new Headers();
     if (init.cookie) headers.set("Cookie", init.cookie);
     if (init.ip) headers.set("cf-connecting-ip", init.ip);
+    for (const [name, value] of Object.entries(init.headers ?? {})) headers.set(name, value);
     const body = encodeBody(init, headers);
     const method = init.method ?? (body === undefined ? "GET" : "POST");
     if (method === "POST" && init.origin !== null) headers.set("Origin", init.origin ?? BASE_URL);
@@ -98,6 +113,11 @@ export async function createHarness() {
     mailedLink,
     db,
     media: proxy.env.MEDIA,
+    env,
+    paymentCalls,
+    respondToPayments: (responder: (call: PaymentCall) => Response) => {
+      paymentResponder = responder;
+    },
     setNow: (value: string) => {
       now = value;
     },

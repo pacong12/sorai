@@ -3,6 +3,8 @@ import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
 import { createDb } from "./db/client";
 import { type Mailer, mailerFromEnv } from "./email/mailer";
+import { type Fetcher as PaymentFetch, nyecanFromEnv } from "./modules/payments/nyecan";
+import { webhookRoutes } from "./modules/payments/webhook.routes";
 import type { AppEnv } from "./env";
 import { authFor } from "./auth/auth";
 import { authApiRoutes } from "./modules/auth/auth-api.routes";
@@ -17,10 +19,12 @@ import { NotFoundPage } from "./views/not-found";
 
 export type Clock = () => string;
 const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
+const PAYMENT_WEBHOOK_PREFIX = "/api/payments/webhook";
+const SIGNED_POST_PREFIXES = [OAUTH_CALLBACK_PREFIX, `${PAYMENT_WEBHOOK_PREFIX}/`];
 const STORED_FILE_PATH = /^\/(media|music)\//;
 const systemClock: Clock = () => new Date().toISOString();
 
-export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
+export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFetch: PaymentFetch = fetch) {
   const app = new Hono<AppEnv>();
   // Registered before the server-page middleware: the SPA carries its own security headers.
   app.route("/", spaRoutes);
@@ -41,17 +45,19 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer) {
   // Stored photos and music carry their own stricter headers (CSP sandbox) from serve.routes.
   app.use((c, next) => (STORED_FILE_PATH.test(c.req.path) ? next() : pageHeaders(c, next)));
   const sameOriginForms = csrf({ origin: (origin, c) => origin === new URL(c.env.BASE_URL).origin });
-  // Apple posts the OAuth callback cross-site; Better Auth checks it against the signed state cookie instead.
-  app.use((c, next) => (c.req.path.startsWith(OAUTH_CALLBACK_PREFIX) ? next() : sameOriginForms(c, next)));
+  // Apple posts the OAuth callback cross-site, and Nyecan posts webhooks server-to-server; both are verified by signature instead.
+  app.use((c, next) => (SIGNED_POST_PREFIXES.some((prefix) => c.req.path.startsWith(prefix)) ? next() : sameOriginForms(c, next)));
   app.use(async (c, next) => {
     c.set("db", createDb(c.env.DB));
     c.set("now", clock);
     c.set("mailer", mailer ?? mailerFromEnv(c.env));
+    c.set("payments", nyecanFromEnv(c.env, paymentFetch));
     await next();
   });
 
   app.get("/health", (c) => c.text("ok"));
   app.on(["GET", "POST"], `${OAUTH_CALLBACK_PREFIX}:provider`, (c) => authFor(c).handler(c.req.raw));
+  app.route(PAYMENT_WEBHOOK_PREFIX, webhookRoutes);
   app.route("/api/v1/auth", authApiRoutes);
   app.route("/api/v1", apiRoutes);
   app.route("/", authRoutes);

@@ -256,3 +256,41 @@ export const media = sqliteTable(
   },
   (t) => [index("media_page_idx").on(t.pageId)],
 );
+
+export const orderStatuses = ["pending", "paid", "expired", "failed", "refunded"] as const;
+export type OrderStatus = (typeof orderStatuses)[number];
+
+// Orders outlive their page and account: they are kept 10 years for tax records (DATABASE.md §8).
+export const orders = sqliteTable(
+  "orders",
+  {
+    id: integer("id").primaryKey(),
+    publicId: text("public_id").notNull().unique(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    pageId: integer("page_id").references(() => pages.id, { onDelete: "set null" }),
+    planId: integer("plan_id")
+      .notNull()
+      .references(() => plans.id),
+    amountIdr: integer("amount_idr").notNull(),
+    totalIdr: integer("total_idr").notNull(),
+    status: text("status", { enum: orderStatuses }).notNull().default("pending"),
+    provider: text("provider", { enum: ["nyecan"] }).notNull(),
+    providerRef: text("provider_ref").notNull().unique(),
+    checkoutUrl: text("checkout_url").notNull(),
+    paidAt: text("paid_at"),
+    expiresAt: text("expires_at").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("orders_page_idx").on(t.pageId, t.createdAt)],
+);
+
+export const paymentEvents = sqliteTable("payment_events", {
+  id: integer("id").primaryKey(),
+  orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+  providerEventId: text("provider_event_id").notNull().unique(),
+  eventType: text("event_type").notNull(),
+  outcome: text("outcome", { enum: ["fulfilled", "ignored", "mismatch"] }).notNull(),
+  payloadJson: text("payload_json").notNull(),
+  receivedAt: text("received_at").notNull(),
+});

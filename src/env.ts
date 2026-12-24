@@ -2,8 +2,10 @@ import type { SocialEnv } from "./auth/social-providers";
 import type { Db } from "./db/client";
 import type { PlatformRole } from "./domain/platform-roles";
 import type { Mailer } from "./email/mailer";
+import type { Nyecan, NyecanEnv } from "./modules/payments/nyecan";
 
-export type Bindings = SocialEnv & {
+export type Bindings = SocialEnv &
+  NyecanEnv & {
   DB: D1Database;
   /** Photos (pages) and the licensed music library. */
   MEDIA: R2Bucket;
@@ -24,6 +26,8 @@ export type AppEnv = {
     db: Db;
     now: () => string;
     mailer: Mailer;
+    /** null when Nyecan keys are not set: checkout is switched off. */
+    payments: Nyecan | null;
     user: CurrentUser;
   };
 };
