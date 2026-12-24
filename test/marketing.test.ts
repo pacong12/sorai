@@ -13,7 +13,7 @@ afterAll(async () => {
 }, SLOW_MS);
 
 describe("T-016 landing and pricing pages", () => {
-  test("the landing page is indexable, lists every active plan from the database", async () => {
+  test("the landing page is indexable, lists every active plan from the database and loads the hero script", async () => {
     const res = await h.request("/");
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -21,6 +21,8 @@ describe("T-016 landing and pricing pages", () => {
     expect(html).not.toContain("noindex");
     for (const name of ["Gratis", "Kartu", "Undangan Basic", "Undangan Premium"]) expect(html).toContain(name);
     expect(html).toContain("Rp49.000");
+    expect(html).toContain('src="/assets/landing.js"');
+    expect(html).toContain("data-hero-canvas");
   });
 
   test("a deactivated plan disappears from the pricing page", async () => {
@@ -30,6 +32,7 @@ describe("T-016 landing and pricing pages", () => {
     expect(html).toContain("Pertanyaan umum");
     expect(html).toContain("Undangan Premium");
     expect(html).not.toMatch(/>Kartu</);
+    expect(html).not.toContain("/assets/landing.js");
   });
 
   test("signed-out visitors are sent to the SPA to register or log in", async () => {

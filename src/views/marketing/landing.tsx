@@ -4,6 +4,8 @@ import type { PlanRow } from "../../modules/payments/payments.repository";
 import { PricingTable, StartButtons } from "./pricing-table";
 import { SiteShell } from "./site-shell";
 
+const LANDING_SCRIPT = "/assets/landing.js";
+
 const DESCRIPTION = "Buat undangan digital dan kartu ucapan, lalu kirim link personal ke setiap tamu lewat WhatsApp. Bayar sekali pakai QRIS.";
 
 const STEPS = [
@@ -51,8 +53,9 @@ function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
 
 export function LandingPage({ plans }: { plans: PlanRow[] }) {
   return (
-    <SiteShell title={`${brand.name} · ${brand.tagline}`} description={DESCRIPTION}>
+    <SiteShell title={`${brand.name} · ${brand.tagline}`} description={DESCRIPTION} scripts={[LANDING_SCRIPT]}>
       <section class="relative isolate flex min-h-[28rem] flex-col items-center justify-center overflow-hidden rounded-box px-4 py-16 text-center">
+        <canvas data-hero-canvas aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 size-full"></canvas>
         <div data-cover class="flex flex-col items-center gap-6">
           <h1 class="text-4xl font-semibold text-balance sm:text-5xl">{brand.tagline}</h1>
           <p class="max-w-2xl text-lg opacity-80">{DESCRIPTION}</p>
