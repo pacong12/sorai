@@ -180,6 +180,8 @@ async function main(): Promise<void> {
   const customer = clients.get(ACCOUNTS[0].email);
   if (!customer) throw new Error("customer client missing");
   for (const page of PAGES) await seedPage(customer, page);
+  // The wedding sample gets the premium plan so photo upload and music can be tried locally.
+  d1("UPDATE pages SET plan_id = (SELECT id FROM plans WHERE code = 'invitation_premium') WHERE slug = 'budi-ani';");
 
   console.info(`\nSeed selesai. Buka ${BASE}/app/\n`);
   for (const account of ACCOUNTS) console.info(`  ${account.role.padEnd(14)} ${account.email}`);

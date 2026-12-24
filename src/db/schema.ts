@@ -37,6 +37,7 @@ export const plans = sqliteTable("plans", {
   maxRecipients: integer("max_recipients"),
   maxPhotos: integer("max_photos").notNull(),
   hasWatermark: integer("has_watermark", { mode: "boolean" }).notNull(),
+  hasMusic: integer("has_music", { mode: "boolean" }).notNull().default(false),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
 });
 
@@ -64,6 +65,7 @@ export const pages = sqliteTable(
     closingText: text("closing_text").notNull().default(""),
     allowWishes: integer("allow_wishes", { mode: "boolean" }).notNull().default(true),
     locale: text("locale").notNull().default("id"),
+    musicTrackId: integer("music_track_id").references(() => musicTracks.id, { onDelete: "set null" }),
     suspendedReason: text("suspended_reason"),
     publishedAt: text("published_at"),
     expiresAt: text("expires_at"),
@@ -222,4 +224,35 @@ export const authAttempts = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("auth_attempts_scope_key_created_idx").on(t.scope, t.keyHash, t.createdAt)],
+);
+
+export const musicTracks = sqliteTable("music_tracks", {
+  id: integer("id").primaryKey(),
+  title: text("title").notNull(),
+  artist: text("artist").notNull(),
+  license: text("license").notNull(),
+  storageKey: text("storage_key").notNull().unique(),
+  bytes: integer("bytes").notNull(),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const mediaKinds = ["cover", "person", "gallery"] as const;
+export type MediaKind = (typeof mediaKinds)[number];
+
+export const media = sqliteTable(
+  "media",
+  {
+    id: integer("id").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: mediaKinds }).notNull(),
+    personId: integer("person_id").references(() => pagePeople.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull().unique(),
+    mime: text("mime", { enum: ["image/jpeg", "image/png", "image/webp"] }).notNull(),
+    bytes: integer("bytes").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("media_page_idx").on(t.pageId)],
 );

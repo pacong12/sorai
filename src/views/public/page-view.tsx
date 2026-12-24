@@ -1,6 +1,7 @@
 import { brand } from "../../config/brand";
 import { eventInstant } from "../../domain/datetime";
 import { occasionSpec } from "../../domain/occasions";
+import type { PageMedia } from "../../modules/media/media.repository";
 import type { EventRow } from "../../modules/pages/page-content.repository";
 import type { PageContent } from "../../modules/pages/page-content.repository";
 import type { PageRow } from "../../modules/pages/pages.repository";
@@ -8,6 +9,7 @@ import type { WishRow } from "../../modules/responses/responses.repository";
 import { Document, type ThemeName } from "../layout";
 import { Countdown, Flash } from "../ui";
 import { EventsBlock, GiftsBlock, PeopleBlock, RsvpBlock, StoriesBlock, TextBlock, WishesBlock } from "./blocks";
+import { GalleryBlock, MusicBlock } from "./media-blocks";
 
 const THEMES: Record<string, ThemeName> = { wedding: "wedding", birthday: "birthday", eid_fitr: "eid" };
 
@@ -16,6 +18,7 @@ export type Viewer = { recipientName: string | null; recipientCode: string | nul
 type PublicPageProps = {
   page: PageRow;
   content: PageContent;
+  media: PageMedia;
   wishes: WishRow[];
   viewer: Viewer;
   acceptsResponses: boolean;
@@ -36,11 +39,19 @@ function nextEventInstant(events: EventRow[], now: string): string | null {
   return upcoming[0]?.toISOString() ?? null;
 }
 
-function Cover({ page, viewer, greeting }: { page: PageRow; viewer: Viewer; greeting: string }) {
+type CoverProps = { page: PageRow; viewer: Viewer; greeting: string; photoKey: string | undefined };
+
+function Cover({ page, viewer, greeting, photoKey }: CoverProps) {
   const names = page.kind === "card" ? page.senderName : page.title;
   return (
-    <header class="hero min-h-[70dvh] bg-base-200">
-      <div data-cover class="hero-content flex-col gap-6 text-center">
+    <header class="hero relative min-h-[70dvh] overflow-hidden bg-base-200">
+      {photoKey && (
+        <>
+          <img src={`/media/${photoKey}`} alt="" class="absolute inset-0 size-full object-cover" />
+          <div class="absolute inset-0 bg-base-100/70" />
+        </>
+      )}
+      <div data-cover class="hero-content relative flex-col gap-6 text-center">
         {viewer.recipientName && (
           <div>
             <p class="text-sm opacity-70">{greeting}</p>
@@ -55,22 +66,26 @@ function Cover({ page, viewer, greeting }: { page: PageRow; viewer: Viewer; gree
 }
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, content, wishes, viewer, acceptsResponses, showWatermark, formAction, now, calendarBase, flash } = props;
+  const { page, content, media, wishes, viewer, acceptsResponses, showWatermark, formAction, now, calendarBase, flash } = props;
+  const coverKey = media.photos.find((photo) => photo.kind === "cover")?.storageKey;
+  const personPhotos = new Map(media.photos.flatMap((photo) => (photo.personId === null ? [] : [[photo.personId, photo.storageKey] as const])));
   const spec = occasionSpec(page.occasion);
   const isInvitation = page.kind === "invitation";
   const countdownTarget = isInvitation ? nextEventInstant(content.events, now) : null;
   return (
     <Document title={page.title || brand.name} theme={THEMES[page.occasion] ?? "brand"} noindex>
       <main class="bg-base-100">
-        <Cover page={page} viewer={viewer} greeting={spec?.greeting ?? "Untuk"} />
+        <Cover page={page} viewer={viewer} greeting={spec?.greeting ?? "Untuk"} photoKey={coverKey} />
         <div class="mx-auto flex max-w-xl flex-col gap-12 px-5 py-12">
           {flash && <Flash code={flash} />}
+          {media.music && <MusicBlock track={media.music} />}
           <TextBlock text={page.openingText} />
           {page.kind === "card" && <TextBlock text={page.message} emphasis />}
-          {isInvitation && <PeopleBlock people={content.people} />}
+          {isInvitation && <PeopleBlock people={content.people} photos={personPhotos} />}
           {countdownTarget && <Countdown target={countdownTarget} label="Hitung mundur" />}
           {isInvitation && <EventsBlock events={content.events} calendarBase={calendarBase} />}
           {isInvitation && <StoriesBlock stories={content.stories} />}
+          {isInvitation && <GalleryBlock photos={media.photos.filter((photo) => photo.kind === "gallery")} />}
           <GiftsBlock gifts={content.gifts} />
           {isInvitation && acceptsResponses && <RsvpBlock action={`${formAction}/rsvp`} viewer={viewer} />}
           {page.allowWishes && <WishesBlock action={`${formAction}/wishes`} wishes={wishes} viewer={viewer} open={acceptsResponses} />}

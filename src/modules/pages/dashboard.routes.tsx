@@ -21,6 +21,8 @@ import {
   updateDetails,
   type PageRow,
 } from "./pages.repository";
+import { listActiveTracks, loadPageMedia, planAllowance } from "../media/media.repository";
+import { mediaRoutes } from "../media/media.routes";
 import { recipientsRoutes } from "../recipients/recipients.routes";
 import { responsesDashboardRoutes } from "../responses/responses.routes";
 
@@ -53,9 +55,27 @@ async function blockersFor(c: Context<PageEnv>, page: PageRow) {
 
 dashboardRoutes.get("/p/:id", async (c) => {
   const page = c.get("page");
-  const [content, blockers] = await Promise.all([loadPageContent(c.get("db"), page.id), blockersFor(c, page)]);
+  const db = c.get("db");
+  const [content, blockers, media, allowance, tracks] = await Promise.all([
+    loadPageContent(db, page.id),
+    blockersFor(c, page),
+    loadPageMedia(db, page),
+    planAllowance(db, page.id, page.planId),
+    listActiveTracks(db),
+  ]);
   const publicUrl = new URL(`/u/${page.slug}`, c.env.BASE_URL).toString();
-  return c.html(<EditorView page={page} content={content} blockers={blockers} publicUrl={publicUrl} flash={c.req.query("msg")} />);
+  return c.html(
+    <EditorView
+      page={page}
+      content={content}
+      blockers={blockers}
+      publicUrl={publicUrl}
+      media={media}
+      allowance={allowance}
+      tracks={tracks}
+      flash={c.req.query("msg")}
+    />,
+  );
 });
 
 dashboardRoutes.post("/p/:id/details", async (c) => {
@@ -104,12 +124,23 @@ dashboardRoutes.post("/p/:id/duplicate", async (c) => {
 
 dashboardRoutes.get("/p/:id/preview", async (c) => {
   const page = c.get("page");
-  const content = await loadPageContent(c.get("db"), page.id);
+  const [content, media] = await Promise.all([loadPageContent(c.get("db"), page.id), loadPageMedia(c.get("db"), page)]);
   return c.html(
-    <PublicPageView page={page} content={content} wishes={[]} viewer={PREVIEW_VIEWER} acceptsResponses={false} showWatermark formAction="#" now={c.get("now")()} />,
+    <PublicPageView
+      page={page}
+      content={content}
+      media={media}
+      wishes={[]}
+      viewer={PREVIEW_VIEWER}
+      acceptsResponses={false}
+      showWatermark
+      formAction="#"
+      now={c.get("now")()}
+    />,
   );
 });
 
 dashboardRoutes.route("/p/:id", contentRoutes);
+dashboardRoutes.route("/p/:id", mediaRoutes);
 dashboardRoutes.route("/p/:id", recipientsRoutes);
 dashboardRoutes.route("/p/:id", responsesDashboardRoutes);

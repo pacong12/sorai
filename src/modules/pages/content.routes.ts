@@ -11,6 +11,8 @@ import { err, ok, type Result } from "../../lib/result";
 import type { PageEnv } from "./page-access";
 import { deleteContent, isContentSection, saveEvent, saveGift, savePerson, saveStory, type ContentSection } from "./page-content.repository";
 import type { PageRow } from "./pages.repository";
+import { personMediaKeys } from "../media/media.repository";
+import { mediaObjectKey } from "../media/media.routes";
 
 const personSchema = z.object({
   role: z.enum(["groom", "bride", "celebrant", "child", "host", "sender"]),
@@ -112,6 +114,9 @@ contentRoutes.post("/:section/:rowId/delete", async (c) => {
   const section = c.req.param("section");
   const rowId = parseId(c.req.param("rowId"));
   if (!isContentSection(section) || rowId === null) return c.notFound();
+  // The photo rows cascade with the person; their R2 objects have to be removed here.
+  const photoKeys = section === "people" ? await personMediaKeys(c.get("db"), page.id, rowId) : [];
   await deleteContent(c.get("db"), section, page.id, rowId);
+  if (photoKeys.length > 0) await c.env.MEDIA.delete(photoKeys.map(mediaObjectKey));
   return redirectWithMessage(c, editorPath(page.id), "ok_saved");
 });
