@@ -169,7 +169,8 @@ Index: `pages(status)`. Aturan `kind`–`occasion` dicek di kode dengan satu tab
 | group_label | TEXT | NULL, mis. "Keluarga", "Kantor" |
 | code | TEXT | NOT NULL, UNIQUE, 8 karakter acak |
 | pax_quota | INTEGER | NULL = default 2 (undangan) |
-| sent_at, opened_at | TEXT | NULL (P1) |
+| sent_at | TEXT | NULL; terakhir kali pemilik menekan "Kirim WA" (F-27) |
+| opened_at | TEXT | NULL; pertama kali link personal dibuka (F-27) |
 | checked_in_at | TEXT | NULL (P1) |
 | checked_in_by | TEXT | FK → users, NULL (P1) |
 | created_at | TEXT | NOT NULL |

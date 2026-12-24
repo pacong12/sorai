@@ -218,7 +218,12 @@ describe("AC-03 / AC-04 recipients and RSVP", () => {
     const imported = await h.request(`${editor}/recipients/import`, { cookie, form: { lines: "Pak Joko, 0812-3456-7890\nBu Siti" } });
     expect(msg(imported)).toBe("ok_imported");
     const recipients = await (await h.request(`${editor}/recipients`, { cookie })).text();
-    expect(recipients).toContain("https://wa.me/6281234567890?text=Kepada%20Yth.%20Bu%20Siti".replace("Bu%20Siti", "Pak%20Joko"));
+    expect(recipients).toContain("+6281234567890");
+    const joko = await h.db
+      .prepare("SELECT r.id FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = 'nikah-rsvp' AND r.name = 'Pak Joko'")
+      .first<{ id: number }>();
+    const whatsapp = await h.request(`${editor}/recipients/${joko?.id}/whatsapp`, { cookie, form: {} });
+    expect(whatsapp.headers.get("Location")).toStartWith("https://wa.me/6281234567890?text=Kepada%20Yth.%20Pak%20Joko");
 
     const code = await recipientCode(cookie, editor);
     const page = await (await h.request(`/u/nikah-rsvp?to=${code}`)).text();

@@ -2,6 +2,7 @@ const MESSAGES: Record<string, string> = {
   ok_saved: "Tersimpan.",
   ok_published: "Halaman sudah terbit.",
   ok_unpublished: "Halaman kembali menjadi draf.",
+  ok_duplicated: "Halaman sudah diduplikat sebagai draf. Penerima dan ucapan tidak ikut disalin.",
   ok_imported: "Penerima ditambahkan.",
   ok_rsvp: "Terima kasih, konfirmasi Anda tersimpan.",
   ok_wish: "Terima kasih atas ucapannya.",

@@ -1,20 +1,25 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
+import { brand } from "../../config/brand";
 import type { AppEnv } from "../../env";
+import { eventInstant } from "../../domain/datetime";
+import { buildIcs } from "../../domain/ics";
 import { acceptsResponses, isPubliclyVisible } from "../../domain/page-rules";
 import { isRecipientCode } from "../../domain/recipient-code";
 import { optionalText, requiredText } from "../../lib/form-fields";
-import { parseForm, redirectWithMessage } from "../../lib/http";
+import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
+import { findEvent } from "../pages/page-content.repository";
 import { findPageBySlug, loadPageContent, type PageRow } from "../pages/pages.repository";
-import { findRecipientByCode, type RecipientRow } from "../recipients/recipients.repository";
+import { findRecipientByCode, markOpened, type RecipientRow } from "../recipients/recipients.repository";
 import { addWish, countWishesSince, listWishes, saveRsvp } from "./responses.repository";
 
 const DEFAULT_PAX_QUOTA = 2;
 const MAX_PAX = 10;
 const WISH_LIMIT = 5;
 const WISH_WINDOW_MS = 10 * 60 * 1000;
+const DEFAULT_EVENT_MS = 2 * 60 * 60 * 1000;
 
 const rsvpSchema = z.object({
   to: optionalText(8),
@@ -46,6 +51,7 @@ publicRoutes.get("/u/:slug", async (c) => {
   if (!page) return c.notFound();
   const db = c.get("db");
   const recipient = await resolveRecipient(c, page, c.req.query("to"));
+  if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
   const [content, wishes] = await Promise.all([
     loadPageContent(db, page.id),
     page.allowWishes ? listWishes(db, page.id, { includeHidden: false }) : Promise.resolve([]),
@@ -64,9 +70,41 @@ publicRoutes.get("/u/:slug", async (c) => {
       acceptsResponses={acceptsResponses(page.status)}
       showWatermark
       formAction={`/u/${page.slug}`}
+      now={c.get("now")()}
+      calendarBase={`/u/${page.slug}/calendar`}
       flash={c.req.query("msg")}
     />,
   );
+});
+
+/** F-25: one event as an .ics file; times are converted to UTC. */
+publicRoutes.get("/u/:slug/calendar/:eid", async (c) => {
+  const page = await loadVisiblePage(c);
+  const eventId = parseId(c.req.param("eid"));
+  if (!page || page.kind !== "invitation" || eventId === null) return c.notFound();
+  const event = await findEvent(c.get("db"), page.id, eventId);
+  const start = event ? eventInstant(event.startsAt, event.timezone) : null;
+  if (!event || !start) return c.notFound();
+  const givenEnd = event.endsAt ? eventInstant(event.endsAt, event.timezone) : null;
+  const end = givenEnd && givenEnd > start ? givenEnd : new Date(start.getTime() + DEFAULT_EVENT_MS);
+  const url = new URL(`/u/${page.slug}`, c.env.BASE_URL);
+  const ics = buildIcs(
+    {
+      uid: `event-${event.id}@${url.hostname}`,
+      start,
+      end,
+      summary: page.title ? `${event.title} · ${page.title}` : event.title,
+      location: `${event.venueName}, ${event.address}`,
+      description: url.toString(),
+      url: url.toString(),
+    },
+    new Date(c.get("now")()),
+    brand.name,
+  );
+  return c.body(ics, 200, {
+    "Content-Type": "text/calendar; charset=utf-8",
+    "Content-Disposition": `attachment; filename="${page.slug}-${event.id}.ics"`,
+  });
 });
 
 publicRoutes.post("/u/:slug/rsvp", async (c) => {

@@ -10,6 +10,7 @@ import { EditorView } from "../../views/dashboard/editor";
 import { PageListView } from "../../views/dashboard/page-list";
 import { PublicPageView } from "../../views/public/page-view";
 import { contentRoutes } from "./content.routes";
+import { duplicatePage } from "./duplicate-page.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
 import {
   createPage,
@@ -25,6 +26,7 @@ import { recipientsRoutes } from "../recipients/recipients.routes";
 import { responsesDashboardRoutes } from "../responses/responses.routes";
 
 const newPageSchema = z.object({ occasion: z.string(), slug: z.string().max(60) });
+const duplicateSchema = z.object({ slug: z.string().max(60) });
 const detailsSchema = z.object({
   lockVersion: z.coerce.number().int().min(0),
   title: z.string().trim().max(120),
@@ -115,11 +117,23 @@ async function transition(c: Context<PageEnv>, action: PageAction) {
 dashboardRoutes.post("/p/:id/publish", (c) => transition(c, "publish"));
 dashboardRoutes.post("/p/:id/unpublish", (c) => transition(c, "unpublish"));
 
+dashboardRoutes.post("/p/:id/duplicate", async (c) => {
+  const page = c.get("page");
+  const back = `/dashboard/p/${page.id}`;
+  const form = await parseForm(c, duplicateSchema);
+  if (!form) return redirectWithMessage(c, back, "invalid_input");
+  const slug = validateSlug(form.slug);
+  if (!slug.ok) return redirectWithMessage(c, back, `slug_${slug.error}`);
+  const copy = await duplicatePage(c.get("db"), page.id, { slug: slug.value, userId: c.get("user").id, now: c.get("now")() });
+  if (!copy.ok) return redirectWithMessage(c, back, copy.error);
+  return redirectWithMessage(c, `/dashboard/p/${copy.value}`, "ok_duplicated");
+});
+
 dashboardRoutes.get("/p/:id/preview", async (c) => {
   const page = c.get("page");
   const content = await loadPageContent(c.get("db"), page.id);
   return c.html(
-    <PublicPageView page={page} content={content} wishes={[]} viewer={PREVIEW_VIEWER} acceptsResponses={false} showWatermark formAction="#" />,
+    <PublicPageView page={page} content={content} wishes={[]} viewer={PREVIEW_VIEWER} acceptsResponses={false} showWatermark formAction="#" now={c.get("now")()} />,
   );
 });
 

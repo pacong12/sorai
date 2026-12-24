@@ -44,10 +44,11 @@ export function EmptyState({ children }: { children: Child }) {
   return <p class="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm opacity-60">{children}</p>;
 }
 
-export type BadgeTone = "neutral" | "success" | "warning" | "danger";
+export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
 
 const TONES: Record<BadgeTone, string> = {
   neutral: "badge-ghost",
+  info: "badge-info",
   success: "badge-success",
   warning: "badge-warning",
   danger: "badge-error",

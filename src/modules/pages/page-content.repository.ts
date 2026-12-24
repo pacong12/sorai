@@ -71,3 +71,11 @@ export async function deleteContent(db: Db, section: ContentSection, pageId: num
   const table = CONTENT_TABLES[section];
   await db.delete(table).where(and(eq(table.id, rowId), eq(table.pageId, pageId)));
 }
+
+export async function findEvent(db: Db, pageId: number, eventId: number): Promise<EventRow | undefined> {
+  return db
+    .select()
+    .from(pageEvents)
+    .where(and(eq(pageEvents.id, eventId), eq(pageEvents.pageId, pageId)))
+    .get();
+}

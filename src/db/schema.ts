@@ -162,6 +162,8 @@ export const recipients = sqliteTable(
     groupLabel: text("group_label"),
     code: text("code").notNull().unique(),
     paxQuota: integer("pax_quota"),
+    sentAt: text("sent_at"),
+    openedAt: text("opened_at"),
     createdAt: createdAt(),
   },
   (t) => [index("recipients_page_name_idx").on(t.pageId, t.name)],

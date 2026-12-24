@@ -1,7 +1,7 @@
 import type { RecipientWithRsvp } from "../../modules/recipients/recipients.repository";
 import type { PageRow } from "../../modules/pages/pages.repository";
 import { AppShell } from "../layout";
-import { ActionForm, Badge, Button, Card, CopyButton, EmptyState, Field, Flash, Form, LinkButton, List, ListItem, Section, TextArea } from "../ui";
+import { ActionForm, Badge, type BadgeTone, Button, Card, CopyButton, EmptyState, Field, Flash, Form, Grid, LinkButton, List, ListItem, Section, Stat, TextArea } from "../ui";
 import { PageNav } from "./page-nav";
 
 export type RecipientLinkRow = RecipientWithRsvp & { link: string; whatsappUrl: string };
@@ -10,18 +10,42 @@ type RecipientsProps = { page: PageRow; recipients: RecipientLinkRow[]; flash?: 
 
 const ATTENDANCE: Record<string, string> = { yes: "Hadir", no: "Tidak hadir", maybe: "Ragu" };
 
+function deliveryStatus(recipient: RecipientLinkRow): [BadgeTone, string] {
+  if (recipient.openedAt) return ["success", "Dibuka"];
+  if (recipient.sentAt) return ["info", "Terkirim"];
+  return ["neutral", "Belum dikirim"];
+}
+
+function DeliverySummary({ recipients }: { recipients: RecipientLinkRow[] }) {
+  const sent = recipients.filter((recipient) => recipient.sentAt || recipient.openedAt).length;
+  const opened = recipients.filter((recipient) => recipient.openedAt).length;
+  return (
+    <Grid>
+      <Stat label="Penerima" value={recipients.length} />
+      <Stat label="Terkirim" value={sent} />
+      <Stat label="Dibuka" value={opened} />
+    </Grid>
+  );
+}
+
 function RecipientRow({ base, recipient, showRsvp }: { base: string; recipient: RecipientLinkRow; showRsvp: boolean }) {
   const answer = recipient.attendance ? ATTENDANCE[recipient.attendance] : undefined;
+  const [tone, status] = deliveryStatus(recipient);
   return (
     <ListItem
       title={recipient.name}
       detail={recipient.phone ? `+${recipient.phone}` : "Tanpa nomor"}
-      aside={showRsvp && answer ? <Badge tone={recipient.attendance === "yes" ? "success" : "neutral"}>{answer}</Badge> : undefined}
+      aside={
+        <span class="flex flex-wrap gap-1">
+          <Badge tone={tone}>{status}</Badge>
+          {showRsvp && answer && <Badge tone={recipient.attendance === "yes" ? "success" : "neutral"}>{answer}</Badge>}
+        </span>
+      }
       actions={
         <>
-          <LinkButton href={recipient.whatsappUrl} variant="secondary" external>
-            Kirim WA
-          </LinkButton>
+          <ActionForm action={`${base}/recipients/${recipient.id}/whatsapp`} newTab>
+            <Button variant="secondary">Kirim WA</Button>
+          </ActionForm>
           <CopyButton value={recipient.link} label="Salin link" />
           <ActionForm action={`${base}/recipients/${recipient.id}/delete`}>
             <Button variant="danger">Hapus</Button>
@@ -53,11 +77,19 @@ export function RecipientsView({ page, recipients, flash, rejectedLines = [] }: 
         {recipients.length === 0 ? (
           <EmptyState>Belum ada penerima.</EmptyState>
         ) : (
+          <>
+            <DeliverySummary recipients={recipients} />
+            <div>
+              <LinkButton href={`${base}/recipients.csv`} variant="secondary">
+                Unduh CSV
+              </LinkButton>
+            </div>
           <List>
             {recipients.map((recipient) => (
               <RecipientRow base={base} recipient={recipient} showRsvp={page.kind === "invitation"} />
             ))}
           </List>
+          </>
         )}
       </Section>
 
