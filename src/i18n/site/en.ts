@@ -36,6 +36,7 @@ export const en: SiteMessages = {
   pricingIntro: "Create and preview for free. When you are ready to publish, you pay once for what you use, with an itemised receipt.",
   faqTitle: "Frequently asked questions",
   faq: [
+    ["What is Sorai?", "Sorai is a web service from Indonesia for making digital invitations and greeting cards. Every guest gets a link with their own name, and you see who has opened it and who is coming. There is no app to install."],
     ["How do I pay?", "For now, with QRIS from an Indonesian bank or e-wallet app. Your page is published as soon as the payment arrives."],
     ["Is this a subscription?", "No. You pay once for one page."],
     ["How long does a page stay online?", "Forever. RSVPs and wishes close 1 year after the last event for invitations, or 90 days after publishing for cards."],

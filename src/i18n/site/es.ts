@@ -36,6 +36,7 @@ export const es: SiteMessages = {
   pricingIntro: "Crea y previsualiza gratis. Cuando quieras publicar, pagas una sola vez por lo que uses, con un recibo detallado.",
   faqTitle: "Preguntas frecuentes",
   faq: [
+    ["¿Qué es Sorai?", "Sorai es un servicio web de Indonesia para crear invitaciones digitales y tarjetas de felicitación. Cada invitado recibe un enlace con su nombre, y tú ves quién lo ha abierto y quién asistirá. No hace falta instalar ninguna aplicación."],
     ["¿Cómo pago?", "Por ahora, con QRIS desde una app bancaria o billetera de Indonesia. La página se publica en cuanto llega el pago."],
     ["¿Es una suscripción?", "No. Pagas una sola vez por página."],
     ["¿Cuánto tiempo estará en línea la página?", "Para siempre. Las confirmaciones y mensajes se cierran 1 año después del último evento en invitaciones, o 90 días después de publicar en tarjetas."],

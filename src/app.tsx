@@ -10,6 +10,7 @@ import { deskRoutes } from "./modules/checkin/desk.routes";
 import { catalogRoutes } from "./modules/marketing/catalog.routes";
 import { demoRoutes } from "./modules/demo/demo.routes";
 import { marketingRoutes } from "./modules/marketing/marketing.routes";
+import { searchRoutes } from "./modules/marketing/search.routes";
 import type { AppEnv } from "./env";
 import { authFor } from "./auth/auth";
 import { authApiRoutes } from "./modules/auth/auth-api.routes";
@@ -57,6 +58,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.use(async (c, next) => {
     await next();
     if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "private, no-cache");
+    if (c.env.SEARCH_INDEXING !== "on") c.header("X-Robots-Tag", "noindex");
   });
   const sameOriginForms = csrf({ origin: (origin, c) => origin === new URL(c.env.BASE_URL).origin });
   // Apple posts the OAuth callback cross-site, and Nyecan posts webhooks server-to-server; both are verified by signature instead.
@@ -75,6 +77,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/api/v1/auth", authApiRoutes);
   app.route("/api/v1", apiRoutes);
   app.route("/", marketingRoutes);
+  app.route("/", searchRoutes);
   app.route("/catalog", catalogRoutes);
   app.route("/demo", demoRoutes);
   app.route("/", authRoutes);

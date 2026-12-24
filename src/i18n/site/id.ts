@@ -34,6 +34,7 @@ export const id = {
   pricingIntro: "Buat dan lihat hasilnya gratis. Saat siap terbit, Anda bayar sekali sesuai yang dipakai, dengan nota rinci.",
   faqTitle: "Pertanyaan umum",
   faq: [
+    ["Apa itu Sorai?", "Sorai adalah layanan web dari Indonesia untuk membuat undangan digital dan kartu ucapan. Setiap tamu mendapat link dengan namanya sendiri, dan Anda melihat siapa yang sudah membuka dan konfirmasi hadir. Tidak perlu memasang aplikasi."],
     ["Bagaimana cara bayar?", "Saat ini lewat QRIS dari aplikasi bank atau e-wallet Indonesia. Halaman terbit otomatis setelah pembayaran diterima."],
     ["Apakah ini langganan?", "Tidak. Anda membayar sekali untuk satu halaman."],
     ["Berapa lama halaman bisa dibuka?", "Selamanya. RSVP dan ucapan ditutup 1 tahun setelah acara terakhir untuk undangan, atau 90 hari setelah terbit untuk kartu."],

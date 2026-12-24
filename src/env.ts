@@ -15,6 +15,8 @@ export type Bindings = SocialEnv &
   CF_VERSION_METADATA?: { id: string };
   /** "on" shows placeholder testimonials on the landing page; never set in production. */
   SAMPLE_TESTIMONIALS?: string;
+  /** "on" lets search engines list the site; only set in production, so copies of it stay out of the results. */
+  SEARCH_INDEXING?: string;
   BASE_URL: string;
   BETTER_AUTH_SECRET: string;
   IP_HASH_SALT: string;

@@ -3,14 +3,16 @@ import type { Prices } from "../../domain/billing";
 import { OCCASIONS, isOccasion, type Occasion, type PageKind } from "../../domain/occasions";
 import { scenePicture } from "../../domain/themes";
 import type { Locale } from "../../i18n/locales";
+import { searchTexts } from "../../i18n/search-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
 import { assetUrl } from "../../lib/assets";
 import { demoTitle } from "../../modules/demo/demo-page";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { SCENE_LOOKS } from "../scenes";
 import { BAND, ClosingBand, SiteShell } from "./site-shell";
+import { breadcrumbs, templateList } from "./structured-data";
 
-type CatalogProps = { occasion: Occasion; templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages; path: string };
+type CatalogProps = { occasion: Occasion; templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages };
 
 const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasion).filter((occasion) => OCCASIONS[occasion].kind === kind);
 
@@ -18,6 +20,11 @@ const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasion
 export function startingPrice({ tier }: Pick<TemplateChoice, "tier">, kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
   const total = prices[kind] + (tier === "premium" ? prices.theme : 0);
   return total === 0 ? m.free : m.priceFrom(new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(total));
+}
+
+/** The price of the cheapest template of a list. */
+function cheapestPrice(templates: readonly TemplateChoice[], kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
+  return startingPrice({ tier: templates.every(({ tier }) => tier === "premium") ? "premium" : "free" }, kind, prices, m, locale);
 }
 
 /** The occasions of one product; invitations and cards never share a row. */
@@ -53,15 +60,22 @@ export function TemplateCover({ occasion, template, locale }: { occasion: Occasi
   );
 }
 
-export function CatalogPage({ occasion, templates, prices, locale, m, path }: CatalogProps) {
+export function CatalogPage({ occasion, templates, prices, locale, m }: CatalogProps) {
   const { kind } = OCCASIONS[occasion];
+  // "/catalog" shows the first occasion, so its address is that occasion's.
+  const path = `/catalog/${occasion}`;
+  const title = searchTexts(locale).catalog[kind](m.occasions[occasion]);
+  const about = searchTexts(locale).about[kind](cheapestPrice(templates, kind, prices, m, locale));
+  const structuredData = [breadcrumbs([{ name: title, path }], locale), templateList(title, templates.map(({ name, code }) => ({ name, path: `${path}/${code}` })), locale)];
   return (
-    <SiteShell title={`${m.catalogTitle}: ${m.occasions[occasion]} · ${brand.name}`} description={m.catalogIntro} locale={locale} m={m} path={path}>
+    <SiteShell title={`${title} · ${brand.name}`} description={about} locale={locale} m={m} path={path} structuredData={structuredData}>
       <section class={BAND}>
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pt-12 pb-14">
           <div class="flex flex-col gap-4">
-            <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-7xl dark:text-secondary">{m.catalogTitle}</h1>
-            <p class="max-w-2xl text-lg leading-relaxed">{m.catalogIntro}</p>
+            <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-6xl dark:text-secondary">{title}</h1>
+            <p class="max-w-2xl text-lg leading-relaxed">
+              {about} {m.catalogIntro}
+            </p>
           </div>
           <OccasionLinks label={m.invitations} kind="invitation" current={occasion} m={m} />
           <OccasionLinks label={m.cards} kind="card" current={occasion} m={m} />

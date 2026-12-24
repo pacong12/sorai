@@ -60,6 +60,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 47 | T-055 | Email pemberitahuan | F-31, F-20, BR-05 | Selesai: email pembayaran diterima (nota dan alamat halaman), halaman terbit, kata sandi diganti, dan peringatan 7 hari sebelum data tamu dihapus; 12 bahasa mengikuti bahasa dashboard; antrean dengan coba ulang. Belum: akun Resend dan domain pengirim, pengingat tagihan, ringkasan RSVP, email ke admin |
 | 48 | T-056 | Logo | — | Selesai: amplop terbuka dengan pancaran sorak, dipakai di situs, dashboard, nota, email, ikon browser dan HP. Belum: pengecekan kemiripan merek |
 | 49 | T-057 | Halaman hukum | BR-05 | Selesai: syarat layanan, kebijakan privasi, dan pengembalian dana (Indonesia dan Inggris), tautan di footer 12 bahasa dan kalimat persetujuan saat mendaftar. Semua route halaman depan kini berbahasa Inggris (`/catalog`, `/pricing`, `/terms`, `/privacy`, `/refund`). Belum: pemeriksaan ahli hukum |
+| 50 | T-058 | Mesin pencari dan AI | — | Selesai: judul dan deskripsi per momen dalam 12 bahasa, `canonical` dan `hreflang`, data schema.org, `/sitemap.xml`, `/robots.txt`, dan `/llms.txt`; salinan selain produksi tidak masuk hasil pencarian. Belum: Google Search Console dan Bing Webmaster Tools (setelah situs tayang) |
 
 ## Definisi selesai (setiap sprint)
 

@@ -36,6 +36,7 @@ export const pt: SiteMessages = {
   pricingIntro: "Crie e veja a prévia grátis. Quando for publicar, você paga uma única vez pelo que usar, com um recibo detalhado.",
   faqTitle: "Perguntas frequentes",
   faq: [
+    ["O que é a Sorai?", "A Sorai é um serviço web da Indonésia para criar convites digitais e cartões de felicitações. Cada convidado recebe um link com o próprio nome, e você vê quem abriu e quem confirmou presença. Não é preciso instalar nenhum aplicativo."],
     ["Como eu pago?", "Por enquanto, com QRIS a partir de um app de banco ou carteira digital da Indonésia. A página é publicada assim que o pagamento chega."],
     ["É uma assinatura?", "Não. Você paga uma única vez por página."],
     ["Por quanto tempo a página fica no ar?", "Para sempre. Confirmações e mensagens fecham 1 ano após o último evento nos convites, ou 90 dias após a publicação nos cartões."],

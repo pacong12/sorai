@@ -3,16 +3,21 @@ import { DEFAULT_LOCALE, textDirection, type Locale } from "../i18n/locales";
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { absoluteUrl, assetUrl } from "../lib/assets";
+import type { languageLinks } from "../lib/languages";
 import { brand } from "../config/brand";
+import type { StructuredData } from "./marketing/structured-data";
 
 const DOCTYPE = raw("<!DOCTYPE html>");
+
+/** Data, not code, so the CSP lets it through; "<" is escaped so no text can end the element. */
+const jsonLd = (items: readonly StructuredData[]) => raw(JSON.stringify({ "@context": "https://schema.org", "@graph": items }).replaceAll("<", "\\u003c"));
 
 /** Palettes of our own pages; customers' pages use a PageTheme. */
 export type ThemeName = PageTheme | "site" | "brand";
 
-type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[]; headScript?: string; shareImage?: string; lang?: Locale };
+type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[]; headScript?: string; shareImage?: string; lang?: Locale; /** The one address of this page, and the same page in other languages. */ links?: ReturnType<typeof languageLinks>; structuredData?: readonly StructuredData[] };
 
-export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [], headScript, shareImage, lang = DEFAULT_LOCALE }: DocumentProps) {
+export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [], headScript, shareImage, lang = DEFAULT_LOCALE, links, structuredData = [] }: DocumentProps) {
   return (
     <>
       {DOCTYPE}
@@ -23,6 +28,11 @@ export function Document({ title, children, theme = "brand", noindex = false, de
           {noindex && <meta name="robots" content="noindex, nofollow" />}
           {description && <meta name="description" content={description} />}
           <title>{title}</title>
+          {links && <link rel="canonical" href={links.canonical} />}
+          {links?.alternates.map(({ code, href }) => (
+            <link rel="alternate" hreflang={code} href={href} />
+          ))}
+          {structuredData.length > 0 && <script type="application/ld+json">{jsonLd(structuredData)}</script>}
           <link rel="icon" href="/favicon.ico" sizes="32x32" />
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
@@ -31,6 +41,8 @@ export function Document({ title, children, theme = "brand", noindex = false, de
             <>
               <meta property="og:type" content="website" />
               <meta property="og:site_name" content={brand.name} />
+              {links && <meta property="og:url" content={links.canonical} />}
+              <meta property="og:locale" content={lang} />
               <meta property="og:title" content={title} />
               {description && <meta property="og:description" content={description} />}
               <meta property="og:image" content={absoluteUrl(shareImage)} />
