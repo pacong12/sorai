@@ -12,6 +12,7 @@ import { checkinRoutes } from "../checkin/checkin.routes";
 import { listActiveTracks, loadPageMedia } from "../media/media.repository";
 import { mediaRoutes } from "../media/media.routes";
 import { loadBill } from "../payments/billing.repository";
+import { visitorRegion } from "../payments/visitor-region";
 import { paymentsRoutes } from "../payments/payments.routes";
 import { guestDataRoutes } from "../privacy/guest-data.routes";
 import { recipientsRoutes } from "../recipients/recipients.routes";
@@ -65,7 +66,7 @@ pageApiRoutes.get("/", async (c) => {
     loadPageContent(db, page.id),
     blockersOf(db, page),
     loadPageMedia(db, page),
-    loadBill(db, page),
+    loadBill(db, page, visitorRegion(c)),
     listActiveTracks(db),
     listTemplateChoices(db, page.occasion),
   ]);
@@ -75,7 +76,7 @@ pageApiRoutes.get("/", async (c) => {
     blockers,
     photos: media.photos,
     musicTrackId: media.music?.id ?? null,
-    bill: { lines: bill.lines, totalIdr: bill.totalIdr },
+    bill: { lines: bill.lines, totalAmount: bill.totalAmount, currency: bill.currency },
     prices: bill.prices,
     paid: bill.covered,
     tracks: tracks.map(({ id, title, artist }) => ({ id, title, artist })),

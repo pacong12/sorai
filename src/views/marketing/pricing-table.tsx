@@ -1,4 +1,5 @@
 import { type BillItem, INCLUDED_RECIPIENTS, type Prices } from "../../domain/billing";
+import { formatMoney } from "../../domain/money";
 import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
 
@@ -10,8 +11,8 @@ const EXAMPLE: readonly (readonly [code: BillItem, quantity: number])[] = [["inv
 
 /** Prices come from the same table as the bill, so this page never disagrees with checkout. */
 export function PricingTable({ prices, m, locale }: Copy) {
-  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
-  const price = (code: BillItem, quantity = 1) => (prices[code] === 0 ? m.free : money.format(prices[code] * quantity));
+  const money = (amount: number) => formatMoney(amount, prices.currency, locale);
+  const price = (code: BillItem, quantity = 1) => (prices[code] === 0 ? m.free : money(prices[code] * quantity));
   return (
     <div class="grid gap-4 lg:grid-cols-3">
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
@@ -51,7 +52,7 @@ export function PricingTable({ prices, m, locale }: Copy) {
           ))}
           <div class="flex items-baseline justify-between gap-4 py-3 text-lg font-bold">
             <dt>{m.total}</dt>
-            <dd class="tabular-nums">{money.format(EXAMPLE.reduce((sum, [code, quantity]) => sum + prices[code] * quantity, 0))}</dd>
+            <dd class="tabular-nums">{money(EXAMPLE.reduce((sum, [code, quantity]) => sum + prices[code] * quantity, 0))}</dd>
           </div>
         </dl>
       </article>

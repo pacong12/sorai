@@ -42,8 +42,8 @@ async function wedding(slug: string, options?: { isPaid: boolean }) {
 async function paidOrder(slug: string, pageId: number, email: string) {
   await h.db
     .prepare(
-      `INSERT INTO orders (public_id, user_id, page_id, plan_id, items, amount_idr, total_idr, status, provider, provider_ref, checkout_url, expires_at, created_at, updated_at)
-       VALUES (?, ?, ?, 3, '[{"code":"invitation","quantity":1,"unitIdr":35000}]', 35000, 35123, 'pending', 'nyecan', ?, 'https://pay.example.test/c', ?, ?, ?)`,
+      `INSERT INTO orders (public_id, user_id, page_id, plan_id, items, amount, total_amount, status, provider, provider_ref, checkout_url, expires_at, created_at, updated_at)
+       VALUES (?, ?, ?, 3, '[{"code":"invitation","quantity":1,"unitAmount":35000}]', 35000, 35123, 'pending', 'nyecan', ?, 'https://pay.example.test/c', ?, ?, ?)`,
     )
     .bind(`SRI-${slug}`, await userId(email), pageId, `inv_${slug}`, minutesLater(60), NOW, NOW)
     .run();
@@ -198,7 +198,7 @@ describe("T-055 texts", () => {
     const seen = new Set<string>();
     for (const locale of LOCALE_CODES) {
       const mails = [
-        paymentMail(to, locale, { receipt: "NOTA-2027-00001", title: "Budi & Ani", totalIdr: 45_123, receiptUrl: "https://x/r", pageUrl: "https://x/u/a" }),
+        paymentMail(to, locale, { receipt: "NOTA-2027-00001", title: "Budi & Ani", totalAmount: 45_123, currency: "IDR", receiptUrl: "https://x/r", pageUrl: "https://x/u/a" }),
         publishedMail(to, locale, "Budi & Ani", "https://x/u/a"),
         passwordChangedMail(to, locale, "https://x/f"),
         guestDataMail(to, locale, "Budi & Ani", "2027-04-10T03:00:00.000Z", "https://x/g"),

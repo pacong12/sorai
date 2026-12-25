@@ -2,6 +2,7 @@ import { brand } from "../../config/brand";
 import type { Prices } from "../../domain/billing";
 import { OCCASIONS, isOccasion, type Occasion, type PageKind } from "../../domain/occasions";
 import { scenePicture } from "../../domain/themes";
+import { formatMoney } from "../../domain/money";
 import type { Locale } from "../../i18n/locales";
 import { searchTexts } from "../../i18n/search-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
@@ -19,7 +20,7 @@ const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasion
 /** The least a page with this template costs: the page itself, plus the theme when it is premium. */
 export function startingPrice({ tier }: Pick<TemplateChoice, "tier">, kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
   const total = prices[kind] + (tier === "premium" ? prices.theme : 0);
-  return total === 0 ? m.free : m.priceFrom(new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(total));
+  return total === 0 ? m.free : m.priceFrom(formatMoney(total, prices.currency, locale));
 }
 
 /** The price of the cheapest template of a list. */

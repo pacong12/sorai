@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { formatRupiah, m, occasionName, site } from "@/lib/i18n"
+import { formatPrice, m, occasionName, site } from "@/lib/i18n"
 import { occasionsOf } from "@/lib/occasions"
 import { templatesSchema } from "@/lib/templates"
 import { useApi } from "@/lib/use-api"
@@ -30,7 +30,7 @@ function TemplateGrid({ occasion }: { occasion: Occasion }) {
               <ThemePicture theme={template.theme} occasion={occasion} className="aspect-4/5 w-full rounded-none" />
               <CardHeader>
                 <CardTitle>{template.name}</CardTitle>
-                <CardDescription className="tabular-nums">{price === 0 ? site.free : site.priceFrom(formatRupiah(price))}</CardDescription>
+                <CardDescription className="tabular-nums">{price === 0 ? site.free : site.priceFrom(formatPrice(price, prices.currency))}</CardDescription>
               </CardHeader>
               <CardContent className="mt-auto flex flex-col gap-2">
                 <DemoDialog occasion={occasion} template={template} action={(format) => <Button render={<Link to={newPageLink(occasion, template.id, format)} />}>{site.useTemplate}</Button>} />

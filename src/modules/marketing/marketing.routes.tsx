@@ -13,17 +13,20 @@ import { PricingPage } from "../../views/marketing/pricing";
 import { LEGAL_PATHS } from "../../views/marketing/site-shell";
 import { listTemplateChoices } from "../pages/template.repository";
 import { loadPrices } from "../payments/billing.repository";
+import { visitorRegion } from "../payments/visitor-region";
 import { resolveSiteLocale } from "./site-locale";
 
 export const marketingRoutes = new Hono<AppEnv>();
 
-type PageProps = { prices: Prices; locale: Locale; m: SiteMessages };
+type PageProps = { prices: Prices; /** Paddle is set up, so the visitor may choose their currency. */ hasDollars: boolean; locale: Locale; m: SiteMessages };
 
 function servePage(render: (c: Context<AppEnv>, props: PageProps) => Promise<Child>) {
   return async (c: Context<AppEnv>) => {
     const locale: Locale = resolveSiteLocale(c);
-    const html = await edgeCachedHtml(c, locale, async () => String(await render(c, { prices: await loadPrices(c.get("db")), locale, m: siteMessages(locale) })));
-    // The same URL answers in different languages, so caches must key on what chose it.
+    const region = visitorRegion(c);
+    const hasDollars = c.get("paddle") !== null;
+    const html = await edgeCachedHtml(c, `${locale}-${region}-${hasDollars}`, async () => String(await render(c, { prices: await loadPrices(c.get("db"), region), hasDollars, locale, m: siteMessages(locale, hasDollars) })));
+    // The same URL answers in different languages and currencies, so caches must key on what chose it.
     c.header("Vary", "Accept-Language, Cookie");
     // Browsers ask again every time but get an empty 304 while the page is unchanged.
     c.header("Cache-Control", "private, no-cache");
@@ -31,7 +34,7 @@ function servePage(render: (c: Context<AppEnv>, props: PageProps) => Promise<Chi
   };
 }
 
-// A 304 must still remember the language picked with ?lang=.
+// A 304 must still remember what was picked with ?lang= or ?currency=.
 const revalidate = etag({ retainedHeaders: [...RETAINED_304_HEADERS, "set-cookie"] });
 
 marketingRoutes.get("/", revalidate, servePage(async (c, props) => <LandingPage {...props} templates={await listTemplateChoices(c.get("db"), "wedding")} showSamples={c.env.SAMPLE_TESTIMONIALS === "on"} />));

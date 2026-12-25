@@ -12,6 +12,7 @@ import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
 import { listPagesForUser } from "../pages/pages.repository";
 import { loadPrices } from "../payments/billing.repository";
+import { visitorRegion } from "../payments/visitor-region";
 import { resolveSiteLocale } from "../marketing/site-locale";
 import { queueEmail, rememberLocale } from "../notifications/notifications.repository";
 import { sendEmailsSoon } from "../notifications/send-soon";
@@ -33,7 +34,7 @@ apiRoutes.get("/pages", async (c) => c.json({ pages: await listPagesForUser(c.ge
 
 /** What a page of this occasion can look like, before the page exists. */
 apiRoutes.get("/templates/:occasion", async (c) => {
-  const [templates, prices] = await Promise.all([listTemplateChoices(c.get("db"), c.req.param("occasion")), loadPrices(c.get("db"))]);
+  const [templates, prices] = await Promise.all([listTemplateChoices(c.get("db"), c.req.param("occasion")), loadPrices(c.get("db"), visitorRegion(c))]);
   return c.json({ templates, prices });
 });
 

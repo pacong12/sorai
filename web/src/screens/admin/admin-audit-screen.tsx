@@ -12,7 +12,7 @@ const ACTIONS: Record<string, string> = {
   "page.suspend": "Tangguhkan halaman",
   "page.restore": "Pulihkan halaman",
   "user.role": "Ubah role",
-  "order.reconcile": "Cek pesanan ke Nyecan",
+  "order.reconcile": "Cek pesanan ke penyedia pembayaran",
   "plan.update": "Ubah paket",
   "price.update": "Ubah harga",
   "template.create": "Tambah template",

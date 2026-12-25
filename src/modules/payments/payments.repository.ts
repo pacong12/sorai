@@ -38,6 +38,10 @@ export async function findOrderByPublicId(db: Db, publicId: string): Promise<Ord
   return db.select().from(orders).where(eq(orders.publicId, publicId)).get();
 }
 
+export async function findOrderByProviderRef(db: Db, provider: OrderRow["provider"], providerRef: string): Promise<OrderRow | undefined> {
+  return db.select().from(orders).where(and(eq(orders.provider, provider), eq(orders.providerRef, providerRef))).get();
+}
+
 export type PaymentEvent = {
   providerEventId: string;
   eventType: string;

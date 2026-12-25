@@ -1,7 +1,7 @@
 import { PrinterIcon } from "lucide-react"
 import { Link, useParams } from "react-router"
 import { z } from "zod"
-import { BillLines, billLineSchema } from "@/components/bill-lines"
+import { BillLines, billLineSchema, currencySchema } from "@/components/bill-lines"
 import { CardsSkeleton, LoadError } from "@/components/loading"
 import { Button } from "@/components/ui/button"
 import { brandName } from "@/lib/brand"
@@ -20,21 +20,22 @@ const receiptSchema = z.object({
   items: z.array(billLineSchema),
   /** Set for orders that bought a plan, from before pages were billed by item. */
   planName: z.string().nullable(),
-  amountIdr: z.number(),
-  totalIdr: z.number(),
+  amount: z.number(),
+  totalAmount: z.number(),
+  currency: currencySchema,
 })
 type Receipt = z.infer<typeof receiptSchema>
 
 function ReceiptPaper({ receipt }: { receipt: Receipt }) {
-  const { number, orderId, paidAt, buyerName, buyerEmail, pageTitle, pageSlug, occasion, items, planName, amountIdr, totalIdr } = receipt
+  const { number, orderId, paidAt, buyerName, buyerEmail, pageTitle, pageSlug, occasion, items, planName, amount, totalAmount, currency } = receipt
   const facts = [
     [m.receiptFor, [buyerName, buyerEmail].filter(Boolean).join(" · ") || "-"],
-    [m.receiptDate, `${formatDay(paidAt)} · QRIS`],
+    [m.receiptDate, `${formatDay(paidAt)} · ${currency === "IDR" ? "QRIS" : "Paddle"}`],
     [occasionName(occasion), `${pageTitle} · /u/${pageSlug}`],
   ] as const
   // Nyecan adds a few rupiah so that each transfer can be told apart.
-  const uniqueCode = totalIdr - amountIdr
-  const extra = [...(planName ? [[m.olderPlan(planName), amountIdr] as const] : []), ...(uniqueCode === 0 ? [] : [[m.uniqueCode, uniqueCode] as const])]
+  const uniqueCode = totalAmount - amount
+  const extra = [...(planName ? [[m.olderPlan(planName), amount] as const] : []), ...(uniqueCode === 0 ? [] : [[m.uniqueCode, uniqueCode] as const])]
   return (
     <article className="flex flex-col gap-6 rounded-xl border bg-card p-6 text-card-foreground sm:p-10 print:border-0 print:bg-transparent print:p-0 print:text-black">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -56,7 +57,7 @@ function ReceiptPaper({ receipt }: { receipt: Receipt }) {
           </div>
         ))}
       </dl>
-      <BillLines lines={items} extra={extra} totalIdr={totalIdr} />
+      <BillLines lines={items} extra={extra} totalAmount={totalAmount} currency={currency} />
       <p className="text-xs text-muted-foreground"><bdi dir="ltr">{orderId}</bdi></p>
     </article>
   )

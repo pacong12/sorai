@@ -1,3 +1,4 @@
+import { BASE_REGION } from "../../domain/regions";
 import { Hono } from "hono";
 import { z } from "zod";
 import { INCLUDED_RECIPIENTS, isPaidFor } from "../../domain/billing";
@@ -56,7 +57,7 @@ type Db = PageEnv["Variables"]["db"];
 /** T-033: a draft takes any number, billed before it goes out; a published page needs the larger list paid first. null = no limit. */
 async function maxRecipientsFor(db: Db, page: PageRow): Promise<number | null> {
   if (page.status === "draft") return null;
-  const { covered, prices } = await loadCoverage(db, page);
+  const { covered, prices } = await loadCoverage(db, page, BASE_REGION);
   return isPaidFor("recipients", covered, prices) ? null : INCLUDED_RECIPIENTS;
 }
 

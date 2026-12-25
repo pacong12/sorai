@@ -54,6 +54,13 @@ export const fr: SiteMessages = {
   total: "Total",
   recipientsIncluded: (count) => `${count} destinataires inclus.`,
   perPhoto: (price) => `${price} par photo`,
+  currency: "Devise",
+  minimumCharge: "Complément pour paiement minimum",
+  payTitle: "Payer par carte",
+  payIntro: "La fenêtre de paiement s’ouvre sur cette page. Paddle traite le paiement et vous envoie son propre reçu.",
+  payBack: "Retour à la facture",
+  /** The answer to "How do I pay?" once dollars can be paid. */
+  payAnywhere: "En Indonésie, par QRIS depuis une application bancaire ou un portefeuille. Ailleurs, par carte ou un autre moyen proposé par Paddle, en dollars américains. La page est publiée dès réception du paiement.",
   billItems: { invitation: "Page d'invitation", card: "Page de carte", photo: "Photos", music: "Musique de fond", theme: "Thème premium", recipients: "Plus de 300 destinataires", checkin: "Accueil des invités par QR" },
   navCatalog: "Catalogue",
   catalogTitle: "Catalogue de modèles",

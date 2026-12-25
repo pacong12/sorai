@@ -78,8 +78,8 @@ function PageHeader({ data, reload, base }: PageContext) {
               </Button>
             </>
           )}
-          {page.status === "draft" && bill.totalIdr > 0 && <Button render={<Link to={`${base}/bill`} />}>{m.payAndPublish}</Button>}
-          {page.status === "draft" && bill.totalIdr === 0 && (
+          {page.status === "draft" && bill.totalAmount > 0 && <Button render={<Link to={`${base}/bill`} />}>{m.payAndPublish}</Button>}
+          {page.status === "draft" && bill.totalAmount === 0 && (
             <Button disabled={busy || blockers.length > 0} onClick={() => void send(`${base}/publish`, { done: "ok_published" })}>
               {m.publish}
             </Button>
@@ -91,7 +91,7 @@ function PageHeader({ data, reload, base }: PageContext) {
           <AlertTitle className="[overflow-wrap:anywhere]">{m.suspendedBecause(page.suspendedReason ?? "-")}</AlertTitle>
         </Alert>
       )}
-      {bill.totalIdr > 0 && <BillNotice base={base} totalIdr={bill.totalIdr} text={page.status === "draft" ? undefined : m.billAdded} />}
+      {bill.totalAmount > 0 && <BillNotice base={base} totalAmount={bill.totalAmount} currency={bill.currency} text={page.status === "draft" ? undefined : m.billAdded} />}
       {page.status === "draft" && blockers.length > 0 && (
         <Alert>
           <AlertTitle>{m.beforePublishing}</AlertTitle>

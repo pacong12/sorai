@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { pages } from "../../db/schema";
 import { interactiveUntil, nextStatus, publishBlockers, type PublishBlocker } from "../../domain/page-rules";
+import { BASE_REGION } from "../../domain/regions";
 import { err, ok, type Result } from "../../lib/result";
 import { grantFreeItems, loadBill } from "../payments/billing.repository";
 import { loadPageContent, publishCounts, setStatus, type PageRow } from "./pages.repository";
@@ -17,8 +18,8 @@ export async function publishPage(db: Db, page: PageRow, now: string): Promise<R
   if (!target) return err("transition_denied");
   const [blocker] = await blockersOf(db, page);
   if (blocker) return err(blocker);
-  const bill = await loadBill(db, page);
-  if (bill.totalIdr > 0) return err("needs_payment");
+  const bill = await loadBill(db, page, BASE_REGION);
+  if (bill.totalAmount > 0) return err("needs_payment");
   await grantFreeItems(db, page, bill);
   const content = await loadPageContent(db, page.id);
   await setStatus(db, page.id, target, now, interactiveUntil(page.kind, now, content.events.map((event) => event.startsAt)));

@@ -6,6 +6,7 @@ import { mailerFromEnv } from "./email/mailer";
 import { runDailyJobs } from "./modules/pages/archive.job";
 import { sendQueuedEmails } from "./modules/notifications/notifications.repository";
 import { nyecanFromEnv } from "./modules/payments/nyecan";
+import { paddleFromEnv } from "./modules/payments/paddle";
 import { reconcilePendingOrders } from "./modules/payments/reconcile.job";
 
 const app = createApp();
@@ -19,7 +20,7 @@ export default {
     // Payments first, so that their emails go out in the same run.
     else {
       const sendEmails = () => sendQueuedEmails(db, mailerFromEnv(env), env.BASE_URL, now);
-      ctx.waitUntil(reconcilePendingOrders(db, nyecanFromEnv(env), now).finally(sendEmails));
+      ctx.waitUntil(reconcilePendingOrders(db, { nyecan: nyecanFromEnv(env), paddle: paddleFromEnv(env) }, now).finally(sendEmails));
     }
   },
 } satisfies ExportedHandler<Bindings>;

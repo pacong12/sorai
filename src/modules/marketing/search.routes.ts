@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { brand } from "../../config/brand";
-import { INCLUDED_RECIPIENTS } from "../../domain/billing";
+import { BILL_ITEMS, INCLUDED_RECIPIENTS, pricesIn } from "../../domain/billing";
 import { OCCASIONS, isOccasion } from "../../domain/occasions";
 import type { AppEnv } from "../../env";
 import { LEGAL_PAGES, legalLanguages } from "../../i18n/legal-texts";
@@ -10,7 +10,9 @@ import { absoluteUrl } from "../../lib/assets";
 import { pageUrl } from "../../lib/languages";
 import { LEGAL_PATHS } from "../../views/marketing/site-shell";
 import { listSuitedTemplates } from "../pages/template.repository";
-import { loadPrices } from "../payments/billing.repository";
+import { REGIONS, type Region } from "../../domain/regions";
+import { formatMoney } from "../../domain/money";
+import { loadPriceTable } from "../payments/billing.repository";
 
 /** What search engines and AI assistants read about the site as a whole. */
 export const searchRoutes = new Hono<AppEnv>();
@@ -34,11 +36,18 @@ searchRoutes.get("/sitemap.xml", async (c) => {
   return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url.replaceAll("&", "&amp;")}</loc></url>`).join("\n")}\n</urlset>\n`, 200, { "Content-Type": "application/xml; charset=utf-8" });
 });
 
+const PRICED_IN: Record<Region, string> = { id: "in Indonesia (rupiah)", mid: "in low and middle income countries (US dollars)", high: "in all other countries (US dollars)" };
+
 /** A plain summary for AI assistants (llmstxt.org), written from the same texts and prices as the site. */
 searchRoutes.get("/llms.txt", async (c) => {
-  const m = siteMessages("en");
-  const prices = await loadPrices(c.get("db"));
-  const rupiah = (amount: number) => (amount === 0 ? "free" : `Rp${amount.toLocaleString("en")}`);
+  const hasDollars = c.get("paddle") !== null;
+  const m = siteMessages("en", hasDollars);
+  const table = await loadPriceTable(c.get("db"));
+  const priceList = (region: Region) => {
+    const prices = pricesIn(region, table);
+    const lines = BILL_ITEMS.map((item) => `- ${m.billItems[item]}: ${prices[item] === 0 ? "free" : formatMoney(prices[item], prices.currency, "en")}${item === "photo" ? " each" : ""}`);
+    return `## Prices ${PRICED_IN[region]}\n${lines.join("\n")}\n- Up to ${INCLUDED_RECIPIENTS} recipients are included.`;
+  };
   const link = (name: string, path: string, note: string) => `- [${name}](${pageUrl(path, "en")}): ${note}`;
   const occasions = Object.entries(OCCASIONS).map(([occasion, { kind }]) => link(isOccasion(occasion) ? m.occasions[occasion] : occasion, `/catalog/${occasion}`, kind === "invitation" ? "digital invitation templates" : "digital greeting cards"));
   c.header("Cache-Control", ONE_HOUR);
@@ -48,7 +57,7 @@ searchRoutes.get("/llms.txt", async (c) => {
       `> ${m.description}`,
       `${brand.name} is a web service run by ${brand.company.name}, Indonesia. Nothing needs to be installed. Creating and previewing a page is free; publishing is paid once per page, with no subscription.`,
       `## Features\n${m.features.map(([name, text]) => `- ${name}: ${text}`).join("\n")}`,
-      `## Prices in Indonesian rupiah\n${(["invitation", "card", "photo", "music", "theme", "recipients", "checkin"] as const).map((item) => `- ${m.billItems[item]}: ${rupiah(prices[item])}${item === "photo" ? " each" : ""}`).join("\n")}\n- Up to ${INCLUDED_RECIPIENTS} recipients are included.`,
+      ...REGIONS.filter((region) => region === "id" || hasDollars).map(priceList),
       `## Occasions\n${occasions.join("\n")}`,
       `## Questions\n${m.faq.map(([question, answer]) => `- ${question} ${answer}`).join("\n")}`,
       `## More\n${[link(m.navPricing, "/pricing", "prices, an example bill and questions"), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Add ?lang= and the language code to any address.\n- Contact: ${brand.supportEmail}`,

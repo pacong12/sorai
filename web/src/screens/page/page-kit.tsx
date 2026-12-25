@@ -2,15 +2,16 @@ import { GALLERY_LAYOUTS } from "@domain/gallery"
 import { Children, createContext, Fragment, use, type ReactNode } from "react"
 import { useOutletContext } from "react-router"
 import { z } from "zod"
-import { BILL_ITEMS, EXTRAS } from "@domain/billing"
+import { BILL_ITEMS, type BillItem, EXTRAS } from "@domain/billing"
 import { PAGE_FORMATS } from "@domain/page-formats"
 import { PAGE_THEME_NAMES, TEMPLATE_TIERS } from "@domain/themes"
-import { billLineSchema } from "@/components/bill-lines"
+import { billLineSchema, currencySchema } from "@/components/bill-lines"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item"
 import { CardsSkeleton, LoadError } from "@/components/loading"
 
-export const pricesSchema = z.record(z.enum(BILL_ITEMS), z.number())
+const PRICE_FIELDS = Object.fromEntries(BILL_ITEMS.map((code) => [code, z.number()])) as Record<BillItem, z.ZodNumber>
+export const pricesSchema = z.object({ ...PRICE_FIELDS, currency: currencySchema })
 
 const pageSchema = z.object({
   id: z.number(),
@@ -69,7 +70,7 @@ export const pageDataSchema = z.object({
   photos: z.array(z.object({ id: z.number(), kind: z.enum(["cover", "person", "gallery"]), personId: z.number().nullable(), storageKey: z.string() })),
   musicTrackId: z.number().nullable(),
   /** What the page still has to pay for. */
-  bill: z.object({ lines: z.array(billLineSchema), totalIdr: z.number() }),
+  bill: z.object({ lines: z.array(billLineSchema), totalAmount: z.number(), currency: currencySchema }),
   prices: pricesSchema,
   tracks: z.array(z.object({ id: z.number(), title: z.string(), artist: z.string() })),
   templates: z.array(z.object({ id: z.number(), name: z.string(), tier: z.enum(TEMPLATE_TIERS), theme: z.enum(PAGE_THEME_NAMES), suits: z.boolean() })),

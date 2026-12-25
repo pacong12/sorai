@@ -54,6 +54,13 @@ export const ja: SiteMessages = {
   total: "合計",
   recipientsIncluded: (count) => `宛先 ${count} 件まで含まれます。`,
   perPhoto: (price) => `1 枚 ${price}`,
+  currency: "通貨",
+  minimumCharge: "最低お支払い額への追加分",
+  payTitle: "カードで支払う",
+  payIntro: "このページにお支払い画面が開きます。決済は Paddle が行い、領収書も Paddle から届きます。",
+  payBack: "請求内容に戻る",
+  /** The answer to "How do I pay?" once dollars can be paid. */
+  payAnywhere: "インドネシアでは銀行アプリまたは電子マネーアプリからの QRIS 決済です。その他の国ではカードなど Paddle が提供する方法で、米ドルでお支払いいただけます。入金後すぐにページが公開されます。",
   billItems: { invitation: "招待状ページ", card: "カードページ", photo: "写真", music: "BGM", theme: "プレミアムテーマ", recipients: "300 件を超える宛先", checkin: "ゲストの QR 受付" },
   navCatalog: "カタログ",
   catalogTitle: "テンプレートカタログ",

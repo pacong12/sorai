@@ -153,7 +153,7 @@ describe("F-20 reconcile", () => {
       expect(url).toEndWith("/api/v1/invoices/inv_rekon");
       return Response.json({ id: "inv_rekon", external_id: "SRI-REKON", status: "PAID", total_amount: 30_321, checkout_url: "https://pay.example.test/c/rekon", expires_at: "2027-01-10T04:00:00.000Z" });
     });
-    await h.request(`${editor}/checkout`, { cookie: owner.cookie, json: { totalIdr: 30_000 } });
+    await h.request(`${editor}/checkout`, { cookie: owner.cookie, json: { totalAmount: 30_000, currency: "IDR" } });
     const order = await h.db.prepare("SELECT public_id AS publicId FROM orders WHERE provider_ref = 'inv_rekon'").first<{ publicId: string }>();
     const res = await h.request(`/api/v1/admin/orders/${order?.publicId}/reconcile`, { cookie: support.cookie, json: {} });
     expect(await res.json()).toEqual({ providerStatus: "PAID", outcome: "fulfilled" });

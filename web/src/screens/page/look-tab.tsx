@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { formatRupiah, locale, m, site } from "@/lib/i18n"
+import { formatPrice, locale, m, site } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
 import { useStepForm, useStepSave } from "@/lib/use-step-save"
 import { CoverPhotoSection, MusicSection } from "./content-media"
@@ -76,7 +76,7 @@ function TemplateSection() {
                   <ItemTitle>{template.name}</ItemTitle>
                   {template.suits && <Badge variant="secondary" className="h-auto max-w-full shrink text-start whitespace-normal">{m.suits}</Badge>}
                   <ItemDescription className="text-start">{templateDetail(template.theme)}</ItemDescription>
-                  {template.tier === "premium" && data.prices.theme > 0 && <ItemDescription className="text-start">{`${site.billItems.theme}, ${formatRupiah(data.prices.theme)}`}</ItemDescription>}
+                  {template.tier === "premium" && data.prices.theme > 0 && <ItemDescription className="text-start">{`${site.billItems.theme}, ${formatPrice(data.prices.theme, data.prices.currency)}`}</ItemDescription>}
                 </ItemContent>
               </Label>
               <ItemActions>

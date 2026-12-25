@@ -54,6 +54,13 @@ export const ar: SiteMessages = {
   total: "المجموع",
   recipientsIncluded: (count) => `يشمل ${count} مدعو.`,
   perPhoto: (price) => `${price} لكل صورة`,
+  currency: "العملة",
+  minimumCharge: "تكملة الحد الأدنى للدفع",
+  payTitle: "الدفع بالبطاقة",
+  payIntro: "تُفتح نافذة الدفع في هذه الصفحة. تتولى Paddle عملية الدفع وترسل إليك إيصالها.",
+  payBack: "العودة إلى الفاتورة",
+  /** The answer to "How do I pay?" once dollars can be paid. */
+  payAnywhere: "في إندونيسيا عبر QRIS من تطبيق بنك أو محفظة. في البلدان الأخرى بالبطاقة أو بطريقة أخرى توفرها Paddle، بالدولار الأمريكي. تُنشر الصفحة فور وصول الدفعة.",
   billItems: { invitation: "صفحة دعوة", card: "صفحة بطاقة", photo: "الصور", music: "موسيقى خلفية", theme: "تصميم مميز", recipients: "أكثر من 300 مدعو", checkin: "تسجيل حضور الضيوف عبر QR" },
   navCatalog: "الكتالوج",
   catalogTitle: "كتالوج القوالب",

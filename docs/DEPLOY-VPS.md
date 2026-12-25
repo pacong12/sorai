@@ -26,6 +26,9 @@ Jalankan **satu** container saja: jadwal dan SQLite tidak dirancang untuk dua pr
    RESEND_API_KEY=
    NYECAN_API_KEY=
    NYECAN_WEBHOOK_SECRET=
+   PADDLE_API_KEY=
+   PADDLE_CLIENT_TOKEN=
+   PADDLE_WEBHOOK_SECRET=
    ```
    Jangan mengganti `BETTER_AUTH_SECRET` dan `IP_HASH_SALT` setelah ada pengguna. Login Google/Apple: lihat README.
 3. `deploy/release.sh v0.1.0`

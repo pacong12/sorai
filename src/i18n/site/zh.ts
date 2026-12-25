@@ -54,6 +54,13 @@ export const zh: SiteMessages = {
   total: "合计",
   recipientsIncluded: (count) => `包含 ${count} 位收件人。`,
   perPhoto: (price) => `每张 ${price}`,
+  currency: "货币",
+  minimumCharge: "最低付款补足",
+  payTitle: "银行卡付款",
+  payIntro: "付款窗口会在此页面打开。付款由 Paddle 处理，并由其向您发送收据。",
+  payBack: "返回账单",
+  /** The answer to "How do I pay?" once dollars can be paid. */
+  payAnywhere: "在印尼，通过银行或电子钱包应用的 QRIS 付款。在其他国家，使用银行卡或 Paddle 提供的其他方式，以美元付款。收到付款后页面自动发布。",
   billItems: { invitation: "请柬页面", card: "贺卡页面", photo: "照片", music: "背景音乐", theme: "高级主题", recipients: "超过 300 位收件人", checkin: "宾客二维码签到" },
   navCatalog: "模板目录",
   catalogTitle: "模板目录",
