@@ -38,7 +38,7 @@ function AddTrackDialog({ reload }: { reload: () => Promise<void> }) {
     return true
   }
   return (
-    <FormDialog title="Tambah lagu" description="Unggah hanya lagu yang lisensinya mengizinkan Sorai memutarnya." submitLabel="Unggah" trigger={<Button>Tambah lagu</Button>} onSave={upload}>
+    <FormDialog title="Tambah lagu" description="Unggah hanya lagu yang lisensinya mengizinkan Wrenletters memutarnya." submitLabel="Unggah" trigger={<Button>Tambah lagu</Button>} onSave={upload}>
       <TextField label="Judul" name="title" required maxLength={120} />
       <TextField label="Artis" name="artist" required maxLength={120} />
       <TextField label="Lisensi" name="license" required minLength={3} maxLength={300} />

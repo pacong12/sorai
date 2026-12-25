@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { isLocale, matchLocale, type Locale } from "../../i18n/locales";
 
-const COOKIE = "sorai_lang";
+const COOKIE = "site_lang";
 const ONE_YEAR_S = 365 * 24 * 60 * 60;
 
 /** `?lang=` wins and is remembered; then the remembered choice; then the browser's Accept-Language. */

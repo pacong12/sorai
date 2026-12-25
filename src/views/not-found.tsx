@@ -1,10 +1,13 @@
+import type { Locale } from "../i18n/locales";
+import { serverTexts } from "../i18n/server-texts";
 import { AccountLayout } from "./account-layout";
 
-export function NotFoundPage() {
+export function NotFoundPage({ locale }: { locale: Locale }) {
+  const m = serverTexts(locale).notFound;
   return (
-    <AccountLayout title="Halaman tidak ditemukan" subtitle="Periksa kembali link yang Anda buka.">
+    <AccountLayout locale={locale} title={m.title} subtitle={m.intro}>
       <a href="/" class="btn btn-primary min-h-12 self-start px-6 text-base">
-        Ke beranda
+        {m.home}
       </a>
     </AccountLayout>
   );

@@ -71,7 +71,7 @@ export const hi: PublicMessages = {
   replySent: "आपका जवाब भेज दिया गया है।",
   checkinTitle: "चेक-इन QR",
   checkinHint: "स्वागत डेस्क पर यह QR कोड दिखाएँ।",
-  watermark: "Sorai से बनाया गया",
+  watermark: "Wrenletters से बनाया गया",
   ok_rsvp: "धन्यवाद, आपकी पुष्टि सहेज ली गई है।",
   ok_wish: "आपकी शुभकामनाओं के लिए धन्यवाद।",
   invalid_input: "कृपया अपने उत्तर जाँचें।",

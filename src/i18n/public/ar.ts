@@ -71,7 +71,7 @@ export const ar: PublicMessages = {
   replySent: "تم إرسال ردك.",
   checkinTitle: "رمز QR لتسجيل الحضور",
   checkinHint: "أظهر رمز QR هذا عند الاستقبال.",
-  watermark: "صُنع باستخدام Sorai",
+  watermark: "صُنع باستخدام Wrenletters",
   ok_rsvp: "شكرًا لك، تم حفظ تأكيدك.",
   ok_wish: "شكرًا على تهنئتك.",
   invalid_input: "يرجى مراجعة إجاباتك.",

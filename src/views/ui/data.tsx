@@ -1,5 +1,4 @@
 import type { Child } from "hono/jsx";
-import { messageText } from "../messages";
 
 export function List({ children }: { children: Child }) {
   return <ul class="list mb-3 rounded-box border border-base-300 bg-base-100">{children}</ul>;
@@ -64,9 +63,8 @@ export function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-/** Shows a message by code; codes starting with "ok_" are confirmations. `text` replaces it on public pages, which use the guest's language. */
-export function Flash({ code, text: override }: { code: string | undefined; text?: string | undefined }) {
-  const text = override ?? (code ? messageText(code) : undefined);
+/** Shows a message by code; codes starting with "ok_" are confirmations. The caller looks the text up in the reader's language. */
+export function Flash({ code, text }: { code: string | undefined; text: string | undefined }) {
   if (!code || !text) return null;
   const isError = !code.startsWith("ok_");
   return (

@@ -6,6 +6,7 @@ import { type HideablePart, type OccasionDetails, wishesByDefault } from "../../
 import type { PageKind } from "../../domain/occasions";
 import type { PageFormat } from "../../domain/page-formats";
 import type { PageStatus } from "../../domain/page-rules";
+import type { Locale } from "../../i18n/locales";
 import { err, ok, type Result } from "../../lib/result";
 import { loadPageContent } from "./page-content.repository";
 
@@ -21,6 +22,7 @@ export type NewPage = {
   occasion: string;
   templateId: number;
   format: PageFormat;
+  locale: Locale;
   title: string;
   now: string;
 };
@@ -38,6 +40,7 @@ export async function createPage(db: Db, input: NewPage): Promise<Result<number,
           occasion: input.occasion,
           templateId: input.templateId,
           format: input.format,
+          locale: input.locale,
           allowWishes: wishesByDefault(input.occasion),
           galleryLayout: defaultGalleryLayout(input.occasion),
           planId: FREE_PLAN_ID,

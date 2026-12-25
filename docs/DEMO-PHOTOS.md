@@ -2,7 +2,7 @@
 
 Foto di `public/assets/photos` dipakai halaman contoh (`/demo`, katalog). Semuanya CC0: boleh dipakai komersial dan diubah tanpa mencantumkan nama. Ukurannya sudah diperkecil, tiga di antaranya dipotong.
 
-CC0 hanya mengatur hak cipta. Orang di foto tidak ada hubungannya dengan Sorai: jangan memakai foto mereka sebagai testimoni, dan ganti fotonya bila yang bersangkutan keberatan.
+CC0 hanya mengatur hak cipta. Orang di foto tidak ada hubungannya dengan Wrenletters: jangan memakai foto mereka sebagai testimoni, dan ganti fotonya bila yang bersangkutan keberatan.
 
 Foto baru wajib dicatat di sini dan di `DEMO_PHOTOS` (`src/modules/demo/samples.ts`); tesnya memeriksa keduanya.
 

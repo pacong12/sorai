@@ -71,7 +71,7 @@ export const ko: PublicMessages = {
   replySent: "답장을 보냈습니다.",
   checkinTitle: "체크인 QR",
   checkinHint: "접수처에서 이 QR 코드를 보여 주세요.",
-  watermark: "Sorai로 만들었습니다",
+  watermark: "Wrenletters로 만들었습니다",
   ok_rsvp: "감사합니다. 참석 여부가 저장되었습니다.",
   ok_wish: "축하 메시지 감사합니다.",
   invalid_input: "입력한 내용을 확인해 주세요.",

@@ -80,7 +80,7 @@ docs/
 ### Publik
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| GET | `/` | Landing: contoh undangan, momen, cara kerja, fitur, harga. Bahasa dari `?lang=`, cookie `sorai_lang`, atau `Accept-Language` (juga `/pricing`) |
+| GET | `/` | Landing: contoh undangan, momen, cara kerja, fitur, harga. Bahasa dari `?lang=`, cookie `site_lang`, atau `Accept-Language` (juga `/pricing`) |
 | GET | `/pricing` | Harga per item dari `prices`, contoh nota, dan FAQ (T-033) |
 | GET | `/catalog`, `/catalog/:occasion`, `/catalog/:occasion/:code` | Template aktif per momen dengan harga mulai; satu template dengan demo dan pilihan format (T-034) |
 | GET, POST | `/demo/:momen/:tema/:format` | Halaman contoh lengkap dari `src/modules/demo/`, tanpa basis data; `POST …/rsvp` dan `…/wishes` tidak menyimpan apa pun. Satu-satunya halaman publik yang boleh dibingkai, dan hanya oleh domain sendiri (T-034) |
@@ -155,7 +155,7 @@ Pengelolaan satu halaman (T-026) ada di `/api/v1/pages/:id`. Hanya anggota halam
 | GET | `/receipts/:publicId` | Isi nota satu pesanan lunas; dicetak dari `/app/pages/:id/receipts/:publicId` (T-033) |
 | POST | `/guest-data/delete` | Hapus data tamu, wajib `{confirm: true}` |
 
-Bahasa dashboard mengikuti cookie `sorai_lang` yang sama dengan landing. Katalognya di `src/i18n/dashboard/<kode>.ts`, dan browser hanya mengunduh bahasa yang dipakai. Panel admin tetap berbahasa Indonesia.
+Bahasa dashboard mengikuti cookie `site_lang` yang sama dengan landing. Katalognya di `src/i18n/dashboard/<kode>.ts`, dan browser hanya mengunduh bahasa yang dipakai. Panel admin tetap berbahasa Indonesia.
 
 Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL` pada metode tulis, body tulis wajib `application/json` dan `z.strictObject`.
 
@@ -254,8 +254,8 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 
 Nama produk boleh berganti. Supaya rebranding murah:
 
-- Nama, domain, tagline, warna utama, logo, alamat email pengirim, dan teks WhatsApp default hanya didefinisikan di `src/config/brand.ts` (dan `public/brand/` untuk logo). Induk logo adalah `public/favicon.svg`; PNG di `public/brand/` dan `favicon.ico` dibuat darinya, dan versi tanpa latar ada di `Wordmark` (`src/views/marketing/site-shell.tsx`).
-- Kode, nama tabel, route, dan nama paket tidak memakai kata "sorai".
+- Nama, warna utama, logo, alamat email pengirim, dan teks WhatsApp default hanya didefinisikan di `src/config/brand.ts` (dan `public/brand/` untuk logo). Induk logo adalah `public/brand/logo.svg` (PNG di `public/brand/` dibuat darinya); versi sederhana untuk tab browser adalah `public/favicon.svg` (dan `favicon.ico`); versi tanpa latar ada di `Wordmark` (`src/views/marketing/site-shell.tsx`).
+- Kode, nama tabel, route, dan nama paket tidak memakai nama produk.
 - Domain dibaca dari variabel lingkungan `BASE_URL`.
 - Teks UI yang menyebut nama produk memanggil `brand.name`.
 
@@ -263,7 +263,7 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 **Halaman hukum (T-057).** `/terms`, `/privacy`, dan `/refund` memakai teks di `src/i18n/legal/` (Indonesia yang berlaku, Inggris terjemahan; bahasa lain membaca versi Inggris). Nama dan alamat usaha diisi di `brand.company`, alamatnya hanya sampai kabupaten karena situs dan repo ini publik; selama kosong, halaman menampilkan tanda yang jelas. Ubah `brand.legalDate` setiap teksnya berubah. **Setiap penyedia atau data baru (misalnya pembayaran luar negeri atau analitik) harus ditulis dulu di kebijakan privasi**; analitik atau iklan juga butuh persetujuan cookie.
 
-**Mesin pencari dan AI (T-058).** Alamat tetap sebuah halaman adalah path polos untuk Indonesia dan `?lang=` untuk bahasa lain (`src/lib/languages.ts`); `SiteShell` menulis `canonical` dan `hreflang` dari situ. Kata kunci judul ada di `src/i18n/search-texts.ts`, data schema.org di `structured-data.ts` (tanpa rating atau testimoni contoh), dan `/sitemap.xml`, `/robots.txt`, `/llms.txt` di `search.routes.ts`, semuanya dari harga dan template di database. Hanya produksi yang memasang `SEARCH_INDEXING: "on"`; tanpa itu setiap jawaban Worker membawa `X-Robots-Tag: noindex`. Halaman tamu dan demo selalu `noindex`.
+**Mesin pencari dan AI (T-058).** Alamat tetap sebuah halaman adalah path polos untuk Inggris (`DEFAULT_LOCALE`) dan `?lang=` untuk bahasa lain (`src/lib/languages.ts`); `SiteShell` menulis `canonical` dan `hreflang` dari situ. Kata kunci judul ada di `src/i18n/search-texts.ts`, data schema.org di `structured-data.ts` (tanpa rating atau testimoni contoh), dan `/sitemap.xml`, `/robots.txt`, `/llms.txt` di `search.routes.ts`, semuanya dari harga dan template di database. Hanya produksi yang memasang `SEARCH_INDEXING: "on"`; tanpa itu setiap jawaban Worker membawa `X-Robots-Tag: noindex`. Halaman tamu dan demo selalu `noindex`.
 
 ## 6. Keamanan
 

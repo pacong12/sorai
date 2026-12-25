@@ -1,4 +1,4 @@
-# Sorai
+# Wrenletters
 
 Undangan acara dan kartu ucapan digital dengan link personal untuk setiap penerima. Berjalan di Cloudflare Workers + D1.
 
@@ -35,7 +35,7 @@ Isi `.dev.vars`:
 | `BETTER_AUTH_SECRET` | Minimal 32 byte acak, mis. `openssl rand -hex 32` |
 | `IP_HASH_SALT` | String acak, mis. `openssl rand -hex 16` |
 | `RESEND_API_KEY` | Opsional di lokal. Tanpa key, email (link verifikasi dan atur ulang kata sandi) dicetak di terminal `bun run dev` |
-| `EMAIL_FROM` | Opsional. Default `Sorai <halo@sorai.id>`; domainnya harus sudah diverifikasi di Resend |
+| `EMAIL_FROM` | Opsional. Default `Wrenletters <hello@wrenletters.online>`; domainnya harus sudah diverifikasi di Resend |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opsional. Tombol "Masuk dengan Google" muncul bila keduanya diisi |
 | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` | Opsional. Tombol "Masuk dengan Apple" muncul bila keduanya diisi |
 | `NYECAN_API_KEY`, `NYECAN_WEBHOOK_SECRET` | Opsional. Tombol bayar QRIS muncul bila keduanya diisi. Key sandbox diawali `nyc_test_`, live `nyc_live_` |
@@ -43,7 +43,7 @@ Isi `.dev.vars`:
 
 ### Login Google dan Apple
 
-Redirect URI untuk kedua penyedia adalah `<BASE_URL>/api/auth/callback/<google|apple>`, mis. `https://sorai.id/api/auth/callback/google`.
+Redirect URI untuk kedua penyedia adalah `<BASE_URL>/api/auth/callback/<google|apple>`, mis. `https://wrenletters.online/api/auth/callback/google`.
 
 **Google** (gratis):
 1. Buka Google Cloud Console → APIs & Services → OAuth consent screen. Isi nama aplikasi, email dukungan, dan domain.
@@ -53,7 +53,7 @@ Redirect URI untuk kedua penyedia adalah `<BASE_URL>/api/auth/callback/<google|a
 
 **Apple** (butuh Apple Developer Program berbayar; tidak bisa dicoba di `localhost`, Apple mewajibkan domain HTTPS):
 1. Certificates, Identifiers & Profiles → Identifiers → buat *App ID* dengan kemampuan *Sign in with Apple*.
-2. Buat *Services ID* (mis. `id.sorai.web`), aktifkan Sign in with Apple, isi domain dan Return URL `<BASE_URL>/api/auth/callback/apple`. Services ID ini adalah `APPLE_CLIENT_ID`.
+2. Buat *Services ID* (mis. `online.wrenletters.web`), aktifkan Sign in with Apple, isi domain dan Return URL `<BASE_URL>/api/auth/callback/apple`. Services ID ini adalah `APPLE_CLIENT_ID`.
 3. Keys → buat key dengan Sign in with Apple, unduh file `.p8`, catat Key ID dan Team ID.
 4. Buat client secret: JWT ES256 yang ditandatangani key `.p8` (iss = Team ID, sub = Services ID, aud = `https://appleid.apple.com`, berlaku maksimal 6 bulan). Isi ke `APPLE_CLIENT_SECRET` dan perbarui sebelum kedaluwarsa.
 
@@ -64,7 +64,7 @@ Di staging/production, simpan keempat nilai ini sebagai secret Worker (`wrangler
 ### Pembayaran Nyecan (QRIS)
 
 1. Dashboard Nyecan → Developer (atau Sandbox untuk uji): salin API key dan webhook secret ke `NYECAN_API_KEY` dan `NYECAN_WEBHOOK_SECRET`.
-2. Callback URL webhook di dashboard Nyecan: `<BASE_URL>/api/payments/webhook/nyecan`, mis. `https://staging.sorai.id/api/payments/webhook/nyecan`. URL ini harus publik dan HTTPS, jadi `localhost` tidak bisa menerima webhook. Untuk uji lokal pakai tunnel, mis. `bunx wrangler dev` + `cloudflared tunnel --url http://localhost:8799`, lalu isi URL tunnel + path di atas.
+2. Callback URL webhook di dashboard Nyecan: `<BASE_URL>/api/payments/webhook/nyecan`, mis. `https://staging.wrenletters.online/api/payments/webhook/nyecan`. URL ini harus publik dan HTTPS, jadi `localhost` tidak bisa menerima webhook. Untuk uji lokal pakai tunnel, mis. `bunx wrangler dev` + `cloudflared tunnel --url http://localhost:8799`, lalu isi URL tunnel + path di atas.
 3. Di staging/production simpan keduanya dengan `wrangler secret put NYECAN_API_KEY --env staging`, dst.
 
 ## Perintah

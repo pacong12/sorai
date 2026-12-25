@@ -2,11 +2,11 @@ BETTER_AUTH_SECRET=replace-with-at-least-32-random-bytes
 IP_HASH_SALT=replace-with-random-string
 # Optional locally: without it, emails are printed to the dev server terminal.
 # RESEND_API_KEY=re_xxx
-# EMAIL_FROM=Sorai <halo@sorai.id>
+# EMAIL_FROM=Wrenletters <hello@wrenletters.online>
 # Optional: Sign in with Google / Apple. A button appears only when both values of a provider are set.
 # GOOGLE_CLIENT_ID=xxx.apps.googleusercontent.com
 # GOOGLE_CLIENT_SECRET=xxx
-# APPLE_CLIENT_ID=id.sorai.web
+# APPLE_CLIENT_ID=online.wrenletters.web
 # APPLE_CLIENT_SECRET=signed-jwt-from-your-apple-key
 # Optional: QRIS payments through Nyecan. Checkout is hidden until both are set.
 # Sandbox keys start with nyc_test_, live keys with nyc_live_ (Nyecan dashboard -> Developer).

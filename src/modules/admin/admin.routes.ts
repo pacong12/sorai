@@ -117,7 +117,7 @@ adminRoutes.get("/audit", async (c) => c.json({ entries: await listAuditLog(c.ge
 
 adminRoutes.get("/music", async (c) => c.json({ tracks: await listAllTracks(c.get("db")) }));
 
-/** F-23: only an admin adds tracks, each with the licence that allows Sorai to play it. */
+/** F-23: only an admin adds tracks, each with the licence that allows Wrenletters to play it. */
 adminRoutes.post("/music", async (c) => {
   if (Number(c.req.header("content-length") ?? 0) > MAX_MUSIC_BODY) return c.json({ error: "music_too_large" }, 413);
   const parsed = trackSchema.safeParse(await c.req.parseBody());

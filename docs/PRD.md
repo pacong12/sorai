@@ -1,10 +1,10 @@
-# PRD — Sorai
+# PRD — Wrenletters
 
 ## 1. Masalah dan tujuan
 
 Orang Indonesia mengabarkan momen bahagia lewat WhatsApp: undangan nikah, ulang tahun anak, aqiqah, sampai ucapan Lebaran. Gambar atau PDF tidak bisa dipersonalisasi per penerima, tidak mencatat siapa yang hadir, dan tidak mengumpulkan balasan di satu tempat. Undangan cetak mahal.
 
-Sorai memberi:
+Wrenletters memberi:
 
 - Halaman web yang rapi di HP, dengan nama penerima tercetak per link.
 - RSVP untuk undangan dan ucapan balasan untuk semua halaman, langsung terekap.

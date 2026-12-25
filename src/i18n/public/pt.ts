@@ -71,7 +71,7 @@ export const pt: PublicMessages = {
   replySent: "Sua resposta foi enviada.",
   checkinTitle: "QR de check-in",
   checkinHint: "Mostre este QR code na recepção.",
-  watermark: "Feito com Sorai",
+  watermark: "Feito com Wrenletters",
   ok_rsvp: "Obrigado, sua confirmação foi salva.",
   ok_wish: "Obrigado pela sua mensagem.",
   invalid_input: "Verifique suas respostas.",

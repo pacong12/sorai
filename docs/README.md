@@ -1,6 +1,6 @@
-# Dokumentasi Sorai
+# Dokumentasi Wrenletters
 
-Sorai adalah SaaS halaman digital untuk momen bahagia di Indonesia. Pengguna membuat **undangan acara** (pernikahan, ulang tahun, aqiqah, khitanan, syukuran, wisuda) atau **kartu ucapan** (Lebaran, Natal, Imlek, terima kasih, selamat), lalu membagikan link personal ke tiap penerima lewat WhatsApp.
+Wrenletters adalah SaaS halaman digital untuk momen bahagia di Indonesia. Pengguna membuat **undangan acara** (pernikahan, ulang tahun, aqiqah, khitanan, syukuran, wisuda) atau **kartu ucapan** (Lebaran, Natal, Imlek, terima kasih, selamat), lalu membagikan link personal ke tiap penerima lewat WhatsApp.
 
 Tagline kerja: **"Undangan & ucapan penuh suka cita."**
 
@@ -28,10 +28,11 @@ Tagline kerja: **"Undangan & ucapan penuh suka cita."**
 
 | Keputusan | Status |
 | --- | --- |
-| Nama produk: Sorai | Diputuskan 24 Des 2026. Nama boleh berganti; lihat ARCHITECTURE.md §5 |
+| Nama produk: Wrenletters (sebelumnya Sorai) | Diputuskan 25 Des 2026 bersama fokus pasar internasional. Selalu ditulis lengkap; nama repo, Worker, database, dan bucket tetap `sorai` |
+| Bahasa utama: Inggris | Diputuskan 25 Des 2026. Indonesia dan 10 bahasa lain tetap ada |
 | Fokus momen bahagia; kartu duka cita di luar cakupan | Diputuskan bersama nama |
 | Teknologi: Cloudflare Workers + D1 + R2, Hono, Drizzle | Usulan, lihat ARCHITECTURE.md §1 |
-| Domain `sorai.id` | Masih kosong per 24 Des 2026, belum didaftarkan |
+| Domain `wrenletters.online` | Terdaftar 25 Des 2026, DNS di Cloudflare |
 | Merek di PDKI (kelas 9, 35, 42) | **Belum dicek** |
 | Harga per item, bayar sekali saat terbit, tanpa paket gratis | Diputuskan 24 Des 2026, PRD §7 |
 | Halaman bisa dibuka selamanya; interaksi ditutup setelah masa aktif | Diputuskan 24 Des 2026, PRD BR-04 |

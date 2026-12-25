@@ -53,17 +53,17 @@ describe("F-28 CSV", () => {
 
 describe("F-25 calendar file", () => {
   const event = {
-    uid: "event-1@sorai.id",
+    uid: "event-1@wrenletters.online",
     start: new Date("2027-02-13T12:00:00Z"),
     end: new Date("2027-02-13T14:00:00Z"),
     summary: "Resepsi; Budi, Ani",
     location: "Gedung Serbaguna\nJl. Mawar 1",
-    description: "https://sorai.id/u/budi-ani",
-    url: "https://sorai.id/u/budi-ani",
+    description: "https://wrenletters.online/u/budi-ani",
+    url: "https://wrenletters.online/u/budi-ani",
   };
 
   test("writes UTC times and escapes RFC 5545 text", () => {
-    const ics = buildIcs(event, new Date("2027-01-10T03:00:00Z"), "Sorai");
+    const ics = buildIcs(event, new Date("2027-01-10T03:00:00Z"), "Wrenletters");
     expect(ics).toContain("DTSTART:20270213T120000Z\r\n");
     expect(ics).toContain("DTEND:20270213T140000Z\r\n");
     expect(ics).toContain("DTSTAMP:20270110T030000Z\r\n");
@@ -73,7 +73,7 @@ describe("F-25 calendar file", () => {
   });
 
   test("folds long lines at 75 octets without splitting characters", () => {
-    const ics = buildIcs({ ...event, summary: "Syukuran é ".repeat(20) }, new Date(0), "Sorai");
+    const ics = buildIcs({ ...event, summary: "Syukuran é ".repeat(20) }, new Date(0), "Wrenletters");
     const encoder = new TextEncoder();
     for (const line of ics.split("\r\n")) expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
     expect(ics.replace(/\r\n /g, "")).toContain(`SUMMARY:${"Syukuran é ".repeat(20)}`);

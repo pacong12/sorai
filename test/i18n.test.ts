@@ -36,12 +36,12 @@ async function publishedWedding(slug: string, locale: string) {
 
 describe("T-022 multilingual invitation pages", () => {
   test.each([
-    [undefined, "id"],
+    [undefined, "en"],
     ["en-US,en;q=0.9", "en"],
     ["fr-CA, en;q=0.5", "fr"],
     ["xx, de;q=0.3, ja;q=0.8", "ja"],
     ["zh-TW", "zh"],
-    ["sv, nl;q=0.4", "id"],
+    ["sv, nl;q=0.4", "en"],
     ["en;q=0, ko", "ko"],
   ] as const)("Accept-Language %p picks %p", (header, expected) => {
     expect(matchLocale(header)).toBe(expected);

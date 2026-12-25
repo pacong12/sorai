@@ -21,17 +21,21 @@ const factsOf = (html: string) => (JSON.parse(html.match(/<script type="applicat
 
 describe("T-058 search engines and AI assistants", () => {
   test("a page has one address per language and points at all the others", async () => {
-    expect(canonicalOf(await text("/pricing?lang=id"))).toBe(`${BASE_URL}/pricing`);
+    expect(canonicalOf(await text("/pricing?lang=en"))).toBe(`${BASE_URL}/pricing`);
     const html = await text("/pricing?lang=fr");
     expect(canonicalOf(html)).toBe(`${BASE_URL}/pricing?lang=fr`);
-    for (const code of [...LOCALE_CODES, "x-default"]) expect(html).toContain(`hreflang="${code}" href="${BASE_URL}/pricing${code === "id" || code === "x-default" ? "" : `?lang=${code}`}"`);
+    for (const code of [...LOCALE_CODES, "x-default"]) expect(html).toContain(`hreflang="${code}" href="${BASE_URL}/pricing${code === "en" || code === "x-default" ? "" : `?lang=${code}`}"`);
+  });
+
+  test("a visitor whose language is unknown reads English, also at the plain address search engines keep", async () => {
+    for (const language of ["", "sv-SE,sv;q=0.9"]) expect(await (await h.request("/pricing", { headers: { "accept-language": language } })).text()).toContain('<html lang="en"');
   });
 
   test("copies of a page name the original", async () => {
-    expect(canonicalOf(await text("/catalog?lang=id"))).toBe(`${BASE_URL}/catalog/wedding`);
-    expect(canonicalOf(await text("/catalog/wedding/invitation-wayang?format=book&view=phone&lang=id"))).toBe(`${BASE_URL}/catalog/wedding/invitation-wayang`);
+    expect(canonicalOf(await text("/catalog?lang=en"))).toBe(`${BASE_URL}/catalog/wedding`);
+    expect(canonicalOf(await text("/catalog/wedding/invitation-wayang?format=book&view=phone&lang=en"))).toBe(`${BASE_URL}/catalog/wedding/invitation-wayang`);
     const terms = await text("/terms?lang=ja");
-    expect(canonicalOf(terms)).toBe(`${BASE_URL}/terms?lang=en`);
+    expect(canonicalOf(terms)).toBe(`${BASE_URL}/terms`);
     expect(terms).not.toContain('rel="alternate" hreflang="ja"');
   });
 
@@ -42,8 +46,8 @@ describe("T-058 search engines and AI assistants", () => {
       const titles = Object.entries(m.occasions).map(([, name]) => catalog.invitation(name));
       expect(new Set(titles).size).toBe(titles.length);
     }
-    expect(await text("/catalog/wedding?lang=id")).toContain("<title>Template undangan digital pernikahan · Sorai</title>");
-    expect(await text("/catalog/eid_fitr?lang=en")).toContain("<title>Digital greeting cards: Eid al-Fitr · Sorai</title>");
+    expect(await text("/catalog/wedding?lang=id")).toContain("<title>Template undangan digital pernikahan · Wrenletters</title>");
+    expect(await text("/catalog/eid_fitr?lang=en")).toContain("<title>Digital greeting cards: Eid al-Fitr · Wrenletters</title>");
   });
 
   test("structured data repeats the page's own prices and questions, and claims no ratings", async () => {
@@ -75,10 +79,10 @@ describe("T-058 search engines and AI assistants", () => {
     const urls = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? "");
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.join("\n")).not.toMatch(/\/(u|c|app|api|dashboard|demo)\//);
-    const indonesian = urls.filter((url) => !url.includes("?"));
-    expect(indonesian.length).toBeGreaterThan(20);
-    for (const url of [...indonesian, ...urls.filter((each) => each.endsWith("lang=en"))]) {
-      const page = await h.request(url.slice(BASE_URL.length));
+    const plain = urls.filter((url) => !url.includes("?"));
+    expect(plain.length).toBeGreaterThan(20);
+    for (const url of [...plain, ...urls.filter((each) => each.endsWith("lang=id"))]) {
+      const page = await h.request(url.slice(BASE_URL.length), { headers: { "accept-language": "" } });
       expect(page.status).toBe(200);
       expect(canonicalOf(await page.text())).toBe(url);
     }
@@ -103,7 +107,7 @@ describe("T-058 search engines and AI assistants", () => {
     const summary = await text("/llms.txt");
     await h.env.DB.prepare("UPDATE prices SET amount_idr = 15000 WHERE code = 'card'").run();
     expect(summary).toContain("- Greeting card page: free");
-    expect(summary).toContain("What is Sorai?");
+    expect(summary).toContain("What is Wrenletters?");
   });
 
   test("only production may be listed", async () => {

@@ -1,17 +1,17 @@
 # Format undangan di luar Indonesia
 
-Riset singkat (24 Desember 2026) untuk menentukan apakah format halaman Sorai cocok untuk negara lain. Sumber utama: panduan vendor undangan dan etiket pernikahan; tidak ada standar resmi per negara. Keyakinan: sedang.
+Riset singkat (24 Desember 2026) untuk menentukan apakah format halaman Wrenletters cocok untuk negara lain. Sumber utama: panduan vendor undangan dan etiket pernikahan; tidak ada standar resmi per negara. Keyakinan: sedang.
 
 ## Yang sama dengan Indonesia
 
-- **Beberapa acara dalam satu undangan:** India (Mehendi, Sangeet, Haldi, akad, resepsi) dan Muslim (Nikah, Walimah). Sorai sudah mendukung banyak acara per halaman.
-- **Nama orang tua atau keluarga:** India, Arab/Muslim, dan undangan Barat yang tradisional menyebut orang tua (kadang kakek-nenek). Sorai: kolom `parents_text` per orang dan nama pengundang.
+- **Beberapa acara dalam satu undangan:** India (Mehendi, Sangeet, Haldi, akad, resepsi) dan Muslim (Nikah, Walimah). Wrenletters sudah mendukung banyak acara per halaman.
+- **Nama orang tua atau keluarga:** India, Arab/Muslim, dan undangan Barat yang tradisional menyebut orang tua (kadang kakek-nenek). Wrenletters: kolom `parents_text` per orang dan nama pengundang.
 - **Rekening untuk hadiah:** Korea hampir selalu mencantumkan rekening mempelai dan orang tua (마음 전하실 곳), dengan tombol salin. Sama dengan blok "Tanda kasih".
-- **Pembuka religius:** Bismillah di paling atas (Muslim). Sorai: teks pembuka bebas.
+- **Pembuka religius:** Bismillah di paling atas (Muslim). Wrenletters: teks pembuka bebas.
 
 ## Yang berbeda
 
-| Negara/budaya | Kebiasaan | Dampak ke Sorai |
+| Negara/budaya | Kebiasaan | Dampak ke Wrenletters |
 | --- | --- | --- |
 | Barat (AS, UK, Australia) | Tenggat RSVP 3–4 minggu sebelum acara; pilihan menu dan alergi di kartu balasan; tamu tambahan (plus one) harus tertulis jelas; daftar hadiah (registry) lewat link situs, jarang rekening | Tenggat RSVP, catatan makanan/alergi di RSVP, hadiah berupa link, kuota tamu per penerima (sudah ada) |
 | Jepang | Kartu balasan resmi (hadir/tidak hadir + pesan); hadiah uang tunai (goshugi) diberikan di resepsi, bukan transfer | RSVP + ucapan sudah cukup; blok rekening dibiarkan kosong |

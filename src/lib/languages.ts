@@ -1,7 +1,7 @@
 import { DEFAULT_LOCALE, LOCALE_CODES, type Locale } from "../i18n/locales";
 import { absoluteUrl } from "./assets";
 
-/** The one address of a page in a language: the plain path in Indonesian, `?lang=` in the others. */
+/** The one address of a page in a language: the plain path in English, `?lang=` in the others. */
 export const pageUrl = (path: string, locale: Locale): string => absoluteUrl(locale === DEFAULT_LOCALE ? path : `${path}?lang=${locale}`);
 
 /** `languages` holds only those with a text of their own; a page read in any other is a copy of its last one. */

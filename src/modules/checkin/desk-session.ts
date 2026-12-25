@@ -6,7 +6,7 @@ async function hmac(secret: string, message: string): Promise<string> {
   return Array.from(mac, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export const deskCookieName = (pageId: number) => `sorai_desk_${pageId}`;
+export const deskCookieName = (pageId: number) => `desk_${pageId}`;
 
 /**
  * F-26: a receptionist's desk pass for one page. It is bound to the current PIN hash,

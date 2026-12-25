@@ -80,6 +80,8 @@ export async function createHarness() {
     if (init.cookie) headers.set("Cookie", init.cookie);
     if (init.ip) headers.set("cf-connecting-ip", init.ip);
     for (const [name, value] of Object.entries(init.headers ?? {})) headers.set(name, value);
+    // Most tests read the Indonesian texts; a test about languages sends its own header (empty = a visitor without one).
+    if (!headers.has("accept-language")) headers.set("accept-language", "id");
     const body = encodeBody(init, headers);
     const method = init.method ?? (body === undefined ? "GET" : "POST");
     if (method !== "GET" && method !== "HEAD" && init.origin !== null) headers.set("Origin", init.origin ?? BASE_URL);

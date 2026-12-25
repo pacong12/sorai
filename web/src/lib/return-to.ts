@@ -1,4 +1,4 @@
-const KEY = "sorai_return_to"
+const KEY = "return_to"
 
 /** A visitor who picked a template before signing in continues with it afterwards, also through Google or a new account. */
 export function rememberChoice(): void {

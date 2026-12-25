@@ -3,7 +3,7 @@ import type { SiteMessages } from "./id";
 export const ms: SiteMessages = {
   tagline: "Jemputan & ucapan penuh kegembiraan",
   description: "Cipta kad jemputan digital dan kad ucapan, kemudian hantar pautan peribadi kepada setiap tetamu melalui WhatsApp.",
-  pricingDescription: "Harga jemputan digital dan kad ucapan Sorai: cipta dan pratonton percuma, bayar sekali mengikut penggunaan.",
+  pricingDescription: "Harga jemputan digital dan kad ucapan Wrenletters: cipta dan pratonton percuma, bayar sekali mengikut penggunaan.",
   language: "Bahasa",
   darkMode: "Mod gelap",
   navPricing: "Harga",
@@ -36,7 +36,7 @@ export const ms: SiteMessages = {
   pricingIntro: "Cipta dan pratonton percuma. Apabila sedia untuk terbit, anda bayar sekali mengikut penggunaan, dengan resit terperinci.",
   faqTitle: "Soalan lazim",
   faq: [
-    ["Apakah itu Sorai?", "Sorai ialah perkhidmatan web dari Indonesia untuk mencipta kad jemputan digital dan kad ucapan. Setiap tetamu mendapat pautan dengan namanya sendiri, dan anda boleh melihat siapa yang sudah membuka dan mengesahkan kehadiran. Tidak perlu memasang aplikasi."],
+    ["Apakah itu Wrenletters?", "Wrenletters ialah perkhidmatan web dari Indonesia untuk mencipta kad jemputan digital dan kad ucapan. Setiap tetamu mendapat pautan dengan namanya sendiri, dan anda boleh melihat siapa yang sudah membuka dan mengesahkan kehadiran. Tidak perlu memasang aplikasi."],
     ["Bagaimana cara membayar?", "Buat masa ini melalui QRIS daripada aplikasi bank atau e-dompet Indonesia. Halaman diterbitkan sebaik sahaja bayaran diterima."],
     ["Adakah ini langganan?", "Tidak. Anda bayar sekali untuk satu halaman."],
     ["Berapa lama halaman boleh dibuka?", "Selama-lamanya. RSVP dan ucapan ditutup 1 tahun selepas majlis terakhir untuk jemputan, atau 90 hari selepas diterbitkan untuk kad."],

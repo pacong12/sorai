@@ -149,7 +149,7 @@ describe("F-20 checkout", () => {
     expect(bill).toMatchObject({ totalIdr: READY_TOTAL, orders: [], paymentsEnabled: true });
     expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("needs_payment");
     expect(await statusOf("tagihan-nikah")).toBe("draft");
-    expect(await (await h.request(previewOf(editor), { cookie })).text()).toContain("Dibuat dengan Sorai");
+    expect(await (await h.request(previewOf(editor), { cookie })).text()).toContain("Dibuat dengan Wrenletters");
   });
 
   test("checkout bills the page, stores the lines and sends the owner to Nyecan, once per bill", async () => {
@@ -162,7 +162,7 @@ describe("F-20 checkout", () => {
     expect(await res.json()).toEqual(answer);
     expect(order).toMatchObject({ total: READY_TOTAL + 123, status: "pending" });
     const sent = JSON.parse(String(h.paymentCalls.at(-1)?.init?.body)) as Record<string, unknown>;
-    expect(sent).toMatchObject({ amount: READY_TOTAL, external_id: order?.publicId, description: "Sorai Undangan" });
+    expect(sent).toMatchObject({ amount: READY_TOTAL, external_id: order?.publicId, description: "Wrenletters Undangan" });
     for (const secret of ["bayar-nikah", "Budi"]) expect(JSON.stringify(sent)).not.toContain(secret);
     expect(String(sent.return_url)).toEndWith(`${editor.replace("/api/v1/", "/app/")}/bill`);
 
@@ -232,7 +232,7 @@ describe("F-20 / F-21 webhook", () => {
     expect(await statusOf("lunas-nikah")).toBe("published");
     const html = await (await h.request("/u/lunas-nikah")).text();
     expect(html).toContain('data-theme="japan"');
-    expect(html).not.toContain("Dibuat dengan Sorai");
+    expect(html).not.toContain("Dibuat dengan Wrenletters");
 
     const bill = await billOf(cookie, editor);
     expect(bill).toMatchObject({ lines: [], totalIdr: 0, orders: [{ status: "paid" }] });

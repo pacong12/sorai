@@ -40,7 +40,7 @@ apiRoutes.get("/templates/:occasion", async (c) => {
 apiRoutes.post("/pages", async (c) => {
   const body = await parseJson(c, newPageSchema);
   if (!body) return c.json({ error: "invalid_input" }, 400);
-  const created = await createPageForUser(c.get("db"), { userId: c.get("user").id, ...body, now: c.get("now")() });
+  const created = await createPageForUser(c.get("db"), { userId: c.get("user").id, locale: resolveSiteLocale(c), ...body, now: c.get("now")() });
   if (!created.ok) return c.json({ error: created.error }, created.error === "slug_taken" ? 409 : 422);
   return c.json({ id: created.value }, 201);
 });
