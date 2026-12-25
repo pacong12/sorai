@@ -40,8 +40,7 @@ const PRICED_IN: Record<Region, string> = { id: "in Indonesia (rupiah)", mid: "i
 
 /** A plain summary for AI assistants (llmstxt.org), written from the same texts and prices as the site. */
 searchRoutes.get("/llms.txt", async (c) => {
-  const hasDollars = c.get("paddle") !== null;
-  const m = siteMessages("en", hasDollars);
+  const m = siteMessages("en", c.get("paddle") !== null);
   const table = await loadPriceTable(c.get("db"));
   const priceList = (region: Region) => {
     const prices = pricesIn(region, table);
@@ -57,7 +56,7 @@ searchRoutes.get("/llms.txt", async (c) => {
       `> ${m.description}`,
       `${brand.name} is a web service run by ${brand.company.name}, Indonesia. Nothing needs to be installed. Creating and previewing a page is free; publishing is paid once per page, with no subscription.`,
       `## Features\n${m.features.map(([name, text]) => `- ${name}: ${text}`).join("\n")}`,
-      ...REGIONS.filter((region) => region === "id" || hasDollars).map(priceList),
+      ...REGIONS.map(priceList),
       `## Occasions\n${occasions.join("\n")}`,
       `## Questions\n${m.faq.map(([question, answer]) => `- ${question} ${answer}`).join("\n")}`,
       `## More\n${[link(m.navPricing, "/pricing", "prices, an example bill and questions"), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Add ?lang= and the language code to any address.\n- Contact: ${brand.supportEmail}`,

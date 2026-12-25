@@ -18,7 +18,7 @@ export const zh: SiteMessages = {
   steps: [
     ["选择场合", "婚礼、生日、节日等。填写姓名、活动、照片和音乐。"],
     ["添加收件人", "输入或粘贴姓名和 WhatsApp 号码。每人都会收到带自己名字的链接。"],
-    ["发送并跟进", "通过 WhatsApp 发送，然后查看谁打开了、谁会出席、谁留下了祝福。"],
+    ["发送并跟进", "您可自行通过 WhatsApp 或其他应用分享每个链接，然后查看谁打开了、谁会出席、谁留下了祝福。"],
   ],
   featuresTitle: "功能",
   features: [
@@ -62,6 +62,8 @@ export const zh: SiteMessages = {
   payBack: "返回账单",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "在印尼，通过银行或电子钱包应用的 QRIS 付款。在其他国家，使用银行卡或 Paddle 提供的其他方式，以美元付款。收到付款后页面自动发布。",
+  dollarsSoon: "通过 Paddle 以美元刷卡付款的功能即将开放。",
+  runBy: "运营方：",
   billItems: { invitation: "请柬页面", card: "贺卡页面", photo: "照片", music: "背景音乐", theme: "高级主题", recipients: "超过 300 位收件人", checkin: "宾客二维码签到" },
   navCatalog: "模板目录",
   catalogTitle: "模板目录",

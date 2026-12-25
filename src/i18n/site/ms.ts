@@ -18,7 +18,7 @@ export const ms: SiteMessages = {
   steps: [
     ["Pilih majlis", "Perkahwinan, hari jadi, hari raya dan banyak lagi. Isi nama, majlis, foto dan muzik."],
     ["Tambah penerima", "Taip atau tampal senarai nama dan nombor WhatsApp. Setiap orang mendapat pautan dengan namanya sendiri."],
-    ["Hantar dan pantau", "Hantar melalui WhatsApp, kemudian lihat siapa yang sudah membuka, mengesahkan kehadiran dan memberi ucapan."],
+    ["Hantar dan pantau", "Kongsi sendiri setiap pautan melalui WhatsApp atau aplikasi lain, kemudian lihat siapa yang sudah membuka, mengesahkan kehadiran dan memberi ucapan."],
   ],
   featuresTitle: "Ciri-ciri",
   features: [
@@ -62,6 +62,8 @@ export const ms: SiteMessages = {
   payBack: "Kembali ke bil",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "Di Indonesia melalui QRIS daripada aplikasi bank atau e-dompet. Di negara lain dengan kad atau kaedah lain yang ditawarkan Paddle, dalam dolar AS. Halaman diterbitkan sebaik sahaja bayaran diterima.",
+  dollarsSoon: "Pembayaran kad dalam dolar AS, melalui Paddle, akan dibuka tidak lama lagi.",
+  runBy: "Dikendalikan oleh",
   billItems: { invitation: "Halaman jemputan", card: "Halaman kad ucapan", photo: "Foto", music: "Muzik latar", theme: "Tema premium", recipients: "Lebih 300 penerima", checkin: "Daftar masuk QR tetamu" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog templat",
