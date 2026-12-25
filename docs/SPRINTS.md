@@ -62,6 +62,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 49 | T-057 | Halaman hukum | BR-05 | Selesai: syarat layanan, kebijakan privasi, dan pengembalian dana (Indonesia dan Inggris), tautan di footer 12 bahasa dan kalimat persetujuan saat mendaftar. Semua route halaman depan kini berbahasa Inggris (`/catalog`, `/pricing`, `/terms`, `/privacy`, `/refund`). Belum: pemeriksaan ahli hukum |
 | 50 | T-058 | Mesin pencari dan AI | — | Selesai: judul dan deskripsi per momen dalam 12 bahasa, `canonical` dan `hreflang`, data schema.org, `/sitemap.xml`, `/robots.txt`, dan `/llms.txt`; kode template di alamat kini berbahasa Inggris (migrasi 0020); salinan selain produksi tidak masuk hasil pencarian. Belum: Google Search Console dan Bing Webmaster Tools (setelah situs tayang) |
 | 51 | T-059 | Nama Wrenletters dan bahasa Inggris sebagai bahasa utama | — | Selesai: nama, logo, ikon, domain, dan alamat email baru; path polos kini berbahasa Inggris; halaman lupa kata sandi, 404, dan meja penerima tamu dalam 12 bahasa; halaman baru memakai bahasa pembuatnya. Belum: pemeriksaan merek, pemeriksaan terjemahan oleh penutur asli |
+| 52 | T-060 | Produksi di VPS | — | Selesai: aplikasi yang sama sebagai satu container Bun dengan SQLite dan folder foto, migrasi otomatis, cadangan harian, dan skrip rilis yang kembali sendiri bila gagal. Belum: cadangan ke luar VPS |
 
 ## Definisi selesai (setiap sprint)
 

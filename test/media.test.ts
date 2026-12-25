@@ -61,7 +61,7 @@ describe("F-22 photo upload", () => {
     const [row] = await mediaRows("foto-sampul");
     expect(row?.mime).toBe("image/png");
     const object = await h.media.get(`media/${row?.storage_key}`);
-    expect(object?.httpMetadata?.contentType).toBe("image/png");
+    expect(new Uint8Array((await object?.arrayBuffer()) ?? new ArrayBuffer(0))).toEqual(PNG);
   });
 
   test("other types and oversized files are refused", async () => {
