@@ -5,8 +5,7 @@ import { rememberDeploy } from "./lib/assets";
 import { createDb } from "./db/client";
 import { type Mailer, mailerFromEnv } from "./email/mailer";
 import { type Fetcher as PaymentFetch, nyecanFromEnv } from "./modules/payments/nyecan";
-import { paddleFromEnv } from "./modules/payments/paddle";
-import { PAY_PATH, payHeaders, payRoutes } from "./modules/payments/pay.routes";
+import { polarFromEnv } from "./modules/payments/polar";
 import { webhookRoutes } from "./modules/payments/webhook.routes";
 import { deskRoutes } from "./modules/checkin/desk.routes";
 import { catalogRoutes } from "./modules/marketing/catalog.routes";
@@ -55,7 +54,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   const pageHeaders = headersFramedBy("'none'");
   const previewHeaders = headersFramedBy("'self'");
   // Stored photos and music carry their own stricter headers (CSP sandbox) from serve.routes.
-  const headersFor = (path: string) => (path === PAY_PATH ? payHeaders : FRAMED_PATH.test(path) ? previewHeaders : pageHeaders);
+  const headersFor = (path: string) => (FRAMED_PATH.test(path) ? previewHeaders : pageHeaders);
   app.use((c, next) => (STORED_FILE_PATH.test(c.req.path) ? next() : headersFor(c.req.path)(c, next)));
   app.use(rememberDeploy);
   // Most pages show one person's data; a route that may be cached sets its own header.
@@ -72,7 +71,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
     c.set("now", clock);
     c.set("mailer", mailer ?? mailerFromEnv(c.env));
     c.set("payments", nyecanFromEnv(c.env, paymentFetch));
-    c.set("paddle", paddleFromEnv(c.env, paymentFetch));
+    c.set("polar", polarFromEnv(c.env, paymentFetch));
     await next();
   });
 
@@ -83,7 +82,6 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/api/v1", apiRoutes);
   app.route("/", marketingRoutes);
   app.route("/", searchRoutes);
-  app.route("/", payRoutes);
   app.route("/catalog", catalogRoutes);
   app.route("/demo", demoRoutes);
   app.route("/", authRoutes);

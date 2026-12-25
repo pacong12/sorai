@@ -97,7 +97,7 @@ adminRoutes.post("/orders/:publicId/reconcile", async (c) => {
   const db = c.get("db");
   const order = await findOrderByPublicId(db, c.req.param("publicId"));
   if (!order) return c.json({ error: "not_found" }, 404);
-  const gateways = { nyecan: c.get("payments"), paddle: c.get("paddle") };
+  const gateways = { nyecan: c.get("payments"), polar: c.get("polar") };
   if (!hasGateway(order, gateways)) return c.json({ error: "payments_unavailable" }, 503);
   const answer = await askGateway(order, gateways);
   if (!answer) return c.json({ error: "payment_failed" }, 502);

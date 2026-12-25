@@ -366,7 +366,7 @@ export const ja: DashboardMessages = {
   checkoutTitle: "お支払い手続き",
   payAmount: (price) => `${price}を支払う`,
   qrisHint: "インドネシアの銀行アプリや電子ウォレットからQRISでお支払いください。入金後すぐにページが公開されます。",
-  paddleHint: "カード、またはPaddleが提供するその他の方法でお支払いください。入金後すぐにページが公開されます。",
+  polarHint: "カード、またはPolarが提供するその他の方法でお支払いください。入金後すぐにページが公開されます。",
   help: "ヘルプ",
   contactTitle: "お問い合わせ",
   contactIntro: "ご質問とページのアドレスをメールでお送りください。",

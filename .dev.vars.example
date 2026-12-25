@@ -13,7 +13,8 @@ IP_HASH_SALT=replace-with-random-string
 # NYECAN_API_KEY=nyc_test_xxx
 # NYECAN_WEBHOOK_SECRET=xxx
 # NYECAN_BASE_URL=https://pay.nyecan.store
-# Pembayaran dolar (Paddle). Ketiganya harus terisi; tanpa itu semua orang melihat rupiah. Token test_ = sandbox.
-# PADDLE_API_KEY=xxx
-# PADDLE_CLIENT_TOKEN=test_xxx
-# PADDLE_WEBHOOK_SECRET=pdl_ntfset_xxx
+# Pembayaran dolar (Polar). Token, secret, dan produk harus terisi; tanpa itu semua tagihan dalam rupiah. Sandbox adalah akun terpisah.
+# POLAR_ACCESS_TOKEN=polar_oat_xxx
+# POLAR_WEBHOOK_SECRET=whsec_xxx
+# POLAR_PRODUCT_ID=xxx
+# POLAR_SANDBOX=on

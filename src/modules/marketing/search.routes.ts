@@ -40,7 +40,7 @@ const PRICED_IN: Record<Region, string> = { id: "in Indonesia (rupiah)", mid: "i
 
 /** A plain summary for AI assistants (llmstxt.org), written from the same texts and prices as the site. */
 searchRoutes.get("/llms.txt", async (c) => {
-  const m = siteMessages("en", c.get("paddle") !== null);
+  const m = siteMessages("en", c.get("polar") !== null);
   const table = await loadPriceTable(c.get("db"));
   const priceList = (region: Region) => {
     const prices = pricesIn(region, table);

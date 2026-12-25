@@ -55,13 +55,10 @@ export const id = {
   perPhoto: (price: string) => `${price} per foto`,
   currency: "Mata uang",
   minimumCharge: "Tambahan pembayaran minimum",
-  payTitle: "Bayar dengan kartu",
-  payIntro: "Jendela pembayaran terbuka di halaman ini. Pembayaran ditangani Paddle, yang juga mengirim tanda terimanya kepada Anda.",
-  payBack: "Kembali ke tagihan",
   /** The answer to "How do I pay?" once dollars can be paid. */
-  payAnywhere: "Dari Indonesia dengan QRIS lewat aplikasi bank atau e-wallet. Dari negara lain dengan kartu dan cara lain yang ditampilkan Paddle, dalam dolar AS. Halaman terbit otomatis setelah pembayaran diterima.",
+  payAnywhere: "Dari Indonesia dengan QRIS lewat aplikasi bank atau e-wallet. Dari negara lain dengan kartu dan cara lain yang ditampilkan Polar, dalam dolar AS. Halaman terbit otomatis setelah pembayaran diterima.",
   /** Added to that answer, and shown next to dollar prices, until dollars can be paid. */
-  dollarsSoon: "Pembayaran dengan kartu dalam dolar AS, melalui Paddle, segera dibuka.",
+  dollarsSoon: "Pembayaran dengan kartu dalam dolar AS, melalui Polar, segera dibuka.",
   runBy: "Dikelola oleh",
   billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu" },
   navCatalog: "Katalog",

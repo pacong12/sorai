@@ -3,11 +3,11 @@ import type { Db } from "./db/client";
 import type { PlatformRole } from "./domain/platform-roles";
 import type { Mailer } from "./email/mailer";
 import type { Nyecan, NyecanEnv } from "./modules/payments/nyecan";
-import type { Paddle, PaddleEnv } from "./modules/payments/paddle";
+import type { Polar, PolarEnv } from "./modules/payments/polar";
 
 export type Bindings = SocialEnv &
   NyecanEnv &
-  PaddleEnv & {
+  PolarEnv & {
   DB: D1Database;
   /** Photos (pages) and the licensed music library. */
   MEDIA: R2Bucket;
@@ -36,8 +36,8 @@ export type AppEnv = {
     mailer: Mailer;
     /** null when Nyecan keys are not set: checkout is switched off. */
     payments: Nyecan | null;
-    /** null when Paddle keys are not set: everyone then sees and pays rupiah. */
-    paddle: Paddle | null;
+    /** null when Polar keys are not set: every bill is then in rupiah. */
+    polar: Polar | null;
     user: CurrentUser;
   };
 };

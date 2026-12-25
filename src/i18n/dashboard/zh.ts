@@ -366,7 +366,7 @@ export const zh: DashboardMessages = {
   checkoutTitle: "结账",
   payAmount: (price) => `支付 ${price}`,
   qrisHint: "使用任意印尼银行或电子钱包应用通过 QRIS 付款。款项到账后，页面立即发布。",
-  paddleHint: "使用银行卡或 Paddle 提供的其他方式付款。款项到账后，页面立即发布。",
+  polarHint: "使用银行卡或 Polar 提供的其他方式付款。款项到账后，页面立即发布。",
   help: "帮助",
   contactTitle: "联系我们",
   contactIntro: "请通过电子邮件发送您的问题，并附上页面地址。",

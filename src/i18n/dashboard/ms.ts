@@ -366,7 +366,7 @@ export const ms: DashboardMessages = {
   checkoutTitle: "Pembayaran",
   payAmount: (price) => `Bayar ${price}`,
   qrisHint: "Bayar dengan QRIS melalui aplikasi bank atau e-dompet Indonesia. Halaman diterbitkan sebaik bayaran diterima.",
-  paddleHint: "Bayar dengan kad atau cara lain yang ditawarkan Paddle. Halaman diterbitkan sebaik bayaran diterima.",
+  polarHint: "Bayar dengan kad atau cara lain yang ditawarkan Polar. Halaman diterbitkan sebaik bayaran diterima.",
   help: "Bantuan",
   contactTitle: "Hubungi kami",
   contactIntro: "E-melkan soalan anda bersama alamat halaman anda.",
