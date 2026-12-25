@@ -6,7 +6,7 @@ import { formValues, TextField } from "@/components/form-fields"
 import { ListCard, type Column } from "@/components/data-list"
 import { Button } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
-import { formatRupiah, m } from "@/lib/i18n"
+import { formatPrice, m } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { BillNotice } from "./bill-tab"
@@ -100,7 +100,7 @@ export function CheckinTab() {
   if (!data) return <TabState error={error} onRetry={reload} />
   if (!data.hasCheckin) {
     return (
-      <Section title={m.tabs.checkin} description={m.checkinIntro(formatRupiah(prices.checkin))}>
+      <Section title={m.tabs.checkin} description={m.checkinIntro(formatPrice(prices.checkin, prices.currency))}>
         <Button className="self-start" disabled={busy} onClick={() => void send(`${base}/extras`, { method: "PUT", body: { extras: [...page.extras, "checkin"] } })}>
           {m.turnOnCheckin}
         </Button>
@@ -109,7 +109,7 @@ export function CheckinTab() {
   }
   return (
     <>
-      {!data.isPaid && <BillNotice base={base} totalIdr={prices.checkin} text={m.checkinUnpaid} />}
+      {!data.isPaid && <BillNotice base={base} totalAmount={prices.checkin} currency={prices.currency} text={m.checkinUnpaid} />}
       <Stats
         items={[
           [m.guestsArrived, data.summary.arrived],

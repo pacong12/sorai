@@ -52,6 +52,13 @@ export const id = {
   total: "Total",
   recipientsIncluded: (count: number) => `Sudah termasuk ${count} penerima.`,
   perPhoto: (price: string) => `${price} per foto`,
+  currency: "Mata uang",
+  minimumCharge: "Tambahan pembayaran minimum",
+  payTitle: "Bayar dengan kartu",
+  payIntro: "Jendela pembayaran terbuka di halaman ini. Pembayaran ditangani Paddle, yang juga mengirim tanda terimanya kepada Anda.",
+  payBack: "Kembali ke tagihan",
+  /** The answer to "How do I pay?" once dollars can be paid. */
+  payAnywhere: "Dari Indonesia dengan QRIS lewat aplikasi bank atau e-wallet. Dari negara lain dengan kartu dan cara lain yang ditampilkan Paddle, dalam dolar AS. Halaman terbit otomatis setelah pembayaran diterima.",
   billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog template",

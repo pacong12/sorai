@@ -1,19 +1,19 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { kindsWithoutFreeTemplate, newTemplateKeys, occasionsFitKind } from "../../domain/catalog-rules";
-import { isBillItem, priceAllowed } from "../../domain/billing";
+import { isBillItem, priceRowAllowed } from "../../domain/billing";
 import { PAGE_THEME_NAMES, TEMPLATE_TIERS } from "../../domain/themes";
 import type { AppEnv } from "../../env";
 import { parseId, parseJson } from "../../lib/http";
-import { loadPrices } from "../payments/billing.repository";
+import { loadPriceTable } from "../payments/billing.repository";
 import { NYECAN_MIN_AMOUNT } from "../payments/nyecan";
 import { countPagesByOccasion, createTemplate, deleteTemplate, listCatalogTemplates, updatePrice, updateTemplate } from "./catalog.repository";
 import { requireSuperAdmin } from "./require-super-admin";
 
-/** Keeps a page with every item and the most photos below the gateway's own maximum. */
-const MAX_UNIT_PRICE = 400_000;
+/** The highest keep a page with every item and the most photos below the gateway's own maximum. */
+const PRICE_BOUNDS = { IDR: { min: NYECAN_MIN_AMOUNT, max: 400_000 }, USD: { min: 1, max: 10_000 } };
 
-const priceSchema = z.strictObject({ amountIdr: z.number().int().min(0) });
+const priceSchema = z.strictObject({ amountIdr: z.number().int().min(0), usdMid: z.number().int().min(0), usdHigh: z.number().int().min(0) });
 
 const templateSchema = z.strictObject({
   name: z.string().trim().min(1).max(60),
@@ -28,7 +28,7 @@ const newTemplateSchema = templateSchema.extend({ kind: z.enum(["invitation", "c
 /** Prices and templates (T-017, T-033): any staff member reads them, only a super admin changes them. */
 export const catalogRoutes = new Hono<AppEnv>();
 
-catalogRoutes.get("/prices", async (c) => c.json({ prices: await loadPrices(c.get("db")) }));
+catalogRoutes.get("/prices", async (c) => c.json({ prices: await loadPriceTable(c.get("db")) }));
 
 /** A new price counts for every bill from now on; paid orders keep the prices they were sold at. */
 catalogRoutes.put("/prices/:code", requireSuperAdmin, async (c) => {
@@ -36,8 +36,8 @@ catalogRoutes.put("/prices/:code", requireSuperAdmin, async (c) => {
   const body = await parseJson(c, priceSchema);
   if (!isBillItem(code)) return c.json({ error: "not_found" }, 404);
   if (!body) return c.json({ error: "invalid_input" }, 400);
-  if (!priceAllowed(body.amountIdr, { min: NYECAN_MIN_AMOUNT, max: MAX_UNIT_PRICE })) return c.json({ error: "price_out_of_range" }, 422);
-  await updatePrice(c.get("db"), code, body.amountIdr, c.get("user").id, c.get("now")());
+  if (!priceRowAllowed(body, PRICE_BOUNDS)) return c.json({ error: "price_out_of_range" }, 422);
+  await updatePrice(c.get("db"), code, body, c.get("user").id, c.get("now")());
   return c.json({ ok: true });
 });
 

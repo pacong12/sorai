@@ -1,14 +1,28 @@
 import type { HideablePart } from "./occasion-content";
 import type { PageKind } from "./occasions";
+import { type Currency, currencyOf, type Region } from "./regions";
 import type { TemplateTier } from "./themes";
 
 /** Everything a page can be charged for (T-033). The first two are the page itself. */
 export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "recipients", "checkin"] as const;
 export type BillItem = (typeof BILL_ITEMS)[number];
 export type Items = Partial<Record<BillItem, number>>;
-export type Prices = Record<BillItem, number>;
-export type BillLine = { code: BillItem; quantity: number; unitIdr: number };
-export type Bill = { lines: BillLine[]; totalIdr: number };
+/** In the smallest unit of their currency: rupiah, or US cents. */
+export type Prices = Record<BillItem, number> & { currency: Currency };
+/** "minimum" tops a small bill up to what is worth sending through the gateway; it buys nothing. */
+export type BillLine = { code: BillItem | "minimum"; quantity: number; unitAmount: number };
+export type Bill = { lines: BillLine[]; totalAmount: number; currency: Currency };
+
+/** Paddle keeps about 50 cents of every payment, so one photo on its own would cost us money. Nyecan has no such fee. */
+export const MINIMUM_BILL: Record<Currency, number> = { IDR: 0, USD: 200 };
+
+export type PriceRow = { amountIdr: number; usdMid: number; usdHigh: number };
+const COLUMN_OF = { id: "amountIdr", mid: "usdMid", high: "usdHigh" } as const satisfies Record<Region, keyof PriceRow>;
+
+export function pricesIn(region: Region, rows: Readonly<Record<BillItem, PriceRow>>): Prices {
+  const amounts = Object.fromEntries(BILL_ITEMS.map((code) => [code, rows[code][COLUMN_OF[region]]])) as Record<BillItem, number>;
+  return { ...amounts, currency: currencyOf(region) };
+}
 
 /** What an owner switches on; the other items follow from what is on the page. */
 export const EXTRAS = ["checkin", "recipients"] as const;
@@ -48,11 +62,14 @@ export function shortfall(usage: Items, covered: Items): Items {
 
 export function billFor(usage: Items, covered: Items, prices: Prices): Bill {
   const missing = shortfall(usage, covered);
-  const lines = BILL_ITEMS.flatMap((code) => {
+  const lines: BillLine[] = BILL_ITEMS.flatMap((code) => {
     const quantity = missing[code] ?? 0;
-    return quantity > 0 && prices[code] > 0 ? [{ code, quantity, unitIdr: prices[code] }] : [];
+    return quantity > 0 && prices[code] > 0 ? [{ code, quantity, unitAmount: prices[code] }] : [];
   });
-  return { lines, totalIdr: lines.reduce((sum, { quantity, unitIdr }) => sum + quantity * unitIdr, 0) };
+  const sum = lines.reduce((total, { quantity, unitAmount }) => total + quantity * unitAmount, 0);
+  const topUp = sum === 0 ? 0 : Math.max(0, MINIMUM_BILL[prices.currency] - sum);
+  if (topUp > 0) lines.push({ code: "minimum", quantity: 1, unitAmount: topUp });
+  return { lines, totalAmount: sum + topUp, currency: prices.currency };
 }
 
 export function addItems(...all: readonly Items[]): Items {
@@ -79,8 +96,13 @@ export const itemsOfPlan = (kind: PageKind, plan: LegacyPlan): Items => ({ [kind
 
 export type PriceBounds = { min: number; max: number };
 
-/** Free, or at least what the payment gateway accepts, so no bill can be too small to pay. */
-export const priceAllowed = (amountIdr: number, bounds: PriceBounds): boolean => amountIdr === 0 || (amountIdr >= bounds.min && amountIdr <= bounds.max);
+const priceAllowed = (amount: number, { min, max }: PriceBounds): boolean => amount >= min && amount <= max;
+
+/** Free in every region or in none: what guests may see is decided by the owner's payment, not by the country it is read from. */
+export function priceRowAllowed({ amountIdr, usdMid, usdHigh }: PriceRow, bounds: Record<Currency, PriceBounds>): boolean {
+  if (amountIdr === 0 && usdMid === 0 && usdHigh === 0) return true;
+  return priceAllowed(amountIdr, bounds.IDR) && priceAllowed(usdMid, bounds.USD) && priceAllowed(usdHigh, bounds.USD);
+}
 
 /** NOTA-2027-00012: numbered in the order payments arrived. */
 export const receiptNumber = (invoiceNumber: number, paidAt: string): string => `NOTA-${paidAt.slice(0, 4)}-${String(invoiceNumber).padStart(5, "0")}`;

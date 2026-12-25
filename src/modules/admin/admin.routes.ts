@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { MAX_MUSIC_BYTES, isMp3 } from "../../domain/audio-sniff";
 import { nextStatus } from "../../domain/page-rules";
+import { askGateway, hasGateway } from "../payments/provider-status";
 import { paymentOutcome } from "../../domain/payment-outcome";
 import { PLATFORM_ROLES } from "../../domain/platform-roles";
 import type { AppEnv } from "../../env";
@@ -91,26 +92,26 @@ adminRoutes.post("/users/:id/role", requireSuperAdmin, async (c) => {
 
 adminRoutes.get("/orders", async (c) => c.json({ orders: await listAdminOrders(c.get("db")) }));
 
-/** Asks Nyecan directly when a webhook never arrived; fulfils with the same checks as the webhook. */
+/** Asks the order's own gateway when a webhook never arrived; fulfils with the same checks as the webhook. */
 adminRoutes.post("/orders/:publicId/reconcile", async (c) => {
   const db = c.get("db");
   const order = await findOrderByPublicId(db, c.req.param("publicId"));
   if (!order) return c.json({ error: "not_found" }, 404);
-  const nyecan = c.get("payments");
-  if (!nyecan) return c.json({ error: "payments_unavailable" }, 503);
-  const fetched = await nyecan.getInvoice(order.providerRef);
-  if (!fetched.ok) return c.json({ error: "payment_failed" }, 502);
-  const { invoice } = fetched;
+  const gateways = { nyecan: c.get("payments"), paddle: c.get("paddle") };
+  if (!hasGateway(order, gateways)) return c.json({ error: "payments_unavailable" }, 503);
+  const answer = await askGateway(order, gateways);
+  if (!answer) return c.json({ error: "payment_failed" }, 502);
+  const { payment, raw } = answer;
   const now = c.get("now")();
-  const outcome = paymentOutcome("invoice.paid", { id: invoice.id, externalId: invoice.external_id, status: invoice.status, totalAmount: invoice.total_amount }, order);
+  const outcome = paymentOutcome(true, payment, order);
   await recordPaymentEvent(
     db,
-    { providerEventId: `reconcile:${order.publicId}:${now}`, eventType: "admin.reconcile", outcome, orderId: order.id, payloadJson: JSON.stringify(invoice), receivedAt: now },
+    { providerEventId: `reconcile:${order.publicId}:${now}`, eventType: "admin.reconcile", outcome, orderId: order.id, payloadJson: JSON.stringify(raw), receivedAt: now },
     outcome === "fulfilled" ? order : undefined,
   );
   if (outcome === "fulfilled") await sendEmailsSoon(c);
-  await auditInsert(db, { actorUserId: c.get("user").id, action: "order.reconcile", entityType: "order", entityId: order.publicId, meta: { providerStatus: invoice.status, outcome } }, now);
-  return c.json({ providerStatus: invoice.status, outcome });
+  await auditInsert(db, { actorUserId: c.get("user").id, action: "order.reconcile", entityType: "order", entityId: order.publicId, meta: { providerStatus: payment.status, outcome } }, now);
+  return c.json({ providerStatus: payment.status, outcome });
 });
 
 adminRoutes.get("/audit", async (c) => c.json({ entries: await listAuditLog(c.get("db")) }));

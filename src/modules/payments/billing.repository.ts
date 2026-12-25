@@ -1,28 +1,35 @@
 import { and, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { media, orders, pages, plans, prices, recipients, templates } from "../../db/schema";
-import { addItems, type Bill, billablePhotos, billFor, BILL_ITEMS, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, isPaidFor, type Prices, shortfall, usageOf } from "../../domain/billing";
+import { addItems, type Bill, type BillItem, billablePhotos, billFor, BILL_ITEMS, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, usageOf } from "../../domain/billing";
+import { BASE_REGION, type Region } from "../../domain/regions";
 import type { PageMedia } from "../media/media.repository";
 import type { PageRow } from "../pages/pages.repository";
 
 type BilledPage = Pick<PageRow, "id" | "kind" | "templateId" | "musicTrackId" | "hiddenParts" | "extras" | "grantedItems">;
 
-function pricesFrom(rows: readonly { code: string; amountIdr: number }[]): Prices {
-  const byCode = new Map(rows.map(({ code, amountIdr }) => [code, amountIdr]));
+const priceColumns = { code: prices.code, amountIdr: prices.amountIdr, usdMid: prices.usdMid, usdHigh: prices.usdHigh };
+
+export type PriceTable = Record<BillItem, PriceRow>;
+
+function tableFrom(rows: readonly (PriceRow & { code: BillItem })[]): PriceTable {
+  const byCode = new Map(rows.map((row) => [row.code, row]));
   const missing = BILL_ITEMS.find((code) => !byCode.has(code));
   // Giving things away because a row is missing would be worse than stopping.
   if (missing) throw new Error(`no price for ${missing}`);
-  return Object.fromEntries(BILL_ITEMS.map((code) => [code, byCode.get(code) ?? 0])) as Prices;
+  return Object.fromEntries(rows.map(({ code, ...row }) => [code, row])) as PriceTable;
 }
 
-export async function loadPrices(db: Db): Promise<Prices> {
-  return pricesFrom(await db.select({ code: prices.code, amountIdr: prices.amountIdr }).from(prices).all());
+export async function loadPriceTable(db: Db): Promise<PriceTable> {
+  return tableFrom(await db.select(priceColumns).from(prices).all());
 }
+
+export const loadPrices = async (db: Db, region: Region): Promise<Prices> => pricesIn(region, await loadPriceTable(db));
 
 /** Prices, and what the page has: earlier rights plus every paid order. Added up from the orders, so no payment can count twice. */
-export async function loadCoverage(db: Db, page: BilledPage): Promise<{ prices: Prices; covered: Items }> {
+export async function loadCoverage(db: Db, page: BilledPage, region: Region): Promise<{ prices: Prices; covered: Items }> {
   const [priceRows, paid] = await db.batch([
-    db.select({ code: prices.code, amountIdr: prices.amountIdr }).from(prices),
+    db.select(priceColumns).from(prices),
     db
       .select({ items: orders.items, maxPhotos: plans.maxPhotos, hasMusic: plans.hasMusic, hasCheckin: plans.hasCheckin })
       .from(orders)
@@ -34,15 +41,15 @@ export async function loadCoverage(db: Db, page: BilledPage): Promise<{ prices: 
     const bought = itemsOfPlan(page.kind, plan);
     for (const code of BILL_ITEMS) granted[code] = Math.max(granted[code] ?? 0, bought[code] ?? 0);
   }
-  return { prices: pricesFrom(priceRows), covered: addItems(granted, ...paid.map(({ items }) => itemsOf(items))) };
+  return { prices: pricesIn(region, tableFrom(priceRows)), covered: addItems(granted, ...paid.map(({ items }) => itemsOf(items))) };
 }
 
 export type PageBill = Bill & { prices: Prices; covered: Items; usage: Items };
 
 /** What the page still has to pay for, from what is on it right now. */
-export async function loadBill(db: Db, page: BilledPage): Promise<PageBill> {
+export async function loadBill(db: Db, page: BilledPage, region: Region): Promise<PageBill> {
   const [coverage, [photos, template, guests]] = await Promise.all([
-    loadCoverage(db, page),
+    loadCoverage(db, page, region),
     db.batch([
       db.select({ id: media.id, kind: media.kind }).from(media).where(eq(media.pageId, page.id)),
       db.select({ tier: templates.tier }).from(templates).where(eq(templates.id, page.templateId)),
@@ -64,7 +71,7 @@ export type PaidContent = { media: PageMedia; hasCheckin: boolean };
 
 /** What guests may see of the page's photos, music and check-in code. */
 export async function paidContent(db: Db, page: BilledPage, all: PageMedia): Promise<PaidContent> {
-  const { covered, prices: now } = await loadCoverage(db, page);
+  const { covered, prices: now } = await loadCoverage(db, page, BASE_REGION);
   return {
     media: { photos: paidPhotos(all.photos, page.hiddenParts, covered, now), music: isPaidFor("music", covered, now) ? all.music : null },
     hasCheckin: page.extras.includes("checkin") && isPaidFor("checkin", covered, now),
@@ -73,7 +80,7 @@ export async function paidContent(db: Db, page: BilledPage, all: PageMedia): Pro
 
 export async function checkinPaid(db: Db, page: BilledPage): Promise<boolean> {
   if (!page.extras.includes("checkin")) return false;
-  const { covered, prices: now } = await loadCoverage(db, page);
+  const { covered, prices: now } = await loadCoverage(db, page, BASE_REGION);
   return isPaidFor("checkin", covered, now);
 }
 

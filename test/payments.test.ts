@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { billablePhotos, billFor, paidPhotos, usageOf } from "../src/domain/billing";
-import { formatRupiah, paymentOutcome } from "../src/domain/payment-outcome";
+import { formatMoney } from "../src/domain/money";
+import { paymentOutcome } from "../src/domain/payment-outcome";
 import { signWebhook, verifyWebhook } from "../src/modules/payments/nyecan";
 import { createHarness, outcome, previewOf, type Harness } from "./harness";
 
@@ -19,22 +20,25 @@ const NOW_SECONDS = String(Date.parse(NOW) / 1000);
 const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http://x").searchParams.get("msg");
 
 describe("F-20 payment rules", () => {
-  const order = { providerRef: "inv_1", totalIdr: 49_123, status: "pending" };
-  const paid = { id: "inv_1", externalId: "SRI-1", status: "PAID", totalAmount: 49_123 };
+  const order = { providerRef: "inv_1", totalAmount: 49_123, currency: "IDR", status: "pending" };
+  const paid = { id: "inv_1", externalId: "SRI-1", status: "PAID", totalAmount: 49_123, currency: "IDR" };
 
   test("only invoice.paid for our invoice at the billed amount fulfils the order", () => {
-    expect(paymentOutcome("invoice.paid", paid, order)).toBe("fulfilled");
-    expect(paymentOutcome("invoice.paid", paid, { ...order, status: "expired" })).toBe("fulfilled");
-    expect(paymentOutcome("ping", paid, order)).toBe("ignored");
-    expect(paymentOutcome("invoice.paid", { ...paid, status: "PENDING" }, order)).toBe("ignored");
-    expect(paymentOutcome("invoice.paid", paid, { ...order, status: "paid" })).toBe("ignored");
-    expect(paymentOutcome("invoice.paid", { ...paid, totalAmount: 49_000 }, order)).toBe("mismatch");
-    expect(paymentOutcome("invoice.paid", { ...paid, id: "inv_other" }, order)).toBe("mismatch");
-    expect(paymentOutcome("invoice.paid", paid, undefined)).toBe("mismatch");
+    expect(paymentOutcome(true, paid, order)).toBe("fulfilled");
+    expect(paymentOutcome(true, paid, { ...order, status: "expired" })).toBe("fulfilled");
+    expect(paymentOutcome(false, paid, order)).toBe("ignored");
+    expect(paymentOutcome(true, { ...paid, status: "PENDING" }, order)).toBe("ignored");
+    expect(paymentOutcome(true, paid, { ...order, status: "paid" })).toBe("ignored");
+    expect(paymentOutcome(true, { ...paid, totalAmount: 49_000 }, order)).toBe("mismatch");
+    expect(paymentOutcome(true, { ...paid, currency: "USD" }, order)).toBe("mismatch");
+    expect(paymentOutcome(true, { ...paid, id: "inv_other" }, order)).toBe("mismatch");
+    expect(paymentOutcome(true, paid, undefined)).toBe("mismatch");
   });
 
-  test("prices are shown in rupiah", () => {
-    expect(formatRupiah(49_000).replace(/\s/g, "")).toBe("Rp49.000");
+  test("prices are shown in the currency they are charged in", () => {
+    expect(formatMoney(49_000, "IDR", "id").replace(/\s/g, "")).toBe("Rp49.000");
+    expect(formatMoney(1_200, "USD", "en")).toBe("$12");
+    expect(formatMoney(1_250, "USD", "en")).toBe("$12.50");
   });
 
   test("a webhook signature covers the exact body and a fresh timestamp", async () => {
@@ -80,9 +84,9 @@ async function addPhoto(cookie: string, editor: string, kind: "cover" | "gallery
   expect(await outcome(h.request(`${editor}/media`, { cookie, multipart: body }))).toBe("ok");
 }
 
-type BillView = { lines: { code: string; quantity: number; unitIdr: number }[]; totalIdr: number; orders: { publicId: string; status: string; receipt: string | null }[]; paymentsEnabled: boolean };
+type BillView = { lines: { code: string; quantity: number; unitAmount: number }[]; totalAmount: number; orders: { publicId: string; status: string; receipt: string | null }[]; paymentsEnabled: boolean };
 const billOf = async (cookie: string, editor: string) => (await h.request(`${editor}/bill`, { cookie })).json<BillView>();
-const checkout = (cookie: string, editor: string, totalIdr: number) => h.request(`${editor}/checkout`, { cookie, json: { totalIdr } });
+const checkout = (cookie: string, editor: string, totalAmount: number) => h.request(`${editor}/checkout`, { cookie, json: { totalAmount, currency: "IDR" } });
 
 async function deliver(event: object, eventId: string, timestamp = NOW_SECONDS) {
   const raw = JSON.stringify(event);
@@ -96,7 +100,7 @@ async function deliver(event: object, eventId: string, timestamp = NOW_SECONDS) 
 
 async function latestOrder(slug: string) {
   return h.db
-    .prepare("SELECT o.public_id AS publicId, o.total_idr AS total, o.status FROM orders o JOIN pages p ON p.id = o.page_id WHERE p.slug = ? ORDER BY o.id DESC")
+    .prepare("SELECT o.public_id AS publicId, o.total_amount AS total, o.status FROM orders o JOIN pages p ON p.id = o.page_id WHERE p.slug = ? ORDER BY o.id DESC")
     .bind(slug)
     .first<{ publicId: string; total: number; status: string }>();
 }
@@ -104,32 +108,33 @@ async function latestOrder(slug: string) {
 const statusOf = async (slug: string) => (await h.db.prepare("SELECT status FROM pages WHERE slug = ?").bind(slug).first<{ status: string }>())?.status;
 
 describe("T-033 billing rules", () => {
-  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000 };
+  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, currency: "IDR" } as const;
   const wedding = { kind: "invitation", photos: 12, hasMusic: true, tier: "free", recipients: 20, extras: ["checkin"] } as const;
 
   test("a bill lists what is used, once, and only what is not paid yet", () => {
     const usage = usageOf(wedding);
     expect(billFor(usage, {}, prices)).toEqual({
       lines: [
-        { code: "invitation", quantity: 1, unitIdr: 35_000 },
-        { code: "photo", quantity: 12, unitIdr: 1_000 },
-        { code: "music", quantity: 1, unitIdr: 10_000 },
-        { code: "checkin", quantity: 1, unitIdr: 30_000 },
+        { code: "invitation", quantity: 1, unitAmount: 35_000 },
+        { code: "photo", quantity: 12, unitAmount: 1_000 },
+        { code: "music", quantity: 1, unitAmount: 10_000 },
+        { code: "checkin", quantity: 1, unitAmount: 30_000 },
       ],
-      totalIdr: 87_000,
+      totalAmount: 87_000,
+      currency: "IDR",
     });
-    expect(billFor(usage, usage, prices).totalIdr).toBe(0);
-    expect(billFor(usageOf({ ...wedding, photos: 15 }), usage, prices)).toEqual({ lines: [{ code: "photo", quantity: 3, unitIdr: 1_000 }], totalIdr: 3_000 });
+    expect(billFor(usage, usage, prices).totalAmount).toBe(0);
+    expect(billFor(usageOf({ ...wedding, photos: 15 }), usage, prices)).toEqual({ lines: [{ code: "photo", quantity: 3, unitAmount: 1_000 }], totalAmount: 3_000, currency: "IDR" });
     // Taking things away never turns into a negative bill.
-    expect(billFor(usageOf({ ...wedding, photos: 0, hasMusic: false, extras: [] }), usage, prices).totalIdr).toBe(0);
-    expect(billFor(usage, {}, { ...prices, checkin: 0 }).totalIdr).toBe(57_000);
+    expect(billFor(usageOf({ ...wedding, photos: 0, hasMusic: false, extras: [] }), usage, prices).totalAmount).toBe(0);
+    expect(billFor(usage, {}, { ...prices, checkin: 0 }).totalAmount).toBe(57_000);
   });
 
   test("a card costs less, has no check-in, and the larger list counts from recipient 301", () => {
     const card = { ...wedding, kind: "card", photos: 0, hasMusic: false, recipients: 300 } as const;
-    expect(billFor(usageOf(card), {}, prices).lines).toEqual([{ code: "card", quantity: 1, unitIdr: 15_000 }]);
-    expect(billFor(usageOf({ ...card, recipients: 301 }), {}, prices).totalIdr).toBe(30_000);
-    expect(billFor(usageOf({ ...card, recipients: 1, extras: ["recipients"] }), {}, prices).totalIdr).toBe(30_000);
+    expect(billFor(usageOf(card), {}, prices).lines).toEqual([{ code: "card", quantity: 1, unitAmount: 15_000 }]);
+    expect(billFor(usageOf({ ...card, recipients: 301 }), {}, prices).totalAmount).toBe(30_000);
+    expect(billFor(usageOf({ ...card, recipients: 1, extras: ["recipients"] }), {}, prices).totalAmount).toBe(30_000);
   });
 
   test("a switched-off gallery costs nothing, and unpaid photos stay hidden behind the cover", () => {
@@ -146,7 +151,7 @@ describe("F-20 checkout", () => {
     const { cookie, editor } = await readyWedding("tagihan-nikah");
     const bill = await billOf(cookie, editor);
     expect(bill.lines.map(({ code }) => code)).toEqual(["invitation", "theme"]);
-    expect(bill).toMatchObject({ totalIdr: READY_TOTAL, orders: [], paymentsEnabled: true });
+    expect(bill).toMatchObject({ totalAmount: READY_TOTAL, orders: [], paymentsEnabled: true });
     expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("needs_payment");
     expect(await statusOf("tagihan-nikah")).toBe("draft");
     expect(await (await h.request(previewOf(editor), { cookie })).text()).toContain("Dibuat dengan Wrenletters");
@@ -206,7 +211,7 @@ describe("F-20 checkout", () => {
     expect(await put(["checkin"])).toBe("invalid_input");
     expect(await put(["watermark"])).toBe("invalid_input");
     expect(await put(["recipients"])).toBe("ok");
-    expect(await billOf(cookie, card)).toMatchObject({ totalIdr: 30_000 });
+    expect(await billOf(cookie, card)).toMatchObject({ totalAmount: 30_000 });
   });
 });
 
@@ -217,11 +222,11 @@ describe("F-20 / F-21 webhook", () => {
     return { cookie, editor, ...(await openOrder(cookie, editor, slug, READY_TOTAL)) };
   }
 
-  async function openOrder(cookie: string, editor: string, slug: string, totalIdr: number) {
-    expect((await checkout(cookie, editor, totalIdr)).status).toBe(201);
+  async function openOrder(cookie: string, editor: string, slug: string, totalAmount: number) {
+    expect((await checkout(cookie, editor, totalAmount)).status).toBe(201);
     const order = await latestOrder(slug);
     if (!order) throw new Error("no order");
-    return { order, paid: { event: "invoice.paid", data: { ...invoiceFor(order.publicId, totalIdr), status: "PAID" } } };
+    return { order, paid: { event: "invoice.paid", data: { ...invoiceFor(order.publicId, totalAmount), status: "PAID" } } };
   }
 
   test("a signed invoice.paid publishes the page and gives a numbered receipt", async () => {
@@ -235,16 +240,17 @@ describe("F-20 / F-21 webhook", () => {
     expect(html).not.toContain("Dibuat dengan Wrenletters");
 
     const bill = await billOf(cookie, editor);
-    expect(bill).toMatchObject({ lines: [], totalIdr: 0, orders: [{ status: "paid" }] });
+    expect(bill).toMatchObject({ lines: [], totalAmount: 0, orders: [{ status: "paid" }] });
     const receipt = await (await h.request(`${editor}/receipts/${order.publicId}`, { cookie })).json();
     expect(receipt).toMatchObject({
       number: bill.orders[0]?.receipt,
       buyerEmail: "lunas-nikah@example.com",
       pageSlug: "lunas-nikah",
       planName: null,
-      amountIdr: READY_TOTAL,
-      totalIdr: READY_TOTAL + 123,
-      items: [{ code: "invitation", quantity: 1, unitIdr: 35_000 }, { code: "theme", quantity: 1, unitIdr: 10_000 }],
+      amount: READY_TOTAL,
+      currency: "IDR",
+      totalAmount: READY_TOTAL + 123,
+      items: [{ code: "invitation", quantity: 1, unitAmount: 35_000 }, { code: "theme", quantity: 1, unitAmount: 10_000 }],
     });
     const stranger = await h.signUp("nota-asing@example.com");
     expect((await h.request(`${editor}/receipts/${order.publicId}`, { cookie: stranger })).status).toBe(404);
@@ -257,18 +263,18 @@ describe("F-20 / F-21 webhook", () => {
     await addPhoto(cookie, editor, "gallery");
     const guests = async () => (await (await h.request("/u/tambah-foto")).text()).match(/src="\/media\//g)?.length ?? 0;
     expect(await guests()).toBe(0);
-    expect(await billOf(cookie, editor)).toMatchObject({ lines: [{ code: "photo", quantity: 2, unitIdr: 1_000 }], totalIdr: 2_000 });
+    expect(await billOf(cookie, editor)).toMatchObject({ lines: [{ code: "photo", quantity: 2, unitAmount: 1_000 }], totalAmount: 2_000 });
     const more = await openOrder(cookie, editor, "tambah-foto", 2_000);
     await deliver(more.paid, "evt-tambah-2");
     expect(await guests()).toBe(2);
-    const { totalIdr, orders } = await billOf(cookie, editor);
-    expect(totalIdr).toBe(0);
+    const { totalAmount, orders } = await billOf(cookie, editor);
+    expect(totalAmount).toBe(0);
     const [second, first] = orders.map(({ receipt }) => Number(receipt?.split("-")[2]));
     expect(second).toBe((first ?? 0) + 1);
 
     // Prices may change; what is paid stays paid.
     await h.db.prepare("UPDATE prices SET amount_idr = 5000 WHERE code = 'photo'").run();
-    expect((await billOf(cookie, editor)).totalIdr).toBe(0);
+    expect((await billOf(cookie, editor)).totalAmount).toBe(0);
     await h.db.prepare("UPDATE prices SET amount_idr = 1000 WHERE code = 'photo'").run();
   });
 
@@ -277,7 +283,7 @@ describe("F-20 / F-21 webhook", () => {
     await addPhoto(cookie, editor, "cover");
     await deliver(paid, "evt-sambil");
     expect(await statusOf("sambil-bayar")).toBe("draft");
-    expect(await billOf(cookie, editor)).toMatchObject({ totalIdr: 1_000 });
+    expect(await billOf(cookie, editor)).toMatchObject({ totalAmount: 1_000 });
   });
 
   test("what was free when the page went out stays free for it", async () => {
@@ -287,14 +293,14 @@ describe("F-20 / F-21 webhook", () => {
     await h.db.batch([
       h.db.prepare("UPDATE prices SET amount_idr = CASE code WHEN 'invitation' THEN 35000 WHEN 'card' THEN 15000 WHEN 'photo' THEN 1000 WHEN 'recipients' THEN 15000 WHEN 'checkin' THEN 30000 ELSE 10000 END"),
     ]);
-    expect((await billOf(cookie, editor)).totalIdr).toBe(0);
+    expect((await billOf(cookie, editor)).totalAmount).toBe(0);
   });
 
   test("a copy of a paid page is not paid", async () => {
     const { cookie, editor, paid } = await pendingOrder("salin-lunas");
     await deliver(paid, "evt-salin");
     const { id } = await (await h.request(`${editor}/duplicate`, { cookie, json: { slug: "salin-lunas-2" } })).json<{ id: number }>();
-    expect(await billOf(cookie, `/api/v1/pages/${id}`)).toMatchObject({ totalIdr: READY_TOTAL, orders: [] });
+    expect(await billOf(cookie, `/api/v1/pages/${id}`)).toMatchObject({ totalAmount: READY_TOTAL, orders: [] });
   });
 
   test("a redelivered event is acknowledged once and not applied twice", async () => {

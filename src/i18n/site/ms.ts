@@ -54,6 +54,13 @@ export const ms: SiteMessages = {
   total: "Jumlah",
   recipientsIncluded: (count) => `Termasuk ${count} penerima.`,
   perPhoto: (price) => `${price} setiap foto`,
+  currency: "Mata wang",
+  minimumCharge: "Tambahan bayaran minimum",
+  payTitle: "Bayar dengan kad",
+  payIntro: "Tetingkap pembayaran dibuka di halaman ini. Paddle mengendalikan pembayaran dan menghantar resitnya kepada anda.",
+  payBack: "Kembali ke bil",
+  /** The answer to "How do I pay?" once dollars can be paid. */
+  payAnywhere: "Di Indonesia melalui QRIS daripada aplikasi bank atau e-dompet. Di negara lain dengan kad atau kaedah lain yang ditawarkan Paddle, dalam dolar AS. Halaman diterbitkan sebaik sahaja bayaran diterima.",
   billItems: { invitation: "Halaman jemputan", card: "Halaman kad ucapan", photo: "Foto", music: "Muzik latar", theme: "Tema premium", recipients: "Lebih 300 penerima", checkin: "Daftar masuk QR tetamu" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog templat",

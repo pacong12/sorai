@@ -1,17 +1,17 @@
 import { asc, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { pages, prices, templateOccasions, templates } from "../../db/schema";
-import type { BillItem } from "../../domain/billing";
+import type { BillItem, PriceRow } from "../../domain/billing";
 import type { PageKind } from "../../domain/occasions";
 import type { CatalogTemplate } from "../../domain/catalog-rules";
 import type { PageTheme, TemplateTier } from "../../domain/themes";
 import { auditInsert } from "./admin.repository";
 
-export async function updatePrice(db: Db, code: BillItem, amountIdr: number, actorUserId: string, now: string) {
-  const before = await db.select({ amountIdr: prices.amountIdr }).from(prices).where(eq(prices.code, code)).get();
+export async function updatePrice(db: Db, code: BillItem, after: PriceRow, actorUserId: string, now: string) {
+  const before = await db.select({ amountIdr: prices.amountIdr, usdMid: prices.usdMid, usdHigh: prices.usdHigh }).from(prices).where(eq(prices.code, code)).get();
   await db.batch([
-    db.update(prices).set({ amountIdr }).where(eq(prices.code, code)),
-    auditInsert(db, { actorUserId, action: "price.update", entityType: "price", entityId: code, meta: { before: before?.amountIdr ?? null, after: amountIdr } }, now),
+    db.update(prices).set(after).where(eq(prices.code, code)),
+    auditInsert(db, { actorUserId, action: "price.update", entityType: "price", entityId: code, meta: { before: before ?? null, after } }, now),
   ]);
 }
 

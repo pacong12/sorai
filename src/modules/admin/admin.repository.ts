@@ -2,6 +2,7 @@ import { and, count, desc, eq, like, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { user } from "../../db/auth-schema";
 import { auditLogs, musicTracks, orders, pageMembers, pages, plans, type AuditAction, type AuditEntityType, type PageStatus } from "../../db/schema";
+import type { Currency } from "../../domain/regions";
 import type { PlatformRole } from "../../domain/platform-roles";
 
 /** Newest rows sent to the admin tables, which page and filter them in the browser; search covers everything. */
@@ -27,6 +28,9 @@ function containsPattern(query: string): string {
 const containsAny = (query: string, columns: Parameters<typeof like>[0][]) =>
   or(...columns.map((column) => sql`${column} LIKE ${containsPattern(query)} ESCAPE '\\'`));
 
+const paidIn = (currency: Currency) =>
+  sql<number>`(SELECT COALESCE(SUM(${orders.totalAmount}), 0) FROM ${orders} WHERE ${orders.pageId} = ${pages.id} AND ${orders.status} = 'paid' AND ${orders.currency} = ${currency})`;
+
 export async function listAdminPages(db: Db, query: string) {
   return db
     .select({
@@ -36,7 +40,8 @@ export async function listAdminPages(db: Db, query: string) {
       occasion: pages.occasion,
       kind: pages.kind,
       status: pages.status,
-      paidIdr: sql<number>`(SELECT COALESCE(SUM(${orders.totalIdr}), 0) FROM ${orders} WHERE ${orders.pageId} = ${pages.id} AND ${orders.status} = 'paid')`,
+      paidIdr: paidIn("IDR"),
+      paidUsd: paidIn("USD"),
       ownerEmail: user.email,
       suspendedReason: pages.suspendedReason,
       updatedAt: pages.updatedAt,
@@ -92,7 +97,9 @@ export async function listAdminOrders(db: Db) {
     .select({
       publicId: orders.publicId,
       status: orders.status,
-      totalIdr: orders.totalIdr,
+      totalAmount: orders.totalAmount,
+      currency: orders.currency,
+      provider: orders.provider,
       items: orders.items,
       planName: plans.name,
       invoiceNumber: orders.invoiceNumber,

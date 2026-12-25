@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { api } from "@/lib/api"
-import { formatRupiah, m, messageText, occasionName, site } from "@/lib/i18n"
+import { formatPrice, m, messageText, occasionName, site } from "@/lib/i18n"
 import { occasionsOf } from "@/lib/occasions"
 import { templatesSchema } from "@/lib/templates"
 import { useApi } from "@/lib/use-api"
@@ -83,7 +83,7 @@ function TemplateChoice({ occasion, format, value, onChange }: { occasion: Occas
               <RadioGroupItem value={String(template.id)} />
               {template.name}
             </span>
-            {template.tier === "premium" && prices.theme > 0 && <span className="text-xs text-muted-foreground tabular-nums">+ {formatRupiah(prices.theme)}</span>}
+            {template.tier === "premium" && prices.theme > 0 && <span className="text-xs text-muted-foreground tabular-nums">+ {formatPrice(prices.theme, prices.currency)}</span>}
           </Label>
           <ItemActions className="justify-center px-3 pb-3">
             <DemoDialog occasion={occasion} template={template} format={format} />

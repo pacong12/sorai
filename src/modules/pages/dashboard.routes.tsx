@@ -9,6 +9,7 @@ import { CardImage } from "../../views/public/card-image";
 import { PublicPageView } from "../../views/public/page-view";
 import { ThemePreview } from "../../views/public/theme-preview";
 import { loadPageMedia } from "../media/media.repository";
+import { BASE_REGION } from "../../domain/regions";
 import { loadBill } from "../payments/billing.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
 import { visibleEvents } from "./page-content.repository";
@@ -35,7 +36,7 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
   const page = c.get("page");
   const db = c.get("db");
   const tried = await findOfferedTheme(db, Number(c.req.query("template")), page.occasion);
-  const [content, media, bill, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page), tried ?? findTemplateTheme(db, page.templateId)]);
+  const [content, media, bill, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page, BASE_REGION), tried ?? findTemplateTheme(db, page.templateId)]);
   const format = c.req.query("format");
   const shown = isPageFormat(format) && formatChoices(page.occasion, page.format).includes(format) ? { ...page, format } : page;
   return c.html(
@@ -49,7 +50,7 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
       acceptsResponses={false}
       rsvpOpen={false}
       // Marks a page that is not paid for yet; guests never see it.
-      showWatermark={bill.totalIdr > 0}
+      showWatermark={bill.totalAmount > 0}
       formAction="#"
       now={c.get("now")()}
     />,
@@ -61,7 +62,7 @@ dashboardRoutes.get("/p/:id/image", loadMemberPage, async (c) => {
   const page = c.get("page");
   if (!isPubliclyVisible(page.status)) return c.notFound();
   const db = c.get("db");
-  const [content, media, bill, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page), findTemplateTheme(db, page.templateId)]);
+  const [content, media, bill, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page, BASE_REGION), findTemplateTheme(db, page.templateId)]);
   const shape = c.req.query("shape");
   return c.html(
     <CardImage
@@ -72,7 +73,7 @@ dashboardRoutes.get("/p/:id/image", loadMemberPage, async (c) => {
       // Anyone may see the picture, so an event for invited guests only stays out of it.
       event={visibleEvents(content.events, [])[0]}
       url={new URL(`/u/${page.slug}`, c.env.BASE_URL).href}
-      showWatermark={bill.totalIdr > 0}
+      showWatermark={bill.totalAmount > 0}
     />,
   );
 });

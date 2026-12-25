@@ -11,7 +11,7 @@ import { TableCell, TableRow } from "@/components/ui/table"
 import { m, occasionName } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList, useSettled } from "@/lib/use-list"
-import { StaffOnly, formatDate, formatRupiah } from "./admin-kit"
+import { StaffOnly, formatDate, formatPrice } from "./admin-kit"
 
 const pageSchema = z.object({
   id: z.number(),
@@ -20,6 +20,7 @@ const pageSchema = z.object({
   occasion: z.string(),
   status: z.enum(["draft", "published", "archived", "suspended"]),
   paidIdr: z.number(),
+  paidUsd: z.number(),
   ownerEmail: z.string().nullable(),
   suspendedReason: z.string().nullable(),
   updatedAt: z.string(),
@@ -36,6 +37,8 @@ const COLUMNS: Column[] = [
   { label: "Diubah", by: "updated", className: "hidden sm:table-cell" },
   { label: "Aksi", className: "text-end" },
 ]
+const paidText = ({ paidIdr, paidUsd }: AdminPage) => [paidIdr > 0 && formatPrice(paidIdr, "IDR"), paidUsd > 0 && formatPrice(paidUsd, "USD")].filter(Boolean).join(" + ") || "-"
+
 const SORTS = {
   title: (page: AdminPage) => page.title || page.slug,
   occasion: (page: AdminPage) => occasionName(page.occasion),
@@ -83,7 +86,7 @@ function PageRow({ page, reload, onSuspend }: { page: AdminPage; reload: () => P
       </TableCell>
       <TableCell className="hidden md:table-cell">{occasionName(page.occasion)}</TableCell>
       <TableCell className="hidden max-w-56 truncate lg:table-cell">{page.ownerEmail ?? "-"}</TableCell>
-      <TableCell className="hidden tabular-nums md:table-cell">{page.paidIdr === 0 ? "-" : formatRupiah(page.paidIdr)}</TableCell>
+      <TableCell className="hidden tabular-nums md:table-cell">{paidText(page)}</TableCell>
       <TableCell>
         <PageStatusBadge status={page.status} />
       </TableCell>

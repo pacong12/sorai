@@ -54,6 +54,13 @@ export const hi: SiteMessages = {
   total: "कुल",
   recipientsIncluded: (count) => `${count} प्राप्तकर्ता शामिल।`,
   perPhoto: (price) => `${price} प्रति फ़ोटो`,
+  currency: "मुद्रा",
+  minimumCharge: "न्यूनतम भुगतान की पूर्ति",
+  payTitle: "कार्ड से भुगतान करें",
+  payIntro: "भुगतान की विंडो इसी पेज पर खुलती है। भुगतान Paddle संभालता है और अपनी रसीद आपको भेजता है।",
+  payBack: "बिल पर वापस जाएँ",
+  /** The answer to "How do I pay?" once dollars can be paid. */
+  payAnywhere: "इंडोनेशिया में बैंक या वॉलेट ऐप से QRIS के ज़रिए। दूसरे देशों में कार्ड या Paddle के किसी और तरीके से, अमेरिकी डॉलर में। भुगतान मिलते ही पेज प्रकाशित हो जाता है।",
   billItems: { invitation: "निमंत्रण पेज", card: "कार्ड पेज", photo: "फ़ोटो", music: "बैकग्राउंड संगीत", theme: "प्रीमियम थीम", recipients: "300 से ज़्यादा प्राप्तकर्ता", checkin: "मेहमानों का QR चेक-इन" },
   navCatalog: "कैटलॉग",
   catalogTitle: "टेम्पलेट कैटलॉग",

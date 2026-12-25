@@ -1,3 +1,5 @@
+import { formatMoney } from "@domain/money"
+import type { Currency } from "@domain/regions"
 import type { BillItem } from "@domain/billing"
 import { isStaff } from "@domain/platform-roles"
 import type { ReactNode } from "react"
@@ -14,7 +16,7 @@ export function StaffOnly({ children }: { children: ReactNode }) {
 }
 
 /** The admin screens stay in Indonesian; customers read these names in their own language. */
-export const BILL_ITEM_LABEL: Record<BillItem, string> = { invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu" }
+export const BILL_ITEM_LABEL: Record<BillItem | "minimum", string> = { minimum: "Tambahan minimum", invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu" }
 
 export function EmptyList({ text }: { text: string }) {
   return (
@@ -49,8 +51,7 @@ export function CatalogButton({ name, onClick }: { name: string; onClick: () => 
 export const formatDate = (iso: string | number) =>
   new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso))
 
-export const formatRupiah = (amount: number) =>
-  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount)
+export const formatPrice = (amount: number, currency: Currency) => formatMoney(amount, currency, "id-ID")
 
 /** Only a super admin changes roles and the catalog; support admins can look. The API enforces both. */
 export function useIsSuperAdmin() {

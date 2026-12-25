@@ -1,5 +1,6 @@
 import { brand } from "../../config/brand";
 import type { Prices } from "../../domain/billing";
+import { moneyValue } from "../../domain/money";
 import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
 import { absoluteUrl } from "../../lib/assets";
@@ -8,7 +9,6 @@ import { pageUrl } from "../../lib/languages";
 /** schema.org facts for search engines and AI assistants. Only what the page itself says: no ratings, no sample reviews. */
 export type StructuredData = Record<string, unknown>;
 
-const CURRENCY = "IDR";
 const organizationId = () => absoluteUrl("/#organization");
 
 export const organization = (): StructuredData => ({
@@ -33,7 +33,7 @@ export const service = (prices: Prices, locale: Locale, m: SiteMessages): Struct
   operatingSystem: "Web",
   inLanguage: locale,
   provider: { "@id": organizationId() },
-  offers: (["invitation", "card"] as const).map((kind) => ({ "@type": "Offer", name: m.billItems[kind], price: prices[kind], priceCurrency: CURRENCY, url: pageUrl("/pricing", locale) })),
+  offers: (["invitation", "card"] as const).map((kind) => ({ "@type": "Offer", name: m.billItems[kind], price: moneyValue(prices[kind], prices.currency), priceCurrency: prices.currency, url: pageUrl("/pricing", locale) })),
 });
 
 export const faqPage = (m: SiteMessages): StructuredData => ({

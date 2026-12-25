@@ -81,8 +81,8 @@ function PublishStep() {
             </Button>
           </div>
           <ScreenPreview title={m.preview} src={preview} screen={screen} className="h-[80svh]" />
-          {page.status === "draft" && data.bill.totalIdr === 0 && blockers.length > 0 && <MissingParts />}
-          {page.status === "draft" && data.bill.totalIdr === 0 && blockers.length === 0 && (
+          {page.status === "draft" && data.bill.totalAmount === 0 && blockers.length > 0 && <MissingParts />}
+          {page.status === "draft" && data.bill.totalAmount === 0 && blockers.length === 0 && (
             <Button disabled={busy} onClick={() => void send(`${base}/publish`, { done: "ok_published" })} className="self-start">
               {busy && <Spinner data-icon="inline-start" />}
               {m.publish}

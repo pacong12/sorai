@@ -8,6 +8,7 @@ import { CatalogPage } from "../../views/marketing/catalog";
 import { TemplatePage } from "../../views/marketing/template-page";
 import { listTemplateChoices } from "../pages/template.repository";
 import { loadPrices } from "../payments/billing.repository";
+import { visitorRegion } from "../payments/visitor-region";
 import { resolveSiteLocale } from "./site-locale";
 
 const FIRST_OCCASION: Occasion = "wedding";
@@ -17,8 +18,9 @@ export const catalogRoutes = new Hono<AppEnv>();
 
 async function serveCatalog(c: Context<AppEnv>, occasion: Occasion) {
   const locale = resolveSiteLocale(c);
-  const html = await edgeCachedHtml(c, locale, async () => {
-    const [templates, prices] = await Promise.all([listTemplateChoices(c.get("db"), occasion), loadPrices(c.get("db"))]);
+  const region = visitorRegion(c);
+  const html = await edgeCachedHtml(c, `${locale}-${region}`, async () => {
+    const [templates, prices] = await Promise.all([listTemplateChoices(c.get("db"), occasion), loadPrices(c.get("db"), region)]);
     return String(await (<CatalogPage occasion={occasion} templates={templates} prices={prices} locale={locale} m={siteMessages(locale)} />));
   });
   c.header("Vary", "Accept-Language, Cookie");
@@ -36,7 +38,7 @@ catalogRoutes.get("/:occasion/:code", async (c) => {
   const { occasion, code } = c.req.param();
   if (!isOccasion(occasion)) return c.notFound();
   const db = c.get("db");
-  const [templates, prices] = await Promise.all([listTemplateChoices(db, occasion), loadPrices(db)]);
+  const [templates, prices] = await Promise.all([listTemplateChoices(db, occasion), loadPrices(db, visitorRegion(c))]);
   const template = templates.find((choice) => choice.code === code);
   if (!template) return c.notFound();
   const formats = formatChoices(occasion);

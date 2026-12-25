@@ -35,7 +35,7 @@ describe("T-017 price and template admin", () => {
     const support = await account("katalog-support@example.com", "support_admin");
     expect((await h.request("/api/v1/admin/prices", { cookie: support })).status).toBe(200);
     expect((await h.request("/api/v1/admin/templates", { cookie: support })).status).toBe(200);
-    expect((await h.request("/api/v1/admin/prices/photo", { method: "PUT", cookie: support, json: { amountIdr: 2_000 } })).status).toBe(403);
+    expect((await h.request("/api/v1/admin/prices/photo", { method: "PUT", cookie: support, json: { amountIdr: 2_000, usdMid: 20, usdHigh: 50 } })).status).toBe(403);
     expect((await h.request("/api/v1/admin/templates/33", { method: "PUT", cookie: support, json: templateBody() })).status).toBe(403);
     const customer = await account("katalog-pelanggan@example.com", "customer");
     expect((await h.request("/api/v1/admin/prices", { cookie: customer })).status).toBe(404);
@@ -44,18 +44,20 @@ describe("T-017 price and template admin", () => {
   test("a super admin changes a price, the pricing page shows it, and the change is audited", async () => {
     const cookie = await account("katalog-super@example.com", "super_admin");
     const put = (code: string, body: Record<string, unknown>) => h.request(`/api/v1/admin/prices/${code}`, { method: "PUT", cookie, json: body });
-    expect((await put("invitation", { amountIdr: 59_000 })).status).toBe(200);
+    expect((await put("invitation", { amountIdr: 59_000, usdMid: 500, usdHigh: 1_200 })).status).toBe(200);
     expect((await (await h.request("/pricing")).text()).replace(/\s/g, "")).toContain("Rp59.000");
     const audit = await h.db.prepare("SELECT entity_id, meta_json FROM audit_logs WHERE action = 'price.update'").first<{ entity_id: string; meta_json: string }>();
     expect(audit?.entity_id).toBe("invitation");
-    expect(JSON.parse(audit?.meta_json ?? "{}")).toEqual({ before: 35_000, after: 59_000 });
+    expect(JSON.parse(audit?.meta_json ?? "{}")).toEqual({ before: { amountIdr: 35_000, usdMid: 500, usdHigh: 1_200 }, after: { amountIdr: 59_000, usdMid: 500, usdHigh: 1_200 } });
 
     // Below the gateway's minimum a bill could not be paid at all.
-    for (const amountIdr of [500, 400_001]) expect(await (await put("photo", { amountIdr })).json()).toEqual({ error: "price_out_of_range" });
-    expect((await put("photo", { amountIdr: 0 })).status).toBe(200);
-    expect((await put("photo", { amountIdr: -1 })).status).toBe(400);
-    expect((await put("photo", { amountIdr: 1_000, code: "x" })).status).toBe(400);
-    expect((await put("watermark", { amountIdr: 1_000 })).status).toBe(404);
+    for (const amountIdr of [500, 400_001]) expect(await (await put("photo", { amountIdr, usdMid: 20, usdHigh: 50 })).json()).toEqual({ error: "price_out_of_range" });
+    // Free for some and paid for others would let the country a page is read from decide what guests see.
+    for (const amounts of [{ amountIdr: 0, usdMid: 20, usdHigh: 50 }, { amountIdr: 1_000, usdMid: 0, usdHigh: 50 }, { amountIdr: 1_000, usdMid: 20, usdHigh: 10_001 }]) expect(await (await put("photo", amounts)).json()).toEqual({ error: "price_out_of_range" });
+    expect((await put("photo", { amountIdr: 0, usdMid: 0, usdHigh: 0 })).status).toBe(200);
+    expect((await put("photo", { amountIdr: -1, usdMid: 20, usdHigh: 50 })).status).toBe(400);
+    expect((await put("photo", { amountIdr: 1_000, usdMid: 20, usdHigh: 50, code: "x" })).status).toBe(400);
+    expect((await put("watermark", { amountIdr: 1_000, usdMid: 20, usdHigh: 50 })).status).toBe(404);
   });
 
   test("template edits keep a free template per kind and occasions matching the template kind", async () => {

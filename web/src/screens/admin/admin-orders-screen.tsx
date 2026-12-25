@@ -1,7 +1,7 @@
 import { RefreshCwIcon } from "lucide-react"
 import { toast } from "sonner"
 import { z } from "zod"
-import { billLineSchema } from "@/components/bill-lines"
+import { billLineSchema, currencySchema } from "@/components/bill-lines"
 import { ListCard, RowMenu, type Column } from "@/components/data-list"
 import { Badge } from "@/components/ui/badge"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
@@ -10,12 +10,14 @@ import { api } from "@/lib/api"
 import { messageText } from "@/lib/messages"
 import { useApi } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
-import { BILL_ITEM_LABEL, EmptyList, NEWEST_ONLY, StaffOnly, formatDate, formatRupiah } from "./admin-kit"
+import { BILL_ITEM_LABEL, EmptyList, NEWEST_ONLY, StaffOnly, formatDate, formatPrice } from "./admin-kit"
 
 const orderSchema = z.object({
   publicId: z.string(),
   status: z.enum(["pending", "paid", "expired", "failed", "refunded"]),
-  totalIdr: z.number(),
+  totalAmount: z.number(),
+  currency: currencySchema,
+  provider: z.enum(["nyecan", "paddle"]),
   items: z.array(billLineSchema),
   planName: z.string(),
   pageSlug: z.string().nullable(),
@@ -47,7 +49,7 @@ const COLUMNS: Column[] = [
 ]
 const SORTS = {
   items: itemsText,
-  total: (order: Order) => order.totalIdr,
+  total: (order: Order) => order.totalAmount,
   status: (order: Order) => STATUS[order.status].label,
   created: (order: Order) => order.createdAt,
 }
@@ -60,9 +62,9 @@ function OrdersTable() {
     sorts: SORTS,
   })
   const reconcile = async (publicId: string) => {
-    const waiting = toast.loading("Mengecek ke Nyecan…")
+    const waiting = toast.loading("Mengecek ke penyedia pembayaran…")
     const result = await api(`/admin/orders/${publicId}/reconcile`, reconcileSchema, { method: "POST", body: {} })
-    if (result.ok) toast.success(`Status di Nyecan: ${result.data.providerStatus}`, { id: waiting })
+    if (result.ok) toast.success(`Status pembayaran: ${result.data.providerStatus}`, { id: waiting })
     else toast.error(messageText(result.code), { id: waiting })
     await reload()
   }
@@ -85,7 +87,7 @@ function OrdersTable() {
             <span className="block text-muted-foreground">{order.pageSlug ? `/u/${order.pageSlug}` : "-"}</span>
           </TableCell>
           <TableCell className="hidden max-w-64 whitespace-normal md:table-cell">{itemsText(order)}</TableCell>
-          <TableCell className="tabular-nums">{formatRupiah(order.totalIdr)}</TableCell>
+          <TableCell className="tabular-nums">{formatPrice(order.totalAmount, order.currency)}</TableCell>
           <TableCell>
             <Badge variant={STATUS[order.status].variant}>{STATUS[order.status].label}</Badge>
           </TableCell>
@@ -95,7 +97,7 @@ function OrdersTable() {
               <RowMenu name={order.publicId}>
                 <DropdownMenuItem onClick={() => void reconcile(order.publicId)}>
                   <RefreshCwIcon />
-                  Cek ke Nyecan
+                  Cek ke penyedia pembayaran
                 </DropdownMenuItem>
               </RowMenu>
             )}

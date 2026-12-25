@@ -35,10 +35,13 @@ export const templateOccasions = sqliteTable(
   (t) => [primaryKey({ columns: [t.templateId, t.occasion] })],
 );
 
-/** T-033: what each part of a page costs, in rupiah; the codes are fixed in src/domain/billing.ts. */
+/** T-033: what each part of a page costs; the codes are fixed in src/domain/billing.ts. */
 export const prices = sqliteTable("prices", {
   code: text("code").$type<BillItem>().primaryKey(),
   amountIdr: integer("amount_idr").notNull(),
+  /** US cents, for the two groups of countries outside Indonesia (src/domain/regions.ts). */
+  usdMid: integer("usd_mid").notNull().default(0),
+  usdHigh: integer("usd_high").notNull().default(0),
 });
 
 /** Sold before T-033. Kept for the orders that bought one; nothing new is limited by a plan. */
@@ -332,10 +335,12 @@ export const orders = sqliteTable(
     items: text("items", { mode: "json" }).$type<BillLine[]>().notNull().default([]),
     /** Numbers receipts in the order payments arrive; null until paid. */
     invoiceNumber: integer("invoice_number").unique(),
-    amountIdr: integer("amount_idr").notNull(),
-    totalIdr: integer("total_idr").notNull(),
+    /** In the smallest unit of `currency`: rupiah, or US cents. */
+    amount: integer("amount").notNull(),
+    totalAmount: integer("total_amount").notNull(),
+    currency: text("currency", { enum: ["IDR", "USD"] }).notNull().default("IDR"),
     status: text("status", { enum: orderStatuses }).notNull().default("pending"),
-    provider: text("provider", { enum: ["nyecan"] }).notNull(),
+    provider: text("provider", { enum: ["nyecan", "paddle"] }).notNull(),
     providerRef: text("provider_ref").notNull().unique(),
     checkoutUrl: text("checkout_url").notNull(),
     paidAt: text("paid_at"),

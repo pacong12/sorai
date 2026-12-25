@@ -1,3 +1,5 @@
+import { formatMoney } from "../domain/money";
+import type { Currency } from "../domain/regions";
 import { brand } from "../config/brand";
 import { emailMessages, type EmailMessages } from "../i18n/email-messages";
 import { type Locale, textDirection } from "../i18n/locales";
@@ -67,18 +69,17 @@ export function verifyEmailMail(to: Recipient, locale: Locale, url: string): Mai
   return compose(to, locale, m, { subject: m.verify.subject, paragraphs: [m.verify.intro], action: { label: m.verify.action, url }, footer: m.ignore });
 }
 
-type Payment = { receipt: string; title: string; totalIdr: number; receiptUrl: string; /** undefined while the page is still a draft */ pageUrl: string | undefined };
+type Payment = { receipt: string; title: string; totalAmount: number; currency: Currency; receiptUrl: string; /** undefined while the page is still a draft */ pageUrl: string | undefined };
 
-export function paymentMail(to: Recipient, locale: Locale, { receipt, title, totalIdr, receiptUrl, pageUrl }: Payment): Mail {
+export function paymentMail(to: Recipient, locale: Locale, { receipt, title, totalAmount, currency, receiptUrl, pageUrl }: Payment): Mail {
   const m = emailMessages(locale);
-  const total = new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(totalIdr);
   return compose(to, locale, m, {
     subject: m.payment.subject(receipt),
     paragraphs: [m.payment.intro, ...(pageUrl ? [] : [m.payment.draft])],
     rows: [
       [m.payment.receipt, receipt],
       [m.payment.page, title],
-      [m.payment.total, total],
+      [m.payment.total, formatMoney(totalAmount, currency, locale)],
     ],
     ...(pageUrl ? { address: { intro: m.payment.live, url: pageUrl } } : {}),
     action: { label: m.payment.action, url: receiptUrl },

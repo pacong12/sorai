@@ -10,7 +10,7 @@ import { deletion, useConfirm } from "@/components/confirm"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { apiUpload } from "@/lib/api"
-import { formatRupiah, m, messageText, site } from "@/lib/i18n"
+import { formatPrice, m, messageText, site } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
 import { useStepForm } from "@/lib/use-step-save"
 import { Hint, Section, usePage, type PageData } from "./page-kit"
@@ -77,7 +77,7 @@ function PhotoSlot({ title, photo, slot, canAdd }: { title: string; photo: Photo
 function PhotoSection({ title, position, children }: { title: string; position: string; children: ReactNode }) {
   const { photos, prices } = usePage().data
   return (
-    <Section title={title} description={`${position} ${m.photosNow(photos.length, prices.photo === 0 ? site.free : formatRupiah(prices.photo))}`}>
+    <Section title={title} description={`${position} ${m.photosNow(photos.length, prices.photo === 0 ? site.free : formatPrice(prices.photo, prices.currency))}`}>
       {children}
     </Section>
   )
@@ -143,7 +143,7 @@ export function MusicSection() {
     void save(event.currentTarget)
   }
   return (
-    <Section title={m.musicTitle} description={data.prices.music > 0 && m.musicPrice(formatRupiah(data.prices.music))}>
+    <Section title={m.musicTitle} description={data.prices.music > 0 && m.musicPrice(formatPrice(data.prices.music, data.prices.currency))}>
       {data.tracks.length === 0 ? (
         <Hint>{m.musicEmpty}</Hint>
       ) : (

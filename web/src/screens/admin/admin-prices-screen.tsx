@@ -1,15 +1,16 @@
 import { useState } from "react"
 import { z } from "zod"
-import { BILL_ITEMS, type BillItem, type Prices } from "@domain/billing"
+import { BILL_ITEMS, type BillItem } from "@domain/billing"
+import { type Region, REGIONS, currencyOf } from "@domain/regions"
 import { ListCard, type Column } from "@/components/data-list"
 import { FormDialog } from "@/components/form-dialog"
 import { TextField } from "@/components/form-fields"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
-import { BILL_ITEM_LABEL, CatalogButton, EmptyList, StaffOnly, formatRupiah, useIsSuperAdmin } from "./admin-kit"
+import { BILL_ITEM_LABEL, CatalogButton, EmptyList, StaffOnly, formatPrice, useIsSuperAdmin } from "./admin-kit"
 
-const listSchema = z.object({ prices: z.record(z.enum(BILL_ITEMS), z.number()) })
+const listSchema = z.object({ prices: z.record(z.enum(BILL_ITEMS), z.object({ amountIdr: z.number(), usdMid: z.number(), usdHigh: z.number() })) })
 
 const WHEN: Record<BillItem, string> = {
   invitation: "Setiap undangan yang terbit",
@@ -23,12 +24,24 @@ const WHEN: Record<BillItem, string> = {
 
 const COLUMNS: Column[] = [
   { label: "Item", by: "name" },
-  { label: "Harga", by: "price" },
+  { label: "Indonesia", by: "price" },
+  { label: "Negara menengah", className: "hidden sm:table-cell" },
+  { label: "Negara lain", className: "hidden sm:table-cell" },
   { label: "Aksi", className: "text-end" },
 ]
 
-type Price = { code: BillItem; amountIdr: number }
-const rowsOf = (prices: Prices): Price[] => BILL_ITEMS.map((code) => ({ code, amountIdr: prices[code] }))
+type PriceTable = z.infer<typeof listSchema>["prices"]
+type Price = PriceTable[BillItem] & { code: BillItem }
+const rowsOf = (prices: PriceTable): Price[] => BILL_ITEMS.map((code) => ({ code, ...prices[code] }))
+const FIELDS = { id: "amountIdr", mid: "usdMid", high: "usdHigh" } as const satisfies Record<Region, keyof Price>
+const REGION_LABEL: Record<Region, string> = { id: "Indonesia (Rp)", mid: "Negara menengah (US$)", high: "Negara lain (US$)" }
+const priceText = (price: Price, region: Region) => (price[FIELDS[region]] === 0 ? "Gratis" : formatPrice(price[FIELDS[region]], currencyOf(region)))
+/** Dollars are typed as dollars and kept as cents. */
+const UNITS: Record<Region, number> = { id: 1, mid: 100, high: 100 }
+const readForm = (form: HTMLFormElement) => {
+  const typed = new FormData(form)
+  return Object.fromEntries(REGIONS.map((region) => [FIELDS[region], Math.round(Number(typed.get(FIELDS[region])) * UNITS[region])]))
+}
 const SORTS = { name: ({ code }: Price) => BILL_ITEM_LABEL[code], price: ({ amountIdr }: Price) => amountIdr }
 
 function PriceDialog({ price, reload, onClose }: { price: Price; reload: () => Promise<void>; onClose: () => void }) {
@@ -37,12 +50,14 @@ function PriceDialog({ price, reload, onClose }: { price: Price; reload: () => P
   return (
     <FormDialog
       title={BILL_ITEM_LABEL[price.code]}
-      description={canEdit ? "Berlaku untuk semua halaman yang belum membayar item ini. Isi 0 untuk menggratiskan." : "Hanya super admin yang bisa mengubah harga."}
+      description={canEdit ? "Berlaku untuk semua halaman yang belum membayar item ini. Isi 0 di ketiganya untuk menggratiskan." : "Hanya super admin yang bisa mengubah harga."}
       submitLabel="Simpan"
-      onSave={canEdit ? (form) => send(`/admin/prices/${price.code}`, { method: "PUT", body: { amountIdr: Number(new FormData(form).get("amountIdr")) } }) : undefined}
+      onSave={canEdit ? (form) => send(`/admin/prices/${price.code}`, { method: "PUT", body: readForm(form) }) : undefined}
       onClose={onClose}
     >
-      <TextField label="Harga (Rp)" name="amountIdr" type="number" inputMode="numeric" min={0} step={1} defaultValue={price.amountIdr} required disabled={!canEdit} />
+      {REGIONS.map((region) => (
+        <TextField key={region} label={REGION_LABEL[region]} name={FIELDS[region]} type="number" inputMode="decimal" min={0} step={1 / UNITS[region]} defaultValue={price[FIELDS[region]] / UNITS[region]} required disabled={!canEdit} />
+      ))}
     </FormDialog>
   )
 }
@@ -69,7 +84,14 @@ function PricesTable() {
               <span className="block font-medium">{BILL_ITEM_LABEL[price.code]}</span>
               <span className="block text-muted-foreground">{WHEN[price.code]}</span>
             </TableCell>
-            <TableCell className="tabular-nums">{price.amountIdr === 0 ? "Gratis" : formatRupiah(price.amountIdr)}</TableCell>
+            <TableCell className="tabular-nums">
+              {priceText(price, "id")}
+              <span className="block text-sm text-muted-foreground sm:hidden">
+                {priceText(price, "mid")} / {priceText(price, "high")}
+              </span>
+            </TableCell>
+            <TableCell className="hidden tabular-nums sm:table-cell">{priceText(price, "mid")}</TableCell>
+            <TableCell className="hidden tabular-nums sm:table-cell">{priceText(price, "high")}</TableCell>
             <TableCell className="text-end">
               <CatalogButton name={BILL_ITEM_LABEL[price.code]} onClick={() => setOpen(price)} />
             </TableCell>

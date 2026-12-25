@@ -1,15 +1,18 @@
 import { z } from "zod"
 import { BILL_ITEMS } from "@domain/billing"
+import { CURRENCIES, type Currency } from "@domain/regions"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { formatRupiah, m, site } from "@/lib/i18n"
+import { formatPrice, itemName, m, site } from "@/lib/i18n"
 
-export const billLineSchema = z.object({ code: z.enum(BILL_ITEMS), quantity: z.number(), unitIdr: z.number() })
+export const billLineSchema = z.object({ code: z.enum([...BILL_ITEMS, "minimum"]), quantity: z.number(), unitAmount: z.number() })
+export const currencySchema = z.enum(CURRENCIES)
 export type BillLine = z.infer<typeof billLineSchema>
 
-type BillLinesProps = { lines: readonly BillLine[]; totalIdr: number; /** Rows between the items and the total, as printed on a receipt. */ extra?: readonly (readonly [label: string, amountIdr: number])[] }
+type BillLinesProps = { lines: readonly BillLine[]; totalAmount: number; currency: Currency; /** Rows between the items and the total, as printed on a receipt. */ extra?: readonly (readonly [label: string, amount: number])[] }
 
 /** An itemised bill: what, how many, how much. */
-export function BillLines({ lines, totalIdr, extra = [] }: BillLinesProps) {
+export function BillLines({ lines, totalAmount, currency, extra = [] }: BillLinesProps) {
+  const money = (amount: number) => formatPrice(amount, currency)
   return (
     <Table>
       <TableHeader>
@@ -19,30 +22,30 @@ export function BillLines({ lines, totalIdr, extra = [] }: BillLinesProps) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {lines.map(({ code, quantity, unitIdr }) => (
+        {lines.map(({ code, quantity, unitAmount }) => (
           <TableRow key={code}>
             <TableCell className="ps-0 whitespace-normal">
-              <span className="block">{site.billItems[code]}</span>
+              <span className="block">{itemName(code)}</span>
               {quantity > 1 && (
                 <bdi className="block text-sm text-muted-foreground tabular-nums">
-                  {quantity} × {formatRupiah(unitIdr)}
+                  {quantity} × {money(unitAmount)}
                 </bdi>
               )}
             </TableCell>
-            <TableCell className="pe-0 text-end tabular-nums">{formatRupiah(quantity * unitIdr)}</TableCell>
+            <TableCell className="pe-0 text-end tabular-nums">{money(quantity * unitAmount)}</TableCell>
           </TableRow>
         ))}
         {extra.map(([label, amount]) => (
           <TableRow key={label}>
             <TableCell className="ps-0 whitespace-normal">{label}</TableCell>
-            <TableCell className="pe-0 text-end tabular-nums">{formatRupiah(amount)}</TableCell>
+            <TableCell className="pe-0 text-end tabular-nums">{money(amount)}</TableCell>
           </TableRow>
         ))}
       </TableBody>
       <TableFooter className="bg-transparent">
         <TableRow className="text-base font-semibold">
           <TableCell className="ps-0">{site.total}</TableCell>
-          <TableCell className="pe-0 text-end tabular-nums">{formatRupiah(totalIdr)}</TableCell>
+          <TableCell className="pe-0 text-end tabular-nums">{money(totalAmount)}</TableCell>
         </TableRow>
       </TableFooter>
     </Table>

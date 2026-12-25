@@ -1,3 +1,6 @@
+import type { BillLine } from "@domain/billing"
+import { formatMoney } from "@domain/money"
+import type { Currency } from "@domain/regions"
 import { type DashboardMessages, loadDashboardMessages, type SiteMessages } from "@i18n/dashboard-messages"
 import { isLocale, type Locale, matchLocale, textDirection } from "@i18n/locales"
 
@@ -23,9 +26,13 @@ export async function initI18n(): Promise<void> {
   document.documentElement.dir = textDirection(locale)
 }
 
-export function switchLocale(next: Locale): void {
+function setCookie(name: string, value: string): void {
   const secure = window.location.protocol === "https:" ? "; secure" : ""
-  document.cookie = `${COOKIE}=${next}; path=/; max-age=${ONE_YEAR_S}; samesite=lax${secure}`
+  document.cookie = `${name}=${value}; path=/; max-age=${ONE_YEAR_S}; samesite=lax${secure}`
+}
+
+export function switchLocale(next: Locale): void {
+  setCookie(COOKIE, next)
   window.location.reload()
 }
 
@@ -37,5 +44,11 @@ export const messageText = (code: string) => codes()[code] ?? m.codes.unexpected
 export const occasionName = (occasion: string) => (site.occasions as Record<string, string>)[occasion] ?? occasion
 
 export const formatDay = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(iso))
-/** Prices are always in rupiah; only the number format follows the reader. */
-export const formatRupiah = (amount: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount)
+export const formatPrice = (amount: number, currency: Currency) => formatMoney(amount, currency, locale)
+export const itemName = (code: BillLine["code"]) => (code === "minimum" ? site.minimumCharge : site.billItems[code])
+
+/** The server reads this cookie on every request (visitor-region.ts), so the prices on every screen follow. */
+export function switchCurrency(next: Currency): void {
+  setCookie("site_currency", next)
+  window.location.reload()
+}

@@ -292,7 +292,7 @@ describe("AC-03 / AC-04 recipients and RSVP", () => {
     await h.request(`${editor}/unpublish`, { cookie, json: {} });
     expect(await one()).toBe("ok");
     const { bill } = await (await h.request(editor, { cookie })).json<{ bill: { lines: unknown[] } }>();
-    expect(bill.lines).toEqual([{ code: "recipients", quantity: 1, unitIdr: 15_000 }]);
+    expect(bill.lines).toEqual([{ code: "recipients", quantity: 1, unitAmount: 15_000 }]);
   });
 
   test("cards do not accept RSVP", async () => {
