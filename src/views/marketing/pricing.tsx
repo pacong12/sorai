@@ -24,7 +24,7 @@ function CurrencySwitch({ current, m }: { current: Currency; m: SiteMessages }) 
 
 export function PricingPage({ prices, canPayDollars, locale, m }: { prices: Prices; canPayDollars: boolean; locale: Locale; m: SiteMessages }) {
   return (
-    <SiteShell title={`${m.pricingTitle} · ${brand.name}`} description={m.pricingDescription} locale={locale} m={m} path="/pricing" structuredData={[organization(), service(prices, locale, m), faqPage(m), breadcrumbs([{ name: m.pricingTitle, path: "/pricing" }], locale)]}>
+    <SiteShell title={`${m.pricingTitle} · ${brand.name}`} description={m.pricingDescription} locale={locale} m={m} path="/pricing" structuredData={[organization(), service(prices, locale, m), faqPage(m.faq), breadcrumbs([{ name: m.pricingTitle, path: "/pricing" }], locale)]}>
       <section class={BAND}>
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 pt-12 pb-40">
           <h1 class="font-display text-5xl font-extrabold tracking-tight sm:text-7xl dark:text-secondary">{m.pricingTitle}</h1>
@@ -37,7 +37,7 @@ export function PricingPage({ prices, canPayDollars, locale, m }: { prices: Pric
         <PricingTable prices={prices} m={m} locale={locale} />
         <LegalLinks m={m} />
       </div>
-      <Faq m={m} />
+      <Faq title={m.faqTitle} questions={m.faq} />
       <ClosingBand m={m} />
     </SiteShell>
   );

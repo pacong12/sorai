@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { isOccasion, OCCASIONS } from "../src/domain/occasions";
 import { LOCALE_CODES } from "../src/i18n/locales";
+import { occasionGuide } from "../src/i18n/occasion-guides";
 import { searchTexts } from "../src/i18n/search-texts";
 import { siteMessages } from "../src/i18n/site-messages";
 import { BASE_URL, createHarness, type Harness } from "./harness";
@@ -48,6 +50,34 @@ describe("T-058 search engines and AI assistants", () => {
     }
     expect(await text("/catalog/wedding?lang=id")).toContain("<title>Template undangan digital pernikahan · Wrenletters</title>");
     expect(await text("/catalog/eid_fitr?lang=en")).toContain("<title>Digital greeting cards: Eid al-Fitr · Wrenletters</title>");
+  });
+
+  test("T-068 every occasion page has words of its own in English and Indonesian, and none in a language they are not written in", async () => {
+    const occasions = Object.keys(OCCASIONS).filter(isOccasion);
+    const all: string[] = [];
+    for (const locale of ["en", "id"] as const) {
+      for (const occasion of occasions) {
+        const guide = occasionGuide(locale, occasion);
+        if (!guide) throw new Error(`No guide for ${locale} ${occasion}`);
+        expect(guide.intro.length).toBeLessThanOrEqual(160);
+        all.push(guide.intro, guide.wordingTitle, ...guide.tips, ...guide.wordings.map(([, words]) => words), ...guide.faq.flat());
+        const html = await text(`/catalog/${occasion}?lang=${locale}`);
+        expect(html).toContain(`<h2 class="font-display text-4xl font-bold tracking-tight text-balance">${guide.wordingTitle}</h2>`);
+        expect(JSON.stringify(factsOf(html).find((item) => item["@type"] === "FAQPage"))).toContain(JSON.stringify(guide.faq[0]?.[0]));
+      }
+    }
+    expect(all.filter((words, index) => all.indexOf(words) !== index)).toEqual([]);
+    const german = await text("/catalog/wedding?lang=de");
+    expect(german).not.toContain(occasionGuide("en", "wedding")?.wordingTitle ?? "");
+    expect(german).not.toContain("FAQPage");
+  });
+
+  test("T-068 the homepage stays light, and template names are not Indonesian", async () => {
+    const html = await text("/?lang=en");
+    expect(html.length).toBeLessThan(250_000);
+    expect(html).toContain("/assets/scenes/japan.svg");
+    const { results } = await h.env.DB.prepare("SELECT name FROM templates WHERE is_active = 1").all<{ name: string }>();
+    for (const { name } of results) expect(name).not.toMatch(/Gerbang|Pesta|Kembang|Gapura|Bulan|Toga|^Mawar/);
   });
 
   test("structured data repeats the page's own prices and questions, and claims no ratings", async () => {

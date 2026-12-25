@@ -36,9 +36,9 @@ export const service = (prices: Prices, locale: Locale, m: SiteMessages): Struct
   offers: (["invitation", "card"] as const).map((kind) => ({ "@type": "Offer", name: m.billItems[kind], price: moneyValue(prices[kind], prices.currency), priceCurrency: prices.currency, url: pageUrl("/pricing", locale) })),
 });
 
-export const faqPage = (m: SiteMessages): StructuredData => ({
+export const faqPage = (questions: readonly (readonly string[])[]): StructuredData => ({
   "@type": "FAQPage",
-  mainEntity: m.faq.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+  mainEntity: questions.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
 });
 
 type Place = { name: string; path: string };

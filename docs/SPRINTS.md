@@ -69,6 +69,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 56 | T-065 | Siap ditinjau Paddle | — | Selesai: harga dolar tampil untuk pengunjung luar negeri dengan catatan bahwa pembayaran kartu segera dibuka (tagihan tetap rupiah sampai kunci Paddle dipasang); tautan syarat, privasi, dan pengembalian dana di menu HP dan di bawah harga; nama perusahaan di footer; alamat email tidak lagi disamarkan Cloudflare; langkah ketiga menjelaskan link dibagikan sendiri oleh pemilik (12 bahasa). Paddle menolak akunnya; diganti Polar di T-067 |
 | 57 | T-066 | Paddle live | — | Webhook Paddle hanya diterima dari alamat IP resminya (daftar diambil dari Paddle, tidak ditulis di kode). Dihapus di T-067 karena Paddle menolak akunnya |
 | 58 | T-067 | Pembayaran dolar lewat Polar | — | Kode selesai: checkout, webhook, dan pemeriksaan berkala; mati selama kuncinya belum ada. Paddle dihapus dari kode, situs (12 bahasa), dan halaman legal. Pembayaran di sandbox Polar berhasil. Belum: peninjauan akun Polar, uji kartu ditolak dan pembayaran di HP, satu pembayaran sungguhan, pengembalian dana otomatis |
+| 59 | T-068 | Isi untuk mesin pencari | — | Selesai: contoh kata-kata, tips, dan tanya jawab sendiri di 15 halaman momen (Indonesia dan Inggris, `src/i18n/occasion-guides/`), nama template puitis berbahasa Inggris (migrasi 0023, alamat tetap), dan beranda dari 2,1 MB menjadi gambar terpisah yang dimuat saat terlihat. Belum: isi momen dalam 10 bahasa lain, Google Search Console, artikel panduan |
 
 ## Definisi selesai (setiap sprint)
 

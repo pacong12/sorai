@@ -86,7 +86,7 @@ export function LandingPage({ templates, prices, locale, m, showSamples }: Landi
         </div>
       </section>
 
-      <Faq m={m} />
+      <Faq title={m.faqTitle} questions={m.faq} />
       <ClosingBand m={m} />
     </SiteShell>
   );
