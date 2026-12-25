@@ -268,6 +268,8 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 **Mesin pencari dan AI (T-058).** Alamat tetap sebuah halaman adalah path polos untuk Inggris (`DEFAULT_LOCALE`) dan `?lang=` untuk bahasa lain (`src/lib/languages.ts`); `SiteShell` menulis `canonical` dan `hreflang` dari situ. Kata kunci judul ada di `src/i18n/search-texts.ts`, data schema.org di `structured-data.ts` (tanpa rating atau testimoni contoh), dan `/sitemap.xml`, `/robots.txt`, `/llms.txt` di `search.routes.ts`, semuanya dari harga dan template di database. Hanya produksi yang memasang `SEARCH_INDEXING: "on"`; tanpa itu setiap jawaban Worker membawa `X-Robots-Tag: noindex`. Halaman tamu dan demo selalu `noindex`.
 
+**Panduan (T-069).** `/docs` dan `/docs/<topik>` memakai teks di `src/i18n/help-guides/` (Inggris dan Indonesia; bahasa lain membaca versi Inggris). Nama tombol diambil dari pesan dashboard, dan kata di antara `*bintang*` ditebalkan sebagai nama di layar. Jawaban soal cara bayar sama dengan halaman harga. **Ubah panduannya setiap alur dashboard berubah**; test menjaga kedua bahasa tetap berisi poin yang sama.
+
 ## 6. Keamanan
 
 | Ancaman | Kontrol |

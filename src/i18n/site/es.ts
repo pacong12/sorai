@@ -7,6 +7,7 @@ export const es: SiteMessages = {
   language: "Idioma",
   darkMode: "Modo oscuro",
   navPricing: "Precios",
+  navGuides: "Guías",
   navLogin: "Iniciar sesión",
   legal: { terms: "Condiciones del servicio", privacy: "Política de privacidad", refund: "Reembolsos" },
   start: "Empieza gratis",

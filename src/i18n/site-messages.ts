@@ -19,6 +19,9 @@ const CATALOGS: Record<Locale, SiteMessages> = { id, en, ms, es, pt, fr, de, ar,
 /** Place of "How do I pay?" in every `faq`. */
 const HOW_TO_PAY = 1;
 
+/** Today's answer to "How do I pay?". */
+export const howToPay = (locale: Locale, canPayDollars: boolean): string => siteMessages(locale, canPayDollars).faq[HOW_TO_PAY]?.[1] ?? "";
+
 /** Texts on the landing and pricing pages. The answer to "How do I pay?" depends on whether dollars can be paid yet. */
 export function siteMessages(locale: Locale, canPayDollars = false): SiteMessages {
   const texts = CATALOGS[locale];

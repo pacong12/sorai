@@ -1,4 +1,4 @@
-import { MailIcon } from "lucide-react"
+import { BookOpenIcon, MailIcon } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -33,7 +33,11 @@ export function HelpScreen() {
           </CardTitle>
           <CardDescription>{m.contactIntro}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col items-start gap-2">
+          <Button variant="outline" render={<a href="/docs" target="_blank" rel="noopener" />}>
+            <BookOpenIcon />
+            {site.navGuides}
+          </Button>
           <Button variant="outline" render={<a href={`mailto:${supportEmail}`} />}>
             <MailIcon />
             <bdi dir="ltr">{supportEmail}</bdi>
