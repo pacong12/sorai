@@ -47,6 +47,16 @@ describe("F-27 send and open status", () => {
     expect((await listed())?.sentAt).toBe(T0);
   });
 
+  test("T-070: the message follows the language of the page, not of the dashboard", async () => {
+    const { cookie, editor } = await publishedWedding("wa-language");
+    await h.request(`${editor}/recipients`, { cookie, json: { name: "Emma", phone: "+447911123456" } });
+    await h.db.prepare("UPDATE pages SET locale = 'en' WHERE slug = ?").bind("wa-language").run();
+    const { recipients } = await (await h.request(`${editor}/recipients?lang=id`, { cookie })).json<{ recipients: { whatsappUrl: string }[] }>();
+    const text = new URL(recipients[0]?.whatsappUrl ?? "").searchParams.get("text");
+    expect(text).toStartWith("Dear Emma,");
+    expect(text).toEndWith("Budi Santoso");
+  });
+
   test("the first open of a personal link is kept", async () => {
     const { cookie, editor } = await publishedWedding("buka-link");
     await h.request(`${editor}/recipients`, { cookie, json: { name: "Bu Sari" } });

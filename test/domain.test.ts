@@ -7,7 +7,9 @@ import { parseRecipientLines } from "../src/domain/recipient-import";
 import { summarizeRsvps } from "../src/domain/rsvp-summary";
 import { parseHttpsUrl } from "../src/domain/safe-url";
 import { validateSlug } from "../src/domain/slug";
-import { buildShareText, whatsappUrl } from "../src/domain/whatsapp";
+import { whatsappUrl } from "../src/domain/whatsapp";
+import { LOCALE_CODES } from "../src/i18n/locales";
+import { buildShareText } from "../src/i18n/share-texts";
 
 describe("AC-01.3 slug rules", () => {
   test("accepts lowercase letters, digits and single hyphens", () => {
@@ -152,10 +154,34 @@ describe("BR-03 user links", () => {
 });
 
 describe("F-11 WhatsApp share text", () => {
-  test("invitation text greets the recipient and carries the link", () => {
-    const text = buildShareText({ kind: "invitation", occasionLabel: "Pernikahan", recipientName: "Pak Joko", hostNames: "Budi & Ani", link: "https://x.test/u/a?to=ABCDEFGH" });
-    expect(text.startsWith("Kepada Yth. Pak Joko")).toBe(true);
-    expect(text).toContain("acara pernikahan kami");
+  const link = "https://x.test/u/a?to=ABCDEFGH";
+  const wedding = { kind: "invitation", occasion: "wedding", title: "The Wedding of", senderName: "", people: [{ role: "groom", fullName: "Budi" }, { role: "bride", fullName: "Ani" }], link } as const;
+  const birthdayCard = { kind: "card", occasion: "birthday_card", title: "Happy Birthday", senderName: "Sam", people: [], link } as const;
+
+  test("an Indonesian invitation greets the guest, carries the link and is signed by the couple", () => {
+    const text = buildShareText({ ...wedding, locale: "id", recipientName: "Pak Joko" });
+    expect(text).toStartWith("Kepada Yth. Pak Joko,");
+    expect(text).toContain("hari pernikahan kami");
+    expect(text).toContain(`\n${link}\n`);
+    expect(text).toEndWith("\n\nBudi & Ani");
     expect(whatsappUrl("6281234567890", text)).toStartWith("https://wa.me/6281234567890?text=Kepada%20Yth.");
+  });
+
+  test("T-070: the message is in the language of the page", () => {
+    expect(buildShareText({ ...wedding, locale: "en", recipientName: "Emma" })).toBe(`Dear Emma,\n\nWith joyful hearts, we invite you to celebrate our wedding day with us.\n\nSee the details and let us know if you can come:\n${link}\n\nBudi & Ani`);
+    expect(buildShareText({ ...birthdayCard, locale: "en", recipientName: "Emma" })).toBe(`To Emma,\n\nHappy Birthday\n\nHere is a card for you:\n${link}\n\nSam`);
+    expect(buildShareText({ ...wedding, locale: "ja", recipientName: "田中" })).toStartWith("田中 様\n\n");
+    for (const page of [wedding, birthdayCard]) {
+      const texts = LOCALE_CODES.map((locale) => buildShareText({ ...page, locale, recipientName: "Emma" }));
+      expect(new Set(texts).size).toBe(LOCALE_CODES.length);
+      for (const text of texts) expect(text).toContain(`\n${link}\n`);
+    }
+  });
+
+  test("the host signs for a child, and a name the owner wrote goes first", () => {
+    const aqiqah = { ...wedding, occasion: "aqiqah", locale: "en", recipientName: "Emma", people: [{ role: "child", fullName: "Zaid" }, { role: "host", fullName: "Omar & Lina" }] } as const;
+    expect(buildShareText(aqiqah)).toEndWith("\n\nOmar & Lina");
+    expect(buildShareText({ ...aqiqah, senderName: "The Rahman family" })).toEndWith("\n\nThe Rahman family");
+    expect(buildShareText({ ...aqiqah, people: [] })).toEndWith("\n\nThe Wedding of");
   });
 });

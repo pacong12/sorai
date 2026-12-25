@@ -110,7 +110,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
             "Anda sendiri yang mengirim link. Kami tidak pernah menghubungi tamu Anda.",
             {
               points: [
-                `*${d.sendWhatsapp}* membuka WhatsApp dengan pesan dan link tamu. Anda yang menekan kirim. Pesannya masih berbahasa Indonesia, jadi ubah dulu kata-katanya bila tamu Anda memakai bahasa lain.`,
+                `*${d.sendWhatsapp}* membuka WhatsApp dengan pesan dan link tamu. Anda yang menekan kirim. Pesannya mengikuti bahasa halaman, dan kata-katanya boleh Anda ubah sebelum dikirim.`,
                 `*${d.copyLink}*, di menu samping nama tamu, menyalin link untuk email, SMS, atau aplikasi lain.`,
               ],
             },

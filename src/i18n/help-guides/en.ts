@@ -110,7 +110,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
             "You send the links yourself. We never write to your guests.",
             {
               points: [
-                `*${d.sendWhatsapp}* opens WhatsApp with a message and the guest's link. You press send. The message is written in Indonesian for now, so change the words first if your guests read another language.`,
+                `*${d.sendWhatsapp}* opens WhatsApp with a message and the guest's link. You press send. The message is in the language of your page, and you can change the words before you send it.`,
                 `*${d.copyLink}*, in the menu next to a guest, copies the link for email, SMS or any other app.`,
               ],
             },

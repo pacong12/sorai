@@ -4,10 +4,10 @@ import { z } from "zod";
 import { INCLUDED_RECIPIENTS, isPaidFor } from "../../domain/billing";
 import { toCsv } from "../../domain/csv";
 import { guestPath } from "../../domain/guest-link";
-import { occasionSpec } from "../../domain/occasions";
 import { DEFAULT_COUNTRY, isCountryCode, mostCommonCountry, normalizePhone } from "../../domain/phone";
 import { parseRecipientLines } from "../../domain/recipient-import";
-import { buildShareText, whatsappUrl } from "../../domain/whatsapp";
+import { whatsappUrl } from "../../domain/whatsapp";
+import { buildShareText } from "../../i18n/share-texts";
 import { optionalText, requiredText } from "../../lib/form-fields";
 import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
 import { loadCoverage } from "../payments/billing.repository";
@@ -20,9 +20,11 @@ import {
   countRecipients,
   deleteRecipient,
   findRecipient,
+  listPersonNames,
   listRecipients,
   markSent,
   updateRecipient,
+  type PersonName,
   type RecipientWithRsvp,
 } from "./recipients.repository";
 
@@ -35,19 +37,12 @@ const importSchema = z.strictObject({ lines: z.string().max(60000), country, eve
 
 export const recipientsRoutes = new Hono<PageEnv>();
 
-function hostNames(page: PageRow): string {
-  return page.senderName || page.title;
-}
+const personalLink = (page: PageRow, baseUrl: string, { name, code }: RecipientWithRsvp) => new URL(guestPath(page.slug, name, code), baseUrl).toString();
 
-function withLinks(page: PageRow, baseUrl: string, recipient: RecipientWithRsvp) {
-  const link = new URL(guestPath(page.slug, recipient.name, recipient.code), baseUrl).toString();
-  const text = buildShareText({
-    kind: page.kind,
-    occasionLabel: occasionSpec(page.occasion)?.label ?? "",
-    recipientName: recipient.name,
-    hostNames: hostNames(page),
-    link,
-  });
+function withLinks(page: PageRow, people: PersonName[], baseUrl: string, recipient: RecipientWithRsvp) {
+  const link = personalLink(page, baseUrl, recipient);
+  const { locale, kind, occasion, title, senderName } = page;
+  const text = buildShareText({ locale, kind, occasion, title, senderName, people, recipientName: recipient.name, link });
   const { id, name, phone, sentAt, openedAt, attendance, pax, eventIds } = recipient;
   return { id, name, phone, sentAt, openedAt, attendance, pax, eventIds, link, whatsappUrl: whatsappUrl(phone, text) };
 }
@@ -74,7 +69,7 @@ recipientsRoutes.get("/recipients.csv", async (c) => {
   const page = c.get("page");
   const rows = await listRecipients(c.get("db"), page.id);
   const lines = rows.map((row) => {
-    const { link } = withLinks(page, c.env.BASE_URL, row);
+    const link = personalLink(page, c.env.BASE_URL, row);
     const attendance = row.attendance ? (ATTENDANCE_LABELS[row.attendance] ?? row.attendance) : "";
     return [row.name, row.phone, link, row.sentAt, row.openedAt, attendance, row.pax, row.foodNote];
   });
@@ -98,9 +93,9 @@ recipientsRoutes.post("/recipients/:rid{[0-9]+}/sent", async (c) => {
 recipientsRoutes.get("/recipients", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [rows, maxRecipients] = await Promise.all([listRecipients(db, page.id), maxRecipientsFor(db, page)]);
+  const [rows, people, maxRecipients] = await Promise.all([listRecipients(db, page.id), listPersonNames(db, page.id), maxRecipientsFor(db, page)]);
   return c.json({
-    recipients: rows.map((row) => withLinks(page, c.env.BASE_URL, row)),
+    recipients: rows.map((row) => withLinks(page, people, c.env.BASE_URL, row)),
     maxRecipients,
     country: mostCommonCountry(rows.map((row) => row.phone)),
     // BR-05: when guest data went, or when it will.
