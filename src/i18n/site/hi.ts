@@ -7,6 +7,7 @@ export const hi: SiteMessages = {
   language: "भाषा",
   darkMode: "डार्क मोड",
   navPricing: "कीमतें",
+  navGuides: "गाइड",
   navLogin: "लॉग इन",
   legal: { terms: "सेवा की शर्तें", privacy: "गोपनीयता नीति", refund: "धनवापसी" },
   start: "मुफ़्त शुरू करें",

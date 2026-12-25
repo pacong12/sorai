@@ -7,6 +7,7 @@ export const zh: SiteMessages = {
   language: "语言",
   darkMode: "深色模式",
   navPricing: "价格",
+  navGuides: "使用指南",
   navLogin: "登录",
   legal: { terms: "服务条款", privacy: "隐私政策", refund: "退款" },
   start: "免费开始",

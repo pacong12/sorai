@@ -7,6 +7,7 @@ export const ar: SiteMessages = {
   language: "اللغة",
   darkMode: "الوضع الداكن",
   navPricing: "الأسعار",
+  navGuides: "الأدلة",
   navLogin: "تسجيل الدخول",
   legal: { terms: "شروط الخدمة", privacy: "سياسة الخصوصية", refund: "استرداد الأموال" },
   start: "ابدأ مجانًا",

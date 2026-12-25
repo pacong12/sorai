@@ -3,12 +3,13 @@ import { brand } from "../../config/brand";
 import { BILL_ITEMS, INCLUDED_RECIPIENTS, pricesIn } from "../../domain/billing";
 import { OCCASIONS, isOccasion } from "../../domain/occasions";
 import type { AppEnv } from "../../env";
+import { HELP_TOPICS, helpLanguages, helpTexts } from "../../i18n/help-guides";
 import { LEGAL_PAGES, legalLanguages } from "../../i18n/legal-texts";
 import { LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
-import { siteMessages } from "../../i18n/site-messages";
+import { howToPay, siteMessages } from "../../i18n/site-messages";
 import { absoluteUrl } from "../../lib/assets";
 import { pageUrl } from "../../lib/languages";
-import { LEGAL_PATHS } from "../../views/marketing/site-shell";
+import { GUIDES_PATH, LEGAL_PATHS } from "../../views/marketing/site-shell";
 import { listSuitedTemplates } from "../pages/template.repository";
 import { REGIONS, type Region } from "../../domain/regions";
 import { formatMoney } from "../../domain/money";
@@ -18,6 +19,7 @@ import { loadPriceTable } from "../payments/billing.repository";
 export const searchRoutes = new Hono<AppEnv>();
 
 const ONE_HOUR = "public, max-age=3600";
+const guidePaths = [GUIDES_PATH, ...HELP_TOPICS.map((topic) => `${GUIDES_PATH}/${topic}`)];
 const catalogPaths = Object.keys(OCCASIONS).map((occasion) => `/catalog/${occasion}`);
 
 // Guests' pages stay crawlable on purpose: their "noindex" only works when it can be read.
@@ -31,7 +33,7 @@ searchRoutes.get("/sitemap.xml", async (c) => {
   const templates = (await listSuitedTemplates(c.get("db"))).filter(({ occasion }) => isOccasion(occasion));
   const paths = ["/", "/pricing", ...catalogPaths, ...templates.map(({ occasion, code }) => `/catalog/${occasion}/${code}`)];
   const inLanguages = (path: string, languages: readonly Locale[]) => languages.map((locale) => pageUrl(path, locale));
-  const urls = [...paths.flatMap((path) => inLanguages(path, LOCALE_CODES)), ...LEGAL_PAGES.flatMap((page) => inLanguages(LEGAL_PATHS[page], legalLanguages))];
+  const urls = [...paths.flatMap((path) => inLanguages(path, LOCALE_CODES)), ...guidePaths.flatMap((path) => inLanguages(path, helpLanguages)), ...LEGAL_PAGES.flatMap((page) => inLanguages(LEGAL_PATHS[page], legalLanguages))];
   c.header("Cache-Control", ONE_HOUR);
   return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url.replaceAll("&", "&amp;")}</loc></url>`).join("\n")}\n</urlset>\n`, 200, { "Content-Type": "application/xml; charset=utf-8" });
 });
@@ -40,7 +42,9 @@ const PRICED_IN: Record<Region, string> = { id: "in Indonesia (rupiah)", mid: "i
 
 /** A plain summary for AI assistants (llmstxt.org), written from the same texts and prices as the site. */
 searchRoutes.get("/llms.txt", async (c) => {
-  const m = siteMessages("en", c.get("polar") !== null);
+  const canPayDollars = c.get("polar") !== null;
+  const m = siteMessages("en", canPayDollars);
+  const { guides } = helpTexts("en", { howToPay: howToPay("en", canPayDollars) });
   const table = await loadPriceTable(c.get("db"));
   const priceList = (region: Region) => {
     const prices = pricesIn(region, table);
@@ -58,6 +62,7 @@ searchRoutes.get("/llms.txt", async (c) => {
       `## Features\n${m.features.map(([name, text]) => `- ${name}: ${text}`).join("\n")}`,
       ...REGIONS.map(priceList),
       `## Occasions\n${occasions.join("\n")}`,
+      `## Guides\n${HELP_TOPICS.map((topic) => link(guides[topic].title, `${GUIDES_PATH}/${topic}`, guides[topic].intro)).join("\n")}`,
       `## Questions\n${m.faq.map(([question, answer]) => `- ${question} ${answer}`).join("\n")}`,
       `## More\n${[link(m.navPricing, "/pricing", "prices, an example bill and questions"), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Add ?lang= and the language code to any address.\n- Contact: ${brand.supportEmail}`,
       "",

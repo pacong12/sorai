@@ -7,6 +7,7 @@ export const ja: SiteMessages = {
   language: "言語",
   darkMode: "ダークモード",
   navPricing: "料金",
+  navGuides: "使い方ガイド",
   navLogin: "ログイン",
   legal: { terms: "利用規約", privacy: "プライバシーポリシー", refund: "返金について" },
   start: "無料で始める",

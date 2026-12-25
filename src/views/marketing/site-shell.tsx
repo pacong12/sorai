@@ -24,6 +24,8 @@ const pageLinks = (m: SiteMessages) =>
     ["/pricing", m.navPricing],
   ] as const;
 
+export const GUIDES_PATH = "/docs";
+
 export const LEGAL_PATHS: Record<LegalPage, string> = { terms: "/terms", privacy: "/privacy", refund: "/refund" };
 
 const legalLinks = (m: SiteMessages) => LEGAL_PAGES.map((page) => [LEGAL_PATHS[page], m.legal[page]] as const);
@@ -134,7 +136,7 @@ function SmallScreenMenu({ m }: { m: SiteMessages }) {
         </svg>
       </summary>
       <ul class={`${popover} w-60`}>
-        {[...pageLinks(m), ["/app/login", m.navLogin] as const, ...legalLinks(m)].map(([href, label]) => (
+        {[...pageLinks(m), [GUIDES_PATH, m.navGuides] as const, ["/app/login", m.navLogin] as const, ...legalLinks(m)].map(([href, label]) => (
           <li>
             <a href={href} class="flex min-h-11 items-center rounded-xl px-3 font-medium">
               {label}
@@ -213,7 +215,7 @@ function SiteFooter({ locale, m, path }: ChromeProps) {
           </p>
         </div>
         <ul class="grid grid-cols-2 content-start gap-x-6 md:grid-cols-1">
-          {[...pageLinks(m), ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const, ...legalLinks(m)].map(([href, label]) => (
+          {[...pageLinks(m), [GUIDES_PATH, m.navGuides] as const, ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const, ...legalLinks(m)].map(([href, label]) => (
             <li>
               <a href={href} class={link}>
                 {label}

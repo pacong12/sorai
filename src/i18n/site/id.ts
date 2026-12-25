@@ -5,6 +5,7 @@ export const id = {
   language: "Bahasa",
   darkMode: "Mode gelap",
   navPricing: "Harga",
+  navGuides: "Panduan",
   navLogin: "Masuk",
   legal: { terms: "Syarat layanan", privacy: "Kebijakan privasi", refund: "Pengembalian dana" },
   start: "Mulai gratis",
