@@ -123,7 +123,8 @@ recipientsRoutes.post("/recipients/import", async (c) => {
   if (!body) return apiError(c, "invalid_input");
   if (!(await arePrivateEvents(db, page.id, body.eventIds))) return apiError(c, "invalid_input");
   const { accepted, rejected } = parseRecipientLines(body.lines, body.country);
-  if (accepted.length === 0 || accepted.length > MAX_IMPORT_LINES) return apiError(c, "import_empty");
+  if (accepted.length === 0) return apiError(c, "import_empty");
+  if (accepted.length > MAX_IMPORT_LINES) return apiError(c, "import_too_many");
   if (!(await hasRoomFor(db, page, accepted.length))) return apiError(c, "recipient_limit");
   await addRecipients(db, page.id, accepted, body.eventIds, c.get("now")());
   return c.json({ added: accepted.length, rejected });

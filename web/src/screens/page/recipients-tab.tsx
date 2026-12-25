@@ -1,5 +1,5 @@
 import { CopyIcon, DownloadIcon, PencilIcon, SendIcon, Trash2Icon } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { deletion, useConfirm } from "@/components/confirm"
@@ -19,6 +19,7 @@ import { COUNTRY_OPTIONS } from "@/lib/country-options"
 import { formatDay, m, messageText } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
+import { GuestFile } from "./guest-file"
 import { ImageSection } from "./image-section"
 import { Section, Stats, TabState, usePage } from "./page-kit"
 
@@ -117,6 +118,10 @@ function RejectedLines({ lines }: { lines: RejectedLine[] }) {
 function ImportDialog({ country, reload }: CountryReload) {
   const { base } = usePage()
   const [rejected, setRejected] = useState<RejectedLine[]>([])
+  const box = useRef<HTMLTextAreaElement>(null)
+  const showLines = (lines: string[]) => {
+    if (box.current) box.current.value = lines.join("\n")
+  }
   const paste = async (form: HTMLFormElement) => {
     const result = await api(`${base}/recipients/import`, importSchema, { method: "POST", body: formBody(form) })
     if (!result.ok) {
@@ -125,16 +130,21 @@ function ImportDialog({ country, reload }: CountryReload) {
     }
     setRejected(result.data.rejected)
     toast.success(m.addedCount(result.data.added))
-    const lines = form.elements.namedItem("lines")
-    if (lines instanceof HTMLTextAreaElement) lines.value = result.data.rejected.map((line) => line.text).join("\n")
+    showLines(result.data.rejected.map((line) => line.text))
     await reload()
     return result.data.rejected.length === 0
   }
   return (
     <FormDialog title={m.pasteTitle} trigger={<Button size="sm" variant="outline" onClick={() => setRejected([])}>{m.pasteTitle}</Button>} submitLabel={m.addAll} onSave={paste}>
       <RejectedLines lines={rejected} />
+      <GuestFile
+        onLines={(lines) => {
+          setRejected([])
+          showLines(lines)
+        }}
+      />
       <SelectField label={m.phoneCountry} name="country" options={COUNTRY_OPTIONS} defaultValue={country} />
-      <TextAreaField label={m.pasteLabel} name="lines" rows={8} required maxLength={60000} placeholder={m.pasteExample} />
+      <TextAreaField ref={box} label={m.pasteLabel} name="lines" rows={8} required maxLength={60000} placeholder={m.pasteExample} />
       <PrivateEventsField />
     </FormDialog>
   )

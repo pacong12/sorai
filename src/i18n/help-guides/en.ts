@@ -94,11 +94,11 @@ export const en: HelpWriter = (d, { howToPay }) => ({
               steps: [
                 `Open your page and choose *${d.tabs.guests}*, then *${d.tabs.recipients}*.`,
                 `Choose *${d.addRecipient}* for one guest, or *${d.pasteTitle}* for many.`,
-                "When pasting, write one guest per line: the name, a comma, then the WhatsApp number. The number may be left out.",
+                `For many guests, choose *${d.guestTemplate}*, fill it in and pick it with *${d.guestFile}*. An Excel or CSV list of your own works too. You can also paste one guest per line: the name, a comma, then the WhatsApp number. The number may be left out.`,
                 `Choose the country for numbers without a + in front, then *${d.addAll}*.`,
               ],
             },
-            "Lines we cannot read stay in the box, so you can correct them and add them again.",
+            "The file is read on your own device, and you see the lines before you add them. Lines we cannot read stay in the box, so you can correct them and add them again.",
             `The price of a page includes ${INCLUDED_RECIPIENTS} recipients. For more, switch on the extra under *${d.tabs.bill}*.`,
           ],
         ],

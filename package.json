@@ -33,6 +33,7 @@
   "dependencies": {
     "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
+    "fflate": "0.8.4",
     "hono": "5.0.5",
     "libphonenumber-js": "1.13.19",
     "motion": "15.0.3",

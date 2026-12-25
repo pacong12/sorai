@@ -57,6 +57,13 @@ describe("F-27 send and open status", () => {
     expect(text).toEndWith("Budi Santoso");
   });
 
+  test("T-071: a name with a comma keeps it, and a list over the limit says so", async () => {
+    const { cookie, editor } = await publishedWedding("guest-file");
+    const add = (lines: string) => h.request(`${editor}/recipients/import`, { cookie, json: { lines } });
+    expect(await (await add("Ahmad, S.Kom\t0812-3456-7890\nTom, Jane\t")).json()).toEqual({ added: 2, rejected: [] });
+    expect(await outcome(add(Array.from({ length: 501 }, (_, i) => `Guest ${i}`).join("\n")))).toBe("import_too_many");
+  });
+
   test("the first open of a personal link is kept", async () => {
     const { cookie, editor } = await publishedWedding("buka-link");
     await h.request(`${editor}/recipients`, { cookie, json: { name: "Bu Sari" } });

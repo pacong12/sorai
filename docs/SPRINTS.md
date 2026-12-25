@@ -72,6 +72,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 59 | T-068 | Isi untuk mesin pencari | — | Selesai: contoh kata-kata, tips, dan tanya jawab sendiri di 15 halaman momen (Indonesia dan Inggris, `src/i18n/occasion-guides/`), nama template puitis berbahasa Inggris (migrasi 0023, alamat tetap), dan beranda dari 2,1 MB menjadi gambar terpisah yang dimuat saat terlihat. Belum: isi momen dalam 10 bahasa lain, Google Search Console |
 | 60 | T-069 | Panduan pemakaian | — | Selesai: `/docs` dan tujuh panduan (mulai, tampilan, tamu, jawaban, meja tamu, pembayaran, mengelola halaman) dalam Inggris dan Indonesia, ditautkan dari footer, menu HP, layar Bantuan, sitemap, dan `/llms.txt`. Belum: 10 bahasa lain (membaca versi Inggris) |
 | 61 | T-070 | Pesan WhatsApp sesuai bahasa halaman | — | Selesai: sapaan, kalimat undangan per momen, dan ajakan konfirmasi dalam 12 bahasa (`src/i18n/share-texts.ts`), ditutup nama tuan rumah atau pengirim. Belum: diperiksa penutur asli; judul kolom CSV tamu masih berbahasa Indonesia |
+| 62 | T-071 | Unggah daftar tamu | — | Selesai: template Excel dalam bahasa dashboard dan unggah `.xlsx` atau `.csv` di dialog daftar tamu (12 bahasa); file dibaca di browser, barisnya diperiksa pemilik dulu, dan nama dengan koma tidak lagi terpotong. Belum: tamu yang sama pada unggahan kedua tidak dikenali; belum dicoba di Microsoft Excel |
 
 ## Definisi selesai (setiap sprint)
 
