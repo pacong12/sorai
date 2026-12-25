@@ -71,7 +71,7 @@ export const zh: PublicMessages = {
   replySent: "您的回复已发送。",
   checkinTitle: "签到二维码",
   checkinHint: "请在接待处出示此二维码。",
-  watermark: "由 Sorai 制作",
+  watermark: "由 Wrenletters 制作",
   ok_rsvp: "谢谢，您的回复已保存。",
   ok_wish: "感谢您的祝福。",
   invalid_input: "请检查您填写的内容。",

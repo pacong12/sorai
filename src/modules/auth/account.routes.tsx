@@ -4,6 +4,7 @@ import { authFor } from "../../auth/auth";
 import type { AppEnv } from "../../env";
 import { parseForm, redirectWithCookies, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
+import { resolveSiteLocale } from "../marketing/site-locale";
 import { sendEmailsSoon } from "../notifications/send-soon";
 import { ForgotPasswordPage, ResetPasswordPage } from "../../views/auth-pages";
 import { isThrottled, recordAttempts, type ThrottleKey } from "./auth-throttle";
@@ -15,11 +16,11 @@ const tokenQuery = z.string().min(1).max(500);
 
 export const accountRoutes = new Hono<AppEnv>();
 
-accountRoutes.get("/forgot-password", (c) => c.html(<ForgotPasswordPage error={c.req.query("msg")} />));
+accountRoutes.get("/forgot-password", (c) => c.html(<ForgotPasswordPage locale={resolveSiteLocale(c)} error={c.req.query("msg")} />));
 
 accountRoutes.post("/forgot-password", async (c) => {
   const form = await parseForm(c, forgotSchema);
-  if (!form) return c.html(<ForgotPasswordPage error="invalid_input" />, 400);
+  if (!form) return c.html(<ForgotPasswordPage locale={resolveSiteLocale(c)} error="invalid_input" />, 400);
   const db = c.get("db");
   const now = c.get("now")();
   const salt = c.env.IP_HASH_SALT;
@@ -27,17 +28,17 @@ accountRoutes.post("/forgot-password", async (c) => {
     { scope: "reset_email", keyHash: await saltedHash(form.email, salt) },
     { scope: "reset_ip", keyHash: await saltedHash(clientIp(c), salt) },
   ];
-  if (await isThrottled(db, keys, now)) return c.html(<ForgotPasswordPage error="reset_locked" email={form.email} />, 429);
+  if (await isThrottled(db, keys, now)) return c.html(<ForgotPasswordPage locale={resolveSiteLocale(c)} error="reset_locked" email={form.email} />, 429);
   await recordAttempts(db, keys, now);
   await authFor(c).api.requestPasswordReset({ body: { email: form.email }, headers: c.req.raw.headers, asResponse: true });
   // Same answer whether or not the email exists, so the form cannot be used to find accounts.
-  return c.html(<ForgotPasswordPage error="ok_reset_sent" />);
+  return c.html(<ForgotPasswordPage locale={resolveSiteLocale(c)} error="ok_reset_sent" />);
 });
 
 accountRoutes.get("/reset-password", (c) => {
   const token = tokenQuery.safeParse(c.req.query("token"));
   if (!token.success) return redirectWithMessage(c, "/forgot-password", "token_invalid");
-  return c.html(<ResetPasswordPage token={token.data} />);
+  return c.html(<ResetPasswordPage locale={resolveSiteLocale(c)} token={token.data} />);
 });
 
 accountRoutes.post("/reset-password", async (c) => {
@@ -48,7 +49,7 @@ accountRoutes.post("/reset-password", async (c) => {
     headers: c.req.raw.headers,
     asResponse: true,
   });
-  if (!response.ok) return c.html(<ResetPasswordPage token={form.token} error="token_invalid" />, 400);
+  if (!response.ok) return c.html(<ResetPasswordPage locale={resolveSiteLocale(c)} token={form.token} error="token_invalid" />, 400);
   await sendEmailsSoon(c);
   return redirectWithMessage(c, "/login", "ok_password_reset");
 });

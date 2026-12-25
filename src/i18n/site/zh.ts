@@ -3,7 +3,7 @@ import type { SiteMessages } from "./id";
 export const zh: SiteMessages = {
   tagline: "充满喜悦的请柬与祝福",
   description: "制作电子请柬和贺卡，再通过 WhatsApp 给每位宾客发送专属链接。",
-  pricingDescription: "Sorai 电子请柬和贺卡价格：免费制作和预览，按使用内容一次性付费。",
+  pricingDescription: "Wrenletters 电子请柬和贺卡价格：免费制作和预览，按使用内容一次性付费。",
   language: "语言",
   darkMode: "深色模式",
   navPricing: "价格",
@@ -36,7 +36,7 @@ export const zh: SiteMessages = {
   pricingIntro: "免费制作和预览。准备发布时，按使用内容一次性付费，并附明细收据。",
   faqTitle: "常见问题",
   faq: [
-    ["Sorai 是什么？", "Sorai 是来自印度尼西亚的网络服务，用于制作电子请柬和贺卡。每位宾客都会收到带有自己姓名的链接，您可以看到谁已打开、谁确认出席。无需安装应用。"],
+    ["Wrenletters 是什么？", "Wrenletters 是来自印度尼西亚的网络服务，用于制作电子请柬和贺卡。每位宾客都会收到带有自己姓名的链接，您可以看到谁已打开、谁确认出席。无需安装应用。"],
     ["如何付款？", "目前通过印尼银行或电子钱包应用的 QRIS 付款。收到付款后页面自动发布。"],
     ["这是订阅吗？", "不是。每个页面只需付一次。"],
     ["页面能保留多久？", "永久保留。请柬在最后一场活动 1 年后、贺卡在发布 90 天后停止接收回复和祝福。"],

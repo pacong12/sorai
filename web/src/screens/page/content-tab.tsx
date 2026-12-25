@@ -4,12 +4,13 @@ import { toast } from "sonner"
 import { z } from "zod"
 import { asksGifts, type HideablePart, usesStories } from "@domain/occasion-content"
 import { OCCASIONS, type Occasion } from "@domain/occasions"
-import { LOCALES } from "@i18n/locales"
+import { defaultTitle } from "@i18n/default-titles"
+import { isLocale, LOCALES } from "@i18n/locales"
 import { CheckboxField, formValues, SelectField, TextAreaField, TextField, type Option } from "@/components/form-fields"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { api } from "@/lib/api"
-import { m, messageText } from "@/lib/i18n"
+import { locale, m, messageText } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
 import { useStepForm } from "@/lib/use-step-save"
 import { EventsSection, GiftsSection, PeopleSection, StoriesSection } from "./content-lists"
@@ -35,7 +36,7 @@ function DetailsSection() {
       if (field instanceof HTMLTextAreaElement && !field.value.trim()) field.value = text
     }
   }
-  const placeholder = Object.hasOwn(OCCASIONS, page.occasion) ? OCCASIONS[page.occasion as Occasion].defaultTitle : undefined
+  const placeholder = Object.hasOwn(OCCASIONS, page.occasion) ? defaultTitle(isLocale(page.locale) ? page.locale : locale, page.occasion as Occasion) : undefined
   const uses = (part: HideablePart) => !page.hiddenParts.includes(part)
   // Fields of a switched-off part are not in the form, so their saved values go along unchanged.
   const save = async (element: HTMLFormElement) => {

@@ -3,7 +3,7 @@ import type { SiteMessages } from "./id";
 export const fr: SiteMessages = {
   tagline: "Invitations et vœux pleins de joie",
   description: "Créez des invitations numériques et des cartes de vœux, puis envoyez à chaque invité un lien personnel sur WhatsApp.",
-  pricingDescription: "Tarifs des invitations numériques et cartes Sorai : création et aperçu gratuits, un seul paiement selon votre utilisation.",
+  pricingDescription: "Tarifs des invitations numériques et cartes Wrenletters : création et aperçu gratuits, un seul paiement selon votre utilisation.",
   language: "Langue",
   darkMode: "Mode sombre",
   navPricing: "Tarifs",
@@ -36,7 +36,7 @@ export const fr: SiteMessages = {
   pricingIntro: "Création et aperçu gratuits. Au moment de publier, vous payez une seule fois ce que vous utilisez, avec un reçu détaillé.",
   faqTitle: "Questions fréquentes",
   faq: [
-    ["Qu’est-ce que Sorai ?", "Sorai est un service web indonésien pour créer des invitations numériques et des cartes de vœux. Chaque invité reçoit un lien à son nom, et vous voyez qui l’a ouvert et qui sera présent. Aucune application à installer."],
+    ["Qu’est-ce que Wrenletters ?", "Wrenletters est un service web indonésien pour créer des invitations numériques et des cartes de vœux. Chaque invité reçoit un lien à son nom, et vous voyez qui l’a ouvert et qui sera présent. Aucune application à installer."],
     ["Comment payer ?", "Pour l'instant, par QRIS depuis une application bancaire ou un portefeuille indonésien. La page est publiée dès réception du paiement."],
     ["Est-ce un abonnement ?", "Non. Vous payez une seule fois par page."],
     ["Combien de temps la page reste-t-elle en ligne ?", "Pour toujours. Les réponses et vœux ferment 1 an après le dernier événement pour les invitations, ou 90 jours après publication pour les cartes."],

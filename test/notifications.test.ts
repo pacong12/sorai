@@ -30,6 +30,8 @@ const queued = (key: string) => h.db.prepare("SELECT status, attempts FROM email
 async function wedding(slug: string, options?: { isPaid: boolean }) {
   const email = `${slug}@example.com`;
   const cookie = await h.signUp(email);
+  // Opening the dashboard records the reader's language, which the emails follow.
+  await h.request("/api/v1/session", { cookie });
   const editor = await h.createPage(cookie, "wedding", slug, options);
   const send = (path: string, json: unknown) => outcome(h.request(`${editor}${path}`, { cookie, json }));
   await send("/people", { role: "groom", fullName: "Budi Santoso" });
@@ -62,24 +64,25 @@ describe("T-055 payment email", () => {
     await pay("evt_a");
     await pay("evt_b");
     const sent: Mail[] = [];
-    expect(await sendQueuedEmails(db, collect(sent), "https://sorai.id", NOW)).toEqual({ sent: 1, failed: 0 });
-    await sendQueuedEmails(db, collect(sent), "https://sorai.id", minutesLater(60));
+    expect(await sendQueuedEmails(db, collect(sent), "https://wrenletters.online", NOW)).toEqual({ sent: 1, failed: 0 });
+    await sendQueuedEmails(db, collect(sent), "https://wrenletters.online", minutesLater(60));
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ to: email, idempotencyKey: "payment:SRI-surel-lunas" });
     expect(sent[0]?.subject).toMatch(/^Pembayaran diterima, NOTA-2027-\d{5}/);
     expect(sent[0]?.text).toContain("35.123");
-    expect(sent[0]?.text).toContain("https://sorai.id/u/surel-lunas");
-    expect(sent[0]?.text).toContain(`https://sorai.id/app/pages/${id}/receipts/SRI-surel-lunas`);
+    expect(sent[0]?.text).toContain("https://wrenletters.online/u/surel-lunas");
+    expect(sent[0]?.text).toContain(`https://wrenletters.online/app/pages/${id}/receipts/SRI-surel-lunas`);
   });
 
   test("a payment for an unfinished page says that it is still a draft", async () => {
     const email = "surel-draft@example.com";
     const cookie = await h.signUp(email);
+    await h.request("/api/v1/session", { cookie });
     const id = Number((await h.createPage(cookie, "wedding", "surel-draft", { isPaid: false })).split("/").at(-1));
     const { db, pay } = await paidOrder("surel-draft", id, email);
     await pay("evt_draft");
     const sent: Mail[] = [];
-    await sendQueuedEmails(db, collect(sent), "https://sorai.id", NOW);
+    await sendQueuedEmails(db, collect(sent), "https://wrenletters.online", NOW);
     expect(sent[0]?.text).toContain("belum terbit");
     expect(sent[0]?.text).not.toContain("/u/surel-draft");
   });
@@ -92,11 +95,11 @@ describe("T-055 payment email", () => {
     const broken = async () => {
       throw new Error("Resend is down");
     };
-    expect(await sendQueuedEmails(db, broken, "https://sorai.id", NOW)).toEqual({ sent: 0, failed: 1 });
+    expect(await sendQueuedEmails(db, broken, "https://wrenletters.online", NOW)).toEqual({ sent: 0, failed: 1 });
     expect(await queued(key)).toEqual({ status: "pending", attempts: 1 });
     // Not due yet.
-    expect(await sendQueuedEmails(db, broken, "https://sorai.id", minutesLater(5))).toEqual({ sent: 0, failed: 0 });
-    for (let day = 1; day <= 8; day += 1) await sendQueuedEmails(db, broken, "https://sorai.id", minutesLater(day * 24 * 60 * 4));
+    expect(await sendQueuedEmails(db, broken, "https://wrenletters.online", minutesLater(5))).toEqual({ sent: 0, failed: 0 });
+    for (let day = 1; day <= 8; day += 1) await sendQueuedEmails(db, broken, "https://wrenletters.online", minutesLater(day * 24 * 60 * 4));
     expect(await queued(key)).toEqual({ status: "failed", attempts: 9 });
     expect((await h.db.prepare("SELECT status FROM orders WHERE public_id = 'SRI-surel-gagal'").first<{ status: string }>())?.status).toBe("paid");
   });
@@ -106,7 +109,7 @@ describe("T-055 payment email", () => {
     const { db, pay } = await paidOrder("surel-serentak", id, email);
     await pay("evt_same");
     const sent: Mail[] = [];
-    await Promise.all([1, 2].map(() => sendQueuedEmails(db, collect(sent), "https://sorai.id", NOW)));
+    await Promise.all([1, 2].map(() => sendQueuedEmails(db, collect(sent), "https://wrenletters.online", NOW)));
     expect(sent.filter((mail) => mail.to === email)).toHaveLength(1);
   });
 });
@@ -139,7 +142,7 @@ describe("T-055 password email", () => {
     expect(await outcome(h.request("/api/v1/account/password", { cookie, json: { currentPassword: crypto.randomUUID(), newPassword: next } }))).toBe("invalid_credentials");
     expect(received(email)).toHaveLength(0);
     expect(await outcome(h.request("/api/v1/account/password", { cookie, json: { currentPassword: TEST_PASSWORD, newPassword: next } }))).toBe("ok");
-    expect(received(email).map((mail) => mail.subject)).toEqual(["Your password was changed | Sorai"]);
+    expect(received(email).map((mail) => mail.subject)).toEqual(["Your password was changed | Wrenletters"]);
     expect(received(email)[0]?.text).not.toContain(next);
 
     h.setNow(minutesLater(1));
@@ -163,7 +166,7 @@ describe("T-055 guest data notice", () => {
     const dayAfter = (days: number, hours = 0) => minutesLater((days * 24 + hours) * 60);
     await runDailyJobs(db, dayAfter(82));
     const sent: Mail[] = [];
-    const deliver = (now: string) => sendQueuedEmails(db, collect(sent), "https://sorai.id", now);
+    const deliver = (now: string) => sendQueuedEmails(db, collect(sent), "https://wrenletters.online", now);
     await deliver(dayAfter(82, 9));
     expect(sent).toHaveLength(0);
     await runDailyJobs(db, dayAfter(84));
@@ -182,7 +185,7 @@ describe("T-055 guest data notice", () => {
     const db = createDb(h.db);
     await queueEmail(db, { kind: "guest_data", dedupeKey: "guest-data:uji", userId: await userId(email), pageId: id }, NOW);
     const sent: Mail[] = [];
-    await sendQueuedEmails(db, collect(sent), "https://sorai.id", NOW);
+    await sendQueuedEmails(db, collect(sent), "https://wrenletters.online", NOW);
     expect(sent).toHaveLength(0);
     expect((await queued("guest-data:uji"))?.status).toBe("skipped");
   });
@@ -223,7 +226,7 @@ describe("T-055 texts", () => {
       headers = new Headers(init.headers);
       return new Response("{}");
     }) as unknown as typeof fetch;
-    await resendMailer("re_test", "x@sorai.id", fakeFetch)({ ...mail, idempotencyKey: "published:1" });
+    await resendMailer("re_test", "x@wrenletters.online", fakeFetch)({ ...mail, idempotencyKey: "published:1" });
     expect(headers.get("Idempotency-Key")).toBe("published:1");
   });
 });

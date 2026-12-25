@@ -49,7 +49,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<NavLink to="/" />}>
-              <img src="/favicon.svg" alt="" className="size-8" />
+              <img src="/brand/logo.svg" alt="" className="size-8" />
               <span className="truncate text-base font-semibold">{brandName}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

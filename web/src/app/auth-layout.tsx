@@ -30,7 +30,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <main className="flex flex-col px-5 py-4">
         <div className="flex items-center justify-between">
           <a href="/" className="flex min-h-11 items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
-            <img src="/favicon.svg" alt="" className="size-8" />
+            <img src="/brand/logo.svg" alt="" className="size-8" />
             {brandName}
           </a>
           <div className="flex items-center">

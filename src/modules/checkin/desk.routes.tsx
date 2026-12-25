@@ -7,6 +7,7 @@ import { parseForm, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { DeskGuestView, DeskSignIn, DeskView } from "../../views/checkin/desk";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
+import { resolveSiteLocale } from "../marketing/site-locale";
 import { checkinPaid } from "../payments/billing.repository";
 import { findPageBySlug, type PageRow } from "../pages/pages.repository";
 import { countRecipients } from "../recipients/recipients.repository";
@@ -98,7 +99,7 @@ deskRoutes.get("/:slug", async (c) => {
   const page = c.get("deskPage");
   const base = deskPath(page.slug);
   const flash = c.req.query("msg");
-  if (!(await signedIn(c))) return c.html(<DeskSignIn pageTitle={page.title || page.slug} action={`${base}/login`} flash={flash} />);
+  if (!(await signedIn(c))) return c.html(<DeskSignIn locale={resolveSiteLocale(c)} pageTitle={page.title || page.slug} action={`${base}/login`} flash={flash} />);
   const db = c.get("db");
   const query = (c.req.query("q") ?? "").trim().slice(0, 80);
   const [total, arrived, results] = await Promise.all([
@@ -106,7 +107,7 @@ deskRoutes.get("/:slug", async (c) => {
     listCheckedIn(db, page.id),
     query ? searchDeskGuests(db, page.id, query) : Promise.resolve([]),
   ]);
-  return c.html(<DeskView pageTitle={page.title || page.slug} base={base} summary={summarize(total, arrived)} query={query} results={results} flash={flash} />);
+  return c.html(<DeskView locale={resolveSiteLocale(c)} pageTitle={page.title || page.slug} base={base} summary={summarize(total, arrived)} query={query} results={results} flash={flash} />);
 });
 
 async function deskGuest(c: Context<DeskEnv>) {
@@ -120,7 +121,7 @@ deskRoutes.get("/:slug/:code", async (c) => {
   if (!(await signedIn(c))) return c.redirect(base, 303);
   const guest = await deskGuest(c);
   if (!guest) return redirectWithMessage(c, base, "checkin_guest_unknown");
-  return c.html(<DeskGuestView base={base} guest={guest} flash={c.req.query("msg")} />);
+  return c.html(<DeskGuestView locale={resolveSiteLocale(c)} base={base} guest={guest} flash={c.req.query("msg")} />);
 });
 
 deskRoutes.post("/:slug/:code", async (c) => {

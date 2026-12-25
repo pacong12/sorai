@@ -10,6 +10,7 @@ import { deskRoutes } from "./modules/checkin/desk.routes";
 import { catalogRoutes } from "./modules/marketing/catalog.routes";
 import { demoRoutes } from "./modules/demo/demo.routes";
 import { marketingRoutes } from "./modules/marketing/marketing.routes";
+import { resolveSiteLocale } from "./modules/marketing/site-locale";
 import { searchRoutes } from "./modules/marketing/search.routes";
 import type { AppEnv } from "./env";
 import { authFor } from "./auth/auth";
@@ -86,7 +87,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/", serveRoutes);
   app.route("/dashboard", dashboardRoutes);
   app.route("/c", deskRoutes);
-  app.notFound((c) => (c.req.path.startsWith("/api/") ? c.json({ error: "not_found" }, 404) : c.html(<NotFoundPage />, 404)));
+  app.notFound((c) => (c.req.path.startsWith("/api/") ? c.json({ error: "not_found" }, 404) : c.html(<NotFoundPage locale={resolveSiteLocale(c)} />, 404)));
 
   return app;
 }

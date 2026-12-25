@@ -71,7 +71,7 @@ export const ja: PublicMessages = {
   replySent: "返信を送信しました。",
   checkinTitle: "受付用QRコード",
   checkinHint: "受付でこのQRコードをご提示ください。",
-  watermark: "Sorai で作成",
+  watermark: "Wrenletters で作成",
   ok_rsvp: "ご返信ありがとうございます。保存しました。",
   ok_wish: "お祝いのメッセージをありがとうございます。",
   invalid_input: "入力内容をご確認ください。",

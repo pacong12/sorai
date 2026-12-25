@@ -3,7 +3,7 @@ import type { SiteMessages } from "./id";
 export const de: SiteMessages = {
   tagline: "Einladungen und Grüße voller Freude",
   description: "Erstelle digitale Einladungen und Grußkarten und schicke jedem Gast einen persönlichen Link über WhatsApp.",
-  pricingDescription: "Preise für digitale Einladungen und Karten von Sorai: kostenlos erstellen und ansehen, einmal zahlen, was du nutzt.",
+  pricingDescription: "Preise für digitale Einladungen und Karten von Wrenletters: kostenlos erstellen und ansehen, einmal zahlen, was du nutzt.",
   language: "Sprache",
   darkMode: "Dunkelmodus",
   navPricing: "Preise",
@@ -36,7 +36,7 @@ export const de: SiteMessages = {
   pricingIntro: "Kostenlos erstellen und ansehen. Beim Veröffentlichen zahlst du einmal, was du nutzt, mit genauem Beleg.",
   faqTitle: "Häufige Fragen",
   faq: [
-    ["Was ist Sorai?", "Sorai ist ein Webdienst aus Indonesien für digitale Einladungen und Grußkarten. Jeder Gast erhält einen Link mit seinem Namen, und Sie sehen, wer ihn geöffnet und wer zugesagt hat. Eine App ist nicht nötig."],
+    ["Was ist Wrenletters?", "Wrenletters ist ein Webdienst aus Indonesien für digitale Einladungen und Grußkarten. Jeder Gast erhält einen Link mit seinem Namen, und Sie sehen, wer ihn geöffnet und wer zugesagt hat. Eine App ist nicht nötig."],
     ["Wie bezahle ich?", "Derzeit per QRIS über eine indonesische Banking- oder Wallet-App. Die Seite geht online, sobald die Zahlung eingeht."],
     ["Ist das ein Abo?", "Nein. Du zahlst einmal pro Seite."],
     ["Wie lange bleibt eine Seite online?", "Für immer. Zusagen und Glückwünsche schließen 1 Jahr nach dem letzten Termin bei Einladungen oder 90 Tage nach Veröffentlichung bei Karten."],

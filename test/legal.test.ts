@@ -14,7 +14,7 @@ afterAll(async () => {
 }, SLOW_MS);
 
 const PATHS = ["/terms", "/privacy", "/refund"];
-const details = { brand: "Sorai", company: "PT Uji", address: "Jl. Uji 1", email: "halo@example.com" };
+const details = { brand: "Wrenletters", company: "PT Uji", address: "Jl. Uji 1", email: "halo@example.com" };
 
 describe("T-057 legal pages", () => {
   test("each page opens without an account and every marketing page links to all three", async () => {

@@ -2,7 +2,7 @@ import { type DashboardMessages, loadDashboardMessages, type SiteMessages } from
 import { isLocale, type Locale, matchLocale, textDirection } from "@i18n/locales"
 
 // The same cookie as the public site (site-locale.ts), so the language follows the visitor into the dashboard.
-const COOKIE = "sorai_lang"
+const COOKIE = "site_lang"
 const ONE_YEAR_S = 365 * 24 * 60 * 60
 
 export let locale: Locale
@@ -12,7 +12,7 @@ export let m: DashboardMessages
 export let site: SiteMessages
 
 function preferredLocale(): Locale {
-  const saved = document.cookie.match(/(?:^|; )sorai_lang=([a-z]+)/)?.[1] ?? ""
+  const saved = document.cookie.match(/(?:^|; )site_lang=([a-z]+)/)?.[1] ?? ""
   return isLocale(saved) ? saved : matchLocale(navigator.languages.join(","))
 }
 

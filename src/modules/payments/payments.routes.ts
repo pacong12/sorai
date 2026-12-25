@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { brand } from "../../config/brand";
 import { type BillLine, EXTRAS, receiptNumber } from "../../domain/billing";
 import { apiError, apiOk, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
@@ -15,7 +16,7 @@ const REUSE_MARGIN_MS = 5 * 60_000;
 const checkoutSchema = z.strictObject({ totalIdr: z.number().int().positive() });
 const extrasSchema = z.strictObject({ extras: z.array(z.enum(EXTRAS)).max(EXTRAS.length) });
 
-const newOrderId = () => `SRI-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+const newOrderId = () => `WRL-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
 
 const sameLines = (a: readonly BillLine[], b: readonly BillLine[]) =>
   a.length === b.length && a.every((line, index) => line.code === b[index]?.code && line.quantity === b[index]?.quantity && line.unitIdr === b[index]?.unitIdr);
@@ -88,13 +89,13 @@ paymentsRoutes.post("/checkout", async (c) => {
   if (open) return c.json({ checkoutUrl: open.checkoutUrl }, 201);
 
   const publicId = newOrderId();
-  // Only the kind of page leaves Sorai: no page title, names or email go to the gateway.
+  // Only the kind of page leaves Wrenletters: no page title, names or email go to the gateway.
   const created = await nyecan.createInvoice({
     externalId: publicId,
     amount: totalIdr,
     expiresInMinutes: PAYMENT_WINDOW_MINUTES,
     returnUrl: new URL(`/app/pages/${page.id}/bill`, c.env.BASE_URL).toString(),
-    description: page.kind === "card" ? "Sorai Kartu ucapan" : "Sorai Undangan",
+    description: page.kind === "card" ? `${brand.name} Kartu ucapan` : `${brand.name} Undangan`,
   });
   if (!created.ok) return apiError(c, created.error === "pool_full" ? "payment_pool_full" : "payment_failed");
 

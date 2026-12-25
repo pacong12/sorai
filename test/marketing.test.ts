@@ -75,12 +75,12 @@ describe("T-023 landing and pricing in the visitor's language", () => {
     const html = await res.text();
     expect(html).toContain('<html lang="en" dir="ltr"');
     expect(html).toContain("Start free");
-    expect(res.headers.get("set-cookie") ?? "").toContain("sorai_lang=en");
+    expect(res.headers.get("set-cookie") ?? "").toContain("site_lang=en");
     expect(res.headers.get("vary") ?? "").toContain("Accept-Language");
   });
 
   test("the cookie wins over Accept-Language and an unknown ?lang= is ignored", async () => {
-    const html = await (await h.request("/pricing?lang=xx", { headers: { cookie: "sorai_lang=fr", "accept-language": "de" } })).text();
+    const html = await (await h.request("/pricing?lang=xx", { headers: { cookie: "site_lang=fr", "accept-language": "de" } })).text();
     expect(html).toContain('lang="fr"');
   });
 
@@ -109,7 +109,7 @@ describe("caching", () => {
     expect(tag).not.toBe("");
     const again = await h.request("/?lang=fr", { headers: { "if-none-match": tag } });
     expect(again.status).toBe(304);
-    expect(again.headers.get("set-cookie") ?? "").toContain("sorai_lang=fr");
+    expect(again.headers.get("set-cookie") ?? "").toContain("site_lang=fr");
     // Another language is another page, so the French tag must not match it.
     expect((await h.request("/?lang=de", { headers: { "if-none-match": tag } })).status).toBe(200);
   });
@@ -134,7 +134,7 @@ describe("brand assets and placeholder content", () => {
   test("production never switches placeholder testimonials on", async () => {
     const config = await Bun.file(new URL("../wrangler.jsonc", import.meta.url)).text();
     const production = config.slice(config.indexOf('"production"'));
-    expect(production).toContain("https://sorai.id");
+    expect(production).toContain("https://wrenletters.online");
     expect(production).not.toContain("SAMPLE_TESTIMONIALS");
   });
 

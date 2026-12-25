@@ -70,7 +70,7 @@ export const id = {
   replySent: "Balasan Anda sudah terkirim.",
   checkinTitle: "QR check-in",
   checkinHint: "Tunjukkan QR ini ke penerima tamu.",
-  watermark: "Dibuat dengan Sorai",
+  watermark: "Dibuat dengan Wrenletters",
   ok_rsvp: "Terima kasih, konfirmasi Anda tersimpan.",
   ok_wish: "Terima kasih atas ucapannya.",
   invalid_input: "Periksa kembali isian Anda.",

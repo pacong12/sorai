@@ -1,10 +1,12 @@
 import type { Child } from "hono/jsx";
+import type { Locale } from "../i18n/locales";
+import { serverMessage, serverTexts } from "../i18n/server-texts";
 import { AccountLayout } from "./account-layout";
 import { Button, Field, Flash, Form, HiddenField } from "./ui";
 
-function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle: string; children: Child; footer: Child }) {
+function AuthLayout({ locale, title, subtitle, children, footer }: { locale: Locale; title: string; subtitle: string; children: Child; footer: Child }) {
   return (
-    <AccountLayout title={title} subtitle={subtitle}>
+    <AccountLayout locale={locale} title={title} subtitle={subtitle}>
       <div class="flex flex-col gap-6">
         {children}
         <p class="text-sm">{footer}</p>
@@ -13,44 +15,50 @@ function AuthLayout({ title, subtitle, children, footer }: { title: string; subt
   );
 }
 
-type AuthPageProps = { error?: string | undefined; email?: string };
+type AuthPageProps = { locale: Locale; error?: string | undefined; email?: string };
 
-export function ForgotPasswordPage({ error, email = "" }: AuthPageProps) {
+export function ForgotPasswordPage({ locale, error, email = "" }: AuthPageProps) {
+  const texts = serverTexts(locale);
+  const m = texts.forgot;
   return (
     <AuthLayout
-      title="Lupa kata sandi"
-      subtitle="Kami kirim link untuk membuat kata sandi baru ke email Anda."
+      locale={locale}
+      title={m.title}
+      subtitle={m.intro}
       footer={
         <a href="/login" class="link link-primary">
-          Kembali ke halaman masuk
+          {m.back}
         </a>
       }
     >
-      <Flash code={error} />
+      <Flash code={error} text={serverMessage(texts, error)} />
       <Form action="/forgot-password">
-        <Field label="Email" name="email" type="email" value={email} required autocomplete="email" />
-        <Button>Kirim link</Button>
+        <Field label={m.email} name="email" type="email" value={email} required autocomplete="email" />
+        <Button>{m.send}</Button>
       </Form>
     </AuthLayout>
   );
 }
 
-export function ResetPasswordPage({ token, error }: { token: string; error?: string | undefined }) {
+export function ResetPasswordPage({ locale, token, error }: { locale: Locale; token: string; error?: string | undefined }) {
+  const texts = serverTexts(locale);
+  const m = texts.reset;
   return (
     <AuthLayout
-      title="Kata sandi baru"
-      subtitle="Setelah disimpan, semua sesi lama akan keluar."
+      locale={locale}
+      title={m.title}
+      subtitle={m.intro}
       footer={
         <a href="/forgot-password" class="link link-primary">
-          Minta link baru
+          {m.again}
         </a>
       }
     >
-      <Flash code={error} />
+      <Flash code={error} text={serverMessage(texts, error)} />
       <Form action="/reset-password">
         <HiddenField name="token" value={token} />
-        <Field label="Kata sandi baru" name="password" type="password" required autocomplete="new-password" />
-        <Button>Simpan</Button>
+        <Field label={m.password} name="password" type="password" required autocomplete="new-password" />
+        <Button>{m.save}</Button>
       </Form>
     </AuthLayout>
   );

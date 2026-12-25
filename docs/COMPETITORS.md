@@ -24,7 +24,7 @@ Pola harga yang terlihat:
 
 ## 2. Profil pesaing utama
 
-### Wundang (wundang.id) — paling mirip dengan Sorai
+### Wundang (wundang.id) — paling mirip dengan Wrenletters
 - **Momen:** pernikahan, ulang tahun, khitanan & aqiqah, reuni, wisuda. Sudah multi-acara.
 - **Alur:** daftar Google/email → trial 3 hari gratis (maks. 20 tamu, watermark) → pilih tema, isi data, musik, Maps → terbit → bagikan lewat generator link WA atau QR.
 - **Harga:** Basic Rp25rb, Premium Rp40rb, sekali bayar, aktif selamanya. Bayar via Xendit (QRIS, VA, e-wallet).
@@ -66,9 +66,9 @@ Pola harga yang terlihat:
 
 ## 3. Fitur yang sudah menjadi standar
 
-Fitur ini dimiliki hampir semua pesaing. Tanpa fitur ini, Sorai kalah sejak awal:
+Fitur ini dimiliki hampir semua pesaing. Tanpa fitur ini, Wrenletters kalah sejak awal:
 
-| Fitur | Ada di P0 Sorai? |
+| Fitur | Ada di P0 Wrenletters? |
 | --- | --- |
 | Link personal per nama tamu + teks WA | Ya |
 | RSVP | Ya |
@@ -80,21 +80,21 @@ Fitur ini dimiliki hampir semua pesaing. Tanpa fitur ini, Sorai kalah sejak awal
 | Paket gratis atau trial | Ya (gratis + watermark) |
 | QRIS untuk pembayaran | P1 |
 
-## 4. Celah yang bisa diambil Sorai
+## 4. Celah yang bisa diambil Wrenletters
 
 | Celah | Bukti | Peluang |
 | --- | --- | --- |
-| **Kartu ucapan dengan link personal** | Tidak ada pesaing yang menawarkannya. Pencarian "kartu Lebaran digital" hanya memunculkan Canva dan template gambar | Pembeda utama Sorai. Musiman tapi bervolume besar: satu keluarga mengirim puluhan sampai ratusan kartu |
+| **Kartu ucapan dengan link personal** | Tidak ada pesaing yang menawarkannya. Pencarian "kartu Lebaran digital" hanya memunculkan Canva dan template gambar | Pembeda utama Wrenletters. Musiman tapi bervolume besar: satu keluarga mengirim puluhan sampai ratusan kartu |
 | **Satu akun, banyak momen** | Hampir semua pesaing menjual per undangan nikah. Wundang multi-acara, tapi tanpa kartu | Pelanggan kembali untuk ultah anak, aqiqah, Lebaran tahun depan (fitur duplikat, F-29) |
 | **Pengelolaan tamu kelas atas dengan harga menengah** | PIN, impor Excel, dan pelacakan buka hanya ada di WithYou dan Groove (Rp168rb–Rp375rb) | Masukkan impor tempel (sudah P0) dan pelacakan buka (P1) ke paket menengah |
 | **Self-serve murni tanpa admin** | Banyak pesaing model B butuh admin, jadi lambat di musim ramai | Waktu sampai terbit ≤ 10–30 menit (metrik PRD) |
 
 ## 5. Ancaman
 
-- **Perang harga.** Wundang Rp25rb/Rp40rb aktif selamanya. Kartu ucapan Sorai harus berada di kisaran ini atau di bawahnya. Undangan menengah harus punya pembeda nyata kalau dihargai di atas Rp100rb.
+- **Perang harga.** Wundang Rp25rb/Rp40rb aktif selamanya. Kartu ucapan Wrenletters harus berada di kisaran ini atau di bawahnya. Undangan menengah harus punya pembeda nyata kalau dihargai di atas Rp100rb.
 - **"Aktif selamanya" sudah dianggap normal.** BR-04 (halaman diarsipkan setelah 1 tahun atau 90 hari) bisa terlihat buruk dibanding pesaing.
 - **Wundang bisa menambah kartu ucapan dengan cepat**, karena model datanya sudah multi-acara.
-- **Canva gratis** untuk kartu gambar. Sorai harus menunjukkan nilai yang tidak dimiliki gambar: nama penerima, balasan ucapan, dan THR digital.
+- **Canva gratis** untuk kartu gambar. Wrenletters harus menunjukkan nilai yang tidak dimiliki gambar: nama penerima, balasan ucapan, dan THR digital.
 
 ## 6. Usulan perubahan PRD
 

@@ -71,7 +71,7 @@ export const ms: PublicMessages = {
   replySent: "Balasan anda telah dihantar.",
   checkinTitle: "QR daftar masuk",
   checkinHint: "Tunjukkan QR ini kepada penyambut tetamu.",
-  watermark: "Dibuat dengan Sorai",
+  watermark: "Dibuat dengan Wrenletters",
   ok_rsvp: "Terima kasih, pengesahan anda telah disimpan.",
   ok_wish: "Terima kasih atas ucapan anda.",
   invalid_input: "Sila semak semula maklumat anda.",

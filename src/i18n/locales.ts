@@ -16,7 +16,7 @@ export const LOCALES = {
 
 export type Locale = keyof typeof LOCALES;
 export const LOCALE_CODES = Object.keys(LOCALES) as [Locale, ...Locale[]];
-export const DEFAULT_LOCALE: Locale = "id";
+export const DEFAULT_LOCALE: Locale = "en";
 
 const RTL: ReadonlySet<Locale> = new Set(["ar"]);
 

@@ -93,7 +93,7 @@ export function CardFan({ locale, m }: { locale: Locale; m: SiteMessages }) {
 const isOccasionKey = (key: string): key is OccasionKey => Object.hasOwn(OCCASION_LOOKS, key);
 const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasionKey).filter((key) => OCCASIONS[key]?.kind === kind);
 
-/** Every occasion Sorai supports. */
+/** Every occasion Wrenletters supports. */
 export function OccasionGallery({ m }: { m: SiteMessages }) {
   const groups = [["invitation", m.invitations], ["card", m.cards]] as const;
   return (

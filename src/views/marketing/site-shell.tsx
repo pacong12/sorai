@@ -33,13 +33,15 @@ const popover = "dropdown-content z-10 mt-2 rounded-2xl bg-base-100 p-2 text-bas
 export function Wordmark() {
   return (
     <a href="/" class="flex min-h-11 items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
-      {/* The mark of public/favicon.svg without its tile: an open envelope, cheering. */}
-      <svg viewBox="9 7 46 50" aria-hidden="true" class="size-9 fill-none">
-        <g stroke-width="5.5" stroke-linecap="round">
-          <path d="M22.3 29.8 14.3 25.6M32.0 24.0 32.0 11.0M41.7 29.8 49.7 25.6" class="stroke-neutral-content" />
-          <path d="M26.3 25.6 20.7 16.1M37.7 25.6 43.3 16.1" class="stroke-primary" />
+      {/* The mark of public/brand/logo.svg without its tile: a W that ends in a wren, carrying a letter. */}
+      <svg viewBox="2 6 62 48" aria-hidden="true" class="h-8 w-auto fill-none">
+        <path d="M7.2 9.5 19 48 31 29 43 48 49.3 22" stroke-width="9.8" stroke-linejoin="round" class="stroke-current" />
+        <path d="M44.3 22.5C44.3 14.5 47.5 9.8 53 9.800c3.3 0 5.7 1.7 6.7 4.300l3.6-.6q1.1-.1.4.8l-3.5 3.700C59.8 23 57.5 26 53.2 27.500Z" class="fill-current" />
+        <circle cx="54.3" cy="15.7" r="1.8" class="fill-secondary dark:fill-base-200" />
+        <g transform="translate(-.5 -3.5) rotate(-6 31 18)">
+          <rect x="21.5" y="11.5" width="19" height="13" rx="2.6" class="fill-primary" />
+          <path d="M24.6 14.8 31 19.3 37.4 14.8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="stroke-secondary dark:stroke-base-200" />
         </g>
-        <path d="M11 33.5q0-2 1.7-.9L32 45 51.3 32.6q1.7-1.1 1.7.9V50q0 5-5 5H16q-5 0-5-5Z" class="fill-current" />
       </svg>
       {brand.name}
     </a>

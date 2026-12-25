@@ -9,17 +9,17 @@ describe("F-31 email delivery", () => {
       calls.push({ url, init });
       return new Response("{}", { status: 200 });
     }) as typeof fetch;
-    await resendMailer("re_test", "Sorai <halo@sorai.id>", fakeFetch)(resetPasswordMail({ name: "Ani", email: "ani@example.com" }, "id", "https://sorai.id/reset-password?token=t"));
+    await resendMailer("re_test", "Wrenletters <hello@wrenletters.online>", fakeFetch)(resetPasswordMail({ name: "Ani", email: "ani@example.com" }, "id", "https://wrenletters.online/reset-password?token=t"));
     expect(calls[0]?.url).toBe("https://api.resend.com/emails");
     expect(new Headers(calls[0]?.init.headers).get("Authorization")).toBe("Bearer re_test");
     const body = JSON.parse(String(calls[0]?.init.body));
     expect(body.to).toEqual(["ani@example.com"]);
-    expect(body.text).toContain("https://sorai.id/reset-password?token=t");
+    expect(body.text).toContain("https://wrenletters.online/reset-password?token=t");
   });
 
   test("a Resend error is raised, not swallowed", async () => {
     const failing = (async () => new Response("bad", { status: 422 })) as unknown as typeof fetch;
-    await expect(resendMailer("re_test", "x@sorai.id", failing)(resetPasswordMail({ name: "A", email: "a@example.com" }, "id", "https://x"))).rejects.toThrow("422");
+    await expect(resendMailer("re_test", "x@wrenletters.online", failing)(resetPasswordMail({ name: "A", email: "a@example.com" }, "id", "https://x"))).rejects.toThrow("422");
   });
 
   test("names are escaped in the HTML body", () => {
