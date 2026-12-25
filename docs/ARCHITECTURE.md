@@ -270,6 +270,8 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 **Panduan (T-069).** `/docs` dan `/docs/<topik>` memakai teks di `src/i18n/help-guides/` (Inggris dan Indonesia; bahasa lain membaca versi Inggris). Nama tombol diambil dari pesan dashboard, dan kata di antara `*bintang*` ditebalkan sebagai nama di layar. Jawaban soal cara bayar sama dengan halaman harga. **Ubah panduannya setiap alur dashboard berubah**; test menjaga kedua bahasa tetap berisi poin yang sama.
 
+**File daftar tamu (T-071).** `src/domain/guest-sheet.ts` membuat template Excel dan membaca `.xlsx`/`.csv` di browser (`fflate` untuk zip, dimuat saat dipakai). File tidak pernah dikirim ke server; hanya baris "nama<tab>nomor" yang sudah dilihat pemilik yang masuk lewat `/recipients/import`, maksimal 500 baris sekali kirim. Kolom nama dan nomor dicari dari isinya, jadi daftar tanpa template juga terbaca.
+
 ## 6. Keamanan
 
 | Ancaman | Kontrol |

@@ -1,11 +1,18 @@
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { pageEvents, recipientEvents, recipients, rsvps } from "../../db/schema";
+import { pageEvents, pagePeople, recipientEvents, recipients, rsvps } from "../../db/schema";
 import type { ParsedRecipient } from "../../domain/recipient-import";
 import { generateRecipientCode } from "../../domain/recipient-code";
 
 export type RecipientRow = typeof recipients.$inferSelect;
 export type RecipientWithRsvp = RecipientRow & { attendance: string | null; pax: number | null; foodNote: string | null; eventIds: number[] };
+
+export type PersonName = Pick<typeof pagePeople.$inferSelect, "role" | "fullName">;
+
+/** The names that sign the message to a guest, in the order of the page. */
+export function listPersonNames(db: Db, pageId: number): Promise<PersonName[]> {
+  return db.select({ role: pagePeople.role, fullName: pagePeople.fullName }).from(pagePeople).where(eq(pagePeople.pageId, pageId)).orderBy(asc(pagePeople.sortOrder), asc(pagePeople.id));
+}
 
 export async function listRecipients(db: Db, pageId: number): Promise<RecipientWithRsvp[]> {
   const [rows, invitations] = await db.batch([

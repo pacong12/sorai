@@ -94,11 +94,11 @@ export const id: HelpWriter = (d, { howToPay }) => ({
               steps: [
                 `Buka halaman Anda, pilih *${d.tabs.guests}*, lalu *${d.tabs.recipients}*.`,
                 `Pilih *${d.addRecipient}* untuk satu tamu, atau *${d.pasteTitle}* untuk banyak tamu.`,
-                "Saat menempel, tulis satu tamu per baris: nama, koma, lalu nomor WhatsApp. Nomor boleh dikosongkan.",
+                `Untuk banyak tamu, pilih *${d.guestTemplate}*, isi, lalu masukkan lewat *${d.guestFile}*. Daftar Excel atau CSV milik Anda sendiri juga bisa. Anda juga boleh menempel satu tamu per baris: nama, koma, lalu nomor WhatsApp. Nomor boleh dikosongkan.`,
                 `Pilih negara untuk nomor yang tidak diawali tanda +, lalu *${d.addAll}*.`,
               ],
             },
-            "Baris yang tidak terbaca tetap ada di kotaknya, jadi bisa Anda perbaiki dan tambahkan lagi.",
+            "File dibaca di perangkat Anda sendiri, dan barisnya tampil dulu sebelum ditambahkan. Baris yang tidak terbaca tetap ada di kotaknya, jadi bisa Anda perbaiki dan tambahkan lagi.",
             `Harga satu halaman sudah termasuk ${INCLUDED_RECIPIENTS} penerima. Bila lebih, nyalakan tambahannya di *${d.tabs.bill}*.`,
           ],
         ],
@@ -110,7 +110,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
             "Anda sendiri yang mengirim link. Kami tidak pernah menghubungi tamu Anda.",
             {
               points: [
-                `*${d.sendWhatsapp}* membuka WhatsApp dengan pesan dan link tamu. Anda yang menekan kirim. Pesannya masih berbahasa Indonesia, jadi ubah dulu kata-katanya bila tamu Anda memakai bahasa lain.`,
+                `*${d.sendWhatsapp}* membuka WhatsApp dengan pesan dan link tamu. Anda yang menekan kirim. Pesannya mengikuti bahasa halaman, dan kata-katanya boleh Anda ubah sebelum dikirim.`,
                 `*${d.copyLink}*, di menu samping nama tamu, menyalin link untuk email, SMS, atau aplikasi lain.`,
               ],
             },
