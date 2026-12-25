@@ -17,6 +17,20 @@ export async function listPageOrders(db: Db, pageId: number): Promise<OrderRow[]
   return db.select().from(orders).where(eq(orders.pageId, pageId)).orderBy(desc(orders.createdAt), desc(orders.id)).limit(ORDERS_SHOWN).all();
 }
 
+const OWN_ORDERS_SHOWN = 200;
+
+/** Everything someone has paid or started to pay, over all their pages. A deleted page leaves its order without one. */
+export async function listUserOrders(db: Db, userId: string) {
+  return db
+    .select({ order: orders, pageTitle: pages.title, pageSlug: pages.slug })
+    .from(orders)
+    .leftJoin(pages, eq(pages.id, orders.pageId))
+    .where(eq(orders.userId, userId))
+    .orderBy(desc(orders.createdAt), desc(orders.id))
+    .limit(OWN_ORDERS_SHOWN)
+    .all();
+}
+
 /** One paid order with its buyer. Orders from before T-033 name the plan they bought. */
 export async function findReceipt(db: Db, pageId: number, publicId: string) {
   return db

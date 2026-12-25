@@ -9,7 +9,7 @@ import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { Hint, Row, Rows, Section, Stats, TabState, usePage } from "./page-kit"
 
-const responsesSchema = z.object({
+export const responsesSchema = z.object({
   summary: z.object({ yes: z.number(), no: z.number(), maybe: z.number(), unanswered: z.number(), attendingPax: z.number() }),
   recipientCount: z.number(),
   rsvps: z.array(z.object({ id: z.number(), name: z.string(), attendance: z.enum(["yes", "no", "maybe"]), pax: z.number(), foodNote: z.string().nullable() })),

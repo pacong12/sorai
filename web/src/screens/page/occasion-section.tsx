@@ -1,5 +1,5 @@
 import { useRef, type FormEvent } from "react"
-import { contentOf, DETAIL_SPECS, partOfDetail, type DetailKey } from "@domain/occasion-content"
+import { contentOf, DETAIL_SPECS, partOfDetail, type DetailKey, type HideablePart } from "@domain/occasion-content"
 import { formValues, TextAreaField, TextField } from "@/components/form-fields"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
@@ -28,7 +28,7 @@ function DetailField({ name, value }: { name: DetailKey; value: string }) {
 }
 
 /** The facts only this occasion asks for; occasions without any show nothing here. */
-export function OccasionSection() {
+export function OccasionSection({ part }: { part?: HideablePart }) {
   const { data, reload, base } = usePage()
   const { busy, send } = useChange(reload)
   const { occasion, details, hiddenParts } = data.page
@@ -36,14 +36,14 @@ export function OccasionSection() {
   // What belongs to a switched-off part is not on screen but must survive the save.
   const save = (element: HTMLFormElement) => send(`${base}/occasion-details`, { method: "PUT", body: { ...details, ...formValues(element) } })
   const inSteps = useStepForm(form, save)
-  const names = contentOf(occasion).details.filter((name) => !hiddenParts.includes(partOfDetail(name)))
+  const names = contentOf(occasion).details.filter((name) => (part ? partOfDetail(name) === part : !hiddenParts.includes(partOfDetail(name))))
   if (names.length === 0) return null
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void save(event.currentTarget)
   }
   return (
-    <Section title={m.detailsTitle} description={m.detailsIntro}>
+    <Section title={m.detailsTitle} description={!part && m.detailsIntro}>
       <form ref={form} onSubmit={submit}>
         <FieldGroup>
           {names.map((name) => (

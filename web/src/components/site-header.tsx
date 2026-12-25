@@ -1,8 +1,11 @@
 import { Fragment } from "react"
 import { Link } from "react-router"
+import { isStaff } from "@domain/platform-roles"
 import type { Crumb } from "@/app/nav"
+import { useSessionUser } from "@/app/session"
 import { LanguageMenu } from "@/components/language-menu"
 import { ModeToggle } from "@/components/mode-toggle"
+import { NoticeBell } from "@/components/notice-bell"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
@@ -35,6 +38,7 @@ export function SiteHeader({ crumbs }: { crumbs: readonly Crumb[] }) {
           </BreadcrumbList>
         </Breadcrumb>
         <div className="ms-auto flex items-center">
+          {!isStaff(useSessionUser().platformRole) && <NoticeBell />}
           <LanguageMenu />
           <ModeToggle />
         </div>

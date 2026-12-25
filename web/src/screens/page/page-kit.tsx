@@ -90,9 +90,25 @@ export function usePage(): PageContext {
   return use(SetupContext) ?? outlet
 }
 
+/** Set inside a row of the editor, which already names the section and frames it. */
+export const InRowContext = createContext(false)
+
 type SectionProps = { title: string; description?: ReactNode; action?: ReactNode; children?: ReactNode }
 
 export function Section({ title, description, action, children }: SectionProps) {
+  if (use(InRowContext)) {
+    return (
+      <div className="flex flex-col gap-4">
+        {(description || action) && (
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            {description && <p className="min-w-0 flex-1 basis-48 text-sm text-muted-foreground">{description}</p>}
+            {action}
+          </div>
+        )}
+        {children}
+      </div>
+    )
+  }
   return (
     <Card>
       <CardHeader>

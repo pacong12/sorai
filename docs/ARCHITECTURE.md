@@ -119,6 +119,8 @@ docs/
 | GET | `/app/*` | SPA React; path tanpa ekstensi jatuh ke `index.html`. CSP sendiri (`style-src 'unsafe-inline'` untuk komponen React) |
 | GET | `/api/v1/session` | Nama, email, status verifikasi, `platformRole` |
 | GET/POST | `/api/v1/pages` | Daftar halaman milik pengguna; buat halaman `{occasion, slug}` → `{id}` |
+| GET | `/api/v1/payments` | Semua pesanan milik pengguna dari semua halamannya, 200 terbaru (T-063) |
+| GET, PUT | `/api/v1/notices`, `/seen` | Lonceng: 20 kabar terbaru (pembayaran, jawaban hadir, ucapan) dibaca langsung dari tabelnya, tidak disalin, jadi ikut hilang saat data tamu dihapus; `PUT /seen {until}` menandai sudah dibaca (T-063) |
 | POST | `/api/v1/account/password` | Ganti kata sandi (sesi lain dicabut; ikut kunci `login_email`) |
 | POST | `/api/v1/account/verification` | Kirim ulang link verifikasi (3 per jam) |
 | GET | `/api/v1/admin/overview` | Ringkasan sistem; hanya `support_admin` dan `super_admin`, lainnya 404 |
@@ -287,10 +289,10 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 ## 7. Pembayaran (P1)
 
 0. **Tagihan (T-033).** `src/domain/billing.ts` menghitung item yang dipakai halaman (halaman, foto yang tampil, musik, tema premium, penerima > 300, check-in), mengurangi yang sudah dibayar, lalu mengalikan sisanya dengan `prices`. Yang sudah dibayar = `pages.granted_items` + item semua pesanan lunas, jadi satu pembayaran tidak mungkin terhitung dua kali. Halaman hanya bisa terbit bila tagihannya Rp0.
-1. Owner menekan Bayar di tab Biaya atau langkah terakhir stepper. Total yang terlihat ikut dikirim; bila isi halaman sudah berubah, server menolak dengan `bill_changed`. Draf harus lengkap dulu. Invoice yang masih terbuka dengan isi sama dipakai ulang.
+1. Owner menekan Bayar di layar checkout (`/app/pages/:id/checkout`), yang dibuka dari tab Biaya, kepala halaman, atau langkah terakhir stepper. Total yang terlihat ikut dikirim; bila isi halaman sudah berubah, server menolak dengan `bill_changed`. Draf harus lengkap dulu. Invoice yang masih terbuka dengan isi sama dipakai ulang.
 2. Server membuat invoice QRIS di Nyecan (`POST /api/v1/invoices`, `external_id` = `orders.public_id`), lalu menyimpan `orders` berstatus `pending` dengan rincian item dan harga saat itu, total tagihan, dan `provider_ref`, dan mengarahkan owner ke `checkout_url`. Nominal yang dibayar = harga + kode unik Rp1–899 dari Nyecan. Yang dikirim ke Nyecan hanya nominal, nomor pesanan, jenis halaman, dan URL kembali; tidak ada nama, email, atau judul halaman.
 3. Webhook masuk: server memverifikasi `X-Signature` = HMAC-SHA256(secret, `X-Timestamp.body`) dengan selisih waktu ≤ 5 menit, mencocokkan `id` invoice dengan `provider_ref` dan `total_amount` dengan total tagihan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan memberi nomor nota dalam satu `db.batch`. Setelah itu draf yang lengkap dan tidak punya tagihan lain langsung terbit.
-4. URL kembali dari Nyecan adalah tab Biaya, yang hanya membaca status. Pesanan `pending` yang lewat `expires_at` ditampilkan sebagai kedaluwarsa; invoice kedaluwarsa yang tetap dibayar tetap dipenuhi.
+4. URL kembali dari Nyecan dan Paddle adalah layar checkout, yang hanya membaca status. Pesanan `pending` yang lewat `expires_at` ditampilkan sebagai kedaluwarsa; invoice kedaluwarsa yang tetap dibayar tetap dipenuhi.
 5. Respons webhook: 401 untuk tanda tangan salah atau timestamp basi, 200 untuk event yang diproses atau sengaja diabaikan (`ping`, nominal tidak cocok), 5xx bila gagal disimpan sehingga Nyecan mengulang.
 6. Tambahan di halaman yang sudah terbit (foto, musik, check-in) baru terlihat tamu setelah dibayar. Watermark hanya ada di pratinjau halaman yang belum lunas. Menghapus isi tidak mengembalikan uang.
 7. Jaring pengaman (T-015): cron tiap 15 menit menanyakan ke Nyecan pesanan `pending` yang berumur lebih dari 10 menit (maks. 20 per jalan), memenuhi yang sudah PAID dengan aturan yang sama dengan webhook, dan menandai `expired` bila Nyecan bilang EXPIRED dan sudah lewat 24 jam dari `expires_at`. Admin tetap bisa menekan "Cek ke Nyecan".

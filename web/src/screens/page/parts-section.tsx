@@ -23,7 +23,7 @@ const NAMES: Partial<Record<HideablePart, string>> = {
   closing: m.closingText,
 }
 
-function partName(occasion: string, part: HideablePart): string {
+export function partName(occasion: string, part: HideablePart): string {
   const details = contentOf(occasion).details.filter((key) => partOfDetail(key) === (part as PagePart))
   return NAMES[part] ?? m.details[details[0] ?? "quote"]
 }
@@ -45,18 +45,30 @@ function PartRow({ name, on, required, busy, onChange }: { name: string; on: boo
   )
 }
 
-/** Only the parts this occasion has. A switched-off part leaves the editor and the page; its content stays. */
-export function PartsSection() {
+/** Switches parts, and the wishes form beside them, on and off. */
+export function useParts() {
   const { data, reload, base } = usePage()
   const { send } = useChange(reload)
-  const { occasion, kind, hiddenParts, allowWishes } = data.page
+  const { kind, hiddenParts, allowWishes } = data.page
   const [busy, setBusy] = useState(false)
   const save = async (hidden: readonly string[], wishes: boolean) => {
     setBusy(true)
     await send(`${base}/parts`, { method: "PUT", body: { hidden, allowWishes: wishes } })
     setBusy(false)
   }
-  const wishes = <PartRow key="wishes" name={kind === "card" ? m.allowReplies : m.showWishForm} on={allowWishes} busy={busy} onChange={(on) => void save(hiddenParts, on)} />
+  return {
+    busy,
+    isOn: (part: HideablePart) => !hiddenParts.includes(part),
+    setPart: (part: HideablePart, on: boolean) => void save(on ? hiddenParts.filter((name) => name !== part) : [...hiddenParts, part], allowWishes),
+    wishes: { name: kind === "card" ? m.allowReplies : m.showWishForm, on: allowWishes, set: (on: boolean) => void save(hiddenParts, on) },
+  }
+}
+
+/** Only the parts this occasion has. A switched-off part leaves the editor and the page; its content stays. */
+export function PartsSection() {
+  const { occasion } = usePage().data.page
+  const { busy, isOn, setPart, wishes } = useParts()
+  const wishesRow = <PartRow key="wishes" name={wishes.name} on={wishes.on} busy={busy} onChange={wishes.set} />
   return (
     <Section title={m.partsTitle} description={m.partsIntro}>
       <ItemGroup className="gap-0 divide-y">
@@ -65,14 +77,14 @@ export function PartsSection() {
             <PartRow
               key={part}
               name={partName(occasion, part)}
-              on={!hiddenParts.includes(part)}
+              on={isOn(part)}
               required={isRequiredPart(part)}
               busy={busy}
-              onChange={(on) => void save(on ? hiddenParts.filter((name) => name !== part) : [...hiddenParts, part], allowWishes)}
+              onChange={(on) => setPart(part, on)}
             />
           )
           // The wishes come just before the closing words, as on the page.
-          return part === "closing" ? [wishes, row] : [row]
+          return part === "closing" ? [wishesRow, row] : [row]
         })}
       </ItemGroup>
     </Section>

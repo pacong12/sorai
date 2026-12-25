@@ -33,14 +33,14 @@ const recipientSchema = z.object({
   link: z.string(),
   whatsappUrl: z.string(),
 })
-const listSchema = z.object({
+export const recipientListSchema = z.object({
   recipients: z.array(recipientSchema),
   maxRecipients: z.number().nullable(),
   country: z.string(),
   guestData: z.object({ purgedAt: z.string().nullable(), purgeOn: z.string().nullable() }),
 })
 const importSchema = z.object({ added: z.number(), rejected: z.array(z.object({ line: z.number(), text: z.string() })) })
-type RecipientList = z.infer<typeof listSchema>
+type RecipientList = z.infer<typeof recipientListSchema>
 type Recipient = z.infer<typeof recipientSchema>
 type RejectedLine = z.infer<typeof importSchema>["rejected"][number]
 
@@ -329,7 +329,7 @@ function GuestDataSection({ guestData, reload }: { guestData: RecipientList["gue
 
 export function RecipientsTab() {
   const { base, data: pageData } = usePage()
-  const { data, error, reload } = useApi(`${base}/recipients`, listSchema)
+  const { data, error, reload } = useApi(`${base}/recipients`, recipientListSchema)
   if (!data) return <TabState error={error} onRetry={reload} />
   return (
     <>

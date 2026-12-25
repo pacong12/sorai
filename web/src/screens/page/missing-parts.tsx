@@ -17,7 +17,7 @@ export function MissingParts() {
     <Alert key={blocker}>
       <AlertTitle className="flex flex-wrap items-center justify-between gap-2">
         {messageText(blocker)}
-        <Button size="sm" className="no-underline!" render={<Link to={isInSteps(data.page) ? `${base}/setup/${STEP_OF_BLOCKER[blocker] ?? "content"}` : base} />}>
+        <Button size="sm" className="no-underline!" render={<Link to={isInSteps(data.page) ? `${base}/setup/${STEP_OF_BLOCKER[blocker] ?? "content"}` : `${base}/edit`} />}>
           {m.edit}
         </Button>
       </AlertTitle>

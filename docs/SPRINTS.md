@@ -64,6 +64,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 51 | T-059 | Nama Wrenletters dan bahasa Inggris sebagai bahasa utama | — | Selesai: nama, logo, ikon, domain, dan alamat email baru; path polos kini berbahasa Inggris; halaman lupa kata sandi, 404, dan meja penerima tamu dalam 12 bahasa; halaman baru memakai bahasa pembuatnya. Belum: pemeriksaan merek, pemeriksaan terjemahan oleh penutur asli |
 | 52 | T-060 | Produksi di VPS | — | Selesai: aplikasi yang sama sebagai satu container Bun dengan SQLite dan folder foto, migrasi otomatis, cadangan harian, dan skrip rilis yang kembali sendiri bila gagal. Belum: cadangan ke luar VPS |
 | 53 | T-061 | Harga per negara dan pembayaran dolar | — | Kode selesai: tiga kelompok harga yang bisa diubah di admin, pilihan mata uang, dan checkout Paddle yang mati selama kuncinya belum ada. Belum: persetujuan akun Paddle, uji pembayaran di sandbox, penyebutan Paddle di halaman legal, pengembalian dana otomatis |
+| 54 | T-063 | Dashboard lebih rapi | F-02, F-20 | Selesai: satu halaman kini 4 tab (Ringkasan, Ubah, Tamu, Biaya), isi halaman satu baris per bagian, tombol lain di menu titik tiga; menu Pembayaran dan Bantuan di sidebar, lonceng pemberitahuan, dan layar checkout sendiri. Belum: daftar halaman berupa kartu, unduh gambar pindah ke Ringkasan |
 
 ## Definisi selesai (setiap sprint)
 

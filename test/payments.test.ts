@@ -169,7 +169,7 @@ describe("F-20 checkout", () => {
     const sent = JSON.parse(String(h.paymentCalls.at(-1)?.init?.body)) as Record<string, unknown>;
     expect(sent).toMatchObject({ amount: READY_TOTAL, external_id: order?.publicId, description: "Wrenletters Undangan" });
     for (const secret of ["bayar-nikah", "Budi"]) expect(JSON.stringify(sent)).not.toContain(secret);
-    expect(String(sent.return_url)).toEndWith(`${editor.replace("/api/v1/", "/app/")}/bill`);
+    expect(String(sent.return_url)).toEndWith(`${editor.replace("/api/v1/", "/app/")}/checkout`);
 
     const calls = h.paymentCalls.length;
     expect(await (await checkout(cookie, editor, READY_TOTAL)).json()).toEqual(answer);
