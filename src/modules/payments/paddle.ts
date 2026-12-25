@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { PaidInvoice } from "../../domain/payment-outcome";
 import { constantTimeEqual, hmacHex } from "../../lib/hmac";
 import type { Fetcher } from "./nyecan";
+import { paddleSender } from "./paddle-senders";
 
 const LIVE_API = "https://api.paddle.com";
 const SANDBOX_API = "https://sandbox-api.paddle.com";
@@ -34,6 +35,8 @@ export type Paddle = {
   isSandbox: boolean;
   createTransaction(order: PaddleOrder): Promise<Answer>;
   getTransaction(id: string): Promise<Answer>;
+  /** Whether a webhook was sent from one of Paddle's own addresses. */
+  checkSender(address: string | undefined): ReturnType<typeof paddleSender>;
 };
 
 export const isSandboxToken = (token: string): boolean => token.startsWith("test_");
@@ -69,6 +72,7 @@ export function paddleFromEnv(env: PaddleEnv, send: Fetcher = fetch): Paddle | n
   return {
     clientToken,
     isSandbox,
+    checkSender: (address) => paddleSender(address, baseUrl, send),
     getTransaction: (id) => ask(`/transactions/${encodeURIComponent(id)}`),
     createTransaction: ({ orderId, lines }) =>
       ask("/transactions", {

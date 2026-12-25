@@ -48,9 +48,12 @@ webhookRoutes.post("/nyecan", async (c) => {
   return settle(c, { eventId, eventType: envelope.event, isPayment: envelope.event === "invoice.paid", payment: envelope.invoice, raw });
 });
 
-/** Paddle's notifications. Fulfils on transaction.completed: "paid" comes earlier, while Paddle is still processing it. */
+/** Paddle's notifications, only from its own addresses (Cloudflare tells us the sender) and signed. 503 makes Paddle try again. Fulfils on transaction.completed: "paid" comes earlier, while Paddle is still processing it. */
 webhookRoutes.post("/paddle", async (c) => {
   if (Number(c.req.header("content-length") ?? 0) > MAX_WEBHOOK_BYTES) return c.json({ error: "too_large" }, 413);
+  const sender = await c.get("paddle")?.checkSender(c.req.header("cf-connecting-ip"));
+  if (sender === "unknown") return c.json({ error: "try_again" }, 503);
+  if (sender === "stranger") return c.json({ error: "unknown_sender" }, 403);
   const raw = await c.req.text();
   if (!(await verifyPaddleWebhook(c.env.PADDLE_WEBHOOK_SECRET, c.req.header("paddle-signature"), raw, c.get("now")()))) return c.json({ error: "invalid_signature" }, 401);
   const event = readPaddleEvent(raw);

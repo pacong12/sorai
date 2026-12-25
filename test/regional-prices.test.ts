@@ -2,7 +2,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, setDefaul
 import { billFor, type Prices } from "../src/domain/billing";
 import { regionFor } from "../src/domain/regions";
 import { signPaddleWebhook, verifyPaddleWebhook } from "../src/modules/payments/paddle";
-import { createHarness, outcome, type Harness } from "./harness";
+import { paddleSender } from "../src/modules/payments/paddle-senders";
+import { createHarness, outcome, PADDLE_IP, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -59,6 +60,27 @@ describe("T-061 region rules", () => {
   });
 });
 
+test("T-066 Paddle's address list is remembered, refreshed for new addresses and kept when Paddle is away", async () => {
+  let addresses: string[] | null = null;
+  let asked = 0;
+  const send = async () => {
+    asked += 1;
+    return addresses ? Response.json({ data: { ipv4_cidrs: addresses.map((address) => `${address}/32`) } }) : new Response("away", { status: 500 });
+  };
+  const check = (address: string | undefined, seconds: number) => paddleSender(address, "https://api.paddle.com", send, seconds * 1000);
+  expect(await check(PADDLE_IP, 0)).toBe("unknown");
+  addresses = [PADDLE_IP];
+  expect(await check(PADDLE_IP, 0)).toBe("paddle");
+  expect(await check(undefined, 1)).toBe("stranger");
+  expect(await check("203.0.113.8", 1)).toBe("stranger");
+  expect(asked).toBe(2);
+  addresses = [PADDLE_IP, "203.0.113.8"];
+  expect(await check("203.0.113.8", 62)).toBe("paddle");
+  addresses = null;
+  expect(await check(PADDLE_IP, 100_000)).toBe("paddle");
+  expect(asked).toBe(4);
+});
+
 const pricing = async (headers: Record<string, string>, query = "") => (await h.request(`/pricing${query}`, { headers: { "accept-language": "en", ...headers } })).text();
 
 test("T-065 until Paddle is set up dollar prices say they cannot be paid yet, and bills stay in rupiah", async () => {
@@ -99,6 +121,13 @@ describe("T-061 with Paddle", () => {
     expect(await (await h.request("/llms.txt")).text()).toContain("US dollars");
   });
 
+  test("T-066 a webhook from another address is refused, even before its signature is read", async () => {
+    const send = (ip?: string) => h.request("/api/payments/webhook/paddle", { raw: "{}", origin: null, ...(ip ? { ip } : {}) });
+    expect((await send("198.51.100.4")).status).toBe(403);
+    expect((await send()).status).toBe(403);
+    expect((await send(PADDLE_IP)).status).toBe(401);
+  });
+
   /** Answers like Paddle: the total is the sum of what we asked for, plus `extra`. */
   function mockPaddle(id: string, extra = 0) {
     h.respondToPayments(({ init }) => {
@@ -122,7 +151,7 @@ describe("T-061 with Paddle", () => {
   async function deliver(eventId: string, eventType: string, data: object) {
     const raw = JSON.stringify({ event_id: eventId, event_type: eventType, data });
     const signature = await signPaddleWebhook(KEYS.PADDLE_WEBHOOK_SECRET, NOW_SECONDS, raw);
-    return h.request("/api/payments/webhook/paddle", { raw, origin: null, headers: { "Content-Type": "application/json", "Paddle-Signature": `ts=${NOW_SECONDS};h1=${signature}` } });
+    return h.request("/api/payments/webhook/paddle", { raw, origin: null, ip: PADDLE_IP, headers: { "Content-Type": "application/json", "Paddle-Signature": `ts=${NOW_SECONDS};h1=${signature}` } });
   }
   const orderOf = (id: string) => h.db.prepare("SELECT public_id AS publicId, status, currency, provider, amount, total_amount AS total FROM orders WHERE provider_ref = ?").bind(id).first<{ publicId: string; status: string; currency: string; provider: string; amount: number; total: number }>();
   const transaction = (id: string, orderId: string, total: number, status = "completed", currency = "USD") => ({ id, status, currency_code: currency, custom_data: { order_id: orderId }, details: { totals: { total: String(total) } } });
@@ -178,7 +207,7 @@ describe("T-061 with Paddle", () => {
   });
 
   test("a forged Paddle notice is refused", async () => {
-    const res = await h.request("/api/payments/webhook/paddle", { raw: "{}", origin: null, headers: { "Paddle-Signature": `ts=${NOW_SECONDS};h1=${"0".repeat(64)}` } });
+    const res = await h.request("/api/payments/webhook/paddle", { raw: "{}", origin: null, ip: PADDLE_IP, headers: { "Paddle-Signature": `ts=${NOW_SECONDS};h1=${"0".repeat(64)}` } });
     expect(res.status).toBe(401);
   });
 });

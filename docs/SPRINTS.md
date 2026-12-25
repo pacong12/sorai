@@ -67,6 +67,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 54 | T-063 | Dashboard lebih rapi | F-02, F-20 | Selesai: satu halaman kini 4 tab (Ringkasan, Ubah, Tamu, Biaya), isi halaman satu baris per bagian, tombol lain di menu titik tiga; menu Pembayaran dan Bantuan di sidebar, lonceng pemberitahuan, dan layar checkout sendiri. Belum: daftar halaman berupa kartu, unduh gambar pindah ke Ringkasan |
 | 55 | T-064 | Penjelasan produk | — | Selesai: beranda menyebut aplikasi online berbayar, uang hadiah langsung dari tamu ke tuan rumah, tanda "contoh template" di semua demo (12 bahasa); Paddle disebut di syarat layanan, privasi, dan pengembalian dana. Belum: tinjauan hukum |
 | 56 | T-065 | Siap ditinjau Paddle | — | Selesai: harga dolar tampil untuk pengunjung luar negeri dengan catatan bahwa pembayaran kartu segera dibuka (tagihan tetap rupiah sampai kunci Paddle dipasang); tautan syarat, privasi, dan pengembalian dana di menu HP dan di bawah harga; nama perusahaan di footer; alamat email tidak lagi disamarkan Cloudflare; langkah ketiga menjelaskan link dibagikan sendiri oleh pemilik (12 bahasa). Belum: persetujuan Paddle |
+| 57 | T-066 | Paddle live | — | Webhook Paddle hanya diterima dari alamat IP resminya (daftar diambil dari Paddle, tidak ditulis di kode). Belum: persetujuan domain, alamat pembayaran bawaan, kunci live di server, satu pembayaran sungguhan |
 
 ## Definisi selesai (setiap sprint)
 
