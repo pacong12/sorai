@@ -98,7 +98,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
                 `Pilih negara untuk nomor yang tidak diawali tanda +, lalu *${d.addAll}*.`,
               ],
             },
-            "File dibaca di perangkat Anda sendiri, dan barisnya tampil dulu sebelum ditambahkan. Baris yang tidak terbaca tetap ada di kotaknya, jadi bisa Anda perbaiki dan tambahkan lagi.",
+            "File dibaca di perangkat Anda sendiri, dan barisnya tampil dulu sebelum ditambahkan. Baris yang tidak terbaca tetap ada di kotaknya, jadi bisa Anda perbaiki dan tambahkan lagi. File yang sama boleh ditambah nama atau nomor lalu diunggah lagi: tamu yang sudah ada tidak tercatat dua kali.",
             `Harga satu halaman sudah termasuk ${INCLUDED_RECIPIENTS} penerima. Bila lebih, nyalakan tambahannya di *${d.tabs.bill}*.`,
           ],
         ],

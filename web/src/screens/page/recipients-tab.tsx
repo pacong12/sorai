@@ -16,7 +16,7 @@ import { TableCell, TableRow } from "@/components/ui/table"
 import { api } from "@/lib/api"
 import { copyLink } from "@/lib/copy-link"
 import { COUNTRY_OPTIONS } from "@/lib/country-options"
-import { formatDay, m, messageText } from "@/lib/i18n"
+import { formatDay, locale, m, messageText } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { GuestFile } from "./guest-file"
@@ -40,7 +40,7 @@ export const recipientListSchema = z.object({
   country: z.string(),
   guestData: z.object({ purgedAt: z.string().nullable(), purgeOn: z.string().nullable() }),
 })
-const importSchema = z.object({ added: z.number(), rejected: z.array(z.object({ line: z.number(), text: z.string() })) })
+const importSchema = z.object({ added: z.number(), completed: z.number(), skipped: z.number(), rejected: z.array(z.object({ line: z.number(), text: z.string() })) })
 type RecipientList = z.infer<typeof recipientListSchema>
 type Recipient = z.infer<typeof recipientSchema>
 type RejectedLine = z.infer<typeof importSchema>["rejected"][number]
@@ -128,8 +128,11 @@ function ImportDialog({ country, reload }: CountryReload) {
       toast.error(messageText(result.code))
       return false
     }
+    const { added, completed, skipped } = result.data
     setRejected(result.data.rejected)
-    toast.success(m.addedCount(result.data.added))
+    const [title, ...details] = [added > 0 && m.addedCount(added), completed > 0 && m.numbersCompleted(completed), skipped > 0 && m.alreadyListed(skipped)].filter((line) => line !== false)
+    const show = added + completed > 0 ? toast.success : toast.info
+    show(title, { description: details.join(" ") })
     showLines(result.data.rejected.map((line) => line.text))
     await reload()
     return result.data.rejected.length === 0
@@ -280,7 +283,7 @@ function ListSection({ data, reload }: { data: RecipientList; reload: () => Prom
         action={
           <>
             {recipients.length > 0 && (
-              <Button size="sm" variant="ghost" render={<a href={`/api/v1${base}/recipients.csv`} download />}>
+              <Button size="sm" variant="ghost" render={<a href={`/api/v1${base}/recipients.csv?lang=${locale}`} download />}>
                 <DownloadIcon data-icon="inline-start" />
                 {m.downloadCsv}
               </Button>

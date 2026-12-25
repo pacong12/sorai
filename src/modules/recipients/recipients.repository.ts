@@ -1,7 +1,7 @@
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { pageEvents, pagePeople, recipientEvents, recipients, rsvps } from "../../db/schema";
-import type { ParsedRecipient } from "../../domain/recipient-import";
+import type { ListedRecipient, ParsedRecipient } from "../../domain/recipient-import";
 import { generateRecipientCode } from "../../domain/recipient-code";
 
 export type RecipientRow = typeof recipients.$inferSelect;
@@ -91,6 +91,15 @@ export async function findRecipientByCode(db: Db, pageId: number, code: string):
     .from(recipients)
     .where(and(eq(recipients.pageId, pageId), eq(recipients.code, code)))
     .get();
+}
+
+export function listNamesAndPhones(db: Db, pageId: number): Promise<ListedRecipient[]> {
+  return db.select({ id: recipients.id, name: recipients.name, phone: recipients.phone }).from(recipients).where(eq(recipients.pageId, pageId));
+}
+
+export async function addPhones(db: Db, pageId: number, numbers: readonly { id: number; phone: string }[]): Promise<void> {
+  const [first, ...rest] = numbers.map(({ id, phone }) => db.update(recipients).set({ phone }).where(and(eq(recipients.id, id), eq(recipients.pageId, pageId))));
+  if (first) await db.batch([first, ...rest]);
 }
 
 export async function countRecipients(db: Db, pageId: number): Promise<number> {

@@ -3,7 +3,7 @@ import { countdownParts } from "../src/domain/countdown";
 import { csvCell, toCsv } from "../src/domain/csv";
 import { eventInstant } from "../src/domain/datetime";
 import { buildIcs } from "../src/domain/ics";
-import { parseRecipientLines } from "../src/domain/recipient-import";
+import { planImport, parseRecipientLines } from "../src/domain/recipient-import";
 
 describe("F-25 event instants and countdown", () => {
   test("wall-clock time converts with the fixed Indonesian offsets", () => {
@@ -85,5 +85,39 @@ describe("T-026 pasted recipient lists", () => {
     const { accepted, rejected } = parseRecipientLines(`Rina${separator} +62 812 3456 7890`);
     expect(rejected).toEqual([]);
     expect(accepted).toEqual([{ name: "Rina", phone: "6281234567890" }]);
+  });
+});
+
+describe("T-072 guests already on the list", () => {
+  const budi = { name: "Budi", phone: "6281234567890" };
+  const siti = { name: "Bu Siti", phone: null };
+  const listed = (...guests: { name: string; phone: string | null }[]) => guests.map((guest, index) => ({ ...guest, id: index + 1 }));
+
+  test("the same list again changes nothing, whatever the capitals and spaces", () => {
+    expect(planImport([{ ...budi, name: "budi" }, { name: "BU  SITI", phone: null }], listed(budi, siti))).toEqual({ fresh: [], numbers: [], skipped: 2 });
+    expect(planImport([budi, budi], [])).toEqual({ fresh: [budi], numbers: [], skipped: 1 });
+  });
+
+  test("another name on the same number, or another number, is another guest", () => {
+    const others = [{ ...budi, name: "Ani" }, { ...budi, phone: "6281234567891" }];
+    expect(planImport(others, listed(budi))).toEqual({ fresh: others, numbers: [], skipped: 0 });
+  });
+
+  test("a name without a number stands for the listed guest who has one", () => {
+    expect(planImport([{ ...budi, phone: null }], listed(budi))).toEqual({ fresh: [], numbers: [], skipped: 1 });
+  });
+
+  test("two guests with one name and no number stay two", () => {
+    expect(planImport([siti, siti], [])).toEqual({ fresh: [siti, siti], numbers: [], skipped: 0 });
+    expect(planImport([siti, siti], listed(siti))).toEqual({ fresh: [siti], numbers: [], skipped: 1 });
+    expect(planImport([siti, siti], listed(siti, siti))).toEqual({ fresh: [], numbers: [], skipped: 2 });
+  });
+
+  test("a number filled in later goes to the listed guest, unless several could be meant", () => {
+    const withNumber = { ...siti, phone: "6281300001111" };
+    expect(planImport([withNumber], listed(budi, siti))).toEqual({ fresh: [], numbers: [{ id: 2, phone: "6281300001111" }], skipped: 0 });
+    expect(planImport([withNumber], listed(siti, siti))).toEqual({ fresh: [withNumber], numbers: [], skipped: 0 });
+    const another = { ...siti, phone: "6281300002222" };
+    expect(planImport([withNumber, another], listed(siti))).toEqual({ fresh: [withNumber, another], numbers: [], skipped: 0 });
   });
 });

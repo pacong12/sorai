@@ -254,7 +254,7 @@ describe("AC-03 / AC-04 recipients and RSVP", () => {
   test("pasted lines create personal links and RSVP is one row per recipient", async () => {
     const { cookie, editor } = await publishedWedding("nikah-rsvp");
     const imported = await h.request(`${editor}/recipients/import`, { cookie, json: { lines: "Pak Joko, 0812-3456-7890\nBu Siti" } });
-    expect(await imported.json()).toEqual({ added: 2, rejected: [] });
+    expect(await imported.json()).toEqual({ added: 2, completed: 0, skipped: 0, rejected: [] });
     const { path, code, phone, whatsappUrl } = await recipientNamed(cookie, editor, "Pak Joko");
     expect(phone).toBe("6281234567890");
     expect(whatsappUrl).toStartWith("https://wa.me/6281234567890?text=Kepada%20Yth.%20Pak%20Joko");

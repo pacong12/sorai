@@ -155,8 +155,8 @@ describe("BR-03 user links", () => {
 
 describe("F-11 WhatsApp share text", () => {
   const link = "https://x.test/u/a?to=ABCDEFGH";
-  const wedding = { kind: "invitation", occasion: "wedding", title: "The Wedding of", senderName: "", people: [{ role: "groom", fullName: "Budi" }, { role: "bride", fullName: "Ani" }], link } as const;
-  const birthdayCard = { kind: "card", occasion: "birthday_card", title: "Happy Birthday", senderName: "Sam", people: [], link } as const;
+  const wedding = { kind: "invitation", occasion: "wedding", title: "The Wedding of", senderName: "", people: [{ role: "groom", fullName: "Budi" }, { role: "bride", fullName: "Ani" }], link, asksRsvp: true } as const;
+  const birthdayCard = { kind: "card", occasion: "birthday_card", title: "Happy Birthday", senderName: "Sam", people: [], link, asksRsvp: true } as const;
 
   test("an Indonesian invitation greets the guest, carries the link and is signed by the couple", () => {
     const text = buildShareText({ ...wedding, locale: "id", recipientName: "Pak Joko" });
