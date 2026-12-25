@@ -366,7 +366,7 @@ export const de: DashboardMessages = {
   checkoutTitle: "Bezahlen",
   payAmount: (price) => `${price} bezahlen`,
   qrisHint: "Zahlen Sie mit QRIS über eine indonesische Bank- oder E-Wallet-App. Ihre Seite geht online, sobald die Zahlung eingeht.",
-  paddleHint: "Zahlen Sie per Karte oder mit einer anderen von Paddle angebotenen Methode. Ihre Seite geht online, sobald die Zahlung eingeht.",
+  polarHint: "Zahlen Sie per Karte oder mit einer anderen von Polar angebotenen Methode. Ihre Seite geht online, sobald die Zahlung eingeht.",
   help: "Hilfe",
   contactTitle: "Kontakt",
   contactIntro: "Schreiben Sie uns Ihre Frage per E-Mail und nennen Sie die Adresse Ihrer Seite.",

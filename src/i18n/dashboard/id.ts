@@ -376,7 +376,7 @@ export const id = {
   checkoutTitle: "Pembayaran",
   payAmount: (price: string) => `Bayar ${price}`,
   qrisHint: "Bayar dengan QRIS dari aplikasi bank atau e-wallet apa saja. Halaman terbit begitu pembayaran masuk.",
-  paddleHint: "Bayar dengan kartu atau cara lain yang disediakan Paddle. Halaman terbit begitu pembayaran masuk.",
+  polarHint: "Bayar dengan kartu atau cara lain yang disediakan Polar. Halaman terbit begitu pembayaran masuk.",
   help: "Bantuan",
   contactTitle: "Hubungi kami",
   contactIntro: "Tulis pertanyaan Anda lewat email, sertakan alamat halamannya.",

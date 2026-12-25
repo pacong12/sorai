@@ -17,7 +17,7 @@ export const en: LegalTexts = {
         [
           "Making a page and previewing it is free. You pay once for each page when you publish it, for what it uses. There is no subscription.",
           "The price shown when you pay is the one that applies. A QRIS amount includes a small extra as a unique code, so that your payment can be recognised; the receipt lists it.",
-          "Payments in rupiah use QRIS through Nyecan. For payments in US dollars, our reseller Paddle.com is the merchant of record: Paddle sells to you, collects any tax that is due, and sends its own receipt. Paddle's buyer terms then apply as well.",
+          "Payments in rupiah use QRIS through Nyecan. For payments in US dollars, our reseller Polar Software, Inc. is the merchant of record: Polar sells to you, collects any tax that is due, and sends its own receipt. Polar's buyer terms then apply as well.",
           "Content added after publishing is billed separately. The Refunds page explains when you get money back.",
         ],
       ],
@@ -77,7 +77,7 @@ export const en: LegalTexts = {
       [
         "Who helps us",
         [
-          ["Hostinger: provides the server that holds the app, the database and the photos.", "Cloudflare: carries and protects the traffic between visitors and that server.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Paddle: payments in US dollars. We send it the items, amount and order number; you give Paddle your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them."],
+          ["Hostinger: provides the server that holds the app, the database and the photos.", "Cloudflare: carries and protects the traffic between visitors and that server.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Polar: payments in US dollars. We send it the amount, order number and your language; you give Polar your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them."],
           "Some of these providers may process data outside Indonesia. We give data to others only when the law requires it.",
         ],
       ],
@@ -106,7 +106,7 @@ export const en: LegalTexts = {
       ["Full refund", [["You ask within 14 days of paying, and the page has not been shared with guests or recipients.", "You paid the same bill twice.", "The page cannot be published or opened because of a fault on our side, and we have not fixed it within 3 working days of your report."]]],
       ["Not refunded", [["A page that has been shared and works as it should.", "Paid content that you removed yourself, such as photos or music.", "A page suspended for breaking the Terms of service."], "Your rights under the consumer law of your country remain."]],
       ["How to ask", [`Write to ${email} from the email address of your account, with the receipt number and the reason. We answer within 3 working days.`]],
-      ["How and when you are paid back", ["If you paid in US dollars, Paddle returns the money to the payment method you used.", `For QRIS, we send the money to your bank account or e-wallet within 14 working days of approval, because a QRIS payment cannot always be returned to where it came from. We ask only for the account number and name. ${brand} never asks for a PIN, OTP or password.`, "Once the money is returned, the page is taken offline."]],
+      ["How and when you are paid back", ["If you paid in US dollars, Polar returns the money to the payment method you used.", `For QRIS, we send the money to your bank account or e-wallet within 14 working days of approval, because a QRIS payment cannot always be returned to where it came from. We ask only for the account number and name. ${brand} never asks for a PIN, OTP or password.`, "Once the money is returned, the page is taken offline."]],
     ],
   }),
 };

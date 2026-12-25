@@ -55,19 +55,19 @@ describe("F-20 automatic reconcile", () => {
     const asked: string[] = [];
     const nyecan = fakeNyecan({ inv_auto: { status: "PAID" } }, asked);
     const db = createDb(h.db);
-    expect((await reconcilePendingOrders(db, { nyecan, paddle: null }, "2027-01-10T03:05:00.000Z")).checked).toBe(0);
+    expect((await reconcilePendingOrders(db, { nyecan, polar: null }, "2027-01-10T03:05:00.000Z")).checked).toBe(0);
     expect(asked).toEqual([]);
-    expect(await reconcilePendingOrders(db, { nyecan, paddle: null }, "2027-01-10T03:15:00.000Z")).toEqual({ checked: 1, fulfilled: 1, expired: 0 });
+    expect(await reconcilePendingOrders(db, { nyecan, polar: null }, "2027-01-10T03:15:00.000Z")).toEqual({ checked: 1, fulfilled: 1, expired: 0 });
     expect(await orderState("inv_auto")).toEqual({ status: "paid", invoice: 1 });
     const { paid } = await (await h.request(page, { cookie })).json<{ paid: Record<string, number> }>();
     expect(paid).toMatchObject({ invitation: 1, photo: 10, music: 1, theme: 1, recipients: 1 });
-    expect((await reconcilePendingOrders(db, { nyecan, paddle: null }, "2027-01-10T03:30:00.000Z")).checked).toBe(0);
+    expect((await reconcilePendingOrders(db, { nyecan, polar: null }, "2027-01-10T03:30:00.000Z")).checked).toBe(0);
   });
 
   test("a wrong amount is never fulfilled", async () => {
     await pendingOrder("rekon-nominal", "inv_short");
     const nyecan = fakeNyecan({ inv_short: { status: "PAID", total_amount: 1_000 } }, []);
-    expect((await reconcilePendingOrders(createDb(h.db), { nyecan, paddle: null }, "2027-01-10T03:15:00.000Z")).fulfilled).toBe(0);
+    expect((await reconcilePendingOrders(createDb(h.db), { nyecan, polar: null }, "2027-01-10T03:15:00.000Z")).fulfilled).toBe(0);
     expect(await orderState("inv_short")).toEqual({ status: "pending", invoice: null });
   });
 
@@ -75,16 +75,16 @@ describe("F-20 automatic reconcile", () => {
     await pendingOrder("rekon-kedaluwarsa", "inv_old");
     const nyecan = fakeNyecan({ inv_old: { status: "EXPIRED" } }, []);
     const db = createDb(h.db);
-    await reconcilePendingOrders(db, { nyecan, paddle: null }, "2027-01-10T05:00:00.000Z");
+    await reconcilePendingOrders(db, { nyecan, polar: null }, "2027-01-10T05:00:00.000Z");
     expect((await orderState("inv_old"))?.status).toBe("pending");
-    await reconcilePendingOrders(db, { nyecan, paddle: null }, "2027-01-11T03:59:00.000Z");
+    await reconcilePendingOrders(db, { nyecan, polar: null }, "2027-01-11T03:59:00.000Z");
     expect((await orderState("inv_old"))?.status).toBe("pending");
     await h.db.prepare("UPDATE orders SET expires_at = ? WHERE provider_ref = 'inv_old'").bind("2027-01-10T03:59:00.000Z").run();
-    await reconcilePendingOrders(db, { nyecan, paddle: null }, "2027-01-11T04:00:00.000Z");
+    await reconcilePendingOrders(db, { nyecan, polar: null }, "2027-01-11T04:00:00.000Z");
     expect((await orderState("inv_old"))?.status).toBe("expired");
   });
 
   test("without Nyecan keys nothing is checked", async () => {
-    expect(await reconcilePendingOrders(createDb(h.db), { nyecan: null, paddle: null }, "2027-01-10T03:15:00.000Z")).toEqual({ checked: 0, fulfilled: 0, expired: 0 });
+    expect(await reconcilePendingOrders(createDb(h.db), { nyecan: null, polar: null }, "2027-01-10T03:15:00.000Z")).toEqual({ checked: 0, fulfilled: 0, expired: 0 });
   });
 });

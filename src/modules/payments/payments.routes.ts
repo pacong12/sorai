@@ -3,19 +3,15 @@ import { z } from "zod";
 import { brand } from "../../config/brand";
 import { type Bill, type BillLine, EXTRAS, receiptNumber } from "../../domain/billing";
 import { apiError, apiOk, parseJson } from "../../lib/http";
-import { PAY_PATH } from "./pay.routes";
-import { siteMessages } from "../../i18n/site-messages";
 import type { PageEnv } from "../pages/page-access";
 import { blockersOf } from "../pages/publish";
 import { loadBill, setExtras } from "./billing.repository";
 import { NYECAN_MAX_AMOUNT, NYECAN_MIN_AMOUNT } from "./nyecan";
-import { paddlePayment } from "./paddle";
 import { createOrder, findReceipt, listPageOrders, type NewOrder, type OrderRow } from "./payments.repository";
+import { resolveSiteLocale } from "../marketing/site-locale";
 import { visitorRegion } from "./visitor-region";
 
 const PAYMENT_WINDOW_MINUTES = 60;
-/** Paddle's checkouts do not run out by themselves; ours do, so an old price is not offered for ever. */
-const PADDLE_WINDOW_MS = 24 * 60 * 60_000;
 /** An open invoice is offered again only while there is time left to pay it. */
 const REUSE_MARGIN_MS = 5 * 60_000;
 /** The total on the owner's screen: they never pay another amount than the one they saw. */
@@ -47,8 +43,8 @@ paymentsRoutes.get("/bill", async (c) => {
   const page = c.get("page");
   const now = c.get("now")();
   const [bill, orders] = await Promise.all([loadBill(db, page, visitorRegion(c)), listPageOrders(db, page.id)]);
-  const gateway = bill.currency === "IDR" ? c.get("payments") : c.get("paddle");
-  return c.json({ ...bill, orders: orders.map((order) => orderView(order, now)), paymentsEnabled: gateway !== null, canChooseCurrency: c.get("paddle") !== null });
+  const canPayDollars = c.get("polar") !== null;
+  return c.json({ ...bill, orders: orders.map((order) => orderView(order, now)), paymentsEnabled: bill.currency === "IDR" ? c.get("payments") !== null : canPayDollars, canChooseCurrency: canPayDollars });
 });
 
 paymentsRoutes.put("/extras", async (c) => {
@@ -75,6 +71,7 @@ paymentsRoutes.get("/receipts/:publicId", async (c) => {
     amount: order.amount,
     totalAmount: order.totalAmount,
     currency: order.currency,
+    provider: order.provider,
   });
 });
 
@@ -100,25 +97,20 @@ async function startQris(c: Context<PageEnv>, orderId: string, { totalAmount }: 
   return { ok: true, checkout: { provider: "nyecan", providerRef: id, checkoutUrl: checkout_url, expiresAt: expires_at, totalAmount: total_amount } };
 }
 
-/** Dollars go through Paddle, which sells to the buyer and settles the tax where they live. */
-async function startPaddle(c: Context<PageEnv>, orderId: string, { lines, totalAmount }: Bill, now: string): Promise<Started> {
-  const paddle = c.get("paddle");
-  if (!paddle) return failed("payments_unavailable");
-  const { billItems, minimumCharge } = siteMessages("en");
-  const answer = await paddle.createTransaction({
-    orderId,
-    lines: lines.map(({ code, quantity, unitAmount }) => ({ name: code === "minimum" ? minimumCharge : billItems[code], quantity, unitCents: unitAmount })),
-  });
+/** Dollars go through Polar, which sells to the buyer and settles the tax where they live. It gets one amount and our order number; the receipt with every line is ours. */
+async function startCard(c: Context<PageEnv>, orderId: string, { totalAmount }: Bill): Promise<Started> {
+  const polar = c.get("polar");
+  if (!polar) return failed("payments_unavailable");
+  const backUrl = new URL(`/app/pages/${c.get("page").id}/checkout`, c.env.BASE_URL).toString();
+  const answer = await polar.createCheckout({ orderId, totalCents: totalAmount, locale: resolveSiteLocale(c), successUrl: backUrl, returnUrl: backUrl });
   if (!answer.ok) return failed("payment_failed");
   // The buyer pays what our screen says, or nothing.
-  const { id, totalAmount: asked, currency } = paddlePayment(answer.transaction);
-  if (asked !== totalAmount || currency !== "USD") {
-    console.error("Paddle asks another amount than the bill", id, asked, currency);
+  const { id, url, expires_at, amount, currency } = answer.checkout;
+  if (amount !== totalAmount || currency !== "usd") {
+    console.error("Polar asks another amount than the bill", id, amount, currency);
     return failed("payment_failed");
   }
-  // Our own link: Paddle only gives out links on approved domains, which a developer's machine is not.
-  const checkoutUrl = new URL(`${PAY_PATH}?_ptxn=${id}`, c.env.BASE_URL).toString();
-  return { ok: true, checkout: { provider: "paddle", providerRef: id, checkoutUrl, expiresAt: new Date(Date.parse(now) + PADDLE_WINDOW_MS).toISOString(), totalAmount } };
+  return { ok: true, checkout: { provider: "polar", providerRef: id, checkoutUrl: url, expiresAt: new Date(expires_at).toISOString(), totalAmount } };
 }
 
 /** F-20: bills what the page uses in the buyer's currency, and returns the address where it is paid. */
@@ -136,12 +128,13 @@ paymentsRoutes.post("/checkout", async (c) => {
   if (bill.totalAmount === 0) return apiError(c, "payment_failed");
 
   const now = c.get("now")();
-  const isOpen = (order: OrderRow) => order.status === "pending" && order.currency === bill.currency && Date.parse(order.expiresAt) - REUSE_MARGIN_MS > Date.parse(now) && sameLines(order.items, bill.lines);
+  const provider = bill.currency === "IDR" ? "nyecan" : "polar";
+  const isOpen = (order: OrderRow) => order.status === "pending" && order.provider === provider && order.currency === bill.currency && Date.parse(order.expiresAt) - REUSE_MARGIN_MS > Date.parse(now) && sameLines(order.items, bill.lines);
   const open = (await listPageOrders(db, page.id)).find(isOpen);
   if (open) return c.json({ checkoutUrl: open.checkoutUrl }, 201);
 
   const publicId = newOrderId();
-  const started = await (bill.currency === "IDR" ? startQris(c, publicId, bill) : startPaddle(c, publicId, bill, now));
+  const started = await (bill.currency === "IDR" ? startQris(c, publicId, bill) : startCard(c, publicId, bill));
   if (!started.ok) return apiError(c, started.error);
   await createOrder(db, { publicId, userId: c.get("user").id, pageId: page.id, planId: page.planId, items: bill.lines, amount: bill.totalAmount, currency: bill.currency, ...started.checkout, createdAt: now });
   return c.json({ checkoutUrl: started.checkout.checkoutUrl }, 201);

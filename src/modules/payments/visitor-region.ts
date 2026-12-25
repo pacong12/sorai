@@ -15,5 +15,5 @@ export function shownRegion<E extends AppEnv>(c: Context<E>): Region {
   return regionFor(c.req.header("cf-ipcountry"), isCurrency(asked) ? asked : isCurrency(remembered) ? remembered : undefined);
 }
 
-/** Whose prices this visitor pays. Until Paddle is set up nobody could pay in dollars, so every bill is in rupiah. */
-export const visitorRegion = <E extends AppEnv>(c: Context<E>): Region => (c.get("paddle") ? shownRegion(c) : "id");
+/** Whose prices this visitor pays. Until Polar is set up nobody could pay in dollars, so every bill is in rupiah. */
+export const visitorRegion = <E extends AppEnv>(c: Context<E>): Region => (c.get("polar") ? shownRegion(c) : "id");

@@ -340,7 +340,7 @@ export const orders = sqliteTable(
     totalAmount: integer("total_amount").notNull(),
     currency: text("currency", { enum: ["IDR", "USD"] }).notNull().default("IDR"),
     status: text("status", { enum: orderStatuses }).notNull().default("pending"),
-    provider: text("provider", { enum: ["nyecan", "paddle"] }).notNull(),
+    provider: text("provider", { enum: ["nyecan", "polar"] }).notNull(),
     providerRef: text("provider_ref").notNull().unique(),
     checkoutUrl: text("checkout_url").notNull(),
     paidAt: text("paid_at"),

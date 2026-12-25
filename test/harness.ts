@@ -14,9 +14,6 @@ export const BASE_URL = "http://localhost:8787";
 export const TEST_PASSWORD = crypto.randomUUID();
 const MIGRATIONS_DIR = join(import.meta.dir, "..", "drizzle");
 
-/** Where test webhooks from Paddle come from (an address reserved for documentation). */
-export const PADDLE_IP = "203.0.113.7";
-
 export type Harness = Awaited<ReturnType<typeof createHarness>>;
 
 export type PaymentCall = { url: string; init: RequestInit | undefined };
@@ -68,7 +65,6 @@ export async function createHarness() {
   const paymentCalls: PaymentCall[] = [];
   let paymentResponder: (call: PaymentCall) => Response = () => new Response("not mocked", { status: 500 });
   const paymentFetch = async (url: string, init?: RequestInit) => {
-    if (url.endsWith("/ips")) return Response.json({ data: { ipv4_cidrs: [`${PADDLE_IP}/32`] } });
     const call = { url, init };
     paymentCalls.push(call);
     return paymentResponder(call);

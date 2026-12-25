@@ -13,7 +13,7 @@ export type Prices = Record<BillItem, number> & { currency: Currency };
 export type BillLine = { code: BillItem | "minimum"; quantity: number; unitAmount: number };
 export type Bill = { lines: BillLine[]; totalAmount: number; currency: Currency };
 
-/** Paddle keeps about 50 cents of every payment, so one photo on its own would cost us money. Nyecan has no such fee. */
+/** Polar keeps about 50 cents of every payment, so one photo on its own would cost us money. Nyecan has no such fee. */
 export const MINIMUM_BILL: Record<Currency, number> = { IDR: 0, USD: 200 };
 
 export type PriceRow = { amountIdr: number; usdMid: number; usdHigh: number };

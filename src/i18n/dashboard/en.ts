@@ -366,7 +366,7 @@ export const en: DashboardMessages = {
   checkoutTitle: "Checkout",
   payAmount: (price) => `Pay ${price}`,
   qrisHint: "Pay with QRIS from any Indonesian bank or e-wallet app. Your page is published as soon as the payment arrives.",
-  paddleHint: "Pay by card or another method Paddle offers. Your page is published as soon as the payment arrives.",
+  polarHint: "Pay by card or another method Polar offers. Your page is published as soon as the payment arrives.",
   help: "Help",
   contactTitle: "Contact us",
   contactIntro: "Email us your question, along with the address of your page.",

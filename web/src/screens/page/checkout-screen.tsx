@@ -135,7 +135,7 @@ function Checkout() {
             {m.waitingPayment}
           </p>
         )}
-        {bill.paymentsEnabled && <Hint>{currency === "IDR" ? m.qrisHint : m.paddleHint}</Hint>}
+        {bill.paymentsEnabled && <Hint>{currency === "IDR" ? m.qrisHint : m.polarHint}</Hint>}
         <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
           <a href="/refund" target="_blank" rel="noopener" className="underline underline-offset-4">{site.legal.refund}</a>
           <a href="/terms" target="_blank" rel="noopener" className="underline underline-offset-4">{site.legal.terms}</a>

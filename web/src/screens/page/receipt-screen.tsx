@@ -23,14 +23,15 @@ const receiptSchema = z.object({
   amount: z.number(),
   totalAmount: z.number(),
   currency: currencySchema,
+  provider: z.enum(["nyecan", "polar"]),
 })
 type Receipt = z.infer<typeof receiptSchema>
 
 function ReceiptPaper({ receipt }: { receipt: Receipt }) {
-  const { number, orderId, paidAt, buyerName, buyerEmail, pageTitle, pageSlug, occasion, items, planName, amount, totalAmount, currency } = receipt
+  const { number, orderId, paidAt, buyerName, buyerEmail, pageTitle, pageSlug, occasion, items, planName, amount, totalAmount, currency, provider } = receipt
   const facts = [
     [m.receiptFor, [buyerName, buyerEmail].filter(Boolean).join(" · ") || "-"],
-    [m.receiptDate, `${formatDay(paidAt)} · ${currency === "IDR" ? "QRIS" : "Paddle"}`],
+    [m.receiptDate, `${formatDay(paidAt)} · ${provider === "nyecan" ? "QRIS" : "Polar"}`],
     [occasionName(occasion), `${pageTitle} · /u/${pageSlug}`],
   ] as const
   // Nyecan adds a few rupiah so that each transfer can be told apart.

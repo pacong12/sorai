@@ -18,13 +18,13 @@ import { resolveSiteLocale } from "./site-locale";
 
 export const marketingRoutes = new Hono<AppEnv>();
 
-type PageProps = { prices: Prices; /** Paddle is set up. Until then dollar prices are shown with a note that they cannot be paid yet. */ canPayDollars: boolean; locale: Locale; m: SiteMessages };
+type PageProps = { prices: Prices; /** Polar is set up. Until then dollar prices are shown with a note that they cannot be paid yet. */ canPayDollars: boolean; locale: Locale; m: SiteMessages };
 
 function servePage(render: (c: Context<AppEnv>, props: PageProps) => Promise<Child>) {
   return async (c: Context<AppEnv>) => {
     const locale: Locale = resolveSiteLocale(c);
     const region = shownRegion(c);
-    const canPayDollars = c.get("paddle") !== null;
+    const canPayDollars = c.get("polar") !== null;
     const html = await edgeCachedHtml(c, `${locale}-${region}-${canPayDollars}`, async () => String(await render(c, { prices: await loadPrices(c.get("db"), region), canPayDollars, locale, m: siteMessages(locale, canPayDollars) })));
     // The same URL answers in different languages and currencies, so caches must key on what chose it.
     c.header("Vary", "Accept-Language, Cookie");

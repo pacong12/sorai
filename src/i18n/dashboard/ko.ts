@@ -366,7 +366,7 @@ export const ko: DashboardMessages = {
   checkoutTitle: "결제하기",
   payAmount: (price) => `${price} 결제`,
   qrisHint: "인도네시아 은행 앱이나 전자지갑에서 QRIS로 결제하세요. 입금되면 바로 페이지가 게시됩니다.",
-  paddleHint: "카드 또는 Paddle이 제공하는 다른 방법으로 결제하세요. 입금되면 바로 페이지가 게시됩니다.",
+  polarHint: "카드 또는 Polar가 제공하는 다른 방법으로 결제하세요. 입금되면 바로 페이지가 게시됩니다.",
   help: "도움말",
   contactTitle: "문의하기",
   contactIntro: "질문과 페이지 주소를 이메일로 보내 주세요.",

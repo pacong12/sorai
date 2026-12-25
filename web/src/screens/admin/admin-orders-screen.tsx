@@ -17,7 +17,7 @@ const orderSchema = z.object({
   status: z.enum(["pending", "paid", "expired", "failed", "refunded"]),
   totalAmount: z.number(),
   currency: currencySchema,
-  provider: z.enum(["nyecan", "paddle"]),
+  provider: z.enum(["nyecan", "polar"]),
   items: z.array(billLineSchema),
   planName: z.string(),
   pageSlug: z.string().nullable(),

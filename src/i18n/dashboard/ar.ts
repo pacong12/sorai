@@ -366,7 +366,7 @@ export const ar: DashboardMessages = {
   checkoutTitle: "الدفع",
   payAmount: (price) => `ادفع ${price}`,
   qrisHint: "ادفع عبر QRIS من أي تطبيق بنكي أو محفظة إلكترونية إندونيسية. تُنشر صفحتك فور وصول الدفعة.",
-  paddleHint: "ادفع بالبطاقة أو بطريقة أخرى توفرها Paddle. تُنشر صفحتك فور وصول الدفعة.",
+  polarHint: "ادفع بالبطاقة أو بطريقة أخرى توفرها Polar. تُنشر صفحتك فور وصول الدفعة.",
   help: "المساعدة",
   contactTitle: "تواصل معنا",
   contactIntro: "أرسل سؤالك بالبريد الإلكتروني مع عنوان صفحتك.",

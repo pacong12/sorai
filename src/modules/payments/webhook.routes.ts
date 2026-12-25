@@ -3,8 +3,8 @@ import type { AppEnv } from "../../env";
 import { paymentOutcome, type PaidInvoice } from "../../domain/payment-outcome";
 import { sendEmailsSoon } from "../notifications/send-soon";
 import { verifyWebhook } from "./nyecan";
-import { paddlePayment, readPaddleEvent, verifyPaddleWebhook } from "./paddle";
 import { eventSeen, findOrderByPublicId, recordPaymentEvent } from "./payments.repository";
+import { readPolarEvent, verifyPolarWebhook } from "./polar";
 
 const MAX_WEBHOOK_BYTES = 64 * 1024;
 
@@ -48,18 +48,17 @@ webhookRoutes.post("/nyecan", async (c) => {
   return settle(c, { eventId, eventType: envelope.event, isPayment: envelope.event === "invoice.paid", payment: envelope.invoice, raw });
 });
 
-/** Paddle's notifications, only from its own addresses (Cloudflare tells us the sender) and signed. 503 makes Paddle try again. Fulfils on transaction.completed: "paid" comes earlier, while Paddle is still processing it. */
-webhookRoutes.post("/paddle", async (c) => {
+/** Polar's notifications. A paid order names the checkout it came from; other events are ignored. */
+webhookRoutes.post("/polar", async (c) => {
   if (Number(c.req.header("content-length") ?? 0) > MAX_WEBHOOK_BYTES) return c.json({ error: "too_large" }, 413);
-  const sender = await c.get("paddle")?.checkSender(c.req.header("cf-connecting-ip"));
-  if (sender === "unknown") return c.json({ error: "try_again" }, 503);
-  if (sender === "stranger") return c.json({ error: "unknown_sender" }, 403);
   const raw = await c.req.text();
-  if (!(await verifyPaddleWebhook(c.env.PADDLE_WEBHOOK_SECRET, c.req.header("paddle-signature"), raw, c.get("now")()))) return c.json({ error: "invalid_signature" }, 401);
-  const event = readPaddleEvent(raw);
-  if (!event) return c.json({ result: "ignored" });
-  const { eventId, eventType, transaction } = event;
-  return settle(c, { eventId, eventType, isPayment: eventType === "transaction.completed", payment: transaction && paddlePayment(transaction), raw });
+  const eventId = c.req.header("webhook-id");
+  const valid = await verifyPolarWebhook(c.env.POLAR_WEBHOOK_SECRET, { id: eventId, timestamp: c.req.header("webhook-timestamp"), signature: c.req.header("webhook-signature") }, raw, c.get("now")());
+  if (!valid || !eventId) return c.json({ error: "invalid_signature" }, 401);
+  const event = readPolarEvent(raw);
+  // Only payments are kept: other events hold names and addresses we have no use for.
+  if (event?.eventType !== "order.paid") return c.json({ result: "ignored" });
+  return settle(c, { eventId: `polar:${eventId}`, eventType: event.eventType, isPayment: true, payment: event.payment, raw: JSON.stringify(event) });
 });
 
 type Notice = { eventId: string; eventType: string; isPayment: boolean; payment: PaidInvoice | null; raw: string };

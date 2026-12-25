@@ -17,7 +17,7 @@ export const id: LegalTexts = {
         [
           "Membuat halaman dan melihat pratinjaunya gratis. Anda membayar sekali untuk setiap halaman saat menerbitkannya, sesuai isi yang dipakai. Tidak ada langganan.",
           "Harga yang berlaku adalah yang tampil saat Anda membayar. Nominal QRIS memuat tambahan kecil sebagai kode unik supaya pembayaran Anda dikenali; rinciannya ada di nota.",
-          "Pembayaran rupiah memakai QRIS lewat Nyecan. Untuk pembayaran dolar AS, penjual resminya (merchant of record) adalah mitra kami Paddle.com: Paddle menjual kepada Anda, memungut pajak yang berlaku, dan mengirim tanda terimanya sendiri. Syarat pembeli dari Paddle juga berlaku.",
+          "Pembayaran rupiah memakai QRIS lewat Nyecan. Untuk pembayaran dolar AS, penjual resminya (merchant of record) adalah mitra kami Polar Software, Inc.: Polar menjual kepada Anda, memungut pajak yang berlaku, dan mengirim tanda terimanya sendiri. Syarat pembeli dari Polar juga berlaku.",
           "Isi yang ditambahkan setelah halaman terbit ditagih terpisah. Ketentuan uang kembali ada di halaman Pengembalian dana.",
         ],
       ],
@@ -77,7 +77,7 @@ export const id: LegalTexts = {
       [
         "Siapa saja yang membantu kami",
         [
-          ["Hostinger: penyedia server tempat aplikasi, database, dan foto disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Paddle: pembayaran dolar AS. Kami mengirim rincian, nominal, dan nomor pesanan; email, negara, dan data pembayaran Anda isi sendiri di Paddle, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka."],
+          ["Hostinger: penyedia server tempat aplikasi, database, dan foto disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Polar: pembayaran dolar AS. Kami mengirim nominal, nomor pesanan, dan bahasa Anda; email, negara, dan data pembayaran Anda isi sendiri di Polar, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka."],
           "Sebagian penyedia ini bisa memproses data di luar Indonesia. Selain kepada mereka, data hanya kami berikan kalau diwajibkan hukum.",
         ],
       ],
@@ -106,7 +106,7 @@ export const id: LegalTexts = {
       ["Uang kembali penuh", [["Anda meminta dalam 14 hari setelah membayar, dan halamannya belum dibagikan kepada tamu atau penerima.", "Anda terbayar dua kali untuk tagihan yang sama.", "Halaman tidak bisa terbit atau tidak bisa dibuka karena kesalahan kami, dan tidak kami perbaiki dalam 3 hari kerja setelah Anda melapor."]]],
       ["Yang tidak dikembalikan", [["Halaman yang sudah dibagikan dan berfungsi dengan baik.", "Isi berbayar yang Anda hapus sendiri, misalnya foto atau musik.", "Halaman yang ditangguhkan karena melanggar Syarat layanan."], "Hak Anda menurut hukum perlindungan konsumen di negara Anda tetap berlaku."]],
       ["Cara meminta", [`Tulis ke ${email} dari alamat email akun Anda. Sebutkan nomor nota dan alasannya. Kami menjawab dalam 3 hari kerja.`]],
-      ["Cara dan waktu pengembalian", ["Kalau Anda membayar dalam dolar AS, Paddle mengembalikan uangnya ke cara bayar yang Anda pakai.", `Untuk QRIS, uang dikirim ke rekening bank atau e-wallet Anda paling lambat 14 hari kerja setelah disetujui, karena pembayaran QRIS tidak selalu bisa dikembalikan ke asalnya. Kami hanya meminta nomor dan nama rekening. ${brand} tidak pernah meminta PIN, OTP, atau kata sandi.`, "Setelah uang dikembalikan, halaman yang bersangkutan ditarik dari publik."]],
+      ["Cara dan waktu pengembalian", ["Kalau Anda membayar dalam dolar AS, Polar mengembalikan uangnya ke cara bayar yang Anda pakai.", `Untuk QRIS, uang dikirim ke rekening bank atau e-wallet Anda paling lambat 14 hari kerja setelah disetujui, karena pembayaran QRIS tidak selalu bisa dikembalikan ke asalnya. Kami hanya meminta nomor dan nama rekening. ${brand} tidak pernah meminta PIN, OTP, atau kata sandi.`, "Setelah uang dikembalikan, halaman yang bersangkutan ditarik dari publik."]],
     ],
   }),
 };
