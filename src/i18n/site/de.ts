@@ -18,7 +18,7 @@ export const de: SiteMessages = {
   steps: [
     ["Anlass wählen", "Hochzeiten, Geburtstage, Feiertage und mehr. Namen, Termine, Fotos und Musik eintragen."],
     ["Empfänger hinzufügen", "Namen und WhatsApp-Nummern eintippen oder einfügen. Jede Person bekommt einen Link mit eigenem Namen."],
-    ["Senden und verfolgen", "Über WhatsApp senden und sehen, wer geöffnet, zugesagt und gratuliert hat."],
+    ["Senden und verfolgen", "Jeden Link selbst über WhatsApp oder eine andere App teilen und sehen, wer geöffnet, zugesagt und gratuliert hat."],
   ],
   featuresTitle: "Funktionen",
   features: [
@@ -62,6 +62,8 @@ export const de: SiteMessages = {
   payBack: "Zurück zur Rechnung",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "In Indonesien per QRIS über eine Banking- oder Wallet-App. In anderen Ländern per Karte oder mit einer anderen Zahlungsart von Paddle, in US-Dollar. Die Seite geht online, sobald die Zahlung eingeht.",
+  dollarsSoon: "Kartenzahlungen in US-Dollar über Paddle sind bald möglich.",
+  runBy: "Betrieben von",
   billItems: { invitation: "Einladungsseite", card: "Kartenseite", photo: "Fotos", music: "Hintergrundmusik", theme: "Premium-Design", recipients: "Mehr als 300 Empfänger", checkin: "QR-Check-in für Gäste" },
   navCatalog: "Katalog",
   catalogTitle: "Vorlagenkatalog",

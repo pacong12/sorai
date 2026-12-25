@@ -18,7 +18,7 @@ export const ko: SiteMessages = {
   steps: [
     ["행사 선택", "결혼식, 생일, 명절 등. 이름, 일정, 사진, 음악을 입력하세요."],
     ["받는 사람 추가", "이름과 WhatsApp 번호를 입력하거나 붙여 넣으세요. 모두 자기 이름이 담긴 링크를 받습니다."],
-    ["보내고 확인", "WhatsApp으로 보내고, 누가 열었는지, 누가 참석하는지, 누가 축하 메시지를 남겼는지 확인하세요."],
+    ["보내고 확인", "WhatsApp이나 다른 앱으로 각 링크를 직접 공유하고, 누가 열었는지, 누가 참석하는지, 누가 축하 메시지를 남겼는지 확인하세요."],
   ],
   featuresTitle: "기능",
   features: [
@@ -62,6 +62,8 @@ export const ko: SiteMessages = {
   payBack: "청구서로 돌아가기",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "인도네시아에서는 은행 또는 전자지갑 앱의 QRIS로 결제합니다. 다른 나라에서는 카드 등 Paddle이 제공하는 방법으로 미국 달러로 결제합니다. 결제가 확인되면 페이지가 바로 게시됩니다.",
+  dollarsSoon: "Paddle을 통한 미국 달러 카드 결제가 곧 시작됩니다.",
+  runBy: "운영:",
   billItems: { invitation: "초대장 페이지", card: "카드 페이지", photo: "사진", music: "배경 음악", theme: "프리미엄 테마", recipients: "받는 사람 300명 초과", checkin: "손님 QR 체크인" },
   navCatalog: "카탈로그",
   catalogTitle: "템플릿 카탈로그",

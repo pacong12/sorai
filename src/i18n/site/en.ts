@@ -18,7 +18,7 @@ export const en: SiteMessages = {
   steps: [
     ["Pick a moment", "Weddings, birthdays, holidays and more. Add names, events, photos and music."],
     ["Add recipients", "Type or paste names and WhatsApp numbers. Everyone gets a link with their own name."],
-    ["Send and follow up", "Send on WhatsApp, then see who opened it, who is coming and who left a wish."],
+    ["Send and follow up", "Share each link yourself, on WhatsApp or any other app, then see who opened it, who is coming and who left a wish."],
   ],
   featuresTitle: "Features",
   features: [
@@ -62,6 +62,8 @@ export const en: SiteMessages = {
   payBack: "Back to the bill",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "In Indonesia, with QRIS from a bank or e-wallet app. Elsewhere, by card or another method Paddle offers, in US dollars. Your page is published as soon as the payment arrives.",
+  dollarsSoon: "Card payments in US dollars, handled by Paddle, are opening soon.",
+  runBy: "Run by",
   billItems: { invitation: "Invitation page", card: "Greeting card page", photo: "Photos", music: "Background music", theme: "Premium theme", recipients: "More than 300 recipients", checkin: "Guest QR check-in" },
   navCatalog: "Catalog",
   catalogTitle: "Template catalog",

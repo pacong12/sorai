@@ -19,9 +19,8 @@ const CATALOGS: Record<Locale, SiteMessages> = { id, en, ms, es, pt, fr, de, ar,
 /** Place of "How do I pay?" in every `faq`. */
 const HOW_TO_PAY = 1;
 
-/** Texts on the landing and pricing pages. The answer to "How do I pay?" depends on whether dollars can be paid. */
-export function siteMessages(locale: Locale, hasDollars = false): SiteMessages {
+/** Texts on the landing and pricing pages. The answer to "How do I pay?" depends on whether dollars can be paid yet. */
+export function siteMessages(locale: Locale, canPayDollars = false): SiteMessages {
   const texts = CATALOGS[locale];
-  if (!hasDollars) return texts;
-  return { ...texts, faq: texts.faq.map((entry, index) => (index === HOW_TO_PAY ? [entry[0] ?? "", texts.payAnywhere] : entry)) };
+  return { ...texts, faq: texts.faq.map((entry, index) => (index === HOW_TO_PAY ? [entry[0] ?? "", canPayDollars ? texts.payAnywhere : `${entry[1] ?? ""} ${texts.dollarsSoon}`] : entry)) };
 }

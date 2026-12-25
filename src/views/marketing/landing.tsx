@@ -8,7 +8,7 @@ import { Faq } from "./faq";
 import { CardFan, OccasionGallery, SceneGallery, Steps } from "./landing-showcase";
 import { SampleTestimonials } from "./sample-testimonials";
 import { PricingTable, StartButtons } from "./pricing-table";
-import { BAND, ClosingBand, SECTIONS, SiteShell } from "./site-shell";
+import { BAND, ClosingBand, LegalLinks, SECTIONS, SiteShell } from "./site-shell";
 import { organization, service, website } from "./structured-data";
 
 type LandingProps = { /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages; showSamples: boolean };
@@ -82,6 +82,7 @@ export function LandingPage({ templates, prices, locale, m, showSamples }: Landi
           <a href="/pricing" class="link link-primary self-start font-medium">
             {m.pricingLink}
           </a>
+          <LegalLinks m={m} />
         </div>
       </section>
 

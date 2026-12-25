@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { brand } from "../src/config/brand";
 import { validateSlug } from "../src/domain/slug";
 import { siteMessages } from "../src/i18n/site-messages";
 import { createHarness, type Harness } from "./harness";
@@ -66,6 +67,26 @@ describe("T-016 landing and pricing pages", () => {
 
   test("harga cannot be taken as a page slug", () => {
     expect(validateSlug("harga").ok).toBe(false);
+  });
+});
+
+describe("T-065 what a buyer and a payment reviewer look for", () => {
+  test("terms, privacy and refunds are linked from the menu, next to the prices and in the footer", async () => {
+    for (const path of ["/?lang=en", "/pricing?lang=en"]) {
+      const html = await (await h.request(path)).text();
+      for (const legal of ["/terms", "/privacy", "/refund"]) expect(html.split(`href="${legal}"`).length - 1).toBe(3);
+    }
+  });
+
+  test("the company is named and Cloudflare is told to leave the contact address readable", async () => {
+    for (const path of ["/?lang=en", "/terms?lang=en"]) {
+      const html = await (await h.request(path)).text();
+      expect(html).toContain(brand.company.name);
+      const [start, end] = [html.indexOf("<!--email_off-->"), html.indexOf("<!--/email_off-->")];
+      expect(start).toBeGreaterThan(0);
+      expect(html.indexOf("mailto:")).toBeGreaterThan(start);
+      expect(html.lastIndexOf("mailto:")).toBeLessThan(end);
+    }
   });
 });
 

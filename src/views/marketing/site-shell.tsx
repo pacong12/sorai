@@ -1,4 +1,5 @@
 import { LEGAL_PAGES, type LegalPage } from "../../i18n/legal-texts";
+import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { brand } from "../../config/brand";
 import { LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
@@ -24,6 +25,27 @@ const pageLinks = (m: SiteMessages) =>
   ] as const;
 
 export const LEGAL_PATHS: Record<LegalPage, string> = { terms: "/terms", privacy: "/privacy", refund: "/refund" };
+
+const legalLinks = (m: SiteMessages) => LEGAL_PAGES.map((page) => [LEGAL_PATHS[page], m.legal[page]] as const);
+
+/** What a buyer agrees to, next to the prices. */
+export function LegalLinks({ m }: { m: SiteMessages }) {
+  return (
+    <ul class="flex flex-wrap gap-x-6 pt-4">
+      {legalLinks(m).map(([href, label]) => (
+        <li>
+          <a href={href} class="link flex min-h-11 items-center">
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Cloudflare swaps email addresses for "[email protected]", which readers without scripts and reviewers cannot use.
+const KEEP_EMAILS = raw("<!--email_off-->");
+const KEEP_EMAILS_END = raw("<!--/email_off-->");
 
 /** Marigold by day, deep plum by night. */
 export const BAND = "bg-secondary text-secondary-content dark:bg-base-200 dark:text-base-content";
@@ -112,7 +134,7 @@ function SmallScreenMenu({ m }: { m: SiteMessages }) {
         </svg>
       </summary>
       <ul class={`${popover} w-60`}>
-        {[...pageLinks(m), ["/app/login", m.navLogin] as const].map(([href, label]) => (
+        {[...pageLinks(m), ["/app/login", m.navLogin] as const, ...legalLinks(m)].map(([href, label]) => (
           <li>
             <a href={href} class="flex min-h-11 items-center rounded-xl px-3 font-medium">
               {label}
@@ -186,9 +208,12 @@ function SiteFooter({ locale, m, path }: ChromeProps) {
           <a href={`mailto:${brand.supportEmail}`} class={`${link} self-start text-secondary`}>
             {brand.supportEmail}
           </a>
+          <p class="max-w-xs text-sm leading-relaxed opacity-90">
+            {m.runBy} <bdi>{brand.company.name}</bdi>, <bdi>{brand.company.address}</bdi>
+          </p>
         </div>
         <ul class="grid grid-cols-2 content-start gap-x-6 md:grid-cols-1">
-          {[...pageLinks(m), ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const, ...LEGAL_PAGES.map((page) => [LEGAL_PATHS[page], m.legal[page]] as const)].map(([href, label]) => (
+          {[...pageLinks(m), ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const, ...legalLinks(m)].map(([href, label]) => (
             <li>
               <a href={href} class={link}>
                 {label}
@@ -211,11 +236,13 @@ function SiteFooter({ locale, m, path }: ChromeProps) {
 export function SiteShell({ title, description, children, locale, m, path, scripts = [], languages, structuredData = [] }: SiteShellProps) {
   return (
     <Document title={title} description={description} scripts={scripts} headScript="/assets/site-theme.js" shareImage="/brand/share.png" lang={locale} theme="site" links={languageLinks(path, locale, languages)} structuredData={structuredData}>
+      {KEEP_EMAILS}
       <div class="bg-base-100">
         <SiteHeader locale={locale} m={m} path={path} />
         <main>{children}</main>
         <SiteFooter locale={locale} m={m} path={path} />
       </div>
+      {KEEP_EMAILS_END}
     </Document>
   );
 }

@@ -18,7 +18,7 @@ export const ja: SiteMessages = {
   steps: [
     ["場面を選ぶ", "結婚式、誕生日、祝日など。名前、日程、写真、音楽を入力します。"],
     ["宛先を追加", "名前と WhatsApp 番号を入力または貼り付け。一人ひとりに名前入りのリンクが届きます。"],
-    ["送って確認", "WhatsApp で送り、誰が開いたか、出欠、メッセージを確認できます。"],
+    ["送って確認", "リンクは WhatsApp などのアプリでご自身が一人ひとりに送り、誰が開いたか、出欠、メッセージを確認できます。"],
   ],
   featuresTitle: "機能",
   features: [
@@ -62,6 +62,8 @@ export const ja: SiteMessages = {
   payBack: "請求内容に戻る",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "インドネシアでは銀行アプリまたは電子マネーアプリからの QRIS 決済です。その他の国ではカードなど Paddle が提供する方法で、米ドルでお支払いいただけます。入金後すぐにページが公開されます。",
+  dollarsSoon: "Paddle による米ドルでのカード決済は近日対応予定です。",
+  runBy: "運営：",
   billItems: { invitation: "招待状ページ", card: "カードページ", photo: "写真", music: "BGM", theme: "プレミアムテーマ", recipients: "300 件を超える宛先", checkin: "ゲストの QR 受付" },
   navCatalog: "カタログ",
   catalogTitle: "テンプレートカタログ",

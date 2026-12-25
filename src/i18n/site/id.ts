@@ -16,7 +16,7 @@ export const id = {
   steps: [
     ["Pilih momen", "Pernikahan, ulang tahun, hari raya, dan momen lain. Isi nama, acara, foto, dan musik."],
     ["Tambah penerima", "Ketik atau tempel daftar nama dan nomor WhatsApp. Setiap orang mendapat link dengan namanya sendiri."],
-    ["Kirim dan pantau", "Kirim lewat WhatsApp, lalu lihat siapa yang sudah membuka, konfirmasi hadir, dan memberi ucapan."],
+    ["Kirim dan pantau", "Bagikan sendiri setiap link lewat WhatsApp atau aplikasi lain, lalu lihat siapa yang sudah membuka, konfirmasi hadir, dan memberi ucapan."],
   ],
   featuresTitle: "Fitur",
   features: [
@@ -60,6 +60,9 @@ export const id = {
   payBack: "Kembali ke tagihan",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "Dari Indonesia dengan QRIS lewat aplikasi bank atau e-wallet. Dari negara lain dengan kartu dan cara lain yang ditampilkan Paddle, dalam dolar AS. Halaman terbit otomatis setelah pembayaran diterima.",
+  /** Added to that answer, and shown next to dollar prices, until dollars can be paid. */
+  dollarsSoon: "Pembayaran dengan kartu dalam dolar AS, melalui Paddle, segera dibuka.",
+  runBy: "Dikelola oleh",
   billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog template",

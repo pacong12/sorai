@@ -61,15 +61,21 @@ describe("T-061 region rules", () => {
 
 const pricing = async (headers: Record<string, string>, query = "") => (await h.request(`/pricing${query}`, { headers: { "accept-language": "en", ...headers } })).text();
 
-test("T-061 until Paddle is set up everyone sees rupiah and no currency choice", async () => {
+test("T-065 until Paddle is set up dollar prices say they cannot be paid yet, and bills stay in rupiah", async () => {
   switchOff();
   const html = await pricing(from("US"));
-  expect(html).toContain("35,000");
-  expect(html).not.toContain("$12");
-  expect(html).not.toContain("?currency=");
+  expect(html).toContain(">$12<");
+  expect(html).toContain("?currency=IDR");
+  expect(html).toContain("<p>Card payments in US dollars, handled by Paddle, are opening soon.</p>");
   expect(html).toContain("For now, with QRIS");
+  const indonesia = await pricing(from("ID"));
+  expect(indonesia).toContain("35,000");
+  expect(indonesia).not.toContain("<p>Card payments in US dollars");
+  const cookie = await h.signUp("belum-dolar@example.com");
+  const editor = await h.createPage(cookie, "wedding", "belum-dolar", { isPaid: false });
+  expect(await (await h.request(`${editor}/bill`, { cookie, headers: from("US") })).json()).toMatchObject({ currency: "IDR", canChooseCurrency: false });
   expect((await h.request("/pay?_ptxn=txn_1")).status).toBe(404);
-  expect(await (await h.request("/llms.txt")).text()).not.toContain("US dollars");
+  expect(await (await h.request("/llms.txt")).text()).toContain("are opening soon");
 });
 
 describe("T-061 with Paddle", () => {

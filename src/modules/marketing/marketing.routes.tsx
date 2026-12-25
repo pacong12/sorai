@@ -13,19 +13,19 @@ import { PricingPage } from "../../views/marketing/pricing";
 import { LEGAL_PATHS } from "../../views/marketing/site-shell";
 import { listTemplateChoices } from "../pages/template.repository";
 import { loadPrices } from "../payments/billing.repository";
-import { visitorRegion } from "../payments/visitor-region";
+import { shownRegion } from "../payments/visitor-region";
 import { resolveSiteLocale } from "./site-locale";
 
 export const marketingRoutes = new Hono<AppEnv>();
 
-type PageProps = { prices: Prices; /** Paddle is set up, so the visitor may choose their currency. */ hasDollars: boolean; locale: Locale; m: SiteMessages };
+type PageProps = { prices: Prices; /** Paddle is set up. Until then dollar prices are shown with a note that they cannot be paid yet. */ canPayDollars: boolean; locale: Locale; m: SiteMessages };
 
 function servePage(render: (c: Context<AppEnv>, props: PageProps) => Promise<Child>) {
   return async (c: Context<AppEnv>) => {
     const locale: Locale = resolveSiteLocale(c);
-    const region = visitorRegion(c);
-    const hasDollars = c.get("paddle") !== null;
-    const html = await edgeCachedHtml(c, `${locale}-${region}-${hasDollars}`, async () => String(await render(c, { prices: await loadPrices(c.get("db"), region), hasDollars, locale, m: siteMessages(locale, hasDollars) })));
+    const region = shownRegion(c);
+    const canPayDollars = c.get("paddle") !== null;
+    const html = await edgeCachedHtml(c, `${locale}-${region}-${canPayDollars}`, async () => String(await render(c, { prices: await loadPrices(c.get("db"), region), canPayDollars, locale, m: siteMessages(locale, canPayDollars) })));
     // The same URL answers in different languages and currencies, so caches must key on what chose it.
     c.header("Vary", "Accept-Language, Cookie");
     // Browsers ask again every time but get an empty 304 while the page is unchanged.
