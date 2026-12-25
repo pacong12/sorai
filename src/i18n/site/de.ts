@@ -2,7 +2,7 @@ import type { SiteMessages } from "./id";
 
 export const de: SiteMessages = {
   tagline: "Einladungen und Grüße voller Freude",
-  description: "Erstelle digitale Einladungen und Grußkarten und schicke jedem Gast einen persönlichen Link über WhatsApp.",
+  description: "Eine Online-App für digitale Einladungen und Grußkarten. Einmal pro Seite zahlen und jedem Gast einen persönlichen Link schicken.",
   pricingDescription: "Preise für digitale Einladungen und Karten von Wrenletters: kostenlos erstellen und ansehen, einmal zahlen, was du nutzt.",
   language: "Sprache",
   darkMode: "Dunkelmodus",
@@ -26,7 +26,7 @@ export const de: SiteMessages = {
     ["Zusagen und Glückwünsche", "Gäste sagen zu, geben die Personenzahl an und hinterlassen Glückwünsche."],
     ["12 Sprachen", "Gäste lesen die Seite in der Sprache, die du wählst."],
     ["Fotos und Musik", "Titelfoto, Galerie und lizenzierte Hintergrundmusik."],
-    ["Digitale Geschenke", "Gäste können Bank- und Wallet-Daten kopieren."],
+    ["Digitale Geschenke", "Zeigen Sie Ihre eigenen Bank- oder Wallet-Daten. Das Geld geht direkt an Sie, nie über Wrenletters."],
     ["QR-Check-in", "Der Empfang scannt Gäste ein und sieht, wer angekommen ist."],
   ],
   pricingTitle: "Preise",
@@ -36,12 +36,13 @@ export const de: SiteMessages = {
   pricingIntro: "Kostenlos erstellen und ansehen. Beim Veröffentlichen zahlst du einmal, was du nutzt, mit genauem Beleg.",
   faqTitle: "Häufige Fragen",
   faq: [
-    ["Was ist Wrenletters?", "Wrenletters ist ein Webdienst aus Indonesien für digitale Einladungen und Grußkarten. Jeder Gast erhält einen Link mit seinem Namen, und Sie sehen, wer ihn geöffnet und wer zugesagt hat. Eine App ist nicht nötig."],
+    ["Was ist Wrenletters?", "Wrenletters ist eine kostenpflichtige Online-App aus Indonesien für digitale Einladungen und Grußkarten. Sie wählen eine Vorlage, füllen sie aus und veröffentlichen sie. Jeder Gast erhält einen Link mit seinem Namen, und Sie sehen, wer ihn geöffnet und wer zugesagt hat. Alles läuft im Browser, ohne Installation."],
     ["Wie bezahle ich?", "Derzeit per QRIS über eine indonesische Banking- oder Wallet-App. Die Seite geht online, sobald die Zahlung eingeht."],
     ["Ist das ein Abo?", "Nein. Du zahlst einmal pro Seite."],
     ["Wie lange bleibt eine Seite online?", "Für immer. Zusagen und Glückwünsche schließen 1 Jahr nach dem letzten Termin bei Einladungen oder 90 Tage nach Veröffentlichung bei Karten."],
     ["Kann ich nach dem Veröffentlichen etwas ergänzen?", "Ja. Du zahlst nur die Ergänzung und bekommst einen neuen Beleg. Für Entferntes gibt es kein Geld zurück."],
     ["Was passiert mit Gästedaten?", "Namen, WhatsApp-Nummern, Zusagen und Glückwünsche werden 90 Tage nach dem Archivieren der Seite gelöscht. Du kannst sie auch früher löschen."],
+    ["Verwaltet Wrenletters Geldgeschenke?", "Nein. Gastgeber können ihre eigenen Bank- oder Wallet-Daten in der Einladung zeigen, und Gäste schicken Geschenke direkt dorthin. Wrenletters empfängt, verwahrt und überweist dieses Geld nicht und ist keine Spendenseite. Sie zahlen uns nur für das Erstellen Ihrer Seite."],
   ],
   kindInvitation: "Einladungen",
   kindCard: "Grußkarten",
@@ -70,6 +71,8 @@ export const de: SiteMessages = {
   useTemplate: "Diese Vorlage verwenden",
   openFull: "Im Vollbild öffnen",
   sampleNote: "Namen, Termine und Bilder in der Demo sind nur Beispiele.",
+  /** On every demo page, so nobody takes it for a real person's page. */
+  sampleLabel: "Mustervorlage von Wrenletters",
   priceFrom: (price) => `Ab ${price}`,
   format: "Format",
   screenSize: "Bildschirmgröße",

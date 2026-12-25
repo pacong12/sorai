@@ -2,7 +2,7 @@ import type { SiteMessages } from "./id";
 
 export const pt: SiteMessages = {
   tagline: "Convites e mensagens cheios de alegria",
-  description: "Crie convites digitais e cartões de felicitações e envie a cada convidado um link pessoal pelo WhatsApp.",
+  description: "Um aplicativo online para criar convites digitais e cartões de felicitações. Pague uma vez por página e envie a cada convidado um link pessoal.",
   pricingDescription: "Preços dos convites digitais e cartões da Wrenletters: crie e veja a prévia grátis, pague uma vez pelo que usar.",
   language: "Idioma",
   darkMode: "Modo escuro",
@@ -26,7 +26,7 @@ export const pt: SiteMessages = {
     ["Confirmação e mensagens", "Os convidados confirmam presença e número de pessoas e deixam uma mensagem."],
     ["12 idiomas", "Os convidados leem a página no idioma que você escolher."],
     ["Fotos e música", "Foto de capa, galeria e música de fundo licenciada."],
-    ["Presentes digitais", "Os convidados podem copiar dados bancários e de carteira digital."],
+    ["Presentes digitais", "Mostre os seus próprios dados bancários ou de carteira digital. O dinheiro vai direto para você, nunca passa pela Wrenletters."],
     ["Check-in com QR", "A recepção escaneia os convidados e vê quem já chegou."],
   ],
   pricingTitle: "Preços",
@@ -36,12 +36,13 @@ export const pt: SiteMessages = {
   pricingIntro: "Crie e veja a prévia grátis. Quando for publicar, você paga uma única vez pelo que usar, com um recibo detalhado.",
   faqTitle: "Perguntas frequentes",
   faq: [
-    ["O que é a Wrenletters?", "A Wrenletters é um serviço web da Indonésia para criar convites digitais e cartões de felicitações. Cada convidado recebe um link com o próprio nome, e você vê quem abriu e quem confirmou presença. Não é preciso instalar nenhum aplicativo."],
+    ["O que é a Wrenletters?", "A Wrenletters é um aplicativo online pago, da Indonésia, para criar convites digitais e cartões de felicitações. Você escolhe um modelo, preenche e publica. Cada convidado recebe um link com o próprio nome, e você vê quem abriu e quem confirmou presença. Tudo funciona no navegador, sem instalar nada."],
     ["Como eu pago?", "Por enquanto, com QRIS a partir de um app de banco ou carteira digital da Indonésia. A página é publicada assim que o pagamento chega."],
     ["É uma assinatura?", "Não. Você paga uma única vez por página."],
     ["Por quanto tempo a página fica no ar?", "Para sempre. Confirmações e mensagens fecham 1 ano após o último evento nos convites, ou 90 dias após a publicação nos cartões."],
     ["Posso acrescentar algo depois de publicar?", "Sim. Você paga só pelo que acrescentar, com um novo recibo. Remover algo não gera reembolso."],
     ["O que acontece com os dados dos convidados?", "Nomes, números de WhatsApp, confirmações e mensagens são apagados 90 dias após a página ser arquivada. Você também pode apagá-los antes."],
+    ["A Wrenletters lida com o dinheiro dos presentes?", "Não. Os anfitriões podem mostrar os próprios dados bancários ou de carteira digital no convite, e os convidados enviam direto para lá. A Wrenletters não recebe, guarda nem repassa esse dinheiro, e não é um site de arrecadação. Você só nos paga pela criação da página."],
   ],
   kindInvitation: "Convites",
   kindCard: "Cartões",
@@ -70,6 +71,8 @@ export const pt: SiteMessages = {
   useTemplate: "Usar este modelo",
   openFull: "Abrir em tela cheia",
   sampleNote: "Os nomes, eventos e imagens da demonstração são apenas exemplos.",
+  /** On every demo page, so nobody takes it for a real person's page. */
+  sampleLabel: "Modelo de exemplo da Wrenletters",
   priceFrom: (price) => `A partir de ${price}`,
   format: "Formato",
   screenSize: "Tamanho da tela",

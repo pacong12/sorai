@@ -65,6 +65,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 52 | T-060 | Produksi di VPS | — | Selesai: aplikasi yang sama sebagai satu container Bun dengan SQLite dan folder foto, migrasi otomatis, cadangan harian, dan skrip rilis yang kembali sendiri bila gagal. Belum: cadangan ke luar VPS |
 | 53 | T-061 | Harga per negara dan pembayaran dolar | — | Kode selesai: tiga kelompok harga yang bisa diubah di admin, pilihan mata uang, dan checkout Paddle yang mati selama kuncinya belum ada. Belum: persetujuan akun Paddle, uji pembayaran di sandbox, penyebutan Paddle di halaman legal, pengembalian dana otomatis |
 | 54 | T-063 | Dashboard lebih rapi | F-02, F-20 | Selesai: satu halaman kini 4 tab (Ringkasan, Ubah, Tamu, Biaya), isi halaman satu baris per bagian, tombol lain di menu titik tiga; menu Pembayaran dan Bantuan di sidebar, lonceng pemberitahuan, dan layar checkout sendiri. Belum: daftar halaman berupa kartu, unduh gambar pindah ke Ringkasan |
+| 55 | T-064 | Penjelasan produk | — | Selesai: beranda menyebut aplikasi online berbayar, uang hadiah langsung dari tamu ke tuan rumah, tanda "contoh template" di semua demo (12 bahasa); Paddle disebut di syarat layanan, privasi, dan pengembalian dana. Belum: tinjauan hukum |
 
 ## Definisi selesai (setiap sprint)
 

@@ -2,7 +2,7 @@ import type { SiteMessages } from "./id";
 
 export const ms: SiteMessages = {
   tagline: "Jemputan & ucapan penuh kegembiraan",
-  description: "Cipta kad jemputan digital dan kad ucapan, kemudian hantar pautan peribadi kepada setiap tetamu melalui WhatsApp.",
+  description: "Aplikasi dalam talian untuk mencipta kad jemputan digital dan kad ucapan. Bayar sekali bagi setiap halaman, kemudian hantar pautan peribadi kepada setiap tetamu.",
   pricingDescription: "Harga jemputan digital dan kad ucapan Wrenletters: cipta dan pratonton percuma, bayar sekali mengikut penggunaan.",
   language: "Bahasa",
   darkMode: "Mod gelap",
@@ -26,7 +26,7 @@ export const ms: SiteMessages = {
     ["RSVP dan ucapan", "Tetamu mengesahkan kehadiran dan bilangan orang, kemudian menulis ucapan."],
     ["12 bahasa", "Tetamu membaca halaman dalam bahasa yang anda pilih."],
     ["Foto dan muzik", "Foto muka depan, galeri dan muzik latar berlesen."],
-    ["Hadiah digital", "Tetamu boleh menyalin nombor akaun dan e-dompet."],
+    ["Hadiah digital", "Paparkan nombor akaun atau e-dompet anda. Wang terus kepada anda, tidak melalui Wrenletters."],
     ["QR daftar masuk", "Penyambut tetamu mengimbas QR di pintu masuk dan melihat rekod kehadiran."],
   ],
   pricingTitle: "Harga",
@@ -36,12 +36,13 @@ export const ms: SiteMessages = {
   pricingIntro: "Cipta dan pratonton percuma. Apabila sedia untuk terbit, anda bayar sekali mengikut penggunaan, dengan resit terperinci.",
   faqTitle: "Soalan lazim",
   faq: [
-    ["Apakah itu Wrenletters?", "Wrenletters ialah perkhidmatan web dari Indonesia untuk mencipta kad jemputan digital dan kad ucapan. Setiap tetamu mendapat pautan dengan namanya sendiri, dan anda boleh melihat siapa yang sudah membuka dan mengesahkan kehadiran. Tidak perlu memasang aplikasi."],
+    ["Apakah itu Wrenletters?", "Wrenletters ialah aplikasi dalam talian berbayar dari Indonesia untuk mencipta kad jemputan digital dan kad ucapan. Anda memilih templat, mengisinya, lalu menerbitkannya. Setiap tetamu mendapat pautan dengan namanya sendiri, dan anda boleh melihat siapa yang sudah membuka dan mengesahkan kehadiran. Semuanya berjalan dalam pelayar, tanpa perlu memasang apa-apa."],
     ["Bagaimana cara membayar?", "Buat masa ini melalui QRIS daripada aplikasi bank atau e-dompet Indonesia. Halaman diterbitkan sebaik sahaja bayaran diterima."],
     ["Adakah ini langganan?", "Tidak. Anda bayar sekali untuk satu halaman."],
     ["Berapa lama halaman boleh dibuka?", "Selama-lamanya. RSVP dan ucapan ditutup 1 tahun selepas majlis terakhir untuk jemputan, atau 90 hari selepas diterbitkan untuk kad."],
     ["Boleh tambah kandungan selepas terbit?", "Boleh. Anda hanya bayar tambahannya, dengan resit baharu. Kandungan yang dipadam tidak dibayar balik."],
     ["Apa berlaku kepada data tetamu?", "Nama, nombor WhatsApp, RSVP dan ucapan dipadam 90 hari selepas halaman diarkibkan. Anda juga boleh memadamnya lebih awal."],
+    ["Adakah Wrenletters mengurus wang hadiah?", "Tidak. Tuan rumah boleh memaparkan nombor akaun atau e-dompet sendiri pada jemputan, dan tetamu menghantar terus ke situ. Wrenletters tidak menerima, menyimpan atau memindahkan wang itu, dan bukan laman kutipan dana. Anda hanya membayar kami untuk membuat halaman."],
   ],
   kindInvitation: "Jemputan",
   kindCard: "Kad ucapan",
@@ -70,6 +71,8 @@ export const ms: SiteMessages = {
   useTemplate: "Guna templat ini",
   openFull: "Buka skrin penuh",
   sampleNote: "Nama, acara dan gambar dalam demo hanyalah contoh.",
+  /** On every demo page, so nobody takes it for a real person's page. */
+  sampleLabel: "Contoh templat Wrenletters",
   priceFrom: (price) => `Dari ${price}`,
   format: "Format",
   screenSize: "Saiz skrin",

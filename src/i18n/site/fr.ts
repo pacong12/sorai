@@ -2,7 +2,7 @@ import type { SiteMessages } from "./id";
 
 export const fr: SiteMessages = {
   tagline: "Invitations et vœux pleins de joie",
-  description: "Créez des invitations numériques et des cartes de vœux, puis envoyez à chaque invité un lien personnel sur WhatsApp.",
+  description: "Une application en ligne pour créer des invitations numériques et des cartes de vœux. Payez une fois par page, puis envoyez à chaque invité un lien personnel.",
   pricingDescription: "Tarifs des invitations numériques et cartes Wrenletters : création et aperçu gratuits, un seul paiement selon votre utilisation.",
   language: "Langue",
   darkMode: "Mode sombre",
@@ -26,7 +26,7 @@ export const fr: SiteMessages = {
     ["Réponses et vœux", "Les invités confirment leur présence et le nombre de personnes, puis laissent un message."],
     ["12 langues", "Les invités lisent la page dans la langue que vous choisissez."],
     ["Photos et musique", "Photo de couverture, galerie et musique de fond sous licence."],
-    ["Cadeaux numériques", "Les invités peuvent copier les coordonnées bancaires et de portefeuille."],
+    ["Cadeaux numériques", "Affichez vos propres coordonnées bancaires ou de portefeuille. L’argent vous parvient directement, sans passer par Wrenletters."],
     ["Accueil par QR", "L'accueil scanne les invités et voit qui est arrivé."],
   ],
   pricingTitle: "Tarifs",
@@ -36,12 +36,13 @@ export const fr: SiteMessages = {
   pricingIntro: "Création et aperçu gratuits. Au moment de publier, vous payez une seule fois ce que vous utilisez, avec un reçu détaillé.",
   faqTitle: "Questions fréquentes",
   faq: [
-    ["Qu’est-ce que Wrenletters ?", "Wrenletters est un service web indonésien pour créer des invitations numériques et des cartes de vœux. Chaque invité reçoit un lien à son nom, et vous voyez qui l’a ouvert et qui sera présent. Aucune application à installer."],
+    ["Qu’est-ce que Wrenletters ?", "Wrenletters est une application en ligne payante, conçue en Indonésie, pour créer des invitations numériques et des cartes de vœux. Vous choisissez un modèle, vous le remplissez et vous le publiez. Chaque invité reçoit un lien à son nom, et vous voyez qui l’a ouvert et qui sera présent. Tout fonctionne dans le navigateur, sans rien installer."],
     ["Comment payer ?", "Pour l'instant, par QRIS depuis une application bancaire ou un portefeuille indonésien. La page est publiée dès réception du paiement."],
     ["Est-ce un abonnement ?", "Non. Vous payez une seule fois par page."],
     ["Combien de temps la page reste-t-elle en ligne ?", "Pour toujours. Les réponses et vœux ferment 1 an après le dernier événement pour les invitations, ou 90 jours après publication pour les cartes."],
     ["Puis-je faire des ajouts après la publication ?", "Oui. Vous ne payez que les ajouts, avec un nouveau reçu. Un élément supprimé n'est pas remboursé."],
     ["Que deviennent les données des invités ?", "Noms, numéros WhatsApp, réponses et vœux sont supprimés 90 jours après l'archivage de la page. Vous pouvez aussi les supprimer plus tôt."],
+    ["Wrenletters gère-t-il l’argent des cadeaux ?", "Non. Les hôtes peuvent afficher leurs propres coordonnées bancaires ou de portefeuille sur l’invitation, et les invités envoient l’argent directement. Wrenletters ne reçoit, ne conserve et ne transfère pas cet argent, et n’est pas un site de collecte de fonds. Vous ne nous payez que pour la création de votre page."],
   ],
   kindInvitation: "Invitations",
   kindCard: "Cartes de vœux",
@@ -70,6 +71,8 @@ export const fr: SiteMessages = {
   useTemplate: "Utiliser ce modèle",
   openFull: "Ouvrir en plein écran",
   sampleNote: "Les noms, événements et images de la démo sont des exemples.",
+  /** On every demo page, so nobody takes it for a real person's page. */
+  sampleLabel: "Exemple de modèle Wrenletters",
   priceFrom: (price) => `À partir de ${price}`,
   format: "Format",
   screenSize: "Taille d’écran",
