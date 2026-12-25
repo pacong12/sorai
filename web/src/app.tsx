@@ -27,6 +27,7 @@ const router = createBrowserRouter(
   [
     { path: "login", element: <AuthLayout><LoginForm /></AuthLayout> },
     { path: "register", element: <AuthLayout><SignupForm /></AuthLayout> },
+    { path: "pages/:id/checkout", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/checkout-screen")).CheckoutScreen }) },
     { path: "pages/:id/receipts/:publicId", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/receipt-screen")).ReceiptScreen }) },
     {
       element: <DashboardLayout />,
@@ -35,6 +36,8 @@ const router = createBrowserRouter(
       children: [
         { index: true, element: <HomeScreen /> },
         { path: "account", element: <AccountScreen /> },
+        { path: "payments", lazy: async () => ({ Component: (await import("@/screens/payments-screen")).PaymentsScreen }) },
+        { path: "help", lazy: async () => ({ Component: (await import("@/screens/help-screen")).HelpScreen }) },
         { path: "catalog", lazy: async () => ({ Component: (await import("@/screens/catalog-screen")).CatalogScreen }) },
         { path: "pages/new", lazy: async () => ({ Component: (await import("@/screens/new-page-screen")).NewPageScreen }) },
         { path: "pages/:id/setup/:step?", lazy: async () => ({ Component: (await import("@/screens/page/setup-screen")).SetupScreen }) },
@@ -42,7 +45,8 @@ const router = createBrowserRouter(
           path: "pages/:id",
           element: <PageLayout />,
           children: [
-            { index: true, lazy: async () => ({ Component: (await import("@/screens/page/content-tab")).ContentTab }) },
+            { index: true, lazy: async () => ({ Component: (await import("@/screens/page/overview-tab")).OverviewTab }) },
+            { path: "edit", lazy: async () => ({ Component: (await import("@/screens/page/content-tab")).ContentTab }) },
             { path: "look", lazy: async () => ({ Component: (await import("@/screens/page/look-tab")).LookTab }) },
             { path: "recipients", lazy: async () => ({ Component: (await import("@/screens/page/recipients-tab")).RecipientsTab }) },
             { path: "responses", lazy: async () => ({ Component: (await import("@/screens/page/responses-tab")).ResponsesTab }) },

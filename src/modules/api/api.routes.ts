@@ -12,9 +12,12 @@ import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
 import { listPagesForUser } from "../pages/pages.repository";
 import { loadPrices } from "../payments/billing.repository";
+import { listUserOrders } from "../payments/payments.repository";
+import { orderView } from "../payments/payments.routes";
 import { visitorRegion } from "../payments/visitor-region";
 import { resolveSiteLocale } from "../marketing/site-locale";
 import { queueEmail, rememberLocale } from "../notifications/notifications.repository";
+import { noticesRoutes } from "../notifications/notices.routes";
 import { sendEmailsSoon } from "../notifications/send-soon";
 import { listTemplateChoices } from "../pages/template.repository";
 
@@ -31,6 +34,15 @@ apiRoutes.get("/session", async (c) => {
 });
 
 apiRoutes.get("/pages", async (c) => c.json({ pages: await listPagesForUser(c.get("db"), c.get("user").id) }));
+
+/** Every payment of the signed-in user, over all their pages. */
+apiRoutes.get("/payments", async (c) => {
+  const now = c.get("now")();
+  const found = await listUserOrders(c.get("db"), c.get("user").id);
+  return c.json({ orders: found.map(({ order, pageTitle, pageSlug }) => ({ ...orderView(order, now), pageId: order.pageId, pageTitle: pageTitle || pageSlug })) });
+});
+
+apiRoutes.route("/notices", noticesRoutes);
 
 /** What a page of this occasion can look like, before the page exists. */
 apiRoutes.get("/templates/:occasion", async (c) => {

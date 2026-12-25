@@ -196,7 +196,7 @@ function StoryFields({ value }: { value?: Content["stories"][number] }) {
   )
 }
 
-const storyDate = (day: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
+export const storyDate = (day: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
 
 export function StoriesSection() {
   const { stories } = usePage().data.content

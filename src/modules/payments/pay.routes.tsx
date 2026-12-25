@@ -33,6 +33,6 @@ payRoutes.get(PAY_PATH, async (c) => {
   const transactionId = c.req.query("_ptxn");
   const order = paddle && transactionId ? await findOrderByProviderRef(c.get("db"), "paddle", transactionId) : undefined;
   if (!paddle || !order) return c.notFound();
-  const backUrl = new URL(order.pageId === null ? "/app" : `/app/pages/${order.pageId}/bill`, c.env.BASE_URL).toString();
+  const backUrl = new URL(order.pageId === null ? "/app" : `/app/pages/${order.pageId}/checkout`, c.env.BASE_URL).toString();
   return c.html(<PayPage clientToken={paddle.clientToken} isSandbox={paddle.isSandbox} backUrl={backUrl} locale={resolveSiteLocale(c)} />);
 });

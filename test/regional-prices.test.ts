@@ -139,7 +139,7 @@ describe("T-061 with Paddle", () => {
     const html = await page.text();
     expect(html).toContain(KEYS.PADDLE_CLIENT_TOKEN);
     expect(html).not.toContain(KEYS.PADDLE_API_KEY);
-    expect(html).toContain("/bill");
+    expect(html).toContain("/checkout");
     expect(page.headers.get("Content-Security-Policy")).toContain("https://*.paddle.com");
     expect((await h.request("/pricing")).headers.get("Content-Security-Policy")).not.toContain("paddle.com");
     expect((await h.request("/pay?_ptxn=txn_other")).status).toBe(404);

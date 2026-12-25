@@ -2,7 +2,6 @@ import { ExternalLinkIcon } from "lucide-react"
 import { useState, type RefObject } from "react"
 import { Link, Navigate, useNavigate, useParams } from "react-router"
 import { usePageTitle } from "@/app/dashboard-layout"
-import { CopyLinkButton } from "@/components/copy-button"
 import { CardsSkeleton, LoadError } from "@/components/loading"
 import { ScreenPreview, ScreenToggle, useScreen } from "@/components/screen-preview"
 import { Button } from "@/components/ui/button"
@@ -23,6 +22,7 @@ import { isInSteps, MissingParts, STEP_OF_BLOCKER } from "./missing-parts"
 import { PageContextProvider, pageDataSchema, Section, usePage, type PageContext } from "./page-kit"
 import { PageSteps, StepBar, stepTitles } from "./page-steps"
 import { PartsSection } from "./parts-section"
+import { ShareSection } from "./share-section"
 
 function PhotosStep() {
   const { gallery } = usePageParts()
@@ -32,27 +32,6 @@ function PhotosStep() {
       {gallery && <GallerySection />}
       <MusicSection />
     </>
-  )
-}
-
-function Shared() {
-  const { data, base } = usePage()
-  return (
-    <Section title={m.shareTitle} description={m.shareIntro}>
-      <p className="[overflow-wrap:anywhere]">
-        <bdi dir="ltr">{data.page.publicUrl}</bdi>
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <CopyLinkButton value={data.page.publicUrl} />
-        <Button size="sm" variant="outline" render={<a href={data.page.publicUrl} target="_blank" rel="noopener" />}>
-          {m.viewPage}
-          <ExternalLinkIcon />
-        </Button>
-        <Button size="sm" render={<Link to={`${base}/recipients`} />}>
-          {m.addRecipient}
-        </Button>
-      </div>
-    </Section>
   )
 }
 
@@ -67,7 +46,7 @@ function PublishStep() {
     <>
       {page.status === "published" && (
         <>
-          <Shared />
+          <ShareSection withView />
           <ImageSection />
         </>
       )}

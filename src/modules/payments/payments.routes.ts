@@ -29,7 +29,7 @@ const sameLines = (a: readonly BillLine[], b: readonly BillLine[]) =>
 
 export const paymentsRoutes = new Hono<PageEnv>();
 
-function orderView({ publicId, items, totalAmount, currency, status, checkoutUrl, expiresAt, invoiceNumber, paidAt, createdAt }: OrderRow, now: string) {
+export function orderView({ publicId, items, totalAmount, currency, status, checkoutUrl, expiresAt, invoiceNumber, paidAt, createdAt }: OrderRow, now: string) {
   return {
     publicId,
     items,
@@ -92,7 +92,7 @@ async function startQris(c: Context<PageEnv>, orderId: string, { totalAmount }: 
     externalId: orderId,
     amount: totalAmount,
     expiresInMinutes: PAYMENT_WINDOW_MINUTES,
-    returnUrl: new URL(`/app/pages/${page.id}/bill`, c.env.BASE_URL).toString(),
+    returnUrl: new URL(`/app/pages/${page.id}/checkout`, c.env.BASE_URL).toString(),
     description: page.kind === "card" ? `${brand.name} Kartu ucapan` : `${brand.name} Undangan`,
   });
   if (!created.ok) return failed(created.error === "pool_full" ? "payment_pool_full" : "payment_failed");

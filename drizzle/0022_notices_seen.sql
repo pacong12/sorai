@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `notices_seen_at` text;

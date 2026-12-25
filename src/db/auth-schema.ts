@@ -10,6 +10,8 @@ export const user = sqliteTable("user", {
   platformRole: text("platform_role").notNull().default("customer"),
   /** Language the dashboard was last opened in; emails use it. */
   locale: text("locale"),
+  /** T-063: the newest notice under the bell this person has seen; null = none yet. */
+  noticesSeenAt: text("notices_seen_at"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
