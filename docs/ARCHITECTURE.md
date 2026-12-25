@@ -6,7 +6,8 @@ Pilihan utama: **semua berjalan di Cloudflare** (Workers + D1 + R2). Alasannya a
 
 | Lapisan | Pilihan | Fungsi |
 | --- | --- | --- |
-| Hosting | Cloudflare Workers | Menjalankan aplikasi di edge, termasuk server di Jakarta |
+| Hosting produksi | VPS, satu container Bun ([DEPLOY-VPS.md](DEPLOY-VPS.md)) | Paket gratis Workers membatasi CPU 10 ms per permintaan, kurang untuk hash kata sandi |
+| Hosting alternatif, lokal, staging | Cloudflare Workers | Menjalankan aplikasi di edge, termasuk server di Jakarta |
 | Database | Cloudflare D1 (SQLite) | Data utama |
 | ORM & migrasi | Drizzle ORM + drizzle-kit | Skema bertipe, migrasi SQL |
 | Penyimpanan file | Cloudflare R2 (binding `MEDIA`) | Foto halaman (`media/…`) dan pustaka musik (`music/…`) |
@@ -301,7 +302,7 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 | local | D1 lokal (Miniflare) | `bun run dev` → `wrangler dev` |
 | test | SQLite sementara per test | `bun test` |
 | staging | D1 `sorai-staging` | Manual: Actions → Deploy → `staging` |
-| production | D1 `sorai-prod` + R2 | Manual: Actions → Deploy → `production`, dengan persetujuan reviewer |
+| production | SQLite di VPS | Tag rilis, lalu `deploy/release.sh <tag>` ([DEPLOY-VPS.md](DEPLOY-VPS.md)) |
 
 Rahasia lokal disimpan di `.dev.vars` (tidak di-commit; contoh di `.dev.vars.example`).
 

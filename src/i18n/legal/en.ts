@@ -76,7 +76,7 @@ export const en: LegalTexts = {
       [
         "Who helps us",
         [
-          ["Cloudflare: hosts the app, the database and the photos.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them."],
+          ["Hostinger: provides the server that holds the app, the database and the photos.", "Cloudflare: carries and protects the traffic between visitors and that server.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them."],
           "Some of these providers may process data outside Indonesia. We give data to others only when the law requires it.",
         ],
       ],

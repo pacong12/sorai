@@ -1,6 +1,6 @@
 # Wrenletters
 
-Undangan acara dan kartu ucapan digital dengan link personal untuk setiap penerima. Berjalan di Cloudflare Workers + D1.
+Undangan acara dan kartu ucapan digital dengan link personal untuk setiap penerima. Produksi berjalan di satu VPS (Bun + SQLite, lihat docs/DEPLOY-VPS.md); kode yang sama juga berjalan di Cloudflare Workers + D1.
 
 Dokumentasi produk dan teknis ada di [docs/](docs/README.md).
 
@@ -99,6 +99,8 @@ test/               test domain dan HTTP
 ```
 
 ## Deploy
+
+Produksi: [docs/DEPLOY-VPS.md](docs/DEPLOY-VPS.md). Bagian di bawah ini untuk Cloudflare Workers.
 
 Deploy berjalan manual lewat GitHub Actions → **Deploy** → pilih `staging` atau `production`.
 

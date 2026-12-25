@@ -1,6 +1,10 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getPlatformProxy } from "wrangler";
+import { fileBucket } from "../src/server/file-bucket";
+import { migrate } from "../src/server/migrate";
+import { openDatabase, sqliteD1 } from "../src/server/sqlite-d1";
 import { createApp, type Clock } from "../src/app";
 import type { Mail } from "../src/email/mailer";
 import type { Bindings } from "../src/env";
@@ -12,16 +16,39 @@ const MIGRATIONS_DIR = join(import.meta.dir, "..", "drizzle");
 
 export type Harness = Awaited<ReturnType<typeof createHarness>>;
 
-/** Real D1 (Miniflare, in-memory) with all migrations applied; one per test file. */
 export type PaymentCall = { url: string; init: RequestInit | undefined };
 
-export async function createHarness() {
+type Storage = { db: D1Database; media: R2Bucket; dispose: () => Promise<void> };
+
+/** Real D1 and R2 (Miniflare, in memory), as on Cloudflare. */
+async function cloudflareStorage(): Promise<Storage> {
   const proxy = await getPlatformProxy<Bindings>({ persist: false });
   const db = proxy.env.DB;
   for (const file of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql")).sort()) {
     const statements = readFileSync(join(MIGRATIONS_DIR, file), "utf8").split("--> statement-breakpoint");
     for (const statement of statements) if (statement.trim()) await db.prepare(statement).run();
   }
+  return { db, media: proxy.env.MEDIA, dispose: () => proxy.dispose() };
+}
+
+/** The SQLite file and folder the app uses on its own server. */
+async function serverStorage(): Promise<Storage> {
+  const folder = mkdtempSync(join(tmpdir(), "app-test-"));
+  const sqlite = openDatabase(join(folder, "db.sqlite"));
+  migrate(sqlite, MIGRATIONS_DIR);
+  return {
+    db: sqliteD1(sqlite),
+    media: fileBucket(folder),
+    dispose: async () => {
+      sqlite.close();
+      rmSync(folder, { recursive: true });
+    },
+  };
+}
+
+/** All migrations applied; one per test file. TEST_STORAGE=server runs the same tests on the storage of our own server. */
+export async function createHarness() {
+  const { db, media, dispose } = await (process.env.TEST_STORAGE === "server" ? serverStorage() : cloudflareStorage());
   const assets: Fetcher = {
     fetch: async (input: RequestInfo | URL) => {
       const path = new URL(input instanceof Request ? input.url : input.toString()).pathname;
@@ -31,7 +58,7 @@ export async function createHarness() {
       throw new Error("not used");
     },
   };
-  const env: Bindings = { DB: db, MEDIA: proxy.env.MEDIA, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID(), NYECAN_API_KEY: crypto.randomUUID(), NYECAN_WEBHOOK_SECRET: crypto.randomUUID() };
+  const env: Bindings = { DB: db, MEDIA: media, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID(), NYECAN_API_KEY: crypto.randomUUID(), NYECAN_WEBHOOK_SECRET: crypto.randomUUID() };
   let now = "2027-01-10T03:00:00.000Z";
   const clock: Clock = () => now;
   const outbox: Mail[] = [];
@@ -116,7 +143,7 @@ export async function createHarness() {
     outbox,
     mailedLink,
     db,
-    media: proxy.env.MEDIA,
+    media,
     env,
     paymentCalls,
     respondToPayments: (responder: (call: PaymentCall) => Response) => {
@@ -125,7 +152,7 @@ export async function createHarness() {
     setNow: (value: string) => {
       now = value;
     },
-    dispose: () => proxy.dispose(),
+    dispose,
   };
 }
 

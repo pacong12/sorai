@@ -31,7 +31,8 @@ Tagline kerja: **"Undangan & ucapan penuh suka cita."**
 | Nama produk: Wrenletters (sebelumnya Sorai) | Diputuskan 25 Des 2026 bersama fokus pasar internasional. Selalu ditulis lengkap; nama repo, Worker, database, dan bucket tetap `sorai` |
 | Bahasa utama: Inggris | Diputuskan 25 Des 2026. Indonesia dan 10 bahasa lain tetap ada |
 | Fokus momen bahagia; kartu duka cita di luar cakupan | Diputuskan bersama nama |
-| Teknologi: Cloudflare Workers + D1 + R2, Hono, Drizzle | Usulan, lihat ARCHITECTURE.md §1 |
+| Teknologi: Hono, Drizzle, SQLite (D1 di Cloudflare, file di VPS) | Lihat ARCHITECTURE.md §1 |
+| Produksi di VPS milik sendiri | Diputuskan 25 Des 2026: hash kata sandi melewati batas CPU paket gratis Workers. Lihat DEPLOY-VPS.md |
 | Domain `wrenletters.online` | Terdaftar 25 Des 2026, DNS di Cloudflare |
 | Merek di PDKI (kelas 9, 35, 42) | **Belum dicek** |
 | Harga per item, bayar sekali saat terbit, tanpa paket gratis | Diputuskan 24 Des 2026, PRD §7 |

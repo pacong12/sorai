@@ -24,3 +24,20 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Typecheck, test, build assets
         run: bun run check
+      - name: Test on the storage of our own server
+        run: bun run test:server
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container, start it and read a page
+        run: |
+          printf 'BASE_URL=https://example.test\nBETTER_AUTH_SECRET=%s\nIP_HASH_SALT=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+          export RELEASE=ci
+          docker compose -f deploy/compose.yml up --build --detach --wait --wait-timeout 90 || { docker compose -f deploy/compose.yml logs; exit 1; }
+          curl --fail --silent http://127.0.0.1:3030/ | grep --quiet Wrenletters
+          curl --fail --silent --output /dev/null http://127.0.0.1:3030/assets/app.css
+          curl --fail --silent --output /dev/null http://127.0.0.1:3030/app/login
+          docker compose -f deploy/compose.yml down --volumes

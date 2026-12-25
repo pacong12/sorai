@@ -1,4 +1,5 @@
 import { createApp } from "./app";
+import { DAILY_CRON } from "./crons";
 import { createDb } from "./db/client";
 import type { Bindings } from "./env";
 import { mailerFromEnv } from "./email/mailer";
@@ -8,9 +9,6 @@ import { nyecanFromEnv } from "./modules/payments/nyecan";
 import { reconcilePendingOrders } from "./modules/payments/reconcile.job";
 
 const app = createApp();
-
-// Must match `triggers.crons` in wrangler.jsonc.
-const DAILY_CRON = "0 18 * * *";
 
 export default {
   fetch: app.fetch,

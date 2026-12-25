@@ -11,6 +11,7 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/client/tsconfig.json && tsc --noEmit -p web/tsconfig.json",
     "test": "bun test",
+    "test:server": "TEST_STORAGE=server bun test",
     "check": "bun run build:assets && bun run typecheck && bun test",
     "build:art": "bun run scripts/render-art.ts",
     "build:web": "bun run build:art && cd web && bun run build",

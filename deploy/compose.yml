@@ -1,0 +1,23 @@
+# On the server: docs/DEPLOY-VPS.md
+name: wrenletters
+services:
+  web:
+    image: wrenletters:${RELEASE:?set RELEASE to the tag to run}
+    build:
+      context: ..
+    restart: unless-stopped
+    stop_grace_period: 20s
+    env_file: ../.env
+    environment:
+      RELEASE: ${RELEASE}
+    ports:
+      # Only this machine: Docker would otherwise open the port past the firewall. nginx is the way in.
+      - "127.0.0.1:${APP_PORT:-3030}:3000"
+    volumes:
+      - data:/data
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+volumes:
+  data:

@@ -76,7 +76,7 @@ export const id: LegalTexts = {
       [
         "Siapa saja yang membantu kami",
         [
-          ["Cloudflare: tempat aplikasi, database, dan foto disimpan.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka."],
+          ["Hostinger: penyedia server tempat aplikasi, database, dan foto disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka."],
           "Sebagian penyedia ini bisa memproses data di luar Indonesia. Selain kepada mereka, data hanya kami berikan kalau diwajibkan hukum.",
         ],
       ],
