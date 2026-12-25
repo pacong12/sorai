@@ -5,8 +5,11 @@ import { INCLUDED_RECIPIENTS, isPaidFor } from "../../domain/billing";
 import { toCsv } from "../../domain/csv";
 import { guestPath } from "../../domain/guest-link";
 import { DEFAULT_COUNTRY, isCountryCode, mostCommonCountry, normalizePhone } from "../../domain/phone";
-import { parseRecipientLines } from "../../domain/recipient-import";
+import { parseRecipientLines, planImport } from "../../domain/recipient-import";
 import { whatsappUrl } from "../../domain/whatsapp";
+import { loadDashboardMessages } from "../../i18n/dashboard-messages";
+import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
+import { publicMessages } from "../../i18n/public-messages";
 import { buildShareText } from "../../i18n/share-texts";
 import { optionalText, requiredText } from "../../lib/form-fields";
 import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
@@ -15,11 +18,13 @@ import type { PageEnv } from "../pages/page-access";
 import { guestDataPurgeDate } from "../privacy/guest-data.repository";
 import type { PageRow } from "../pages/pages.repository";
 import {
+  addPhones,
   addRecipients,
   arePrivateEvents,
   countRecipients,
   deleteRecipient,
   findRecipient,
+  listNamesAndPhones,
   listPersonNames,
   listRecipients,
   markSent,
@@ -42,7 +47,7 @@ const personalLink = (page: PageRow, baseUrl: string, { name, code }: RecipientW
 function withLinks(page: PageRow, people: PersonName[], baseUrl: string, recipient: RecipientWithRsvp) {
   const link = personalLink(page, baseUrl, recipient);
   const { locale, kind, occasion, title, senderName } = page;
-  const text = buildShareText({ locale, kind, occasion, title, senderName, people, recipientName: recipient.name, link });
+  const text = buildShareText({ locale, kind, occasion, title, senderName, people, recipientName: recipient.name, link, asksRsvp: !page.hiddenParts.includes("rsvp") });
   const { id, name, phone, sentAt, openedAt, attendance, pax, eventIds } = recipient;
   return { id, name, phone, sentAt, openedAt, attendance, pax, eventIds, link, whatsappUrl: whatsappUrl(phone, text) };
 }
@@ -62,20 +67,22 @@ async function hasRoomFor(db: Db, page: PageRow, adding: number): Promise<boolea
   return max === null || (await countRecipients(db, page.id)) + adding <= max;
 }
 
-const ATTENDANCE_LABELS: Record<string, string> = { yes: "Hadir", no: "Tidak hadir", maybe: "Ragu" };
-const CSV_HEADER = ["Nama", "Nomor WhatsApp", "Link personal", "Dikirim", "Dibuka", "Kehadiran", "Jumlah orang", "Catatan makanan"];
-
+/** In the language of the dashboard, which passes it along. */
 recipientsRoutes.get("/recipients.csv", async (c) => {
+  const lang = c.req.query("lang") ?? "";
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+  const [m] = await loadDashboardMessages(locale);
   const page = c.get("page");
   const rows = await listRecipients(c.get("db"), page.id);
   const lines = rows.map((row) => {
     const link = personalLink(page, c.env.BASE_URL, row);
-    const attendance = row.attendance ? (ATTENDANCE_LABELS[row.attendance] ?? row.attendance) : "";
+    const attendance = row.attendance ? ((m.attendance as Record<string, string>)[row.attendance] ?? row.attendance) : "";
     return [row.name, row.phone, link, row.sentAt, row.openedAt, attendance, row.pax, row.foodNote];
   });
-  return c.body(toCsv([CSV_HEADER, ...lines]), 200, {
+  const header = [m.name, m.whatsappNumber, m.personalLink, m.sent, m.opened, m.rsvp, publicMessages(locale).guests, m.foodNote];
+  return c.body(toCsv([header, ...lines]), 200, {
     "Content-Type": "text/csv; charset=utf-8",
-    "Content-Disposition": `attachment; filename="${page.slug}-penerima.csv"`,
+    "Content-Disposition": `attachment; filename="${page.slug}-guests.csv"`,
     "Cache-Control": "private, no-store",
   });
 });
@@ -115,7 +122,7 @@ recipientsRoutes.post("/recipients", async (c) => {
   return apiOk(c);
 });
 
-/** Saves the readable lines and returns the rest, so the owner can fix them. */
+/** Saves the readable lines and returns the rest, so the owner can fix them. Guests already on the list are not added again. */
 recipientsRoutes.post("/recipients/import", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
@@ -125,9 +132,11 @@ recipientsRoutes.post("/recipients/import", async (c) => {
   const { accepted, rejected } = parseRecipientLines(body.lines, body.country);
   if (accepted.length === 0) return apiError(c, "import_empty");
   if (accepted.length > MAX_IMPORT_LINES) return apiError(c, "import_too_many");
-  if (!(await hasRoomFor(db, page, accepted.length))) return apiError(c, "recipient_limit");
-  await addRecipients(db, page.id, accepted, body.eventIds, c.get("now")());
-  return c.json({ added: accepted.length, rejected });
+  const { fresh, numbers, skipped } = planImport(accepted, await listNamesAndPhones(db, page.id));
+  if (fresh.length > 0 && !(await hasRoomFor(db, page, fresh.length))) return apiError(c, "recipient_limit");
+  await addRecipients(db, page.id, fresh, body.eventIds, c.get("now")());
+  await addPhones(db, page.id, numbers);
+  return c.json({ added: fresh.length, completed: numbers.length, skipped, rejected });
 });
 
 recipientsRoutes.put("/recipients/:rid{[0-9]+}", async (c) => {

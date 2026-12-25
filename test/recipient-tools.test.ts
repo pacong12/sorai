@@ -55,13 +55,31 @@ describe("F-27 send and open status", () => {
     const text = new URL(recipients[0]?.whatsappUrl ?? "").searchParams.get("text");
     expect(text).toStartWith("Dear Emma,");
     expect(text).toEndWith("Budi Santoso");
+    expect(text).toContain("let us know if you can come");
+    await h.db.prepare("UPDATE pages SET hidden_parts = '[\"rsvp\"]' WHERE slug = ?").bind("wa-language").run();
+    const hidden = await (await h.request(`${editor}/recipients`, { cookie })).json<{ recipients: { whatsappUrl: string }[] }>();
+    expect(new URL(hidden.recipients[0]?.whatsappUrl ?? "").searchParams.get("text")).not.toContain("let us know");
   });
 
   test("T-071: a name with a comma keeps it, and a list over the limit says so", async () => {
     const { cookie, editor } = await publishedWedding("guest-file");
     const add = (lines: string) => h.request(`${editor}/recipients/import`, { cookie, json: { lines } });
-    expect(await (await add("Ahmad, S.Kom\t0812-3456-7890\nTom, Jane\t")).json()).toEqual({ added: 2, rejected: [] });
+    expect(await (await add("Ahmad, S.Kom\t0812-3456-7890\nTom, Jane\t")).json()).toEqual({ added: 2, completed: 0, skipped: 0, rejected: [] });
     expect(await outcome(add(Array.from({ length: 501 }, (_, i) => `Guest ${i}`).join("\n")))).toBe("import_too_many");
+  });
+
+  test("T-072: uploading the list again adds only the new guests", async () => {
+    const { cookie, editor } = await publishedWedding("same-list");
+    const add = async (lines: string) => (await h.request(`${editor}/recipients/import`, { cookie, json: { lines } })).json();
+    const list = "Pak Joko, 0812-3456-7890\nBu Siti";
+    expect(await add(list)).toEqual({ added: 2, completed: 0, skipped: 0, rejected: [] });
+    const before = (await h.db.prepare("SELECT code FROM recipients ORDER BY id").all()).results;
+    expect(await add(`${list}\nThe Wilsons, +44 7911 123456`)).toEqual({ added: 1, completed: 0, skipped: 2, rejected: [] });
+    expect(await add(list)).toEqual({ added: 0, completed: 0, skipped: 2, rejected: [] });
+    expect(await add("Pak Joko, 081234567890\nBu Siti, +62 813 0000 1111")).toEqual({ added: 0, completed: 1, skipped: 1, rejected: [] });
+    expect((await h.db.prepare("SELECT phone FROM recipients WHERE name = 'Bu Siti' AND phone IS NOT NULL").all()).results).toEqual([{ phone: "6281300001111" }]);
+    // The links already sent keep working.
+    expect((await h.db.prepare("SELECT code FROM recipients ORDER BY id").all()).results.slice(0, before.length)).toEqual(before);
   });
 
   test("the first open of a personal link is kept", async () => {
@@ -112,14 +130,24 @@ describe("F-28 CSV export", () => {
   test("members download recipients with links and neutralised formulas", async () => {
     const { cookie, editor } = await publishedWedding("ekspor-csv");
     await h.request(`${editor}/recipients/import`, { cookie, json: { lines: "=HYPERLINK(1), 081200000001\nAni" } });
-    const res = await h.request(`${editor}/recipients.csv`, { cookie });
+    const res = await h.request(`${editor}/recipients.csv?lang=id`, { cookie });
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
-    expect(res.headers.get("Content-Disposition")).toBe('attachment; filename="ekspor-csv-penerima.csv"');
+    expect(res.headers.get("Content-Disposition")).toBe('attachment; filename="ekspor-csv-guests.csv"');
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
     const body = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await res.arrayBuffer());
     expect(body.startsWith("﻿Nama,Nomor WhatsApp,Link personal")).toBe(true);
     expect(body).toContain("'=HYPERLINK(1),6281200000001,http://localhost:8787/u/ekspor-csv/hyperlink-1-");
+  });
+
+  test("T-072: the columns are in the language of the dashboard", async () => {
+    const { cookie, editor } = await publishedWedding("csv-language");
+    await h.request(`${editor}/recipients`, { cookie, json: { name: "Emma" } });
+    await h.db.prepare("INSERT INTO rsvps (page_id, recipient_id, name, attendance, pax, created_at, updated_at) SELECT page_id, id, name, 'yes', 2, created_at, created_at FROM recipients WHERE name = 'Emma' AND page_id = (SELECT id FROM pages WHERE slug = 'csv-language')").run();
+    const read = async (query: string) => (await h.request(`${editor}/recipients.csv${query}`, { cookie })).text();
+    expect(await read("?lang=en")).toMatch(/Name,WhatsApp number,Personal link,Sent,Opened,RSVP,Number of guests,Food\r\nEmma,.*,Attending,2,/);
+    expect(await read("?lang=de")).toContain("WhatsApp-Nummer");
+    expect(await read("?lang=xx")).toContain("WhatsApp number");
   });
 
   test("non-members get 404", async () => {

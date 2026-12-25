@@ -98,7 +98,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
                 `Choose the country for numbers without a + in front, then *${d.addAll}*.`,
               ],
             },
-            "The file is read on your own device, and you see the lines before you add them. Lines we cannot read stay in the box, so you can correct them and add them again.",
+            "The file is read on your own device, and you see the lines before you add them. Lines we cannot read stay in the box, so you can correct them and add them again. You can add names or numbers to your file and upload it again: guests already on the list are not added twice.",
             `The price of a page includes ${INCLUDED_RECIPIENTS} recipients. For more, switch on the extra under *${d.tabs.bill}*.`,
           ],
         ],
