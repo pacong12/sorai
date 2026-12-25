@@ -2,7 +2,7 @@ import type { SiteMessages } from "./id";
 
 export const en: SiteMessages = {
   tagline: "Invitations and greetings full of joy",
-  description: "Create digital invitations and greeting cards, then send every guest a personal link on WhatsApp.",
+  description: "An online app for making digital invitations and greeting cards. Pay once per page, then send every guest a personal link.",
   pricingDescription: "Prices for Wrenletters digital invitations and greeting cards: create and preview for free, pay once for what you use.",
   language: "Language",
   darkMode: "Dark mode",
@@ -26,7 +26,7 @@ export const en: SiteMessages = {
     ["RSVP and wishes", "Guests confirm attendance and party size, then leave a wish."],
     ["12 languages", "Guests read the page in the language you choose."],
     ["Photos and music", "Cover photo, gallery and licensed background music."],
-    ["Digital gifts", "Guests can copy bank and e-wallet details."],
+    ["Digital gifts", "Show your own bank or e-wallet details. The money goes straight to you, never through Wrenletters."],
     ["QR check-in", "Your reception desk scans guests in and sees who has arrived."],
   ],
   pricingTitle: "Pricing",
@@ -36,12 +36,13 @@ export const en: SiteMessages = {
   pricingIntro: "Create and preview for free. When you are ready to publish, you pay once for what you use, with an itemised receipt.",
   faqTitle: "Frequently asked questions",
   faq: [
-    ["What is Wrenletters?", "Wrenletters is a web service from Indonesia for making digital invitations and greeting cards. Every guest gets a link with their own name, and you see who has opened it and who is coming. There is no app to install."],
+    ["What is Wrenletters?", "Wrenletters is a paid online app from Indonesia for making digital invitations and greeting cards. You pick a template, fill it in and publish it. Every guest gets a link with their own name, and you see who has opened it and who is coming. It all runs in the browser, with nothing to install."],
     ["How do I pay?", "For now, with QRIS from an Indonesian bank or e-wallet app. Your page is published as soon as the payment arrives."],
     ["Is this a subscription?", "No. You pay once for one page."],
     ["How long does a page stay online?", "Forever. RSVPs and wishes close 1 year after the last event for invitations, or 90 days after publishing for cards."],
     ["Can I add more after publishing?", "Yes. You only pay for what you add, with a new receipt. Removing something does not give a refund."],
     ["What happens to guest data?", "Names, WhatsApp numbers, RSVPs and wishes are deleted 90 days after the page is archived. You can also delete them sooner."],
+    ["Does Wrenletters handle gift money?", "No. Hosts can show their own bank or e-wallet details on an invitation, and guests send gifts straight there. Wrenletters does not receive, hold or pass on that money, and is not a fundraising site. You only pay us for making your page."],
   ],
   kindInvitation: "Invitations",
   kindCard: "Greeting cards",
@@ -70,6 +71,8 @@ export const en: SiteMessages = {
   useTemplate: "Use this template",
   openFull: "Open full screen",
   sampleNote: "The names, events and pictures in the demo are only examples.",
+  /** On every demo page, so nobody takes it for a real person's page. */
+  sampleLabel: "Sample template by Wrenletters",
   priceFrom: (price) => `From ${price}`,
   format: "Format",
   screenSize: "Screen size",

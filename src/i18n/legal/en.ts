@@ -8,7 +8,7 @@ export const en: LegalTexts = {
   languageNote: "This is a translation. If it differs from the Indonesian version, the Indonesian version applies.",
   terms: ({ brand, company, address, email }) => ({
     title: "Terms of service",
-    intro: `These terms cover the use of ${brand}, a service for making digital invitations and greeting cards. By creating an account or paying, you agree to them.`,
+    intro: `These terms cover the use of ${brand}, a paid online app for making digital invitations and greeting cards. By creating an account or paying, you agree to them.`,
     sections: [
       ["Who we are", [`${brand} is run by ${company}, at ${address}. You can reach us at ${email}.`]],
       ["Your account", ["You must be at least 18 years old, or use the service with the permission of a parent or guardian.", "Give correct details and keep your password safe. Tell us if someone else is using your account."]],
@@ -17,6 +17,7 @@ export const en: LegalTexts = {
         [
           "Making a page and previewing it is free. You pay once for each page when you publish it, for what it uses. There is no subscription.",
           "The price shown when you pay is the one that applies. A QRIS amount includes a small extra as a unique code, so that your payment can be recognised; the receipt lists it.",
+          "Payments in rupiah use QRIS through Nyecan. For payments in US dollars, our reseller Paddle.com is the merchant of record: Paddle sells to you, collects any tax that is due, and sends its own receipt. Paddle's buyer terms then apply as well.",
           "Content added after publishing is billed separately. The Refunds page explains when you get money back.",
         ],
       ],
@@ -36,7 +37,7 @@ export const en: LegalTexts = {
         ],
       ],
       ["What is not allowed", [["Fraud, pretending to be someone else, or collecting money under false pretences.", "Content that breaks the law, copyright or someone's privacy, and pornographic, hateful or violent content.", "Bulk messages that people did not ask for.", "Disrupting, breaking into or overloading our systems."], "We can suspend a page that breaks these rules, and we show its owner the reason."]],
-      ["Gifts to the hosts", [`Bank account or e-wallet numbers on an invitation are entered by the page's owner. The money goes straight to the account holder. ${brand} does not receive, hold or pass on that money, and does not check the numbers.`]],
+      ["Gifts to the hosts", [`Bank account or e-wallet numbers on an invitation are entered by the page's owner. The money goes straight to the account holder. ${brand} does not receive, hold or pass on that money, and does not check the numbers. It is not a fundraising or donation service.`]],
       ["Our responsibility", ["We work to keep the service running, but cannot promise that it will never be interrupted. Check names, dates and addresses before you share a page.", "As far as the law allows, our liability for loss connected to a page is limited to what you paid for that page. Your legal rights as a consumer remain."]],
       ["Leaving", [`You can stop at any time. To delete your account and its pages, write to ${email} from the email address of your account.`]],
       ["Changes and governing law", ["If these terms change in a way that matters to you, we will tell you by email or in the dashboard before the change applies. A page you have paid for keeps what was promised when you paid.", "Indonesian law applies to these terms. We will first try to settle any problem by talking it through."]],
@@ -76,7 +77,7 @@ export const en: LegalTexts = {
       [
         "Who helps us",
         [
-          ["Hostinger: provides the server that holds the app, the database and the photos.", "Cloudflare: carries and protects the traffic between visitors and that server.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them."],
+          ["Hostinger: provides the server that holds the app, the database and the photos.", "Cloudflare: carries and protects the traffic between visitors and that server.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Paddle: payments in US dollars. We send it the items, amount and order number; you give Paddle your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them."],
           "Some of these providers may process data outside Indonesia. We give data to others only when the law requires it.",
         ],
       ],
@@ -105,7 +106,7 @@ export const en: LegalTexts = {
       ["Full refund", [["You ask within 14 days of paying, and the page has not been shared with guests or recipients.", "You paid the same bill twice.", "The page cannot be published or opened because of a fault on our side, and we have not fixed it within 3 working days of your report."]]],
       ["Not refunded", [["A page that has been shared and works as it should.", "Paid content that you removed yourself, such as photos or music.", "A page suspended for breaking the Terms of service."], "Your rights under the consumer law of your country remain."]],
       ["How to ask", [`Write to ${email} from the email address of your account, with the receipt number and the reason. We answer within 3 working days.`]],
-      ["How and when you are paid back", [`We send the money to your bank account or e-wallet within 14 working days of approval, because a QRIS payment cannot always be returned to where it came from. We ask only for the account number and name. ${brand} never asks for a PIN, OTP or password.`, "Once the money is returned, the page is taken offline."]],
+      ["How and when you are paid back", ["If you paid in US dollars, Paddle returns the money to the payment method you used.", `For QRIS, we send the money to your bank account or e-wallet within 14 working days of approval, because a QRIS payment cannot always be returned to where it came from. We ask only for the account number and name. ${brand} never asks for a PIN, OTP or password.`, "Once the money is returned, the page is taken offline."]],
     ],
   }),
 };

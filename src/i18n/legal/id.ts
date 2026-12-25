@@ -8,7 +8,7 @@ export const id: LegalTexts = {
   languageNote: "",
   terms: ({ brand, company, address, email }) => ({
     title: "Syarat layanan",
-    intro: `Syarat ini mengatur pemakaian ${brand}, layanan untuk membuat undangan digital dan kartu ucapan. Dengan membuat akun atau membayar, Anda menyetujuinya.`,
+    intro: `Syarat ini mengatur pemakaian ${brand}, aplikasi online berbayar untuk membuat undangan digital dan kartu ucapan. Dengan membuat akun atau membayar, Anda menyetujuinya.`,
     sections: [
       ["Siapa kami", [`${brand} dikelola oleh ${company}, beralamat di ${address}. Anda bisa menghubungi kami di ${email}.`]],
       ["Akun", ["Anda harus berusia minimal 18 tahun, atau memakai layanan ini dengan izin orang tua atau wali.", "Isi data yang benar dan jaga kata sandi Anda. Beri tahu kami kalau akun Anda dipakai orang lain."]],
@@ -17,6 +17,7 @@ export const id: LegalTexts = {
         [
           "Membuat halaman dan melihat pratinjaunya gratis. Anda membayar sekali untuk setiap halaman saat menerbitkannya, sesuai isi yang dipakai. Tidak ada langganan.",
           "Harga yang berlaku adalah yang tampil saat Anda membayar. Nominal QRIS memuat tambahan kecil sebagai kode unik supaya pembayaran Anda dikenali; rinciannya ada di nota.",
+          "Pembayaran rupiah memakai QRIS lewat Nyecan. Untuk pembayaran dolar AS, penjual resminya (merchant of record) adalah mitra kami Paddle.com: Paddle menjual kepada Anda, memungut pajak yang berlaku, dan mengirim tanda terimanya sendiri. Syarat pembeli dari Paddle juga berlaku.",
           "Isi yang ditambahkan setelah halaman terbit ditagih terpisah. Ketentuan uang kembali ada di halaman Pengembalian dana.",
         ],
       ],
@@ -36,7 +37,7 @@ export const id: LegalTexts = {
         ],
       ],
       ["Yang tidak boleh dilakukan", [["Menipu, menyamar sebagai orang lain, atau mengumpulkan uang dengan alasan palsu.", "Mengunggah isi yang melanggar hukum, hak cipta, atau privasi orang lain, serta isi pornografi, kebencian, atau kekerasan.", "Mengirim pesan massal yang tidak diinginkan penerimanya.", "Mengganggu, membobol, atau membebani sistem kami."], "Halaman yang melanggar bisa kami tangguhkan, dan alasannya kami tampilkan kepada pemiliknya."]],
-      ["Hadiah untuk tuan rumah", [`Nomor rekening atau e-wallet di undangan diisi oleh pemilik halaman. Uangnya dikirim langsung ke pemilik rekening. ${brand} tidak menerima, menyimpan, atau meneruskan uang itu, dan tidak memeriksa nomor tersebut.`]],
+      ["Hadiah untuk tuan rumah", [`Nomor rekening atau e-wallet di undangan diisi oleh pemilik halaman. Uangnya dikirim langsung ke pemilik rekening. ${brand} tidak menerima, menyimpan, atau meneruskan uang itu, dan tidak memeriksa nomor tersebut. Ini bukan layanan penggalangan dana atau donasi.`]],
       ["Tanggung jawab kami", ["Kami berusaha menjaga layanan tetap berjalan, tetapi tidak bisa menjamin tidak pernah ada gangguan. Periksa kembali nama, tanggal, dan alamat sebelum membagikan halaman.", "Sejauh diizinkan hukum, tanggung jawab kami atas kerugian terkait satu halaman paling banyak sebesar yang Anda bayar untuk halaman itu. Hak Anda sebagai konsumen menurut hukum tetap berlaku."]],
       ["Berhenti memakai layanan", [`Anda bisa berhenti kapan saja. Untuk menghapus akun beserta halamannya, tulis ke ${email} dari alamat email akun Anda.`]],
       ["Perubahan dan hukum yang berlaku", ["Kalau syarat ini berubah dengan dampak penting bagi Anda, kami memberi tahu lewat email atau dashboard sebelum berlaku. Halaman yang sudah dibayar tetap mendapat apa yang dijanjikan saat dibayar.", "Syarat ini tunduk pada hukum Indonesia. Kita berusaha menyelesaikan masalah lewat musyawarah lebih dulu."]],
@@ -76,7 +77,7 @@ export const id: LegalTexts = {
       [
         "Siapa saja yang membantu kami",
         [
-          ["Hostinger: penyedia server tempat aplikasi, database, dan foto disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka."],
+          ["Hostinger: penyedia server tempat aplikasi, database, dan foto disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Paddle: pembayaran dolar AS. Kami mengirim rincian, nominal, dan nomor pesanan; email, negara, dan data pembayaran Anda isi sendiri di Paddle, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka."],
           "Sebagian penyedia ini bisa memproses data di luar Indonesia. Selain kepada mereka, data hanya kami berikan kalau diwajibkan hukum.",
         ],
       ],
@@ -105,7 +106,7 @@ export const id: LegalTexts = {
       ["Uang kembali penuh", [["Anda meminta dalam 14 hari setelah membayar, dan halamannya belum dibagikan kepada tamu atau penerima.", "Anda terbayar dua kali untuk tagihan yang sama.", "Halaman tidak bisa terbit atau tidak bisa dibuka karena kesalahan kami, dan tidak kami perbaiki dalam 3 hari kerja setelah Anda melapor."]]],
       ["Yang tidak dikembalikan", [["Halaman yang sudah dibagikan dan berfungsi dengan baik.", "Isi berbayar yang Anda hapus sendiri, misalnya foto atau musik.", "Halaman yang ditangguhkan karena melanggar Syarat layanan."], "Hak Anda menurut hukum perlindungan konsumen di negara Anda tetap berlaku."]],
       ["Cara meminta", [`Tulis ke ${email} dari alamat email akun Anda. Sebutkan nomor nota dan alasannya. Kami menjawab dalam 3 hari kerja.`]],
-      ["Cara dan waktu pengembalian", [`Uang dikirim ke rekening bank atau e-wallet Anda paling lambat 14 hari kerja setelah disetujui, karena pembayaran QRIS tidak selalu bisa dikembalikan ke asalnya. Kami hanya meminta nomor dan nama rekening. ${brand} tidak pernah meminta PIN, OTP, atau kata sandi.`, "Setelah uang dikembalikan, halaman yang bersangkutan ditarik dari publik."]],
+      ["Cara dan waktu pengembalian", ["Kalau Anda membayar dalam dolar AS, Paddle mengembalikan uangnya ke cara bayar yang Anda pakai.", `Untuk QRIS, uang dikirim ke rekening bank atau e-wallet Anda paling lambat 14 hari kerja setelah disetujui, karena pembayaran QRIS tidak selalu bisa dikembalikan ke asalnya. Kami hanya meminta nomor dan nama rekening. ${brand} tidak pernah meminta PIN, OTP, atau kata sandi.`, "Setelah uang dikembalikan, halaman yang bersangkutan ditarik dari publik."]],
     ],
   }),
 };

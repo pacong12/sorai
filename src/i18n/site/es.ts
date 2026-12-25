@@ -2,7 +2,7 @@ import type { SiteMessages } from "./id";
 
 export const es: SiteMessages = {
   tagline: "Invitaciones y felicitaciones llenas de alegría",
-  description: "Crea invitaciones digitales y tarjetas de felicitación, y envía a cada invitado un enlace personal por WhatsApp.",
+  description: "Una aplicación en línea para crear invitaciones digitales y tarjetas de felicitación. Paga una vez por página y envía a cada invitado un enlace personal.",
   pricingDescription: "Precios de las invitaciones digitales y tarjetas de Wrenletters: crea y previsualiza gratis, paga una vez por lo que uses.",
   language: "Idioma",
   darkMode: "Modo oscuro",
@@ -26,7 +26,7 @@ export const es: SiteMessages = {
     ["Confirmación y mensajes", "Los invitados confirman asistencia y número de personas, y dejan un mensaje."],
     ["12 idiomas", "Los invitados leen la página en el idioma que elijas."],
     ["Fotos y música", "Foto de portada, galería y música de fondo con licencia."],
-    ["Regalos digitales", "Los invitados pueden copiar los datos bancarios y de billetera."],
+    ["Regalos digitales", "Muestra tus propios datos bancarios o de billetera. El dinero va directo a ti, nunca pasa por Wrenletters."],
     ["Registro con QR", "La recepción escanea a los invitados y ve quién ha llegado."],
   ],
   pricingTitle: "Precios",
@@ -36,12 +36,13 @@ export const es: SiteMessages = {
   pricingIntro: "Crea y previsualiza gratis. Cuando quieras publicar, pagas una sola vez por lo que uses, con un recibo detallado.",
   faqTitle: "Preguntas frecuentes",
   faq: [
-    ["¿Qué es Wrenletters?", "Wrenletters es un servicio web de Indonesia para crear invitaciones digitales y tarjetas de felicitación. Cada invitado recibe un enlace con su nombre, y tú ves quién lo ha abierto y quién asistirá. No hace falta instalar ninguna aplicación."],
+    ["¿Qué es Wrenletters?", "Wrenletters es una aplicación en línea de pago, de Indonesia, para crear invitaciones digitales y tarjetas de felicitación. Eliges una plantilla, la rellenas y la publicas. Cada invitado recibe un enlace con su nombre, y tú ves quién lo ha abierto y quién asistirá. Todo funciona en el navegador, sin instalar nada."],
     ["¿Cómo pago?", "Por ahora, con QRIS desde una app bancaria o billetera de Indonesia. La página se publica en cuanto llega el pago."],
     ["¿Es una suscripción?", "No. Pagas una sola vez por página."],
     ["¿Cuánto tiempo estará en línea la página?", "Para siempre. Las confirmaciones y mensajes se cierran 1 año después del último evento en invitaciones, o 90 días después de publicar en tarjetas."],
     ["¿Puedo añadir cosas después de publicar?", "Sí. Solo pagas lo que añadas, con un recibo nuevo. Quitar algo no da derecho a reembolso."],
     ["¿Qué pasa con los datos de los invitados?", "Los nombres, números de WhatsApp, confirmaciones y mensajes se borran 90 días después de archivar la página. También puedes borrarlos antes."],
+    ["¿Wrenletters gestiona el dinero de los regalos?", "No. Los anfitriones pueden mostrar sus propios datos bancarios o de billetera en la invitación, y los invitados envían el dinero directamente allí. Wrenletters no recibe, guarda ni transfiere ese dinero, y no es un sitio de recaudación de fondos. A nosotros solo nos pagas por crear tu página."],
   ],
   kindInvitation: "Invitaciones",
   kindCard: "Tarjetas",
@@ -70,6 +71,8 @@ export const es: SiteMessages = {
   useTemplate: "Usar esta plantilla",
   openFull: "Abrir a pantalla completa",
   sampleNote: "Los nombres, eventos e imágenes de la demo son solo ejemplos.",
+  /** On every demo page, so nobody takes it for a real person's page. */
+  sampleLabel: "Plantilla de muestra de Wrenletters",
   priceFrom: (price) => `Desde ${price}`,
   format: "Formato",
   screenSize: "Tamaño de pantalla",

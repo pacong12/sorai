@@ -11,7 +11,7 @@ import { siteMessages } from "../src/i18n/site-messages";
 import { publicMessages } from "../src/i18n/public-messages";
 import { existsSync, readFileSync } from "node:fs";
 import { DEMO_PHOTOS } from "../src/modules/demo/samples";
-import { createHarness, type Harness } from "./harness";
+import { createHarness, previewOf, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
@@ -349,4 +349,15 @@ test("a page says whether it ever went out, which decides between the steps and 
   const back = await read();
   expect(back.page.status).toBe("draft");
   expect(back.page.publishedAt).not.toBeNull();
+});
+
+test("T-064 every demo says it is a sample, a real page does not", async () => {
+  const cookie = await h.signUp("bukan-contoh@example.com");
+  const editor = await h.createPage(cookie, "wedding", "bukan-contoh");
+  expect(await (await h.request(previewOf(editor), { cookie })).text()).not.toContain("sample-label");
+  for (const [occasion, format] of [["wedding", "scroll"], ["birthday", "story"], ["eid_fitr", "fold"]] as const) {
+    const html = await (await h.request(`/demo/${occasion}/roses/${format}?lang=en`)).text();
+    expect(html).toContain("Sample template by Wrenletters");
+    expect(html).toContain(`href="/catalog/${occasion}"`);
+  }
 });

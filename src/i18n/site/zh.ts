@@ -2,7 +2,7 @@ import type { SiteMessages } from "./id";
 
 export const zh: SiteMessages = {
   tagline: "充满喜悦的请柬与祝福",
-  description: "制作电子请柬和贺卡，再通过 WhatsApp 给每位宾客发送专属链接。",
+  description: "制作电子请柬和贺卡的在线应用。每个页面只需付费一次，再给每位宾客发送专属链接。",
   pricingDescription: "Wrenletters 电子请柬和贺卡价格：免费制作和预览，按使用内容一次性付费。",
   language: "语言",
   darkMode: "深色模式",
@@ -26,7 +26,7 @@ export const zh: SiteMessages = {
     ["回复与祝福", "宾客确认出席和人数，并留下祝福。"],
     ["12 种语言", "宾客以您选择的语言阅读页面。"],
     ["照片与音乐", "封面照片、相册和有授权的背景音乐。"],
-    ["电子礼金", "宾客可以复制银行账户和电子钱包信息。"],
+    ["电子礼金", "展示您自己的银行账户或电子钱包信息。款项直接给您，不经过 Wrenletters。"],
     ["扫码签到", "接待处扫描宾客二维码，随时查看到场情况。"],
   ],
   pricingTitle: "价格",
@@ -36,12 +36,13 @@ export const zh: SiteMessages = {
   pricingIntro: "免费制作和预览。准备发布时，按使用内容一次性付费，并附明细收据。",
   faqTitle: "常见问题",
   faq: [
-    ["Wrenletters 是什么？", "Wrenletters 是来自印度尼西亚的网络服务，用于制作电子请柬和贺卡。每位宾客都会收到带有自己姓名的链接，您可以看到谁已打开、谁确认出席。无需安装应用。"],
+    ["Wrenletters 是什么？", "Wrenletters 是来自印度尼西亚的付费在线应用，用于制作电子请柬和贺卡。您选择模板、填写内容，然后发布。每位宾客都会收到带有自己姓名的链接，您可以看到谁已打开、谁确认出席。一切都在浏览器中运行，无需安装。"],
     ["如何付款？", "目前通过印尼银行或电子钱包应用的 QRIS 付款。收到付款后页面自动发布。"],
     ["这是订阅吗？", "不是。每个页面只需付一次。"],
     ["页面能保留多久？", "永久保留。请柬在最后一场活动 1 年后、贺卡在发布 90 天后停止接收回复和祝福。"],
     ["发布后可以增加内容吗？", "可以。只需支付新增部分，并附新收据。删除内容不退款。"],
     ["宾客数据会如何处理？", "页面归档 90 天后，姓名、WhatsApp 号码、回复和祝福会被删除。您也可以提前删除。"],
+    ["Wrenletters 会经手礼金吗？", "不会。主人可以在请柬上展示自己的银行账户或电子钱包信息，宾客直接转账。Wrenletters 不接收、不保管、不转交这些款项，也不是募捐网站。您只需为制作页面向我们付费。"],
   ],
   kindInvitation: "请柬",
   kindCard: "贺卡",
@@ -70,6 +71,8 @@ export const zh: SiteMessages = {
   useTemplate: "使用此模板",
   openFull: "全屏打开",
   sampleNote: "演示中的姓名、活动和图片仅为示例。",
+  /** On every demo page, so nobody takes it for a real person's page. */
+  sampleLabel: "Wrenletters 示例模板",
   priceFrom: (price) => `${price} 起`,
   format: "形式",
   screenSize: "屏幕尺寸",

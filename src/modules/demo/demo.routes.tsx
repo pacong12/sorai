@@ -7,6 +7,7 @@ import type { AppEnv } from "../../env";
 import { edgeCachedHtml } from "../../lib/page-cache";
 import { redirectWithMessage } from "../../lib/http";
 import { PublicPageView } from "../../views/public/page-view";
+import { siteMessages } from "../../i18n/site-messages";
 import { resolveSiteLocale } from "../marketing/site-locale";
 import { demoPage } from "./demo-page";
 
@@ -46,6 +47,7 @@ demoRoutes.get("/:occasion/:theme/:format", async (c) => {
           formAction={demo.path}
           now={now}
           flash={flash}
+          sample={{ label: siteMessages(locale).sampleLabel, href: `/catalog/${demo.occasion}` }}
         />
       ),
     );
