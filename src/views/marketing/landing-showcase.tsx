@@ -7,7 +7,7 @@ import { siteMessages, type SiteMessages } from "../../i18n/site-messages";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { scenePicture, themeSpec } from "../../domain/themes";
 import { assetUrl } from "../../lib/assets";
-import { SCENE_LOOKS, SceneStage } from "../scenes";
+import { SCENE_LOOKS } from "../scenes";
 import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "./motifs";
 
 type Sample = { occasion: OccasionKey; locale: Locale; host: string; tilt: string };
@@ -119,7 +119,7 @@ export function OccasionGallery({ m }: { m: SiteMessages }) {
   );
 }
 
-/** Covers of the country templates, each leading to its demo; the 3D ones stand up here just like on an invitation. */
+/** Covers of the country templates, each leading to its demo. Still pictures: drawn into the page they made it over 2 MB. */
 export function SceneGallery({ templates, locale }: { templates: readonly TemplateChoice[]; locale: Locale }) {
   const countries = new Intl.DisplayNames([locale], { type: "region" });
   return (
@@ -131,11 +131,7 @@ export function SceneGallery({ templates, locale }: { templates: readonly Templa
           <li>
             <a href={`/catalog/wedding/${code}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
               <div data-theme={theme} class={`flex aspect-4/5 items-end overflow-hidden rounded-2xl ${SCENE_LOOKS[theme].cover}`}>
-                {depth === "3d" ? (
-                  <SceneStage theme={theme} occasion="wedding" class="[--scene-height:88%]" />
-                ) : (
-                  <img src={assetUrl(`/assets/scenes/${scenePicture(theme, "wedding")}.svg`)} alt="" loading="lazy" width="520" height="650" class="size-full object-cover" />
-                )}
+                <img src={assetUrl(`/assets/scenes/${scenePicture(theme, "wedding")}.svg`)} alt="" loading="lazy" width="520" height="650" class="size-full object-cover" />
               </div>
               <span class="flex items-center justify-between gap-2 font-medium">
                 {countries.of(country)}

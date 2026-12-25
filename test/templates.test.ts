@@ -28,7 +28,7 @@ async function publishedWedding(slug: string) {
 }
 
 describe("T-018 templates and themes", () => {
-  test("a new wedding page gets the free Gerbang Mawar template and its theme", async () => {
+  test("a new wedding page gets the free rose template and its theme", async () => {
     await publishedWedding("tema-klasik");
     const row = await h.db.prepare("SELECT template_id FROM pages WHERE slug = 'tema-klasik'").first<{ template_id: number }>();
     expect(row?.template_id).toBe(await templateId("invitation-rose-gate"));
@@ -38,7 +38,7 @@ describe("T-018 templates and themes", () => {
   test("the editor lists every active template of the occasion with its tier", async () => {
     const { cookie, editor } = await publishedWedding("tema-pilih");
     const { templates } = await (await h.request(editor, { cookie })).json<{ templates: { name: string; tier: string }[] }>();
-    expect(templates.map((template) => template.name)).toEqual(expect.arrayContaining(["Gerbang Mawar", "Kembang Api", "Wayang", "Sakura", "Winterdorf"]));
+    expect(templates.map((template) => template.name)).toEqual(expect.arrayContaining(["Where Roses Open", "Night in Full Bloom", "Wayang by Firefly Light", "Sakura Whispers", "Snowfall over Winterdorf"]));
     expect(new Set(templates.map(({ tier }) => tier))).toEqual(new Set(["free", "premium"]));
   });
 

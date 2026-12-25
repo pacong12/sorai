@@ -3,6 +3,7 @@ import type { Prices } from "../../domain/billing";
 import { OCCASIONS, isOccasion, type Occasion, type PageKind } from "../../domain/occasions";
 import { scenePicture } from "../../domain/themes";
 import { formatMoney } from "../../domain/money";
+import { occasionGuide } from "../../i18n/occasion-guides";
 import type { Locale } from "../../i18n/locales";
 import { searchTexts } from "../../i18n/search-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
@@ -10,8 +11,9 @@ import { assetUrl } from "../../lib/assets";
 import { demoTitle } from "../../modules/demo/demo-page";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { SCENE_LOOKS } from "../scenes";
+import { Faq } from "./faq";
 import { BAND, ClosingBand, SiteShell } from "./site-shell";
-import { breadcrumbs, templateList } from "./structured-data";
+import { breadcrumbs, faqPage, templateList } from "./structured-data";
 
 type CatalogProps = { occasion: Occasion; templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages };
 
@@ -61,21 +63,54 @@ export function TemplateCover({ occasion, template, locale }: { occasion: Occasi
   );
 }
 
+type Guide = NonNullable<ReturnType<typeof occasionGuide>>;
+
+/** Wording to copy and a few tips, so the page also answers people who are still deciding what to write. */
+function OccasionTips({ guide }: { guide: Guide }) {
+  const heading = "font-display text-4xl font-bold tracking-tight text-balance";
+  return (
+    <section class="bg-base-200">
+      <div class="mx-auto flex w-full max-w-6xl flex-col gap-12 px-5 py-16">
+        <div class="flex flex-col gap-6">
+          <h2 class={heading}>{guide.wordingTitle}</h2>
+          <div class="grid gap-5 md:grid-cols-3">
+            {guide.wordings.map(([label, words]) => (
+              <figure class="flex min-w-0 flex-col gap-3 rounded-2xl bg-base-100 p-6">
+                <figcaption class="font-semibold">{label}</figcaption>
+                <blockquote class="text-lg leading-relaxed text-pretty">{words}</blockquote>
+              </figure>
+            ))}
+          </div>
+        </div>
+        <div class="grid gap-6 md:grid-cols-[1fr_2fr]">
+          <h2 class={heading}>{guide.labels.tips}</h2>
+          <ul class="flex max-w-prose list-disc flex-col gap-3 ps-5 text-lg leading-relaxed">
+            {guide.tips.map((tip) => (
+              <li>{tip}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function CatalogPage({ occasion, templates, prices, locale, m }: CatalogProps) {
   const { kind } = OCCASIONS[occasion];
   // "/catalog" shows the first occasion, so its address is that occasion's.
   const path = `/catalog/${occasion}`;
   const title = searchTexts(locale).catalog[kind](m.occasions[occasion]);
   const about = searchTexts(locale).about[kind](cheapestPrice(templates, kind, prices, m, locale));
-  const structuredData = [breadcrumbs([{ name: title, path }], locale), templateList(title, templates.map(({ name, code }) => ({ name, path: `${path}/${code}` })), locale)];
+  const guide = occasionGuide(locale, occasion);
+  const structuredData = [breadcrumbs([{ name: title, path }], locale), templateList(title, templates.map(({ name, code }) => ({ name, path: `${path}/${code}` })), locale), ...(guide ? [faqPage(guide.faq)] : [])];
   return (
-    <SiteShell title={`${title} · ${brand.name}`} description={about} locale={locale} m={m} path={path} structuredData={structuredData}>
+    <SiteShell title={`${title} · ${brand.name}`} description={guide?.intro ?? about} locale={locale} m={m} path={path} structuredData={structuredData}>
       <section class={BAND}>
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pt-12 pb-14">
           <div class="flex flex-col gap-4">
             <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-6xl dark:text-secondary">{title}</h1>
             <p class="max-w-2xl text-lg leading-relaxed">
-              {about} {m.catalogIntro}
+              {guide?.intro} {about} {m.catalogIntro}
             </p>
           </div>
           <OccasionLinks label={m.invitations} kind="invitation" current={occasion} m={m} />
@@ -99,6 +134,8 @@ export function CatalogPage({ occasion, templates, prices, locale, m }: CatalogP
           ))}
         </ul>
       </section>
+      {guide && <OccasionTips guide={guide} />}
+      {guide && <Faq title={guide.labels.questions} questions={guide.faq} />}
       <ClosingBand m={m} />
     </SiteShell>
   );

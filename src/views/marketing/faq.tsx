@@ -1,11 +1,11 @@
-import type { SiteMessages } from "../../i18n/site-messages";
+export type Questions = readonly (readonly string[])[];
 
-export function Faq({ m }: { m: SiteMessages }) {
+export function Faq({ title, questions }: { title: string; questions: Questions }) {
   return (
     <section class="mx-auto grid w-full max-w-6xl gap-8 px-5 py-20 md:grid-cols-[1fr_2fr]">
-      <h2 class="font-display text-4xl font-bold tracking-tight text-balance">{m.faqTitle}</h2>
+      <h2 class="font-display text-4xl font-bold tracking-tight text-balance">{title}</h2>
       <div class="flex flex-col gap-3">
-        {m.faq.map(([question, answer], index) => (
+        {questions.map(([question, answer], index) => (
           <details class="group rounded-2xl bg-base-200" open={index === 0}>
             <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-semibold [&::-webkit-details-marker]:hidden">
               {question}
