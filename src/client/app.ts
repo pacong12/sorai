@@ -2,6 +2,10 @@ import { inView, stagger } from "motion";
 import { animate } from "motion/mini";
 import { setupFormats } from "./formats";
 import { setupGallery } from "./gallery";
+import { setupJoy } from "./joy";
+import { setupPhotoViewer } from "./photo-viewer";
+import { setupVenueMaps } from "./venue-map";
+import { setupVideo } from "./video";
 import { countdownParts, type CountdownParts } from "../domain/countdown";
 
 const COPY_RESET_MS = 1500;
@@ -112,6 +116,10 @@ setupCopyButtons();
 setupCountdowns();
 setupFormats(prefersReducedMotion());
 setupGallery(prefersReducedMotion());
+setupVideo();
+setupPhotoViewer(prefersReducedMotion());
+setupVenueMaps();
+setupJoy(prefersReducedMotion());
 if (!prefersReducedMotion()) {
   animateCover();
   revealOnScroll();

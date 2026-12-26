@@ -1,8 +1,11 @@
 import { constantTimeEqual, hmacHex } from "../../lib/hmac";
 
 const DEFAULT_BASE_URL = "https://pay.nyecan.store";
+export const PAYMENT_WEBHOOK_PREFIX = "/api/payments/webhook";
 const MAX_SKEW_SECONDS = 300;
 const REQUEST_TIMEOUT_MS = 20_000;
+/** One Nyecan account serves several apps of the company; this names ours in its dashboard. */
+const APP_LABEL = "wrenletters";
 export const NYECAN_MIN_AMOUNT = 1_000;
 export const NYECAN_MAX_AMOUNT = 99_999_000;
 
@@ -17,7 +20,7 @@ export type NyecanInvoice = {
 
 export type NyecanEnv = { NYECAN_API_KEY?: string; NYECAN_WEBHOOK_SECRET?: string; NYECAN_BASE_URL?: string };
 
-export type InvoiceRequest = { externalId: string; amount: number; expiresInMinutes: number; returnUrl: string; description: string };
+export type InvoiceRequest = { externalId: string; amount: number; expiresInMinutes: number; returnUrl: string; /** Where Nyecan reports this payment. */ callbackUrl: string; description: string };
 
 /** pool_full: Nyecan has no free unique code for this amount right now; the buyer can retry shortly. */
 export type InvoiceError = "pool_full" | "gateway_error";
@@ -83,6 +86,9 @@ export function nyecanFromEnv(env: NyecanEnv, send: Fetcher = fetch): Nyecan | n
             external_id: input.externalId,
             expires_in_minutes: input.expiresInMinutes,
             return_url: input.returnUrl,
+            app: APP_LABEL,
+            // Nyecan refuses an address it cannot reach, such as localhost; the 15-minute check covers those.
+            ...(input.callbackUrl.startsWith("https://") ? { callback_url: input.callbackUrl } : {}),
             description: input.description.slice(0, 200),
           }),
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

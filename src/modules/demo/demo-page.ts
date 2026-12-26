@@ -1,3 +1,4 @@
+import type { Sticker } from "../../domain/stickers";
 import { defaultGalleryLayout } from "../../domain/gallery";
 import { contentOf, usesStories, wishesByDefault, type OccasionDetails } from "../../domain/occasion-content";
 import { OCCASIONS, type Occasion } from "../../domain/occasions";
@@ -30,6 +31,8 @@ const textsOf = (occasion: Occasion, locale: Locale): SampleTexts => demoTexts(l
 
 /** The title on the cover of an occasion's demo, also printed on the catalog pictures. */
 export const demoTitle = (occasion: Occasion, locale: Locale): string => SAMPLES[occasion].title ?? textsOf(occasion, locale).title ?? "";
+
+const SAMPLE_STICKERS: readonly Sticker[] = ["heart", "party", "bouquet"];
 
 type DemoPage = { page: PageRow; content: PageContent; media: PageMedia; wishes: WishRow[]; guest: string };
 
@@ -71,6 +74,8 @@ export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale,
       details,
       hiddenParts: [],
       galleryLayout,
+      youtubeId: null,
+      nameFont: "classic",
       extras: [],
       grantedItems: {},
       musicTrackId: null,
@@ -96,6 +101,8 @@ export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale,
         venueName: sample.venue ?? texts.venue ?? "",
         address: sample.address ?? "",
         mapsUrl: null,
+        latitude: null,
+        longitude: null,
         dressCode: hasDressCode ? (texts.dressCode ?? null) : null,
         note: null,
         isPrivate: false,
@@ -112,7 +119,7 @@ export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale,
       ],
       music: null,
     },
-    wishes: kind === "invitation" ? wishes.map((message, index) => ({ id: index + 1, name: guests[index + 1] ?? "", message, isHidden: false, createdAt: now })) : [],
+    wishes: kind === "invitation" ? wishes.map((message, index) => ({ id: index + 1, name: guests[index + 1] ?? "", message, sticker: SAMPLE_STICKERS[index] ?? null, isHidden: false, createdAt: now })) : [],
     guest: guests[0] ?? "",
   };
 }

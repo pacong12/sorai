@@ -36,6 +36,8 @@ const eventSchema = z.object({
   venueName: requiredText(120),
   address: requiredText(300),
   mapsUrl: optionalText(500),
+  latitude: z.number().min(-90).max(90).nullable().default(null),
+  longitude: z.number().min(-180).max(180).nullable().default(null),
   dressCode: optionalText(80),
   note: optionalText(300),
   isPrivate: z.boolean().default(false),
@@ -84,6 +86,7 @@ const events: Section<z.infer<typeof eventSchema>> = {
     if (!parsed.success) return err(parsed.error.issues.some((issue) => TIME_FIELDS.has(String(issue.path[0]))) ? "datetime_invalid" : "invalid_input");
     const mapsUrl = parsed.data.mapsUrl ? parseHttpsUrl(parsed.data.mapsUrl) : null;
     if (parsed.data.mapsUrl && !mapsUrl) return err("maps_url_invalid");
+    if ((parsed.data.latitude === null) !== (parsed.data.longitude === null)) return err("invalid_input");
     return ok({ ...parsed.data, mapsUrl });
   },
   save: saveEvent,

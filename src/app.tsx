@@ -1,11 +1,14 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
+import { MAP_TILES } from "./domain/map-point";
+import { YOUTUBE_PLAYER } from "./domain/youtube";
 import { rememberDeploy } from "./lib/assets";
 import { createDb } from "./db/client";
 import { type Mailer, mailerFromEnv } from "./email/mailer";
 import { type Fetcher as PaymentFetch, nyecanFromEnv } from "./modules/payments/nyecan";
 import { polarFromEnv } from "./modules/payments/polar";
+import { PAYMENT_WEBHOOK_PREFIX } from "./modules/payments/nyecan";
 import { webhookRoutes } from "./modules/payments/webhook.routes";
 import { deskRoutes } from "./modules/checkin/desk.routes";
 import { catalogRoutes } from "./modules/marketing/catalog.routes";
@@ -27,7 +30,6 @@ import { NotFoundPage } from "./views/not-found";
 
 export type Clock = () => string;
 const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
-const PAYMENT_WEBHOOK_PREFIX = "/api/payments/webhook";
 const SIGNED_POST_PREFIXES = [OAUTH_CALLBACK_PREFIX, `${PAYMENT_WEBHOOK_PREFIX}/`];
 const STORED_FILE_PATH = /^\/(media|music)\//;
 /** Shown inside our own screens: the owner's preview, the picture to save and the demo pages. */
@@ -44,7 +46,8 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
-      imgSrc: ["'self'", "data:"],
+      imgSrc: ["'self'", "data:", MAP_TILES],
+      frameSrc: ["'self'", YOUTUBE_PLAYER],
       formAction: ["'self'"],
       frameAncestors: [frameAncestors],
       baseUri: ["'none'"],

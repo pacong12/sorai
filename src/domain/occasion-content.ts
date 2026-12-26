@@ -36,7 +36,7 @@ export type DetailKey = keyof typeof DETAIL_SPECS;
 export type OccasionDetails = Partial<Record<DetailKey, string>>;
 
 /** One part of the page's body. Parts without content are left out. */
-export type PagePart = "opening" | "message" | "quote" | "people" | "facts" | "years" | "purpose" | "prayer" | "countdown" | "events" | "agenda" | "bring" | "contact" | "stories" | "gallery" | "giftIdeas" | "gifts" | "occasionLine" | "apology" | "hopes" | "highlights" | "reason";
+export type PagePart = "opening" | "message" | "quote" | "people" | "facts" | "years" | "purpose" | "prayer" | "countdown" | "events" | "agenda" | "bring" | "contact" | "stories" | "gallery" | "video" | "giftIdeas" | "gifts" | "occasionLine" | "apology" | "hopes" | "highlights" | "reason";
 
 /** The owner's cover photo: its frame, and which side of the title it hangs on. */
 export type CoverPhoto = { frame: "arch" | "circle" | "portrait" | "polaroid" | "wide"; place: "above" | "below" };
@@ -58,57 +58,57 @@ export const OCCASION_CONTENT: Record<Occasion, OccasionContent> = {
     details: ["quote", "quoteSource"],
     cover: { frame: "arch", place: "above" },
     peoplePhotos: "pair",
-    parts: ["opening", "quote", "people", "countdown", "events", "stories", "gallery", "gifts"],
+    parts: ["opening", "quote", "people", "countdown", "events", "stories", "gallery", "video", "gifts"],
   },
   birthday: {
     details: ["giftIdeas"],
     cover: { frame: "circle", place: "above" },
     peoplePhotos: "single",
-    parts: ["opening", "people", "gallery", "countdown", "events", "stories", "giftIdeas", "gifts"],
+    parts: ["opening", "people", "gallery", "video", "countdown", "events", "stories", "giftIdeas", "gifts"],
   },
   aqiqah: {
     details: ["birthDate", "birthWeight", "birthLength", "prayer"],
     cover: { frame: "circle", place: "below" },
     peoplePhotos: "single",
-    parts: ["opening", "people", "facts", "prayer", "countdown", "events", "gallery", "stories", "gifts"],
+    parts: ["opening", "people", "facts", "prayer", "countdown", "events", "gallery", "video", "stories", "gifts"],
   },
   khitanan: {
     details: ["prayer"],
     cover: { frame: "arch", place: "below" },
     peoplePhotos: "single",
-    parts: ["opening", "people", "prayer", "gallery", "countdown", "events", "stories", "gifts"],
+    parts: ["opening", "people", "prayer", "gallery", "video", "countdown", "events", "stories", "gifts"],
   },
   syukuran: {
     details: ["purpose", "agenda"],
     cover: { frame: "wide", place: "above" },
     peoplePhotos: "none",
-    parts: ["opening", "purpose", "countdown", "events", "agenda", "gallery", "people", "stories", "gifts"],
+    parts: ["opening", "purpose", "countdown", "events", "agenda", "gallery", "video", "people", "stories", "gifts"],
   },
   graduation: {
     details: ["campus", "major", "degree"],
     cover: { frame: "portrait", place: "above" },
     peoplePhotos: "single",
-    parts: ["opening", "people", "facts", "stories", "gallery", "countdown", "events", "gifts"],
+    parts: ["opening", "people", "facts", "stories", "gallery", "video", "countdown", "events", "gifts"],
   },
   gathering: {
     details: ["agenda", "bring", "contactName", "contactPhone"],
     cover: { frame: "wide", place: "below" },
     peoplePhotos: "none",
-    parts: ["opening", "countdown", "events", "agenda", "bring", "contact", "people", "stories", "gallery", "gifts"],
+    parts: ["opening", "countdown", "events", "agenda", "bring", "contact", "people", "stories", "gallery", "video", "gifts"],
   },
   anniversary: {
     details: ["years"],
     cover: { frame: "polaroid", place: "below" },
     peoplePhotos: "overlap",
-    parts: ["years", "opening", "people", "gallery", "stories", "countdown", "events", "gifts"],
+    parts: ["years", "opening", "people", "gallery", "video", "stories", "countdown", "events", "gifts"],
   },
-  eid_fitr: card("arch", "below", ["apology"], ["message", "apology", "gallery"]),
-  christmas: card("polaroid", "above", ["prayer"], ["message", "prayer", "gallery"]),
-  lunar_new_year: card("circle", "below", ["zodiac", "hopes"], ["occasionLine", "message", "hopes", "gallery"]),
-  new_year: card("wide", "above", ["highlights", "hopes"], ["highlights", "gallery", "message", "hopes"]),
-  thank_you: card("portrait", "below", ["reason"], ["reason", "message", "gallery"]),
-  congratulations: card("polaroid", "below", ["achievement"], ["occasionLine", "message", "gallery"]),
-  birthday_card: card("circle", "above", ["turning", "hopes"], ["occasionLine", "message", "hopes", "gallery"]),
+  eid_fitr: card("arch", "below", ["apology"], ["message", "apology", "gallery", "video"]),
+  christmas: card("polaroid", "above", ["prayer"], ["message", "prayer", "gallery", "video"]),
+  lunar_new_year: card("circle", "below", ["zodiac", "hopes"], ["occasionLine", "message", "hopes", "gallery", "video"]),
+  new_year: card("wide", "above", ["highlights", "hopes"], ["highlights", "gallery", "video", "message", "hopes"]),
+  thank_you: card("portrait", "below", ["reason"], ["reason", "message", "gallery", "video"]),
+  congratulations: card("polaroid", "below", ["achievement"], ["occasionLine", "message", "gallery", "video"]),
+  birthday_card: card("circle", "above", ["turning", "hopes"], ["occasionLine", "message", "hopes", "gallery", "video"]),
 };
 
 export const contentOf = (occasion: string): OccasionContent => (Object.hasOwn(OCCASION_CONTENT, occasion) ? OCCASION_CONTENT[occasion as Occasion] : OCCASION_CONTENT.wedding);

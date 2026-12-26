@@ -7,12 +7,17 @@ import { eventInstant } from "../../domain/datetime";
 import { guestCode, guestPath } from "../../domain/guest-link";
 import { buildIcs } from "../../domain/ics";
 import { acceptsResponses, isPubliclyVisible, rsvpDeadlinePassed } from "../../domain/page-rules";
+import { drawable, shareDay, type ShareCard } from "../../domain/share-card";
+import { type PageTheme, scenePicture } from "../../domain/themes";
+import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
+import { publicMessages } from "../../i18n/public-messages";
+import { STICKER_NAMES } from "../../domain/stickers";
 import { isRecipientCode } from "../../domain/recipient-code";
 import { optionalText, requiredText } from "../../lib/form-fields";
 import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
-import { findEvent, listEventTimes, visibleEvents } from "../pages/page-content.repository";
+import { type EventRow, findEvent, listEventTimes, visibleEvents } from "../pages/page-content.repository";
 import { findPageBySlug, loadPageContent, type PageRow } from "../pages/pages.repository";
 import { loadPageMedia } from "../media/media.repository";
 import { findTemplateTheme } from "../pages/template.repository";
@@ -32,7 +37,7 @@ const rsvpSchema = z.object({
   pax: z.coerce.number().int().min(1).max(MAX_PAX).default(1),
   foodNote: optionalText(200),
 });
-const wishSchema = z.object({ to: optionalText(8), name: requiredText(80), message: requiredText(500) });
+const wishSchema = z.object({ to: optionalText(8), name: requiredText(80), message: requiredText(500), sticker: z.enum(STICKER_NAMES).nullable().catch(null).default(null) });
 
 export const publicRoutes = new Hono<AppEnv>();
 
@@ -85,6 +90,7 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
   const { media, hasCheckin } = await paidContent(db, page, allMedia);
   const content = { ...allContent, events: visibleEvents(allContent.events, invitedIds) };
   const now = c.get("now")();
+  const card = shareCard(page, theme, allContent.events);
   const viewer: Viewer = {
     recipientName: recipient?.name ?? null,
     recipientCode: recipient?.code ?? null,
@@ -106,9 +112,32 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
       now={now}
       calendarBase={`/u/${page.slug}/calendar`}
       flash={c.req.query("msg")}
+      share={{ image: `/share/${page.slug}/card.png?v=${(await saltedHash(JSON.stringify(card), page.slug)).slice(0, SHARE_VERSION_LENGTH)}`, line: card.line }}
     />,
   );
 }
+
+/** Chat apps keep a picture by its address, so a changed card needs a new one. */
+const SHARE_VERSION_LENGTH = 10;
+
+/** What everyone who has the link may see; a private event stays out of it. */
+function shareCard(page: PageRow, theme: PageTheme, events: EventRow[]): ShareCard {
+  const locale = isLocale(page.locale) ? page.locale : DEFAULT_LOCALE;
+  const day = visibleEvents(events, []).map((event) => event.startsAt).sort()[0];
+  const line = page.kind === "card" ? (page.senderName ? drawable(publicMessages(locale).from(page.senderName)) : "") : day ? shareDay(day, locale) : "";
+  return { theme, picture: scenePicture(theme, page.occasion), nameFont: page.nameFont, title: drawable(page.title || page.senderName), line };
+}
+
+/** T-083: the picture beside the link in WhatsApp and other chats. */
+publicRoutes.get("/share/:slug/card.png", async (c) => {
+  const page = await loadVisiblePage(c);
+  if (!page) return c.notFound();
+  const db = c.get("db");
+  const [content, theme] = await Promise.all([loadPageContent(db, page.id), findTemplateTheme(db, page.templateId)]);
+  const png = await c.env.SHARE_PICTURE?.(shareCard(page, theme, content.events)).catch((error: unknown) => console.error("Link preview failed", error));
+  if (!png) return c.redirect("/brand/share.png", 302);
+  return c.body(new Uint8Array(png), 200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" });
+});
 
 /** F-25: one event as an .ics file; times are converted to UTC. */
 publicRoutes.get("/u/:slug/calendar/:eid", async (c) => {
@@ -182,6 +211,6 @@ publicRoutes.post("/u/:slug/wishes", async (c) => {
   const ipHash = await saltedHash(c.req.header("cf-connecting-ip") ?? "unknown", c.env.IP_HASH_SALT);
   const since = new Date(Date.parse(now) - WISH_WINDOW_MS).toISOString();
   if ((await countWishesSince(db, ipHash, since)) >= WISH_LIMIT) return redirectWithMessage(c, back, "rate_limited");
-  await addWish(db, { pageId: page.id, recipientId: recipient?.id ?? null, name: form.name, message: form.message, ipHash, now });
+  await addWish(db, { pageId: page.id, recipientId: recipient?.id ?? null, name: form.name, message: form.message, sticker: form.sticker, ipHash, now });
   return redirectWithMessage(c, back, "ok_wish");
 });

@@ -1,3 +1,4 @@
+import type { NameFont } from "../../domain/name-fonts";
 import { defaultGalleryLayout, type GalleryLayout } from "../../domain/gallery";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
@@ -125,6 +126,14 @@ export async function setOccasionDetails(db: Db, pageId: number, details: Occasi
 
 export async function setParts(db: Db, pageId: number, hiddenParts: HideablePart[], allowWishes: boolean, now: string): Promise<void> {
   await db.update(pages).set({ hiddenParts, allowWishes, updatedAt: now }).where(eq(pages.id, pageId));
+}
+
+export async function setNameFont(db: Db, pageId: number, nameFont: NameFont, now: string): Promise<void> {
+  await db.update(pages).set({ nameFont, updatedAt: now }).where(eq(pages.id, pageId));
+}
+
+export async function setYoutubeId(db: Db, pageId: number, youtubeId: string | null, now: string): Promise<void> {
+  await db.update(pages).set({ youtubeId, updatedAt: now }).where(eq(pages.id, pageId));
 }
 
 export async function setGalleryLayout(db: Db, pageId: number, galleryLayout: GalleryLayout, now: string): Promise<void> {

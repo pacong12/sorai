@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react"
 import { asksGifts, contentOf, type HideablePart, isRequiredPart, partOfDetail, partsOf } from "@domain/occasion-content"
+import { youtubeLink } from "@domain/youtube"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -13,6 +14,7 @@ import { DetailsSection } from "./content-tab"
 import { OccasionSection } from "./occasion-section"
 import { InRowContext, Section, usePage, type PageData } from "./page-kit"
 import { partName, useParts } from "./parts-section"
+import { VideoSection } from "./video-section"
 
 /** What a part holds now, in a few words. undefined: there is nothing to say about it. */
 function partSummary(part: HideablePart, { page, content, photos }: PageData): string | undefined {
@@ -35,6 +37,8 @@ function partSummary(part: HideablePart, { page, content, photos }: PageData): s
       const count = photos.filter(({ kind }) => kind === "gallery").length
       return count > 0 ? m.photoCount(count) : ""
     }
+    case "video":
+      return page.youtubeId ? youtubeLink(page.youtubeId) : ""
     case "rsvp":
       return page.rsvpDeadline ? storyDate(page.rsvpDeadline) : undefined
     case "countdown":
@@ -65,6 +69,8 @@ function partEditor(part: HideablePart): ReactNode {
       return <GiftsSection />
     case "gallery":
       return <GallerySection />
+    case "video":
+      return <VideoSection />
     case "countdown":
       return null
     default:

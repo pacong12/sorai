@@ -7,6 +7,7 @@ import type { EventRow } from "../../../modules/pages/page-content.repository";
 import type { PageRow } from "../../../modules/pages/pages.repository";
 import { bodyOf } from "../../scenes/body";
 import { LinkButton } from "../../ui";
+import { VenueMap } from "../blocks";
 import type { ShownPart } from "../page-parts";
 import type { Viewer } from "../page-view";
 import type { CoverProps } from "../scene-cover";
@@ -86,6 +87,7 @@ export function EventLines({ events, m, locale, calendarHref }: Pick<FormatProps
           <p class="text-sm whitespace-pre-line opacity-80 [overflow-wrap:anywhere]">{event.address}</p>
           {event.dressCode && <p class="text-sm">{m.dressCode(event.dressCode)}</p>}
           {event.note && <p class="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{event.note}</p>}
+          <VenueMap event={event} m={m} />
           <div class="mt-2 flex flex-wrap gap-2 empty:hidden">
             {event.mapsUrl && (
               <LinkButton href={event.mapsUrl} variant="secondary" external>

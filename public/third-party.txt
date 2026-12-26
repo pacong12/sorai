@@ -1,0 +1,3 @@
+Wrenletters shows HEIC photos with heic-to (GNU LGPL 3.0), used unchanged and served as its own file.
+Source and licence: https://github.com/hoppergee/heic-to
+It contains libheif and libde265 (GNU LGPL 3.0): https://github.com/strukturag/libheif, https://github.com/strukturag/libde265

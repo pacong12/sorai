@@ -1,3 +1,4 @@
+import { STICKER_NAMES, stickerPicture, STICKERS } from "@domain/stickers"
 import { z } from "zod"
 import { ListCard, ListFooter, ListToolbar, type Column } from "@/components/data-list"
 import type { Option } from "@/components/form-fields"
@@ -13,7 +14,7 @@ export const responsesSchema = z.object({
   summary: z.object({ yes: z.number(), no: z.number(), maybe: z.number(), unanswered: z.number(), attendingPax: z.number() }),
   recipientCount: z.number(),
   rsvps: z.array(z.object({ id: z.number(), name: z.string(), attendance: z.enum(["yes", "no", "maybe"]), pax: z.number(), foodNote: z.string().nullable() })),
-  wishes: z.array(z.object({ id: z.number(), name: z.string(), message: z.string(), isHidden: z.boolean() })),
+  wishes: z.array(z.object({ id: z.number(), name: z.string(), message: z.string(), sticker: z.enum(STICKER_NAMES).nullable(), isHidden: z.boolean() })),
 })
 type Responses = z.infer<typeof responsesSchema>
 
@@ -103,7 +104,7 @@ function WishesSection({ wishes, reload }: Pick<Responses, "wishes"> & Reload) {
               <Row
                 key={wish.id}
                 title={wish.name}
-                detail={wish.message}
+                detail={wish.sticker ? <><img src={stickerPicture(wish.sticker)} alt={STICKERS[wish.sticker]} className="me-2 inline-block size-7" />{wish.message}</> : wish.message}
                 badges={wish.isHidden && <Badge variant="outline">{m.hidden}</Badge>}
                 actions={
                   <Button size="sm" variant="outline" disabled={busy} onClick={() => void send(`${base}/wishes/${wish.id}`, { method: "PUT", body: { isHidden: !wish.isHidden } })}>

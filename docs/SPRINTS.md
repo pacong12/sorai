@@ -76,6 +76,18 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 63 | T-072 | Cegah tamu ganda | — | Selesai: saat daftar diunggah atau ditempel lagi, tamu yang sudah ada dilewati dan nomor yang baru diisi dilengkapi ke tamu lama; unduhan CSV mengikuti bahasa dashboard; pesan WhatsApp tidak meminta konfirmasi bila RSVP disembunyikan. Tambah tamu satu per satu tidak memeriksa tamu ganda |
 | 64 | T-073 | Logo Google di halaman masuk | — | Selesai: tombol masuk dan daftar memakai logo G empat warna, bukan satu warna |
 | 65 | T-074 | Gambar akun | — | Selesai: setiap akun punya gambar DiceBear gaya Notionists (CC0) yang tetap, di menu akun, halaman akun, dan daftar pengguna admin; digambar di browser dari id akun, tanpa mengirim data ke layanan luar. Belum: unggah foto sendiri |
+| 66 | T-075 | Video YouTube di halaman | — | Selesai: pemilik menempel link YouTube di langkah foto; tamu melihat tombol putar dan YouTube baru dimuat setelah ditekan; gratis di semua jenis momen. Belum: unggah berkas video sendiri |
+| 67 | T-076 | Stiker di ucapan | — | Selesai: tamu boleh memilih satu dari 12 stiker Fluent Emoji (MIT), disimpan di `public/stickers`; tampil di halaman dan di dashboard |
+| 68 | T-077 | Konfeti saat hadir | — | Selesai: canvas-confetti dengan warna template, hanya setelah tamu menjawab hadir dan jawabannya tersimpan; diam bila animasi dimatikan |
+| 69 | T-078 | Foto layar penuh | — | Selesai: PhotoSwipe untuk susunan grid, mosaic, dan spotlight. Reel dan stack memakai ketukan untuk hal lain; story dan buku memakainya untuk membalik halaman |
+| 70 | T-079 | Peta lokasi | — | Selesai: pemilik memasang pin (Leaflet, OpenStreetMap, pencarian Nominatim); peta tamu baru dimuat setelah tombolnya ditekan |
+| 71 | T-080 | Gaya huruf | — | Selesai: enam huruf berlisensi OFL untuk nama dan judul, disajikan sendiri. Hanya huruf Latin |
+| 72 | T-081 | Kode QR berwarna | — | Selesai: lima bentuk (membulat, hati, lingkaran, hati kecil, bunga kecil) digambar `src/domain/qr-art.ts` dengan uqr, warna dari `src/domain/theme-ink.ts`, unduhan PNG 1600 px. Diuji pindai dengan pembaca bawaan macOS dan jsQR |
+| 73 | T-082 | Potong foto | — | Selesai: react-easy-crop sebelum unggah, dengan putar dan perbesar; foto di atas 5 MB diperkecil di browser |
+| 74 | T-083 | Gambar pratinjau link | — | Selesai: gambar 1200×630 per halaman (nama, tanggal, gambar template) digambar server dengan Satori dan resvg; tanggal acara privat tidak ikut. Hanya di server sendiri; Cloudflare memakai gambar umum. Nama di luar huruf Latin tidak ditulis di gambar. Belum: dilihat di WhatsApp sungguhan |
+| 75 | T-084 | Foto HEIC | — | Selesai: foto iPhone diubah ke JPG di browser (heic-to, LGPL, berkas terpisah) sebelum dipotong. Belum: dicoba di iPhone |
+| 76 | T-085 | Tur dashboard | — | Selesai: driver.js, muncul sekali saat pelanggan belum punya halaman, bisa diulang dari layar Bantuan; 12 bahasa |
+| 77 | T-086 | Satu akun Nyecan untuk beberapa aplikasi | — | Selesai: setiap tagihan membawa `callback_url` Wrenletters dan label `app`, jadi akunnya bisa dipakai bersama aplikasi lain. Belum: kunci live di server, satu pembayaran sungguhan |
 
 ## Definisi selesai (setiap sprint)
 

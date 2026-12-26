@@ -31,7 +31,7 @@ function AddressCode({ url }: { url: string }) {
 }
 
 type CardImageProps = {
-  page: Pick<PageRow, "kind" | "occasion" | "title" | "senderName" | "message" | "openingText" | "hiddenParts" | "locale">;
+  page: Pick<PageRow, "kind" | "occasion" | "title" | "senderName" | "message" | "openingText" | "hiddenParts" | "locale" | "nameFont">;
   theme: PageTheme;
   shape: ImageShape;
   photoKey: string | undefined;
@@ -52,7 +52,7 @@ export function CardImage({ page, theme, shape, photoKey, event, url, showWaterm
   const text = isCard ? excerpt(page.message, MESSAGE_LENGTH) : page.hiddenParts.includes("opening") ? "" : excerpt(page.openingText, OPENING_LENGTH);
   return (
     <Document title={page.title || brand.name} theme={theme} lang={locale} noindex scripts={["/assets/card-image.js"]}>
-      <main class={`card-image ${cover}`} data-body={theme} data-occasion={page.occasion} data-shape={shape}>
+      <main class={`card-image ${cover}`} data-body={theme} data-occasion={page.occasion} data-name-font={page.nameFont} data-shape={shape}>
         <SceneStill theme={theme} occasion={page.occasion} view={VIEWS[shape]} class="card-image-art" />
         <SceneHangings theme={theme} />
         <div class="card-image-words">

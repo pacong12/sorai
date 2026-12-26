@@ -77,7 +77,7 @@ export const en: LegalTexts = {
       [
         "Who helps us",
         [
-          ["Hostinger: provides the server that holds the app, the database and the photos.", "Cloudflare: carries and protects the traffic between visitors and that server.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Polar: payments in US dollars. We send it the amount, order number and your language; you give Polar your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them."],
+          ["Hostinger: provides the server that holds the app, the database and the photos.", "Cloudflare: carries and protects the traffic between visitors and that server.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Polar: payments in US dollars. We send it the amount, order number and your language; you give Polar your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them.", "YouTube (Google): only when a guest plays a video that the page owner added. It then receives data such as the guest's IP address, under Google's privacy policy.", "OpenStreetMap Foundation: only when a guest opens the map of a venue, or an owner places a pin. OpenStreetMap then receives data such as the IP address, and the place the owner searches for."],
           "Some of these providers may process data outside Indonesia. We give data to others only when the law requires it.",
         ],
       ],

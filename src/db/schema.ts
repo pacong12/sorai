@@ -1,9 +1,11 @@
+import { NAME_FONT_CODES } from "../domain/name-fonts";
+import { STICKER_NAMES } from "../domain/stickers";
 import { GALLERY_LAYOUTS } from "../domain/gallery";
 import type { BillItem, BillLine, Extra, Items } from "../domain/billing";
 import type { HideablePart, OccasionDetails } from "../domain/occasion-content";
 import { PAGE_FORMATS } from "../domain/page-formats";
 import { sql } from "drizzle-orm";
-import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, real, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export * from "./auth-schema";
 import { user } from "./auth-schema";
@@ -94,6 +96,10 @@ export const pages = sqliteTable(
     hiddenParts: text("hidden_parts", { mode: "json" }).$type<HideablePart[]>().notNull().default([]),
     /** T-040: how the gallery photos are arranged. */
     galleryLayout: text("gallery_layout", { enum: GALLERY_LAYOUTS }).notNull().default("grid"),
+    /** T-075: the video on YouTube; null = none. */
+    youtubeId: text("youtube_id"),
+    /** T-080: the letters of the names and headings. */
+    nameFont: text("name_font", { enum: NAME_FONT_CODES }).notNull().default("classic"),
     /** T-033: switched on by the owner, and billed. */
     extras: text("extras", { mode: "json" }).$type<Extra[]>().notNull().default([]),
     /** T-033: what the page may use without a paid order: rights from before, and what was free at the time. */
@@ -161,6 +167,9 @@ export const pageEvents = sqliteTable("page_events", {
   venueName: text("venue_name").notNull(),
   address: text("address").notNull(),
   mapsUrl: text("maps_url"),
+  /** T-079: the pin the owner placed; both or neither. */
+  latitude: real("latitude"),
+  longitude: real("longitude"),
   dressCode: text("dress_code"),
   note: text("note"),
   /** T-025: only recipients listed in recipient_events see this event. */
@@ -265,6 +274,8 @@ export const wishes = sqliteTable(
     recipientId: integer("recipient_id").references(() => recipients.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     message: text("message").notNull(),
+    /** T-076: src/domain/stickers.ts. */
+    sticker: text("sticker", { enum: STICKER_NAMES }),
     isHidden: integer("is_hidden", { mode: "boolean" }).notNull().default(false),
     ipHash: text("ip_hash").notNull(),
     createdAt: createdAt(),

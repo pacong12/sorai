@@ -40,6 +40,8 @@ type PublicPageProps = {
   calendarBase?: string | undefined;
   checkinQr?: string | undefined;
   flash?: string | undefined;
+  /** For the preview of the link in a chat. */
+  share?: { image: string; line: string } | undefined;
   /** Marks a demo as an example, from the first screen on. */
   sample?: { label: string; href: string } | undefined;
 };
@@ -64,7 +66,7 @@ function SectionMenu({ sections, label }: { sections: readonly (readonly [id: st
 
 /** The long page: a cover, a button into it and every part below, with a menu that stays in reach. */
 function ScrollFormat({ theme, page, cover, m, parts, replies, flash, music, watermark }: FormatProps) {
-  const jumps = parts.flatMap(({ name }): (readonly [string, string])[] => (name === "events" || name === "gallery" || name === "gifts" ? [[name, m[name]]] : []));
+  const jumps = parts.flatMap(({ name }): (readonly [string, string])[] => (name === "events" || name === "gallery" || name === "video" || name === "gifts" ? [[name, m[name]]] : []));
   const sections = [...jumps, ...replies.flatMap(({ id }): (readonly [string, string])[] => (id === "rsvp" || id === "wishes" ? [[id, m[id]]] : []))];
   const ending = bodyOf(theme)?.ending;
   return (
@@ -95,7 +97,7 @@ const FORMATS: Record<PageFormat, FC<FormatProps>> = {
 };
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, theme, content, media, wishes, viewer, acceptsResponses, rsvpOpen, showWatermark, formAction, now, calendarBase, checkinQr, flash, sample } = props;
+  const { page, theme, content, media, wishes, viewer, acceptsResponses, rsvpOpen, showWatermark, formAction, now, calendarBase, checkinQr, flash, sample, share } = props;
   const locale = isLocale(page.locale) ? page.locale : DEFAULT_LOCALE;
   const m = publicMessages(locale);
   const formal = occasionSpec(page.occasion)?.register === "formal";
@@ -113,14 +115,14 @@ export function PublicPageView(props: PublicPageProps) {
   if (page.closingText.trim() && isShown("closing")) replies.push({ id: "closing", node: <TextBlock text={page.closingText} /> });
   const Format = FORMATS[page.format];
   return (
-    <Document title={sample ? `${sample.label}: ${page.title}` : page.title || brand.name} theme={theme} lang={locale} noindex>
+    <Document title={sample ? `${sample.label}: ${page.title}` : page.title || brand.name} theme={theme} lang={locale} noindex {...(share ? { shareImage: share.image, description: share.line } : {})}>
       <ThemeContext.Provider value={theme}>
         {sample && (
           <a href={sample.href} target="_top" class={`sample-label fixed start-1/2 z-30 max-w-[calc(100vw-1rem)] -translate-x-1/2 truncate rounded-full bg-neutral px-2.5 text-[0.6875rem] leading-5 font-medium text-neutral-content rtl:translate-x-1/2 ${page.format === "story" ? "top-6" : "top-0.5"}`}>
             {sample.label}
           </a>
         )}
-        <main class="overflow-x-clip bg-base-100" data-body={theme} data-occasion={page.occasion} data-format={page.format} data-answered={flash ? true : undefined}>
+        <main class="overflow-x-clip bg-base-100" data-body={theme} data-occasion={page.occasion} data-format={page.format} data-name-font={page.nameFont} data-answered={flash ? true : undefined}>
           {/* Ahead of the page: src/client/formats.ts hides what follows a cover until it is opened. */}
           {bodyOf(theme)?.burst}
           <Format

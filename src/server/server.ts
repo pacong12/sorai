@@ -8,6 +8,7 @@ import { backupDatabase } from "./backup";
 import { fileBucket } from "./file-bucket";
 import { migrate } from "./migrate";
 import { openDatabase, sqliteD1 } from "./sqlite-d1";
+import { sharePictures } from "./share-picture";
 import { staticFiles } from "./static-files";
 
 const MINUTE_MS = 60_000;
@@ -17,13 +18,15 @@ const REQUIRED = ["BASE_URL", "BETTER_AUTH_SECRET", "IP_HASH_SALT"] as const;
 const OPTIONAL = ["SEARCH_INDEXING", "SAMPLE_TESTIMONIALS", "RESEND_API_KEY", "EMAIL_FROM", "NYECAN_API_KEY", "NYECAN_WEBHOOK_SECRET", "POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET", "POLAR_PRODUCT_ID", "POLAR_SANDBOX", "NYECAN_BASE_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "APPLE_CLIENT_ID", "APPLE_CLIENT_SECRET"] as const satisfies readonly (keyof Bindings)[];
 
 type Settings = Record<string, string | undefined>;
-type Folders = { data: string; public: string; migrations: string };
+type Folders = { data: string; public: string; migrations: string; /** Made by scripts/render-share.ts. */ share?: string };
 
 export function serverBindings(settings: Settings, sqlite: Database, folders: Folders): Bindings {
   for (const name of REQUIRED) if (!settings[name]) throw new Error(`${name} is not set`);
   const optional = Object.fromEntries(OPTIONAL.flatMap((name) => (settings[name] ? [[name, settings[name]]] : [])));
+  const drawShare = folders.share ? sharePictures(folders.share) : null;
   return {
     ...optional,
+    ...(drawShare ? { SHARE_PICTURE: drawShare } : {}),
     BASE_URL: settings.BASE_URL ?? "",
     BETTER_AUTH_SECRET: settings.BETTER_AUTH_SECRET ?? "",
     IP_HASH_SALT: settings.IP_HASH_SALT ?? "",

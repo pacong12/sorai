@@ -1,0 +1,1 @@
+ALTER TABLE `pages` ADD `youtube_id` text;

@@ -13,6 +13,7 @@ import { formatPrice, locale, m, site } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
 import { useStepForm, useStepSave } from "@/lib/use-step-save"
 import { CoverPhotoSection, MusicSection } from "./content-media"
+import { NameFontSection } from "./name-font-section"
 import { Section, usePage } from "./page-kit"
 
 const countryNames = new Intl.DisplayNames([locale], { type: "region" })
@@ -106,6 +107,7 @@ export function LookSections() {
     <>
       <FormatSection />
       <TemplateSection />
+      <NameFontSection />
     </>
   )
 }

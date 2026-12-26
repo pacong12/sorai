@@ -39,6 +39,11 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 public/assets/app.css
 public/assets/app.js
 public/assets/card-image.js
+public/assets/confetti.js
+public/assets/photos.js
+public/assets/photos.css
+public/assets/map.js
+public/assets/map.css
 public/app/
 public/assets/landing.js
 public/assets/pay.js

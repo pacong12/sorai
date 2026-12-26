@@ -1,6 +1,7 @@
 import type { SocialEnv } from "./auth/social-providers";
 import type { Db } from "./db/client";
 import type { PlatformRole } from "./domain/platform-roles";
+import type { ShareCard } from "./domain/share-card";
 import type { Mailer } from "./email/mailer";
 import type { Nyecan, NyecanEnv } from "./modules/payments/nyecan";
 import type { Polar, PolarEnv } from "./modules/payments/polar";
@@ -13,6 +14,8 @@ export type Bindings = SocialEnv &
   MEDIA: R2Bucket;
   /** Static assets; absent in tests, where the SPA is not built. */
   ASSETS?: Fetcher;
+  /** Draws the picture of a link preview; only on our own server, the rest shows the picture of the site. */
+  SHARE_PICTURE?: (card: ShareCard) => Promise<Uint8Array>;
   /** Id of the running deploy; versions the asset URLs. */
   CF_VERSION_METADATA?: { id: string };
   /** "on" shows placeholder testimonials on the landing page; never set in production. */

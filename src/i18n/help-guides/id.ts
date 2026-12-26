@@ -59,7 +59,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
     },
     design: {
       title: "Atur tampilan",
-      intro: "Format, template, foto, musik, dan bahasa yang dibaca tamu.",
+      intro: "Format, template, foto, video, musik, dan bahasa yang dibaca tamu.",
       sections: [
         ["format", "Format", ["Format menentukan cara halaman dibuka: halaman panjang, amplop, buku, poster, tiket, dan lainnya. Setiap momen menawarkan format yang cocok untuknya.", "Anda bisa menggantinya kapan saja. Isinya tetap sama."]],
         ["template", "Template", [`Template adalah gambar beserta animasinya. Yang bertanda *${d.suits}* dibuat untuk momen Anda, tetapi semuanya boleh dipakai.`, `Sebagian template bersifat premium dan menambah tagihan. Untuk mengganti halaman yang sudah terbit ke template premium, pilih *${d.unpublish}* dulu, pilih templatenya, lalu bayar.`]],
@@ -69,7 +69,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
           [
             {
               points: [
-                "JPG, PNG, atau WebP, maksimal 5 MB per foto.",
+                "JPG, PNG, WebP, atau HEIC dari iPhone. Setelah memilih foto, Anda bisa memotong, memperbesar, dan memutarnya. Foto di atas 5 MB diperkecil di situ.",
                 `Satu halaman memuat sampai ${MAX_PHOTOS} foto, dan setiap foto menambah tagihan.`,
                 "Tanpa foto sampul, bagian depan memakai gambar dari template.",
                 `Susunan galeri diatur di *${d.galleryLayout}*.`,
@@ -77,6 +77,8 @@ export const id: HelpWriter = (d, { howToPay }) => ({
             },
           ],
         ],
+        ["video", "Video", [`Unggah videonya ke YouTube dulu, sebagai *Tidak publik* bila hanya untuk tamu Anda. Lalu tempel linknya di *${d.youtubeLink}*.`, "Tamu melihat tombol putar. YouTube baru dimuat setelah tombol itu ditekan. Memasang video tidak dikenai biaya."]],
+        ["lettering", "Gaya huruf", [`Di *${d.nameFont}* Anda memilih huruf untuk nama dan judul. Dibuat untuk huruf Latin; aksara lain tetap seperti biasa.`]],
         ["music", "Musik", ["Pilih lagu dari koleksi kami. Musik tidak pernah berbunyi sendiri: tamu menekan tombol putar bila ingin mendengarnya."]],
         ["language", "Bahasa halaman", [`Di *${d.pageLanguage}* Anda memilih bahasa tombol dan label yang dilihat tamu. Ada 12 bahasa. Tulisan Anda sendiri tidak diterjemahkan.`]],
       ],
@@ -117,6 +119,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
             "Kirim link personal hanya kepada pemiliknya. Siapa pun yang memegangnya bisa menjawab atas nama tamu itu.",
           ],
         ],
+        ["qr", "Kode QR", [`Di *${d.tabs.overview}*, *${d.qrTitle}* memberi Anda kode dengan warna template, dalam lima bentuk, misalnya hati. Cetak di kartu atau papan; yang memindainya membuka halaman Anda. Coba pindai sendiri dulu sebelum dicetak.`]],
         ["picture", "Kirim gambar atau cetak kartu", [`Setelah halaman terbit, *${d.imageTitle}* membuat gambar untuk status, story, atau chat, dan PDF ukuran A5 atau A6. PDF-nya diberi lebih 3 mm di setiap sisi untuk dipotong percetakan.`]],
       ],
     },
@@ -126,7 +129,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
       sections: [
         ["status", "Arti statusnya", [{ points: [`*${d.notSent}*: link belum dikirim dari sini. Link yang Anda salin sendiri tetap berstatus ini sampai dibuka.`, `*${d.sent}*: Anda sudah memilih *${d.sendWhatsapp}*. Kami tidak bisa melihat apakah Anda jadi menekan kirim di WhatsApp.`, `*${d.opened}*: link personalnya sudah dibuka.`] }]],
         ["rsvp", "RSVP", ["Tamu menjawab hadir, tidak hadir, atau belum pasti, lalu mengisi jumlah orang, maksimal 2 untuk satu link. Tamu dengan link personal bisa menjawab lagi untuk mengubahnya, dan hanya jawaban terakhir yang dihitung.", `*${d.tabs.responses}* menjumlahkan semuanya, termasuk total orang yang hadir.`, `Anda bisa mengisi *${d.rsvpDeadline}*. Jawaban diterima sampai hari itu berakhir. Pertanyaan tentang pantangan makan dan alergi juga bisa dinyalakan.`]],
-        ["wishes", "Ucapan dan balasan", [`Ucapan di undangan terlihat oleh semua yang membuka halaman. Pilih *${d.hide}* di samping sebuah ucapan untuk menurunkannya.`, "Balasan untuk kartu ucapan berbeda: hanya Anda yang bisa membacanya."]],
+        ["wishes", "Ucapan dan balasan", [`Ucapan di undangan terlihat oleh semua yang membuka halaman. Pilih *${d.hide}* di samping sebuah ucapan untuk menurunkannya.`, "Tamu boleh menambahkan stiker di ucapannya.", "Balasan untuk kartu ucapan berbeda: hanya Anda yang bisa membacanya."]],
         ["export", "Unduh daftarnya", [`*${d.downloadCsv}* memberi Anda file yang bisa dibuka di Excel atau Google Sheets.`]],
         ["closing", "Kapan jawaban ditutup", ["Undangan menerima RSVP dan ucapan sampai 1 tahun setelah acara terakhir, kartu ucapan sampai 90 hari setelah terbit. Setelah itu halamannya tetap bisa dibuka, tetapi tidak menerima jawaban lagi."]],
       ],

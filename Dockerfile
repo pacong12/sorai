@@ -6,13 +6,14 @@ COPY package.json bun.lock ./
 COPY web/package.json web/
 RUN bun install --frozen-lockfile
 COPY . .
-RUN bun run build:assets && bun build src/server/main.ts --target bun --minify-syntax --outfile dist/server.js
+RUN bun run build:assets && bun run build:share && bun build src/server/main.ts --target bun --minify-syntax --outfile dist/server.js
 
 FROM oven/bun:1.4.5-slim
 WORKDIR /app
 ENV NODE_ENV=production APP_ROOT=/app DATA_DIR=/data PORT=3000
 COPY --from=build /app/dist/server.js ./
 COPY --from=build /app/public ./public
+COPY --from=build /app/dist/share ./share
 COPY --from=build /app/drizzle ./drizzle
 RUN mkdir /data && chown bun:bun /data
 USER bun

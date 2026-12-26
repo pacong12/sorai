@@ -18,10 +18,12 @@ import { guestDataRoutes } from "../privacy/guest-data.routes";
 import { recipientsRoutes } from "../recipients/recipients.routes";
 import { responsesDashboardRoutes } from "../responses/responses.routes";
 import { GALLERY_LAYOUTS } from "../../domain/gallery";
+import { NAME_FONT_CODES } from "../../domain/name-fonts";
+import { parseYoutubeId } from "../../domain/youtube";
 import { contentRoutes } from "./content.routes";
 import { duplicatePage } from "./duplicate-page.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
-import { loadPageContent, setFormat, setGalleryLayout, setOccasionDetails, setParts, setStatus, updateDetails, type PageRow } from "./pages.repository";
+import { loadPageContent, setFormat, setGalleryLayout, setOccasionDetails, setParts, setStatus, setNameFont, setYoutubeId, updateDetails, type PageRow } from "./pages.repository";
 import { queueEmail } from "../notifications/notifications.repository";
 import { sendEmailsSoon } from "../notifications/send-soon";
 import { blockersOf, publishPage } from "./publish";
@@ -50,9 +52,9 @@ const detailsSchema = z.strictObject({
 
 /** What the editor shows; internal columns such as the check-in PIN hash stay on the server. */
 function pageView(page: PageRow, baseUrl: string) {
-  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, extras, format, lockVersion, templateId, suspendedReason, publishedAt } = page;
+  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, extras, format, lockVersion, templateId, suspendedReason, publishedAt } = page;
   const publicUrl = new URL(`/u/${slug}`, baseUrl).toString();
-  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl };
+  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl };
 }
 
 /** Everything about one page under /api/v1/pages/:id; non-members get 404 on every path. */
@@ -119,6 +121,26 @@ pageApiRoutes.put("/gallery-layout", async (c) => {
   const body = await parseJson(c, z.strictObject({ layout: z.enum(GALLERY_LAYOUTS) }));
   if (!body) return apiError(c, "invalid_input");
   await setGalleryLayout(c.get("db"), c.get("page").id, body.layout, c.get("now")());
+  return apiOk(c);
+});
+
+const nameFontSchema = z.strictObject({ nameFont: z.enum(NAME_FONT_CODES) });
+
+/** T-080: the letters of the names and headings. */
+pageApiRoutes.put("/name-font", async (c) => {
+  const body = await parseJson(c, nameFontSchema);
+  if (!body) return apiError(c, "invalid_input");
+  await setNameFont(c.get("db"), c.get("page").id, body.nameFont, c.get("now")());
+  return apiOk(c);
+});
+
+/** T-075: an empty link takes the video off the page. */
+pageApiRoutes.put("/video", async (c) => {
+  const body = await parseJson(c, z.strictObject({ link: z.string().max(300) }));
+  if (!body) return apiError(c, "invalid_input");
+  const youtubeId = body.link.trim() ? parseYoutubeId(body.link) : null;
+  if (body.link.trim() && !youtubeId) return apiError(c, "video_link_invalid");
+  await setYoutubeId(c.get("db"), c.get("page").id, youtubeId, c.get("now")());
   return apiOk(c);
 });
 

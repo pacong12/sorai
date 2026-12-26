@@ -3,6 +3,8 @@ import { formatDate, formatEventTime } from "../../domain/datetime";
 import type { EventRow, GiftRow, PersonRow, StoryRow } from "../../modules/pages/page-content.repository";
 import type { WishRow } from "../../modules/responses/responses.repository";
 import { Button, Card, CopyButton, Field, Form, HiddenField, LinkButton, RadioGroup, TextArea, type Option } from "../ui";
+import { mapPoint } from "../../domain/map-point";
+import { STICKER_NAMES, stickerPicture, STICKERS } from "../../domain/stickers";
 import type { PublicMessages } from "../../i18n/public-messages";
 import { bodyOf, FramedPhoto } from "../scenes/body";
 import type { CoverPhoto } from "../../domain/occasion-content";
@@ -95,6 +97,7 @@ export function EventsBlock({ events, calendarBase, viewer, m, locale }: { event
           <p class="text-sm whitespace-pre-line opacity-70 [overflow-wrap:anywhere]">{event.address}</p>
           {event.dressCode && <p class="text-sm">{m.dressCode(event.dressCode)}</p>}
           {event.note && <p class="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{event.note}</p>}
+          <VenueMap event={event} m={m} />
           <div class="flex flex-wrap gap-2">
             {event.mapsUrl && (
               <LinkButton href={event.mapsUrl} variant="secondary" external>
@@ -201,6 +204,40 @@ export function RsvpBlock({ action, viewer, open, deadline, askFoodNote, m, loca
   );
 }
 
+/** T-076: one picture beside the words, or none. */
+function StickerChoice({ m }: { m: PublicMessages }) {
+  const choice = "grid size-12 cursor-pointer place-items-center rounded-field border border-transparent has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-primary";
+  return (
+    <fieldset class="flex flex-col gap-1">
+      <legend class="mb-1 text-sm">{m.sticker}</legend>
+      <div class="flex flex-wrap gap-1">
+        <label class={`${choice} text-xl`}>
+          <input type="radio" name="sticker" value="" checked class="sr-only" aria-label={m.noSticker} />
+          <span aria-hidden="true">✕</span>
+        </label>
+        {STICKER_NAMES.map((name) => (
+          <label class={choice}>
+            <input type="radio" name="sticker" value={name} class="sr-only" aria-label={STICKERS[name]} />
+            <img src={stickerPicture(name)} alt="" width={36} height={36} loading="lazy" class="size-9" />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** T-079: a button that turns into the map. */
+export function VenueMap({ event, m }: { event: EventRow; m: PublicMessages }) {
+  const point = mapPoint(event.latitude, event.longitude);
+  if (!point) return null;
+  const { latitude, longitude } = point;
+  return (
+    <a href={`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`} target="_blank" rel="noopener noreferrer" data-map={`${latitude},${longitude}`} data-map-label={event.venueName} class="btn btn-secondary btn-outline w-full">
+      {m.showMap}
+    </a>
+  );
+}
+
 type WishFormProps = { action: string; viewer: Viewer; label: string; submit: string; m: PublicMessages };
 
 function WishForm({ action, viewer, label, submit, m }: WishFormProps) {
@@ -210,6 +247,7 @@ function WishForm({ action, viewer, label, submit, m }: WishFormProps) {
         {viewer.recipientCode && <HiddenField name="to" value={viewer.recipientCode} />}
         <Field label={m.name} name="name" value={viewer.recipientName} required maxLength={80} />
         <TextArea label={label} name="message" required maxLength={500} rows={3} />
+        <StickerChoice m={m} />
         <Button>{submit}</Button>
       </Form>
     </Card>
@@ -232,6 +270,7 @@ export function WishesBlock({ action, wishes, viewer, open, m }: { action: strin
       <ul class="flex flex-col gap-3">
         {wishes.map((wish) => (
           <li class="rounded-box bg-base-200 p-4">
+            {wish.sticker && <img src={stickerPicture(wish.sticker)} alt={STICKERS[wish.sticker]} width={56} height={56} loading="lazy" class="float-end ms-3 size-14" />}
             <p class="font-semibold [overflow-wrap:anywhere]">{wish.name}</p>
             <p class="whitespace-pre-line [overflow-wrap:anywhere]">{wish.message}</p>
           </li>

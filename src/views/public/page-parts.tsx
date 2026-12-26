@@ -11,6 +11,7 @@ import { EventsBlock, GiftsBlock, PeopleBlock, StoriesBlock, TextBlock, ThemeCon
 import { GalleryBlock } from "./gallery";
 import { BigLine, ContactBlock, FactsBlock, hasFacts, LinesBlock, occasionLine, PassageBlock, QuoteBlock, YearsBlock } from "./occasion-blocks";
 import type { Viewer } from "./page-view";
+import { VideoBlock } from "./video";
 
 /** ISO instant of the first event that has not started yet. */
 function nextEventInstant(events: EventRow[], now: string): string | null {
@@ -88,6 +89,8 @@ function Part({ name, page, content, media, viewer, calendarBase, now, m, locale
       return <StoriesBlock stories={content.stories} m={m} locale={locale} />;
     case "gallery":
       return <GalleryBlock layout={page.galleryLayout} photos={media.photos.flatMap((photo) => (photo.kind === "gallery" ? [photo.storageKey] : []))} m={m} isWide={isWide} />;
+    case "video":
+      return <VideoBlock youtubeId={page.youtubeId} cover={media.photos.find((photo) => photo.kind === "cover")?.storageKey} m={m} />;
     case "giftIdeas":
       return <LinesBlock title={m.details.giftIdeas} text={details.giftIdeas} />;
     case "gifts":
@@ -108,7 +111,8 @@ function Part({ name, page, content, media, viewer, calendarBase, now, m, locale
 const filled = (...values: (string | undefined)[]) => values.some((value) => value?.trim());
 
 /** Whether a part has anything to show, so no format leaves an empty page or slide. */
-function hasPart(name: PagePart, { page: { details, openingText, message }, content, media, now }: PartsProps): boolean {
+function hasPart(name: PagePart, { page, content, media, now }: PartsProps): boolean {
+  const { details, openingText, message } = page;
   switch (name) {
     case "opening":
       return Boolean(openingText.trim());
@@ -121,6 +125,8 @@ function hasPart(name: PagePart, { page: { details, openingText, message }, cont
       return content[name].length > 0;
     case "gallery":
       return media.photos.some((photo) => photo.kind === "gallery");
+    case "video":
+      return page.youtubeId !== null;
     case "countdown":
       return nextEventInstant(content.events, now) !== null;
     case "facts":

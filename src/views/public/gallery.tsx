@@ -69,7 +69,7 @@ function Photos({ layout, photos, m, isWide = false }: LayoutProps) {
 export function GalleryBlock(props: LayoutProps) {
   if (props.photos.length === 0) return null;
   return (
-    <section id="gallery" data-reveal class="gallery flex flex-col gap-6">
+    <section id="gallery" data-reveal class="gallery flex flex-col gap-6" data-view-label={props.m.viewPhoto} data-close-label={props.m.close} data-previous-label={props.m.previous} data-next-label={props.m.next}>
       <PageHeading>{props.m.gallery}</PageHeading>
       <Photos {...props} />
     </section>

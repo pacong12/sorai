@@ -31,6 +31,7 @@ Jalankan **satu** container saja: jadwal dan SQLite tidak dirancang untuk dua pr
    POLAR_PRODUCT_ID=
    ```
    Jangan mengganti `BETTER_AUTH_SECRET` dan `IP_HASH_SALT` setelah ada pengguna. Login Google/Apple: lihat README.
+   Akun Nyecan dipakai bersama aplikasi lain milik perusahaan: API key dan webhook secret-nya sama, dan setiap tagihan membawa `callback_url` sendiri. Bila kunci diganti di dashboard Nyecan, ganti di semua aplikasi itu.
 3. `deploy/release.sh v0.1.0`
 4. Salin `deploy/nginx.conf` ke `/etc/nginx/sites-available/wrenletters.online`, aktifkan, `nginx -t`, muat ulang, lalu `certbot --nginx`. Hanya alamat Cloudflare yang boleh masuk (`cloudflare-only.conf`), karena batas percobaan login memercayai header `CF-Connecting-IP`.
 
