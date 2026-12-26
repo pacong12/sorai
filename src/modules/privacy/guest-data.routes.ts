@@ -11,6 +11,6 @@ export const guestDataRoutes = new Hono<PageEnv>();
 /** BR-05: the owner may delete guest data before the 90-day deadline; it needs an explicit confirmation. */
 guestDataRoutes.post("/guest-data/delete", async (c) => {
   if (!(await parseJson(c, confirmSchema))) return apiError(c, "guest_data_confirm");
-  await purgeGuestData(c.get("db"), [c.get("page").id], c.get("now")());
+  await purgeGuestData(c.get("db"), [c.get("page").id], c.get("now")(), c.env.MEDIA);
   return apiOk(c);
 });

@@ -95,6 +95,8 @@ function Ketupat() {
 const JAWA_PROPS: Record<string, Child> = {
   wedding: <Both><At x={306} y={474} s={1.35}><Janur /></At></Both>,
   anniversary: <Both><At x={306} y={474} s={1.2}><Janur /></At></Both>,
+  engagement: <Both><At x={306} y={474} s={1.05}><Janur /></At></Both>,
+  housewarming: <At x={0} y={476} s={0.72}><Tumpeng /></At>,
   birthday: <At x={0} y={476} s={0.8}><Tumpeng candle /></At>,
   aqiqah: <At x={0} y={476} s={0.66}><Tumpeng /></At>,
   khitanan: <At x={0} y={476} s={0.76}><Tumpeng /></At>,
@@ -103,7 +105,7 @@ const JAWA_PROPS: Record<string, Child> = {
   graduation: <At x={0} y={474} s={0.8}><Books /></At>,
   eid_fitr: <Both><At x={120} y={150} s={0.8}><Ketupat /></At><At x={236} y={210} s={0.65}><Ketupat /></At></Both>,
 };
-const NOBLE_OCCASIONS: readonly string[] = ["wedding", "anniversary"];
+const NOBLE_OCCASIONS: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
 
 /** The puppets, and what stands around them for this occasion. */
 export const jawaProps = (occasion: string): Child => (

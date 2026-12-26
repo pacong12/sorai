@@ -109,7 +109,7 @@ async function latestOrder(slug: string) {
 const statusOf = async (slug: string) => (await h.db.prepare("SELECT status FROM pages WHERE slug = ?").bind(slug).first<{ status: string }>())?.status;
 
 describe("T-033 billing rules", () => {
-  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, currency: "IDR" } as const;
+  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, album: 30_000, currency: "IDR" } as const;
   const wedding = { kind: "invitation", photos: 12, hasMusic: true, tier: "free", recipients: 20, extras: ["checkin"] } as const;
 
   test("a bill lists what is used, once, and only what is not paid yet", () => {

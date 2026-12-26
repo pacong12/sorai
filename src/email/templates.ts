@@ -2,6 +2,7 @@ import { formatMoney } from "../domain/money";
 import type { Currency } from "../domain/regions";
 import { brand } from "../config/brand";
 import { emailMessages, type EmailMessages } from "../i18n/email-messages";
+import { contactTexts } from "../i18n/contact-texts";
 import { type Locale, textDirection } from "../i18n/locales";
 import type { Mail } from "./mailer";
 
@@ -14,6 +15,8 @@ type Body = {
   address?: { intro: string; url: string };
   action: { label: string; url: string };
   footer?: string;
+  /** Under an email that was asked for: why it came, how to stop it, and who sends it. */
+  stop?: { why: string; label: string; url: string };
 };
 
 const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -21,9 +24,10 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => HTML_E
 
 const ACCENT = "#cc0063";
 const INK = "#430d45";
+const SENDER = `${brand.company.name}, ${brand.company.address}`;
 
 /** Mail programs ignore style sheets, so the styles stand on the elements. */
-function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, paragraphs, rows = [], address, action, footer }: Body): Mail {
+function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, paragraphs, rows = [], address, action, footer, stop }: Body): Mail {
   const paragraph = (text: string) => `<p style="margin:0 0 16px">${escapeHtml(text)}</p>`;
   const link = (url: string, label: string, style: string) => `<a href="${escapeHtml(url)}" style="${style}">${escapeHtml(label)}</a>`;
   const table = rows.map(([label, value]) => `<tr><td style="padding:4px 0;padding-inline-end:24px;color:#6b6470">${escapeHtml(label)}</td><td style="padding:4px 0;font-weight:600"><bdi>${escapeHtml(value)}</bdi></td></tr>`).join("");
@@ -38,6 +42,7 @@ function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, par
       ...(address ? [`${address.intro}\n${address.url}`] : []),
       ...(address?.url === action.url ? [] : [`${action.label}:\n${action.url}`]),
       ...(footer ? [footer] : []),
+      ...(stop ? [`${stop.why}\n${stop.label}: ${stop.url}\n${SENDER}`] : []),
       brand.name,
     ].join("\n\n"),
     html: [
@@ -52,10 +57,13 @@ function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, par
       address && `<p style="margin:0 0 16px">${escapeHtml(address.intro)}<br><bdi dir="ltr">${link(address.url, address.url, `color:${ACCENT};word-break:break-all`)}</bdi></p>`,
       `<p style="margin:0 0 16px">${link(action.url, action.label, `display:inline-block;padding:10px 20px;background:${ACCENT};color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600`)}</p>`,
       footer && `<p style="margin:0;font-size:14px;color:#6b6470">${escapeHtml(footer)}</p>`,
+      stop && `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #eadfe4;font-size:13px;color:#6b6470">${escapeHtml(stop.why)} ${link(stop.url, stop.label, "color:#6b6470")}<br>${escapeHtml(SENDER)}</p>`,
       "</div></body></html>",
     ]
       .filter(Boolean)
       .join(""),
+    // Lets Gmail and others show their own stop button, which posts to the same address.
+    ...(stop ? { headers: { "List-Unsubscribe": `<${stop.url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}),
   };
 }
 
@@ -100,4 +108,15 @@ export function guestDataMail(to: Recipient, locale: Locale, title: string, dele
   const m = emailMessages(locale);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(deletedAt));
   return compose(to, locale, m, { subject: m.guestData.subject(title), paragraphs: [m.guestData.intro(title, date), m.guestData.keep], action: { label: m.guestData.action, url } });
+}
+
+export type Reminder = { kind: "draft" | "again" | "birthday"; title?: string; /** A date; only its day and month are shown. */ day?: string; url: string; stopUrl: string };
+
+/** T-089: only for people who asked for tips and reminders. */
+export function reminderMail(to: Recipient, locale: Locale, { kind, title = "", day, url, stopUrl }: Reminder): Mail {
+  const texts = contactTexts(locale);
+  const date = day ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day.slice(0, 10)}T00:00:00Z`)) : "";
+  const fill = (text: string) => text.replaceAll("{d}", () => date).replaceAll("{t}", () => title);
+  const { subject, intro, action } = texts[kind];
+  return compose(to, locale, emailMessages(locale), { subject: fill(subject), paragraphs: [fill(intro)], action: { label: action, url }, stop: { why: texts.why, label: texts.stop, url: stopUrl } });
 }

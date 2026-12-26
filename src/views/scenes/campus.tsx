@@ -174,9 +174,9 @@ const Reader = () => (
 );
 const Cat = () => <><path class="ekor-kucing" d="M18-4C36-4 38-22 30-30" fill="none" stroke="#e08a3c" stroke-width="6" stroke-linecap="round" /><path d="M-16 0C-20-26 16-30 20 0Z" fill="#e08a3c" /><circle cx="-10" cy="-28" r="12" fill="#e08a3c" /><path d="M-21-32L-20-46L-11-39ZM-1-33L0-46L-9-39Z" fill="#e08a3c" /><path d="M-16-29q2 3 4 0M-8-29q2 3 4 0" fill="none" stroke={INK} stroke-width="1.7" stroke-linecap="round" /><circle cx="-10" cy="-24" r="1.6" fill={RED} /><path d="M-2-14q8 2 8 12M6-16q8 4 8 14" fill="none" stroke={PAPER} stroke-width="2.4" /></>;
 
-const COUPLES = ["wedding", "anniversary"];
+const COUPLES = ["wedding", "anniversary", "engagement", "valentine"];
 const GRADUATES = ["graduation", "congratulations"];
-const MERRY = ["birthday", "birthday_card", "new_year", "gathering"];
+const MERRY = ["birthday", "birthday_card", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** Who stands on the pages of the book. */
 export function campusProps(occasion: string): Child {

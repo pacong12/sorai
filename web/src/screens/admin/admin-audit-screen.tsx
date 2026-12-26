@@ -14,6 +14,7 @@ const ACTIONS: Record<string, string> = {
   "user.role": "Ubah role",
   "order.reconcile": "Cek pesanan ke penyedia pembayaran",
   "order.export": "Unduh rekap pembayaran",
+  "contact.export": "Unduh kontak pelanggan",
   "plan.update": "Ubah paket",
   "price.update": "Ubah harga",
   "template.create": "Tambah template",

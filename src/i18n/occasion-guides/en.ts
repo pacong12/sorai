@@ -115,6 +115,48 @@ export const en: OccasionGuides = {
         ["Can guests leave a message for the couple?", "Yes. They can write a wish on the page, and you can read them together afterwards."],
       ],
     },
+    engagement: {
+      intro: "Engagement party invitation wording, from a relaxed drink with friends to a dinner hosted by both families.",
+      wordingTitle: "Engagement invitation wording",
+      wordings: [
+        ["Relaxed", "One question, one yes, and now one very good reason for a party. Come and raise a glass with us on Saturday evening."],
+        ["From both families", "The Miller and Clark families are delighted to announce the engagement of Anna and David. Please join us for dinner to celebrate."],
+        ["Small and close", "Before the big day, we would love a quiet evening with the people who know us best. Dinner is at our place, at seven."],
+      ],
+      tips: ["Tell close family in person before the invitation goes out. Nobody likes to hear it from a link.", "Invite only people you also plan to invite to the wedding.", "The envelope format keeps the news a surprise until your guest opens it."],
+      faq: [
+        ["When should the engagement party be?", "Most couples celebrate within three months of the proposal. Send the invitation about four weeks ahead."],
+        ["Do guests bring gifts?", "It differs per family and country. If you would rather not have any, say so in one friendly line."],
+      ],
+    },
+    baby_shower: {
+      intro: "Baby shower invitation wording for a surprise, a joint party or a second baby, with space for gift ideas.",
+      wordingTitle: "Baby shower invitation wording",
+      wordings: [
+        ["Classic", "A sweet little someone is on the way! Join us for tea, cake and games as we shower Emma with love."],
+        ["For both parents", "Emma and Tom are about to be outnumbered. Come and celebrate with them before the sleepless nights begin."],
+        ["A second baby", "Lily is becoming a big sister! Come for cake and good company. We have the cot; your hugs are all we need."],
+      ],
+      tips: ["Four to six weeks before the due date is a good moment. Later on, a long afternoon gets tiring.", "Add a few gift ideas in different price ranges, so guests do not all buy the same blanket.", "Is it a surprise? Say so in the first line, and name one person to ask."],
+      faq: [
+        ["Who hosts a baby shower?", "Often a friend, a sister or a parent, but the parents-to-be can host it as well. Put the host's name on the invitation."],
+        ["Can friends who live far away take part?", "Yes. They can leave their wishes on the page, and the parents can read them again whenever they like."],
+      ],
+    },
+    housewarming: {
+      intro: "Housewarming invitation wording for an open house, a dinner or a blessing of your new home, with a map to find it.",
+      wordingTitle: "Housewarming invitation wording",
+      wordings: [
+        ["Open house", "The boxes are (almost) unpacked. Drop by any time between two and six on Sunday, and we will show you around."],
+        ["Dinner", "New kitchen, first real test. Join us for dinner on Friday, and be kind to the cook."],
+        ["With a blessing", "We are grateful for our new home, and we would love to share its first prayer and its first meal with you."],
+      ],
+      tips: ["Put the pin on the exact entrance and check the map yourself. Nobody has been there before.", "Say where to park, and which floor or bell it is.", "For an open house, give a start and an end time. Guests then spread out over the afternoon."],
+      faq: [
+        ["How soon after moving should I invite people?", "Within the first two or three months. A few boxes in the corner are part of the charm."],
+        ["What if the address should stay private?", "Send the invitation only to the people you invite, and take the page offline after the party."],
+      ],
+    },
     eid_fitr: {
       intro: "Eid al-Fitr card messages for family, friends and colleagues, on greeting cards that open with each person's name.",
       wordingTitle: "Eid al-Fitr messages",
@@ -211,6 +253,34 @@ export const en: OccasionGuides = {
       faq: [
         ["What is the difference from a birthday invitation?", "A card sends your wishes to the person whose birthday it is. An invitation asks guests to come to the party."],
         ["How long does the card stay online?", "The page stays online, so it can be opened again on every birthday after this one."],
+      ],
+    },
+    valentine: {
+      intro: "Valentine's messages for a partner, a new love, a long-distance love or a friend, on a card that opens like a letter.",
+      wordingTitle: "Valentine’s Day messages",
+      wordings: [
+        ["For your partner", "After all these years, I still look for you first in every room. Happy Valentine's Day, my love."],
+        ["For someone far away", "There are 900 kilometres between us today, and not one of them matters. Soon I will tell you this in person."],
+        ["For a friend", "Who says today is only for couples? Thank you for being the person I call first. Happy Valentine's Day!"],
+      ],
+      tips: ["One true detail beats ten sweet phrases: the way they laugh, the song from that car ride.", "Add the photo only the two of you understand.", "In Japan and Korea, 14 February is followed by White Day on 14 March. A card is a lovely way to answer."],
+      faq: [
+        ["Can I send the card without anyone else seeing it?", "Only people with the link can find it, and the page stays out of search engines. Share the link with one person."],
+        ["Can the card play our song?", "Add its video from YouTube to the card. For quiet background music, choose a track from our own library."],
+      ],
+    },
+    mothers_day: {
+      intro: "Mother's Day messages for your mum, your grandmother, your wife or a mother-in-law, with photos and music on the card.",
+      wordingTitle: "Mother’s Day messages",
+      wordings: [
+        ["For your mum", "You taught me how to tie my shoes, and how to walk away from things that hurt. Thank you for both. Happy Mother's Day, Mum."],
+        ["For your wife", "I watch you with the children and think: how lucky they are, and how lucky I am. Happy Mother's Day."],
+        ["For a grandmother", "Your kitchen is still the best place in the world. Happy Mother's Day, Grandma, from all of us."],
+      ],
+      tips: ["Check the date for her country: 22 December in Indonesia, the second Sunday of May in many others, and a Sunday in March in the United Kingdom.", "Thank her for something small and exact. “For every packed lunch” says more than “for everything”.", "Ask your brothers and sisters for a photo each. She will scroll through them more than once."],
+      faq: [
+        ["Can the whole family send one card?", "Yes. Write all names as the sender, and let everyone add a line to the message."],
+        ["What if she does not use a smartphone much?", "Save the card as a picture or a PDF, print it, and give it to her with the flowers."],
       ],
     },
   },

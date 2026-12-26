@@ -41,6 +41,21 @@ export const fr: StarterTexts = {
     closing: "Merci de faire partie de notre histoire.",
     events: ["Fête d'anniversaire de mariage", "Dîner"],
   },
+  engagement: {
+    opening: "Nous avons dit oui ! Venez fêter nos fiançailles avec nous.",
+    closing: "Nous avons hâte de trinquer avec vous.",
+    events: ["Fête de fiançailles", "Dîner"],
+  },
+  baby_shower: {
+    opening: "Un bébé arrive bientôt ! Rejoignez-nous pour un après-midi de gâteaux, de jeux et de tendresse.",
+    closing: "Merci d’accueillir notre bébé avec autant d’amour.",
+    events: ["Baby shower", "Jeux et cadeaux"],
+  },
+  housewarming: {
+    opening: "Nous avons les clés ! Venez découvrir notre nouvelle maison.",
+    closing: "Notre porte vous est toujours ouverte.",
+    events: ["Visite de la maison", "Dîner"],
+  },
   eid_fitr: { message: "Aïd Moubarak ! Que ce jour vous apporte paix, bonheur et santé." },
   christmas: { message: "Joyeux Noël ! Que la paix et la joie vous accompagnent, vous et votre famille." },
   lunar_new_year: { message: "Bonne année lunaire ! Santé, bonheur et prospérité à vous." },
@@ -48,4 +63,6 @@ export const fr: StarterTexts = {
   thank_you: { message: "Merci beaucoup pour votre gentillesse et votre aide. Cela compte beaucoup pour moi." },
   congratulations: { message: "Félicitations pour votre réussite ! Je suis très heureux pour vous." },
   birthday_card: { message: "Joyeux anniversaire ! Santé, bonheur et réussite dans tous vos projets." },
+  valentine: { message: "Joyeuse Saint-Valentin ! Chaque jour avec toi est mon jour préféré." },
+  mothers_day: { message: "Bonne fête maman ! Merci pour ton amour, ta patience et tout ce que tu fais." },
 };

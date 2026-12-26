@@ -16,23 +16,28 @@ const occasions = Object.keys(OCCASIONS).filter(isOccasion);
 const msg = (res: Response) => new URL(res.headers.get("Location") ?? "", "http://x").searchParams.get("msg");
 
 describe("T-005 occasions", () => {
-  test("PRD §2 P0 and P1 occasions are all offered", () => {
+  test("PRD §2 P0 and P1 occasions and the later five (T-091) are all offered", () => {
     expect(occasions.map(String).sort()).toEqual(
       [
         "anniversary",
         "aqiqah",
+        "baby_shower",
         "birthday",
         "birthday_card",
         "christmas",
         "congratulations",
         "eid_fitr",
+        "engagement",
         "gathering",
         "graduation",
+        "housewarming",
         "khitanan",
         "lunar_new_year",
+        "mothers_day",
         "new_year",
         "syukuran",
         "thank_you",
+        "valentine",
         "wedding",
       ].sort(),
     );

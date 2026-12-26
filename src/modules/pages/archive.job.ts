@@ -1,12 +1,13 @@
 import { and, eq, isNotNull, lt } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { pages, session } from "../../db/schema";
+import { queueReminders } from "../contacts/contacts.repository";
 import { purgeOldAttempts } from "../auth/auth-throttle";
 import { purgeSettledEmails, queueGuestDataNotices } from "../notifications/notifications.repository";
 import { purgeExpiredGuestData } from "../privacy/guest-data.repository";
 
-/** Daily cron: archive pages past their interactive period (BR-04), delete guest data 90 days after archiving (BR-05) and warn a week before, drop expired sessions and stale auth attempts. */
-export async function runDailyJobs(db: Db, now: string): Promise<void> {
+/** Daily cron: archive pages past their interactive period (BR-04), delete guest data 90 days after archiving (BR-05) and warn a week before, drop expired sessions and stale auth attempts, and remind those who asked for it. */
+export async function runDailyJobs(db: Db, now: string, files: R2Bucket): Promise<void> {
   await db.batch([
     db
       .update(pages)
@@ -16,6 +17,7 @@ export async function runDailyJobs(db: Db, now: string): Promise<void> {
     purgeOldAttempts(db, now),
     purgeSettledEmails(db, now),
   ]);
-  await purgeExpiredGuestData(db, now);
+  await purgeExpiredGuestData(db, now, files);
   await queueGuestDataNotices(db, now);
+  await queueReminders(db, now);
 }

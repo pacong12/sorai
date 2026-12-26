@@ -8,6 +8,7 @@ import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { scenePicture, themeSpec } from "../../domain/themes";
 import { assetUrl } from "../../lib/assets";
 import { SCENE_LOOKS } from "../scenes";
+import { CardMotion } from "../scenes/motion";
 import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "./motifs";
 
 type Sample = { occasion: OccasionKey; locale: Locale; host: string; tilt: string };
@@ -50,6 +51,7 @@ function InvitationCard({ occasion, locale, host, class: extra, children, main =
     <div
       data-theme={OCCASION_LOOKS[occasion].theme}
       data-card
+      data-lively
       data-phone={main ? "" : undefined}
       lang={locale}
       dir={textDirection(locale)}
@@ -104,7 +106,7 @@ export function OccasionGallery({ m }: { m: SiteMessages }) {
           <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
             {occasionsOf(kind).map((key) => (
               <li>
-                <a href={`/catalog/${key}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
+                <a href={`/catalog/${key}`} data-lively class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
                   <div data-theme={OCCASION_LOOKS[key].theme} class="overflow-hidden rounded-2xl">
                     <OccasionArt occasion={key} />
                   </div>
@@ -129,9 +131,10 @@ export function SceneGallery({ templates, locale }: { templates: readonly Templa
         if (!country) return null;
         return (
           <li>
-            <a href={`/catalog/wedding/${code}`} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
-              <div data-theme={theme} class={`flex aspect-4/5 items-end overflow-hidden rounded-2xl ${SCENE_LOOKS[theme].cover}`}>
-                <img src={assetUrl(`/assets/scenes/${scenePicture(theme, "wedding")}.svg`)} alt="" loading="lazy" width="520" height="650" class="size-full object-cover" />
+            <a href={`/catalog/wedding/${code}`} data-lively class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
+              <div data-theme={theme} class={`relative flex aspect-4/5 items-end overflow-hidden rounded-2xl ${SCENE_LOOKS[theme].cover}`}>
+                <img src={assetUrl(`/assets/scenes/${scenePicture(theme, "wedding")}.svg`)} alt="" loading="lazy" width="520" height="650" class="lively-picture size-full object-cover" />
+                <CardMotion theme={theme} />
               </div>
               <span class="flex items-center justify-between gap-2 font-medium">
                 {countries.of(country)}

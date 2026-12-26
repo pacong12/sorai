@@ -6,7 +6,8 @@ import { parseForm, redirectWithCookies, redirectWithMessage } from "../../lib/h
 import { saltedHash } from "../../lib/salted-hash";
 import { resolveSiteLocale } from "../marketing/site-locale";
 import { sendEmailsSoon } from "../notifications/send-soon";
-import { ForgotPasswordPage, ResetPasswordPage } from "../../views/auth-pages";
+import { stopNews } from "../contacts/contacts.repository";
+import { ForgotPasswordPage, ResetPasswordPage, UnsubscribePage } from "../../views/auth-pages";
 import { isThrottled, recordAttempts, type ThrottleKey } from "./auth-throttle";
 import { clientIp } from "./auth-api.routes";
 
@@ -14,6 +15,7 @@ const forgotSchema = z.object({ email: z.email().trim().toLowerCase() });
 const resetSchema = z.object({ token: z.string().min(1).max(200), password: z.string().min(8).max(200) });
 const tokenQuery = z.string().min(1).max(500);
 
+export const UNSUBSCRIBE_PREFIX = "/unsubscribe/";
 export const accountRoutes = new Hono<AppEnv>();
 
 accountRoutes.get("/forgot-password", (c) => c.html(<ForgotPasswordPage locale={resolveSiteLocale(c)} error={c.req.query("msg")} />));
@@ -52,6 +54,15 @@ accountRoutes.post("/reset-password", async (c) => {
   if (!response.ok) return c.html(<ResetPasswordPage locale={resolveSiteLocale(c)} token={form.token} error="token_invalid" />, 400);
   await sendEmailsSoon(c);
   return redirectWithMessage(c, "/login", "ok_password_reset");
+});
+
+/** Opening the link changes nothing, because mail scanners open every link; the button, or the one of the mail program, does. The token in the address is the permission. */
+accountRoutes.on(["GET", "POST"], `${UNSUBSCRIBE_PREFIX}:token`, async (c) => {
+  const isDone = c.req.method === "POST";
+  if (isDone) await stopNews(c.get("db"), c.req.param("token"), c.get("now")());
+  c.header("X-Robots-Tag", "noindex");
+  c.header("Referrer-Policy", "no-referrer");
+  return c.html(<UnsubscribePage locale={resolveSiteLocale(c)} action={c.req.path} isDone={isDone} />);
 });
 
 accountRoutes.get("/verify-email", async (c) => {

@@ -131,3 +131,11 @@ export function formatEventTime(startsAt: string, timezone: string, endsAt?: str
   const range = end ? `${time.format(start)}–${time.format(end)}` : `${time.format(start)} – ${untilFinished}`;
   return `${date.format(start)} · ${range} ${zoneLabel(timezone, locale, eventInstant(startsAt, timezone))}`.trim();
 }
+
+/** "Sabtu, 14 Februari 2027 · 00.00 WIB": one moment, for a card that opens then. */
+export function formatMoment(local: string, timezone: string, locale: string): string {
+  const day = parseLocal(local);
+  if (!day) return local;
+  const { date, time } = formattersFor(locale);
+  return `${date.format(day)} · ${time.format(day)} ${zoneLabel(timezone, locale, eventInstant(local, timezone))}`.trim();
+}

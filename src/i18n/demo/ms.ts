@@ -52,6 +52,16 @@ export const ms: DemoTexts = {
     sender: "Anak-anak & cucu-cucu",
     stories: [{ title: "Berkahwin", body: "Akad nikah ringkas di rumah ibu bapa di Bantul." }, { title: "Rumah pertama", body: "Berpindah ke rumah kecil dengan pokok mangga di halaman." }],
   },
+  engagement: { sender: "Keluarga Raka dan Nadira" },
+  baby_shower: {
+    title: "Baby Shower Laras",
+    sender: "Adik-beradik Laras",
+    details: { giftIdeas: "Buku bergambar\nSelimut kapas\nLampin bayi baru lahir" },
+  },
+  housewarming: {
+    title: "Rumah Baharu Kami",
+    details: { bring: "Pokok untuk taman\nLagu kegemaran anda", contactName: "Abang Dimas" },
+  },
   eid_fitr: {
     title: "Selamat Hari Raya Aidilfitri",
     sender: "Keluarga Pratama",
@@ -85,6 +95,15 @@ export const ms: DemoTexts = {
     title: "Selamat Hari Jadi, Datuk",
     sender: "Cucu-cucu Datuk",
     details: { hopes: "Semoga sentiasa sihat dan terus rajin bercerita." },
+  },
+  valentine: {
+    title: "Untuk Insan Kesayanganku",
+    details: { quote: "Aku akan memilihmu lagi, dalam setiap kehidupan." },
+  },
+  mothers_day: {
+    title: "Selamat Hari Ibu, Ibu",
+    sender: "Kirana & Arka",
+    details: { reason: "Setiap bekal sekolah dan setiap cerita sebelum tidur." },
   },
   wishes: ["Tahniah! Semoga majlis berjalan lancar dan penuh berkat.", "Tumpang gembira. Jumpa di majlis nanti!"],
   bank: "Bank Contoh",

@@ -1,12 +1,15 @@
 import type { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { brand } from "../config/brand";
+import { mailerFromEnv } from "../email/mailer";
 import type { Bindings } from "../env";
 import { DAILY_CRON, FREQUENT_CRON } from "../crons";
 import worker from "../index";
 import { backupDatabase } from "./backup";
 import { fileBucket } from "./file-bucket";
 import { migrate } from "./migrate";
+import { offsiteFrom, sendOffsite } from "./offsite";
 import { openDatabase, sqliteD1 } from "./sqlite-d1";
 import { sharePictures } from "./share-picture";
 import { staticFiles } from "./static-files";
@@ -51,6 +54,7 @@ export function createServer(settings: Settings, folders: Folders) {
   const env = serverBindings(settings, sqlite, folders);
   const origin = new URL(env.BASE_URL).origin;
 
+  const offsite = offsiteFrom(settings);
   const pending = new Set<Promise<unknown>>();
   const waitUntil = (work: Promise<unknown>) => {
     const settled: Promise<unknown> = work.catch((error: unknown) => console.error("Background work failed", error)).finally(() => pending.delete(settled));
@@ -69,18 +73,29 @@ export function createServer(settings: Settings, folders: Folders) {
     return worker.fetch(new Request(origin + pathname + search, request), env, context);
   }
 
+  /** The copy is made before the first await, so before the jobs that follow. */
+  async function backup(now: Date): Promise<string> {
+    const copy = backupDatabase(sqlite, join(folders.data, "backups"), now);
+    if (!offsite) return "Backup kept on this server only";
+    const { files } = await sendOffsite(offsite, folders.data, copy, now);
+    return `Backup sent, with ${files} files`;
+  }
+
+  /** A backup that fails in silence is noticed on the day it is needed. */
+  async function reportBackup(error: unknown): Promise<void> {
+    console.error("Backup failed", error);
+    const text = `Cadangan malam ini gagal: ${error instanceof Error ? error.message : String(error)}\n\nData di server masih ada. Lihat docs/DEPLOY-VPS.md, bagian Cadangan.`;
+    await mailerFromEnv(env)({ to: brand.supportEmail, subject: `Cadangan ${brand.name} gagal`, text, html: `<p>${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll("\n", "<br>")}</p>` });
+  }
+
   function runJobs(now: Date): void {
     for (const cron of cronsDue(now)) {
       if (cron === DAILY_CRON) {
-        try {
-          backupDatabase(sqlite, join(folders.data, "backups"), now);
-        } catch (error) {
-          console.error("Backup failed", error);
-        }
+        waitUntil(backup(now).then((done) => console.log(done), reportBackup));
       }
       worker.scheduled({ cron, scheduledTime: now.getTime(), noRetry() {} } as ScheduledController, env, context);
     }
   }
 
-  return { handle, runJobs, migrated, minuteMs: MINUTE_MS, close: async () => { await Promise.all(pending); sqlite.close(); } };
+  return { handle, runJobs, backup, migrated, minuteMs: MINUTE_MS, close: async () => { await Promise.all(pending); sqlite.close(); } };
 }

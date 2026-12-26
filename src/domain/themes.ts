@@ -36,7 +36,7 @@ export type PageTheme = keyof typeof PAGE_THEMES;
 
 /** Drawings with a sign that only fits these occasions (囍, a Christmas tree, mortarboards). Other occasions get the same scene without it. */
 const SIGN_OCCASIONS: Partial<Record<PageTheme, readonly string[]>> = {
-  china: ["wedding", "anniversary"],
+  china: ["wedding", "anniversary", "engagement"],
   alpine: ["christmas"],
   campus: ["graduation", "congratulations"],
 };

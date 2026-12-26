@@ -10,6 +10,8 @@ import { type Fetcher as PaymentFetch, nyecanFromEnv } from "./modules/payments/
 import { polarFromEnv } from "./modules/payments/polar";
 import { PAYMENT_WEBHOOK_PREFIX } from "./modules/payments/nyecan";
 import { webhookRoutes } from "./modules/payments/webhook.routes";
+import { guestAlbumRoutes } from "./modules/album/guest-album.routes";
+import { signRoutes } from "./modules/cards/sign.routes";
 import { deskRoutes } from "./modules/checkin/desk.routes";
 import { catalogRoutes } from "./modules/marketing/catalog.routes";
 import { demoRoutes } from "./modules/demo/demo.routes";
@@ -22,7 +24,7 @@ import { authApiRoutes } from "./modules/auth/auth-api.routes";
 import { serveRoutes } from "./modules/media/serve.routes";
 import { apiRoutes } from "./modules/api/api.routes";
 import { spaRoutes } from "./modules/spa/spa.routes";
-import { accountRoutes } from "./modules/auth/account.routes";
+import { accountRoutes, UNSUBSCRIBE_PREFIX } from "./modules/auth/account.routes";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { dashboardRoutes } from "./modules/pages/dashboard.routes";
 import { publicRoutes } from "./modules/responses/public.routes";
@@ -30,8 +32,8 @@ import { NotFoundPage } from "./views/not-found";
 
 export type Clock = () => string;
 const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
-const SIGNED_POST_PREFIXES = [OAUTH_CALLBACK_PREFIX, `${PAYMENT_WEBHOOK_PREFIX}/`];
-const STORED_FILE_PATH = /^\/(media|music)\//;
+const SIGNED_POST_PREFIXES = [OAUTH_CALLBACK_PREFIX, `${PAYMENT_WEBHOOK_PREFIX}/`, UNSUBSCRIBE_PREFIX];
+const STORED_FILE_PATH = /^\/(media|music|voice|album)\//;
 /** Shown inside our own screens: the owner's preview, the picture to save and the demo pages. */
 const FRAMED_PATH = /^\/(dashboard\/p\/\d+\/(preview|image)$|demo\/)/;
 const systemClock: Clock = () => new Date().toISOString();
@@ -47,6 +49,8 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
       imgSrc: ["'self'", "data:", MAP_TILES],
+      // blob: lets a guest hear their recording before sending it.
+      mediaSrc: ["'self'", "blob:"],
       frameSrc: ["'self'", YOUTUBE_PLAYER],
       formAction: ["'self'"],
       frameAncestors: [frameAncestors],
@@ -67,7 +71,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
     if (c.env.SEARCH_INDEXING !== "on") c.header("X-Robots-Tag", "noindex");
   });
   const sameOriginForms = csrf({ origin: (origin, c) => origin === new URL(c.env.BASE_URL).origin });
-  // Apple posts the OAuth callback cross-site, and the payment gateways post webhooks server-to-server; both are verified by signature instead.
+  // Apple posts the OAuth callback cross-site, and the payment gateways post webhooks server-to-server; both are verified by signature instead. Mail programs post to the stop link, whose token is the permission.
   app.use((c, next) => (SIGNED_POST_PREFIXES.some((prefix) => c.req.path.startsWith(prefix)) ? next() : sameOriginForms(c, next)));
   app.use(async (c, next) => {
     c.set("db", createDb(c.env.DB));
@@ -90,6 +94,8 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/", authRoutes);
   app.route("/", accountRoutes);
   app.route("/", publicRoutes);
+  app.route("/", signRoutes);
+  app.route("/", guestAlbumRoutes);
   app.route("/", serveRoutes);
   app.route("/dashboard", dashboardRoutes);
   app.route("/c", deskRoutes);

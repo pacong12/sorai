@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { requireSameOrigin } from "../../auth/api-middleware";
@@ -5,6 +6,8 @@ import { authFor } from "../../auth/auth";
 import { configuredProviders, isSocialProvider } from "../../auth/social-providers";
 import type { AppEnv } from "../../env";
 import { parseJson } from "../../lib/http";
+import { user } from "../../db/schema";
+import { saveContact } from "../contacts/contacts.repository";
 import { saltedHash } from "../../lib/salted-hash";
 import { isThrottled, recordAttempts, type ThrottleKey } from "./auth-throttle";
 
@@ -13,6 +16,8 @@ const registerSchema = z.strictObject({
   name: z.string().trim().min(1).max(80),
   email: z.email().trim().toLowerCase(),
   password: z.string().min(8).max(200),
+  /** T-089: only true when they ticked the box themselves. */
+  wantsNews: z.boolean().default(false),
 });
 
 export const clientIp = (c: Context<AppEnv>) => c.req.header("cf-connecting-ip") ?? "unknown";
@@ -48,8 +53,9 @@ authApiRoutes.post("/login", async (c) => {
 });
 
 authApiRoutes.post("/register", async (c) => {
-  const body = await parseJson(c, registerSchema);
-  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const parsed = await parseJson(c, registerSchema);
+  if (!parsed) return c.json({ error: "invalid_input" }, 400);
+  const { wantsNews, ...body } = parsed;
   const db = c.get("db");
   const now = c.get("now")();
   const keys: ThrottleKey[] = [{ scope: "register_ip", keyHash: await saltedHash(clientIp(c), c.env.IP_HASH_SALT) }];
@@ -59,6 +65,10 @@ authApiRoutes.post("/register", async (c) => {
   if (!response.ok) {
     const taken = (await response.text()).includes("ALREADY_EXISTS");
     return taken ? c.json({ error: "email_taken" }, 409) : c.json({ error: "invalid_input" }, 400);
+  }
+  if (wantsNews) {
+    const created = await db.select({ id: user.id }).from(user).where(eq(user.email, body.email)).get();
+    if (created) await saveContact(db, created.id, { wantsNews, whatsapp: null, birthday: null }, now);
   }
   return jsonWithCookies(c, response, 201);
 });

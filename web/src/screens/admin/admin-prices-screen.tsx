@@ -20,6 +20,7 @@ const WHEN: Record<BillItem, string> = {
   theme: "Jika template bertingkat Premium",
   recipients: "Jika penerima lebih dari 300",
   checkin: "Jika pemilik menyalakan check-in",
+  album: "Jika pemilik menyalakan album foto tamu",
 }
 
 const COLUMNS: Column[] = [

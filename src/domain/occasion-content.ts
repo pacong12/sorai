@@ -36,7 +36,7 @@ export type DetailKey = keyof typeof DETAIL_SPECS;
 export type OccasionDetails = Partial<Record<DetailKey, string>>;
 
 /** One part of the page's body. Parts without content are left out. */
-export type PagePart = "opening" | "message" | "quote" | "people" | "facts" | "years" | "purpose" | "prayer" | "countdown" | "events" | "agenda" | "bring" | "contact" | "stories" | "gallery" | "video" | "giftIdeas" | "gifts" | "occasionLine" | "apology" | "hopes" | "highlights" | "reason";
+export type PagePart = "opening" | "message" | "quote" | "people" | "facts" | "years" | "purpose" | "prayer" | "countdown" | "events" | "agenda" | "bring" | "contact" | "stories" | "gallery" | "video" | "giftIdeas" | "gifts" | "occasionLine" | "apology" | "hopes" | "highlights" | "reason" | "voice" | "notes";
 
 /** The owner's cover photo: its frame, and which side of the title it hangs on. */
 export type CoverPhoto = { frame: "arch" | "circle" | "portrait" | "polaroid" | "wide"; place: "above" | "below" };
@@ -50,7 +50,7 @@ type OccasionContent = {
 };
 
 /** A greeting card has a sender and a message, never people, events or an RSVP. */
-const card = (frame: CoverPhoto["frame"], place: CoverPhoto["place"], details: readonly DetailKey[], parts: readonly PagePart[]): OccasionContent => ({ details, cover: { frame, place }, peoplePhotos: "none", parts: ["opening", ...parts, "gifts"] });
+const card = (frame: CoverPhoto["frame"], place: CoverPhoto["place"], details: readonly DetailKey[], parts: readonly PagePart[]): OccasionContent => ({ details, cover: { frame, place }, peoplePhotos: "none", parts: ["opening", ...parts.flatMap((part) => (part === "message" ? [part, "voice" as const] : [part])), "notes", "gifts"] });
 
 /** What each occasion asks for, and in which order guests read it. */
 export const OCCASION_CONTENT: Record<Occasion, OccasionContent> = {
@@ -102,6 +102,24 @@ export const OCCASION_CONTENT: Record<Occasion, OccasionContent> = {
     peoplePhotos: "overlap",
     parts: ["years", "opening", "people", "gallery", "video", "stories", "countdown", "events", "gifts"],
   },
+  engagement: {
+    details: ["quote", "quoteSource"],
+    cover: { frame: "circle", place: "above" },
+    peoplePhotos: "overlap",
+    parts: ["opening", "people", "stories", "countdown", "events", "quote", "gallery", "video", "gifts"],
+  },
+  baby_shower: {
+    details: ["giftIdeas"],
+    cover: { frame: "circle", place: "below" },
+    peoplePhotos: "none",
+    parts: ["opening", "people", "countdown", "events", "giftIdeas", "gallery", "video", "stories", "gifts"],
+  },
+  housewarming: {
+    details: ["bring", "contactName", "contactPhone"],
+    cover: { frame: "polaroid", place: "above" },
+    peoplePhotos: "none",
+    parts: ["opening", "gallery", "video", "countdown", "events", "bring", "contact", "people", "stories", "gifts"],
+  },
   eid_fitr: card("arch", "below", ["apology"], ["message", "apology", "gallery", "video"]),
   christmas: card("polaroid", "above", ["prayer"], ["message", "prayer", "gallery", "video"]),
   lunar_new_year: card("circle", "below", ["zodiac", "hopes"], ["occasionLine", "message", "hopes", "gallery", "video"]),
@@ -109,6 +127,8 @@ export const OCCASION_CONTENT: Record<Occasion, OccasionContent> = {
   thank_you: card("portrait", "below", ["reason"], ["reason", "message", "gallery", "video"]),
   congratulations: card("polaroid", "below", ["achievement"], ["occasionLine", "message", "gallery", "video"]),
   birthday_card: card("circle", "above", ["turning", "hopes"], ["occasionLine", "message", "hopes", "gallery", "video"]),
+  valentine: card("portrait", "above", ["quote", "quoteSource"], ["message", "gallery", "video", "quote"]),
+  mothers_day: card("circle", "below", ["reason"], ["message", "reason", "gallery", "video"]),
 };
 
 export const contentOf = (occasion: string): OccasionContent => (Object.hasOwn(OCCASION_CONTENT, occasion) ? OCCASION_CONTENT[occasion as Occasion] : OCCASION_CONTENT.wedding);
@@ -121,7 +141,7 @@ export function partBeforeGallery(occasion: string): "people" | "events" | "stor
   return before.find((part) => part === "people" || part === "events" || (part === "stories" && usesStories(occasion))) as "people" | "events" | "stories";
 }
 
-const STORY_OCCASIONS: readonly string[] = ["wedding", "anniversary", "birthday", "graduation"];
+const STORY_OCCASIONS: readonly string[] = ["wedding", "engagement", "anniversary", "birthday", "graduation"];
 export const usesStories = (occasion: string) => STORY_OCCASIONS.includes(occasion);
 
 const GIFT_CARDS: readonly string[] = ["eid_fitr", "lunar_new_year", "birthday_card"];

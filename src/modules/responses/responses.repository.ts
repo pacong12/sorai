@@ -1,10 +1,12 @@
-import { and, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { rsvps, wishes } from "../../db/schema";
+import { rsvps, voices, wishes } from "../../db/schema";
 import type { Sticker } from "../../domain/stickers";
+import type { StoredVoice } from "../voices/voices.repository";
 
 export type Attendance = "yes" | "no" | "maybe";
-export type WishRow = Pick<typeof wishes.$inferSelect, "id" | "name" | "message" | "sticker" | "isHidden" | "createdAt">;
+export type WishRow = Pick<typeof wishes.$inferSelect, "id" | "name" | "message" | "sticker" | "isHidden" | "createdAt"> & { /** The recording that came with it (T-093). */ voiceKey: string | null };
+export type WishKind = "wish" | "note";
 export type RsvpRow = Pick<typeof rsvps.$inferSelect, "id" | "name" | "attendance" | "pax" | "foodNote" | "updatedAt" | "recipientId">;
 
 export type RsvpInput = {
@@ -42,18 +44,25 @@ export async function saveRsvp(db: Db, input: RsvpInput): Promise<void> {
     });
 }
 
-export type WishInput = { pageId: number; recipientId: number | null; name: string; message: string; sticker: Sticker | null; ipHash: string; now: string };
+export type WishInput = { pageId: number; recipientId: number | null; kind: WishKind; name: string; message: string; sticker: Sticker | null; ipHash: string; now: string };
 
-export async function addWish(db: Db, input: WishInput): Promise<void> {
-  await db.insert(wishes).values({
+export async function addWish(db: Db, input: WishInput, voice: StoredVoice | null): Promise<void> {
+  const insert = db.insert(wishes).values({
     pageId: input.pageId,
     recipientId: input.recipientId,
+    kind: input.kind,
     name: input.name,
     message: input.message,
     sticker: input.sticker,
     ipHash: input.ipHash,
     createdAt: input.now,
   });
+  if (!voice) {
+    await insert;
+    return;
+  }
+  // Still the last row the batch wrote, so the recording cannot end up with another wish.
+  await db.batch([insert, db.insert(voices).values({ ...voice, pageId: input.pageId, wishId: sql`last_insert_rowid()`, createdAt: input.now })]);
 }
 
 export async function countWishesSince(db: Db, ipHash: string, since: string): Promise<number> {
@@ -65,16 +74,39 @@ export async function countWishesSince(db: Db, ipHash: string, since: string): P
   return row?.n ?? 0;
 }
 
+export async function countNotes(db: Db, pageId: number): Promise<number> {
+  const row = await db
+    .select({ n: count() })
+    .from(wishes)
+    .where(and(eq(wishes.pageId, pageId), eq(wishes.kind, "note")))
+    .get();
+  return row?.n ?? 0;
+}
+
 const PUBLIC_WISH_LIMIT = 50;
 
+const wishColumns = { id: wishes.id, name: wishes.name, message: wishes.message, sticker: wishes.sticker, isHidden: wishes.isHidden, createdAt: wishes.createdAt, voiceKey: voices.storageKey };
+
 export async function listWishes(db: Db, pageId: number, opts: { includeHidden: boolean }): Promise<WishRow[]> {
+  // Notes are part of the card itself (listNotes).
   const visibility = opts.includeHidden ? undefined : eq(wishes.isHidden, false);
   const query = db
-    .select({ id: wishes.id, name: wishes.name, message: wishes.message, sticker: wishes.sticker, isHidden: wishes.isHidden, createdAt: wishes.createdAt })
+    .select(wishColumns)
     .from(wishes)
-    .where(and(eq(wishes.pageId, pageId), visibility))
+    .leftJoin(voices, eq(voices.wishId, wishes.id))
+    .where(and(eq(wishes.pageId, pageId), eq(wishes.kind, "wish"), visibility))
     .orderBy(desc(wishes.createdAt));
   return opts.includeHidden ? query : query.limit(PUBLIC_WISH_LIMIT);
+}
+
+/** T-094: everyone who signed the card, in the order they did. */
+export async function listNotes(db: Db, pageId: number, opts: { includeHidden: boolean }): Promise<WishRow[]> {
+  return db
+    .select(wishColumns)
+    .from(wishes)
+    .leftJoin(voices, eq(voices.wishId, wishes.id))
+    .where(and(eq(wishes.pageId, pageId), eq(wishes.kind, "note"), opts.includeHidden ? undefined : eq(wishes.isHidden, false)))
+    .orderBy(asc(wishes.id));
 }
 
 export async function setWishHidden(db: Db, pageId: number, wishId: number, hidden: boolean): Promise<void> {

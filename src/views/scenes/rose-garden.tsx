@@ -67,7 +67,7 @@ function Butterfly({ fill, spot }: { fill: string; spot: string }) {
   );
 }
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
 
 /** Who visits the gate: a pair of doves for a couple, butterflies on any other day. */
 export const rosesProps = (occasion: string): Child =>

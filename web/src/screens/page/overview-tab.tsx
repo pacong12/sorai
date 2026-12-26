@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { m } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
 import { Section, Stats, TabState, usePage } from "./page-kit"
+import { OpeningSection } from "./opening-section"
 import { recipientListSchema } from "./recipients-tab"
 import { responsesSchema } from "./responses-tab"
 import { QrSection } from "./qr-section"
@@ -46,7 +47,7 @@ function Reach() {
 /** The first screen of a page: how it stands and what to do next. */
 export function OverviewTab() {
   const { data, base } = usePage()
-  const { id, status } = data.page
+  const { id, kind, status } = data.page
   return (
     <>
       {status === "published" && <ShareSection />}
@@ -63,6 +64,7 @@ export function OverviewTab() {
           </div>
         </Section>
       )}
+      {kind === "card" && <OpeningSection />}
       <Reach />
     </>
   )

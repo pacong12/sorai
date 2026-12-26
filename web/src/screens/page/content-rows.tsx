@@ -14,10 +14,12 @@ import { DetailsSection } from "./content-tab"
 import { OccasionSection } from "./occasion-section"
 import { InRowContext, Section, usePage, type PageData } from "./page-kit"
 import { partName, useParts } from "./parts-section"
+import { SigningSection } from "./signing-section"
 import { VideoSection } from "./video-section"
+import { VoiceSection } from "./voice-section"
 
 /** What a part holds now, in a few words. undefined: there is nothing to say about it. */
-function partSummary(part: HideablePart, { page, content, photos }: PageData): string | undefined {
+function partSummary(part: HideablePart, { page, content, photos, voiceKey }: PageData): string | undefined {
   switch (part) {
     case "opening":
       return page.openingText
@@ -41,6 +43,9 @@ function partSummary(part: HideablePart, { page, content, photos }: PageData): s
       return page.youtubeId ? youtubeLink(page.youtubeId) : ""
     case "rsvp":
       return page.rsvpDeadline ? storyDate(page.rsvpDeadline) : undefined
+    case "voice":
+      return voiceKey ? "✓" : ""
+    case "notes":
     case "countdown":
       return undefined
     default:
@@ -71,6 +76,10 @@ function partEditor(part: HideablePart): ReactNode {
       return <GallerySection />
     case "video":
       return <VideoSection />
+    case "voice":
+      return <VoiceSection />
+    case "notes":
+      return <SigningSection />
     case "countdown":
       return null
     default:

@@ -164,17 +164,17 @@ describe("T-055 guest data notice", () => {
     expect(await full.send("/recipients", { name: "Paman Joko" })).toBe("ok");
     await h.db.prepare("UPDATE pages SET status = 'archived', archived_at = ? WHERE id IN (?, ?)").bind(NOW, full.id, empty.id).run();
     const dayAfter = (days: number, hours = 0) => minutesLater((days * 24 + hours) * 60);
-    await runDailyJobs(db, dayAfter(82));
+    await runDailyJobs(db, dayAfter(82), h.media);
     const sent: Mail[] = [];
     const deliver = (now: string) => sendQueuedEmails(db, collect(sent), "https://wrenletters.online", now);
     await deliver(dayAfter(82, 9));
     expect(sent).toHaveLength(0);
-    await runDailyJobs(db, dayAfter(84));
+    await runDailyJobs(db, dayAfter(84), h.media);
     await deliver(dayAfter(84, 1));
     // In the middle of the night in Jakarta it still waits.
     expect(sent).toHaveLength(0);
     await deliver(dayAfter(84, 9));
-    await runDailyJobs(db, dayAfter(85));
+    await runDailyJobs(db, dayAfter(85), h.media);
     await deliver(dayAfter(85, 9));
     expect(sent.map((mail) => mail.to)).toEqual([full.email]);
     expect(sent[0]?.text).toContain("10 April 2027");

@@ -101,7 +101,7 @@ const Confetti = () => (
 
 /** What tops the cake: rings for a couple's wedding, candles and two party poppers on any other day. */
 export const partyProps = (occasion: string): Child =>
-  occasion === "wedding" ? (
+  occasion === "wedding" || occasion === "engagement" ? (
     <At x={0} y={194}><g class="topper" fill="none" stroke="var(--party-3, #c7953a)" stroke-width="6"><circle cx="-13" r="20" /><circle cx="13" r="20" /><path d="M13-20L6-30L13-36L20-30Z" fill="#ffffff" stroke-width="2" /></g></At>
   ) : (
     <>

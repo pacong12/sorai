@@ -8,7 +8,10 @@ export const isGalleryLayout = (value: string | undefined): value is GalleryLayo
 
 const STARTS_WITH: Partial<Record<Occasion, GalleryLayout>> = {
   wedding: "spotlight",
+  engagement: "spotlight",
   anniversary: "spotlight",
+  valentine: "stack",
+  baby_shower: "stack",
   birthday: "stack",
   birthday_card: "stack",
   graduation: "reel",

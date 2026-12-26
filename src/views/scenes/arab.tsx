@@ -223,8 +223,8 @@ const Carpet = () => (
 
 const Trail = () => <>{([[-150, 372, 0.9, 1], [-186, 404, 0.7, 3], [-112, 398, 0.6, 5], [150, 372, 0.8, 2], [190, 396, 0.6, 6], [116, 402, 0.7, 4]] as const).map(([x, y, s, step]) => <At x={x} y={y}><g class={`lampu step-${step}`}><path d={STAR8} fill={PALE} transform={`scale(${s})`} /></g></At>)}</>;
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 const MUSLIM: readonly string[] = ["eid_fitr", "aqiqah", "khitanan"];
 
 /** A couple, children with lanterns before a mosque, children on a flying carpet, or a guide with a camel. */

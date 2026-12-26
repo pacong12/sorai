@@ -105,6 +105,11 @@ function Settled({ receiptId }: { receiptId: string | undefined }) {
             {m.receipt}
           </Button>
         )}
+        {receiptId && (
+          <Button variant="link" render={<Link to="/account" />}>
+            {m.contactOffer}
+          </Button>
+        )}
       </EmptyContent>
     </Empty>
   )

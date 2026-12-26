@@ -269,8 +269,8 @@ function Offering() {
 }
 
 /** Days merry enough for the Barong. He guards against ill luck, so he stays away from weddings and other faiths' holidays. */
-const MERRY: readonly string[] = ["birthday", "graduation", "congratulations", "new_year"];
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
+const MERRY: readonly string[] = ["birthday", "graduation", "congratulations", "new_year", "baby_shower", "housewarming"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
 
 /** Who receives the guest: the Barong, or two dancers with bowls of flowers for a couple and fans on any other day. */
 export const baliProps = (occasion: string): Child =>

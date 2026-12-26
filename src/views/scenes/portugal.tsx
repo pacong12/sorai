@@ -248,8 +248,8 @@ const Tram = () => (
   </g>
 );
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** A couple under the heart of Viana, the tram with children, or the cockerel of Barcelos. */
 export function portugalProps(occasion: string): Child {

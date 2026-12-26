@@ -22,6 +22,9 @@ erDiagram
   recipients ||--o| rsvps : answers
   pages ||--o{ rsvps : collects
   pages ||--o{ wishes : collects
+  pages ||--o{ voices : has
+  wishes ||--o| voices : says
+  pages ||--o{ guest_photos : collects
   recipients ||--o{ wishes : writes
   users ||--o{ orders : places
   pages ||--o{ orders : for
@@ -120,6 +123,8 @@ Disimpan untuk pesanan lama yang membeli paket. Tidak lagi membatasi halaman bar
 | ask_food_note | INTEGER | 0/1, default 0; RSVP menanyakan catatan makanan/alergi (T-025) |
 | music_track_id | INTEGER | FK → music_tracks, NULL; foto sampul ada di `media` (`kind = cover`) |
 | checkin_pin_hash | TEXT | NULL; PIN meja penerima tamu, SHA-256 bergaram per halaman (T-007) |
+| opens_at, opens_zone | TEXT | NULL, kartu saja; waktu dinding `YYYY-MM-DDTHH:mm` dan zona penerima saat kartu terbuka (T-092) |
+| sign_token | TEXT | UNIQUE NULL, kartu saja; alamat `/sign/<token>` untuk menulis bersama, NULL = tertutup (T-094) |
 | suspended_reason | TEXT | NULL |
 | published_at, expires_at, archived_at | TEXT | NULL |
 | guest_data_purged_at | TEXT | NULL; kapan data tamu dihapus (BR-05, T-014) |
@@ -231,7 +236,13 @@ Index: `recipients(page_id, name)`.
 Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 
 ### `wishes` (P0)
-`page_id` FK CASCADE, `recipient_id` FK SET NULL NULL, `name` (1–80), `message` (1–500), `sticker` NULL (T-076), `is_hidden` 0/1, `ip_hash` (SHA-256 + salt), `created_at`. Index `wishes(page_id, created_at DESC)`.
+`page_id` FK CASCADE, `recipient_id` FK SET NULL NULL, `name` (1–80), `message` (0–500; boleh kosong bila ada rekaman), `sticker` NULL (T-076), `kind` `wish`\|`note` (tulisan di kartu bersama, T-094), `is_hidden` 0/1, `ip_hash` (SHA-256 + salt), `created_at`. Index `wishes(page_id, created_at DESC)`.
+
+### `voices` (T-093)
+`page_id` FK CASCADE, `wish_id` FK CASCADE UNIQUE NULL (NULL = rekaman pengirim kartu, satu per halaman), `storage_key` UNIQUE, `mime`, `bytes` (≤ 2 MB), `created_at`. Objek R2: `voice/<storage_key>`.
+
+### `guest_photos` (T-095)
+`page_id` FK CASCADE, `name` (0–80), `storage_key` UNIQUE, `mime`, `bytes` (≤ 5 MB), `is_shown` 0/1 default 0 (hanya pemilik yang melihat sampai disetujui), `ip_hash`, `created_at`. Maksimal 500 per halaman. Objek R2: `album/<storage_key>`.
 
 ## 6. Pembayaran dan audit
 
@@ -253,6 +264,16 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | qris | TEXT | Kode QRIS untuk layar bayar sendiri; NULL untuk kartu dan pesanan lama (T-087) |
 | paid_at, expires_at | TEXT | |
 | created_at, updated_at | TEXT | |
+
+### `contacts` (T-089)
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| user_id | TEXT | PK, FK → user ON DELETE CASCADE |
+| stop_token | TEXT | UNIQUE, dipakai link berhenti langganan |
+| news_since | TEXT | Kapan izin email promosi diberikan; NULL = tidak |
+| whatsapp, whatsapp_since | TEXT | Nomor (angka wa.me) dan kapan izinnya diberikan; nomor dihapus saat izin dicabut |
+| birthday | TEXT | `MM-DD`, tanpa tahun |
+| updated_at | TEXT | |
 
 ### `payment_events` (T-006)
 `order_id` FK SET NULL, `provider_event_id` UNIQUE (`X-Event-Id`; webhook ganda diabaikan), `event_type`, `outcome` (`fulfilled` \| `ignored` \| `mismatch`), `payload_json`, `received_at`. Hanya event bertanda tangan valid yang disimpan.
@@ -288,7 +309,7 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | --- | --- |
 | Sesi kedaluwarsa | Dihapus harian |
 | `auth_attempts` | Dihapus harian setelah lewat jendela terpanjang (1 jam) |
-| `recipients`, `recipient_events`, `rsvps`, `wishes` | Dihapus cron harian 90 hari setelah `archived_at` (maks. 100 halaman per jalan), atau kapan saja oleh pemilik dengan konfirmasi; `pages.guest_data_purged_at` mencatat waktunya (T-014). Masa 90 hari masih [ASUMSI] |
+| `recipients`, `recipient_events`, `rsvps`, `wishes`, `voices` milik tamu, `guest_photos` | File di R2 dihapus dulu, lalu barisnya. Dihapus cron harian 90 hari setelah `archived_at` (maks. 100 halaman per jalan), atau kapan saja oleh pemilik dengan konfirmasi; `pages.guest_data_purged_at` mencatat waktunya (T-014). Masa 90 hari masih [ASUMSI] |
 | Akun dihapus owner | `deleted_at` diisi; purge permanen + objek R2 dalam 30 hari |
 | `orders`, `payment_events` | 10 tahun untuk pajak/akuntansi [ASUMSI, cek dengan akuntan] |
 | `audit_logs` | 2 tahun |

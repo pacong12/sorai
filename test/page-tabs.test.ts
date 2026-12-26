@@ -9,9 +9,9 @@ test("addresses from before the four tabs still open the right tab", () => {
   expect(tabOf("unknown", false).tab).toBe("overview");
 });
 
-test("a greeting card has no check-in, an invitation has", () => {
+test("a greeting card has no check-in or photo album, an invitation has", () => {
   expect(tabOf("recipients", true).screens.map(([screen]) => screen)).toEqual(["recipients", "responses"]);
-  expect(tabOf("recipients", false).screens.map(([screen]) => screen)).toEqual(["recipients", "responses", "checkin"]);
+  expect(tabOf("recipients", false).screens.map(([screen]) => screen)).toEqual(["recipients", "responses", "checkin", "album"]);
 });
 
 test("every screen of the tabs has a route", () => {

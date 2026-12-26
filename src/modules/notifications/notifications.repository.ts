@@ -1,9 +1,9 @@
-import { and, asc, eq, exists, gt, isNull, lt, lte, notExists, or, sql } from "drizzle-orm";
+import { and, asc, eq, exists, gt, isNull, lt, lte, min, notExists, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { emails, orders, pageMembers, pages, recipients, rsvps, user, wishes } from "../../db/schema";
+import { contacts, emails, orders, pageEvents, pageMembers, pages, recipients, rsvps, user, wishes } from "../../db/schema";
 import { receiptNumber } from "../../domain/billing";
 import type { Mail, Mailer } from "../../email/mailer";
-import { guestDataMail, passwordChangedMail, paymentMail, publishedMail } from "../../email/templates";
+import { guestDataMail, passwordChangedMail, paymentMail, publishedMail, reminderMail } from "../../email/templates";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../i18n/locales";
 import { guestDataPurgeDate, retentionCutoff } from "../privacy/guest-data.repository";
 
@@ -16,7 +16,7 @@ const MAILS_PER_RUN = 20;
 const NOTICE_DAYS = 7;
 const NOTICES_PER_RUN = 100;
 /** The daily job runs at 01:00 in Jakarta; its notices go out at 09:00. */
-const MORNING_MS = 8 * 60 * MINUTE_MS;
+export const MORNING_MS = 8 * 60 * MINUTE_MS;
 const KEEP_DAYS = 90;
 
 const later = (now: string, ms: number) => new Date(Date.parse(now) + ms).toISOString();
@@ -36,12 +36,19 @@ export function queueEmail(db: Db, email: NewEmail, now: string) {
     .onConflictDoNothing({ target: emails.dedupeKey });
 }
 
+const isReminder = (kind: string) => kind === "draft" || kind === "again" || kind === "birthday";
+
 /** Written when it is sent, so it says what is true then. null = no longer worth sending. */
 async function write(db: Db, email: typeof emails.$inferSelect, baseUrl: string): Promise<Mail | null> {
   const to = await db.select().from(user).where(eq(user.id, email.userId)).get();
   if (!to) return null;
   const locale = to.locale && isLocale(to.locale) ? to.locale : DEFAULT_LOCALE;
   if (email.kind === "password") return passwordChangedMail(to, locale, `${baseUrl}/forgot-password`);
+  // They may have changed their mind since it was queued.
+  const contact = isReminder(email.kind) ? await db.select().from(contacts).where(eq(contacts.userId, to.id)).get() : undefined;
+  if (isReminder(email.kind) && !(contact?.newsSince && to.emailVerified)) return null;
+  const stopUrl = `${baseUrl}/unsubscribe/${contact?.stopToken}`;
+  if (email.kind === "birthday") return reminderMail(to, locale, { kind: "birthday", url: `${baseUrl}/app/`, stopUrl });
   if (email.pageId === null) return null;
   const page = await db.select().from(pages).where(eq(pages.id, email.pageId)).get();
   if (!page) return null;
@@ -51,6 +58,11 @@ async function write(db: Db, email: typeof emails.$inferSelect, baseUrl: string)
   if (email.kind === "published") {
     // The title is the writer's own text: an address nobody confirmed must not receive it.
     return pageUrl && to.emailVerified ? publishedMail(to, locale, title, pageUrl) : null;
+  }
+  if (email.kind === "draft") return page.status === "draft" ? reminderMail(to, locale, { kind: "draft", title, url: dashboard, stopUrl }) : null;
+  if (email.kind === "again") {
+    const first = await db.select({ day: min(pageEvents.startsAt) }).from(pageEvents).where(eq(pageEvents.pageId, page.id)).get();
+    return first?.day ? reminderMail(to, locale, { kind: "again", title, day: first.day, url: `${baseUrl}/app/pages/new`, stopUrl }) : null;
   }
   if (email.kind === "guest_data") {
     const isWaiting = page.status === "archived" && page.archivedAt && !page.guestDataPurgedAt;

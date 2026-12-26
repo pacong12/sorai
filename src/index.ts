@@ -16,7 +16,7 @@ export default {
   scheduled(controller, env, ctx) {
     const db = createDb(env.DB);
     const now = new Date().toISOString();
-    if (controller.cron === DAILY_CRON) ctx.waitUntil(runDailyJobs(db, now));
+    if (controller.cron === DAILY_CRON) ctx.waitUntil(runDailyJobs(db, now, env.MEDIA));
     // Payments first, so that their emails go out in the same run.
     else {
       const sendEmails = () => sendQueuedEmails(db, mailerFromEnv(env), env.BASE_URL, now);

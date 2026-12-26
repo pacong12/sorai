@@ -1,7 +1,7 @@
 import { useEffect, useId } from "react"
 import { Link } from "react-router"
 import { z } from "zod"
-import { type Extra, EXTRAS, INCLUDED_RECIPIENTS } from "@domain/billing"
+import { type Extra, EXTRAS, INVITATION_EXTRAS, INCLUDED_RECIPIENTS } from "@domain/billing"
 import type { Currency } from "@domain/regions"
 import { BillLines, billLineSchema, currencySchema } from "@/components/bill-lines"
 import { Alert, AlertTitle } from "@/components/ui/alert"
@@ -126,7 +126,7 @@ export function ExtrasSection() {
   return (
     <Section title={site.extrasTitle} description={m.extrasIntro}>
       <ItemGroup className="gap-0 divide-y">
-        {EXTRAS.filter((extra) => kind === "invitation" || extra !== "checkin").map((extra) => (
+        {EXTRAS.filter((extra) => kind === "invitation" || !INVITATION_EXTRAS.includes(extra)).map((extra) => (
           <ExtraRow key={extra} extra={extra} />
         ))}
       </ItemGroup>

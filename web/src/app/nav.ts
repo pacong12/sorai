@@ -1,5 +1,5 @@
 import { isStaff, type PlatformRole } from "@domain/platform-roles"
-import { CalendarHeartIcon, CircleHelpIcon, CircleUserRoundIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react"
+import { CalendarHeartIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react"
 import { m, site } from "@/lib/i18n"
 
 export type NavItem = { title: string; to: string; icon: LucideIcon }
@@ -25,6 +25,7 @@ const STAFF_NAV: NavGroup[] = [
       { title: "Semua halaman", to: "/admin/pages", icon: FileTextIcon },
       { title: "Pengguna", to: "/admin/users", icon: UsersIcon },
       { title: "Pesanan", to: "/admin/orders", icon: ReceiptIcon },
+      { title: "Kontak", to: "/admin/contacts", icon: ContactIcon },
     ],
   },
   {

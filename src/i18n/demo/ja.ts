@@ -52,6 +52,16 @@ export const ja: DemoTexts = {
     sender: "子と孫一同",
     stories: [{ title: "結婚", body: "Bantulの実家でささやかな式を挙げました。" }, { title: "初めての家", body: "マンゴーの木がある小さな家に引っ越しました。" }],
   },
+  engagement: { sender: "Raka家・Nadira家一同" },
+  baby_shower: {
+    title: "Larasのベビーシャワー",
+    sender: "Larasの姉妹より",
+    details: { giftIdeas: "絵本\nコットンのブランケット\n新生児用おむつ" },
+  },
+  housewarming: {
+    title: "私たちの新しい家",
+    details: { bring: "庭に植える草花\nお気に入りの一曲", contactName: "Dimas" },
+  },
   eid_fitr: {
     title: "イード・ムバラク",
     sender: "Pratama家",
@@ -85,6 +95,15 @@ export const ja: DemoTexts = {
     title: "おじいちゃん、お誕生日おめでとう",
     sender: "孫一同",
     details: { hopes: "いつまでも元気で、またお話を聞かせてね。" },
+  },
+  valentine: {
+    title: "いちばん大切なあなたへ",
+    details: { quote: "何度生まれ変わっても、またあなたを選びます。" },
+  },
+  mothers_day: {
+    title: "お母さん、母の日おめでとう",
+    sender: "KiranaとArka",
+    details: { reason: "毎日のお弁当と、寝る前のお話。" },
   },
   wishes: ["おめでとうございます！すてきな一日になりますように。", "とてもうれしいです。当日お会いしましょう！"],
   bank: "サンプル銀行",

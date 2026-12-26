@@ -171,8 +171,8 @@ function Sparkle() {
 }
 const Rising = () => <>{([[-172, 352, 0.9], [168, 318, 1], [-96, 262, 0.6], [88, 232, 0.52], [196, 216, 0.6], [-190, 214, 0.55]] as const).map(([x, y, s], i) => <g transform={`translate(${x} ${y})`}><g class={`lampion-naik step-${i + 1}`}><At x={0} y={0} s={s}><SkyLantern /></At></g></g>)}</>;
 
-const COUPLES = ["wedding", "anniversary"];
-const MERRY = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** Who has come to the river to look up. */
 export function fireworksProps(occasion: string): Child {

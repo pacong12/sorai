@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react"
 import { Link } from "react-router"
 import { z } from "zod"
 import { Button } from "@/components/ui/button"
+import { CheckboxField } from "@/components/form-fields"
 import { AuthHeading } from "@/components/auth-heading"
 import { PasswordInput } from "@/components/password-input"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -37,7 +38,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
     setPending(true)
     const result = await api("/auth/register", z.unknown(), {
       method: "POST",
-      body: { name: String(form.get("name") ?? ""), email: String(form.get("email") ?? ""), password },
+      body: { name: String(form.get("name") ?? ""), email: String(form.get("email") ?? ""), password, wantsNews: form.has("wantsNews") },
       keepOn401: true,
     })
     if (result.ok) {
@@ -81,6 +82,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                 </Field>
                 <FieldDescription>{m.passwordLength(MIN_PASSWORD)}</FieldDescription>
               </Field>
+              <CheckboxField label={m.newsChoice} name="wantsNews" />
               {error && <FieldError>{error}</FieldError>}
               <Field>
                 <Button type="submit" size="lg" className="h-11 text-base" disabled={pending}>

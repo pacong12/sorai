@@ -17,6 +17,8 @@ if [ -n "$previous" ]; then
 fi
 if compose "$tag" up --detach --no-build --wait --wait-timeout 90; then
   echo "Running $tag"
+  # Copies from before a release go after two weeks, like the daily ones: deleted customer data must not live on in them.
+  docker exec wrenletters-web-1 find /data -maxdepth 1 -name 'before-*.sqlite' -mtime +14 -delete || true
   exit 0
 fi
 compose "$tag" logs --tail 50 >&2

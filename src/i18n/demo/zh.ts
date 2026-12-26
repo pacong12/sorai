@@ -52,6 +52,16 @@ export const zh: DemoTexts = {
     sender: "儿女与孙辈",
     stories: [{ title: "结婚", body: "在 Bantul 的父母家中举行了简单的仪式。" }, { title: "第一个家", body: "搬进了院子里有芒果树的小房子。" }],
   },
+  engagement: { sender: "Raka 与 Nadira 两家" },
+  baby_shower: {
+    title: "Laras 的迎婴派对",
+    sender: "Laras 的姐妹们",
+    details: { giftIdeas: "图画书\n纯棉毯子\n新生儿尿布" },
+  },
+  housewarming: {
+    title: "我们的新家",
+    details: { bring: "一盆花草\n您最喜欢的歌", contactName: "Dimas" },
+  },
   eid_fitr: {
     title: "开斋节快乐",
     sender: "Pratama 一家",
@@ -85,6 +95,15 @@ export const zh: DemoTexts = {
     title: "生日快乐，爷爷",
     sender: "您的孙子孙女们",
     details: { hopes: "祝您身体健康，继续给我们讲故事。" },
+  },
+  valentine: {
+    title: "给我最爱的人",
+    details: { quote: "无论哪一世，我都会再次选择你。" },
+  },
+  mothers_day: {
+    title: "妈妈，母亲节快乐",
+    sender: "Kirana 和 Arka",
+    details: { reason: "每一份便当和每一个睡前故事。" },
   },
   wishes: ["恭喜！祝你们度过美好的一天。", "真为你们高兴，到时见！"],
   bank: "示例银行",

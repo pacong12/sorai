@@ -272,8 +272,8 @@ const LanternChild = ({ look }: { look: "boy" | "girl" }) => {
   );
 };
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** A couple with dragon and phoenix, the lion of new year, a dragon dance, or children with lanterns. */
 export function chinaProps(occasion: string): Child {

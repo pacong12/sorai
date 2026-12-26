@@ -88,3 +88,17 @@ export function SceneMotion({ theme, occasion }: { theme: PageTheme; occasion: s
     </div>
   );
 }
+
+const CARD_PIECES: Record<Move, number> = { fall: 8, rise: 5, fly: 4, glow: 8, burst: 4 };
+
+/** The same pieces over the small picture of a template, only while the reader points at it. */
+export function CardMotion({ theme }: { theme: PageTheme }) {
+  const { move, pieces } = MOTION_LOOKS[theme];
+  return (
+    <div aria-hidden="true" data-card-motion={move}>
+      {range(CARD_PIECES[move]).map((i) => (
+        <svg viewBox="-20 -20 40 40">{pieces[i % pieces.length]}</svg>
+      ))}
+    </div>
+  );
+}

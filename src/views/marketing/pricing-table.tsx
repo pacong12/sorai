@@ -5,7 +5,7 @@ import type { SiteMessages } from "../../i18n/site-messages";
 
 type Copy = { prices: Prices; m: SiteMessages; locale: Locale };
 
-const EXTRAS: readonly BillItem[] = ["photo", "music", "theme", "recipients", "checkin"];
+const EXTRAS: readonly BillItem[] = ["photo", "music", "theme", "recipients", "checkin", "album"];
 /** A wedding most couples would recognise, added up with today's prices. */
 const EXAMPLE: readonly (readonly [code: BillItem, quantity: number])[] = [["invitation", 1], ["photo", 12], ["music", 1], ["checkin", 1]];
 

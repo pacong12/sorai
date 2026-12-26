@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { UserAvatar } from "@/components/user-avatar"
 import { api } from "@/lib/api"
 import { m, messageText } from "@/lib/i18n"
+import { ContactCard } from "./contact-card"
 
 function ProfileCard() {
   const user = useSessionUser()
@@ -84,9 +85,11 @@ function PasswordCard() {
 }
 
 export function AccountScreen() {
+  const user = useSessionUser()
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <ProfileCard />
+      {user.platformRole === "customer" && <ContactCard />}
       <PasswordCard />
     </div>
   )

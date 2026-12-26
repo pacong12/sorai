@@ -3,7 +3,7 @@ import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 import { apiError, apiOk, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
-import { checkinPaid } from "../payments/billing.repository";
+import { extraPaid } from "../payments/billing.repository";
 import { countRecipients } from "../recipients/recipients.repository";
 import { listCheckedIn, setCheckinPin, summarize } from "./checkin.repository";
 import { deskPath, pinHashFor } from "./desk.routes";
@@ -24,7 +24,7 @@ checkinRoutes.get("/checkin", async (c) => {
   const page = c.get("page");
   if (page.kind !== "invitation") return c.notFound();
   const db = c.get("db");
-  const [isPaid, total, arrived] = await Promise.all([checkinPaid(db, page), countRecipients(db, page.id), listCheckedIn(db, page.id)]);
+  const [isPaid, total, arrived] = await Promise.all([extraPaid(db, page, "checkin"), countRecipients(db, page.id), listCheckedIn(db, page.id)]);
   return c.json({
     hasCheckin: page.extras.includes("checkin"),
     isPaid,

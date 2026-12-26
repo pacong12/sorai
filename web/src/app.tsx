@@ -52,6 +52,7 @@ const router = createBrowserRouter(
             { path: "recipients", lazy: async () => ({ Component: (await import("@/screens/page/recipients-tab")).RecipientsTab }) },
             { path: "responses", lazy: async () => ({ Component: (await import("@/screens/page/responses-tab")).ResponsesTab }) },
             { path: "checkin", lazy: async () => ({ Component: (await import("@/screens/page/checkin-tab")).CheckinTab }) },
+            { path: "album", lazy: async () => ({ Component: (await import("@/screens/page/album-tab")).AlbumTab }) },
             { path: "bill", lazy: async () => ({ Component: (await import("@/screens/page/bill-tab")).BillTab }) },
             // Payment return links from before the bill replaced the plans.
             { path: "plan", element: <Navigate to="../bill" replace /> },
@@ -61,6 +62,7 @@ const router = createBrowserRouter(
         { path: "admin/pages", lazy: async () => ({ Component: (await import("@/screens/admin/admin-pages-screen")).AdminPagesScreen }) },
         { path: "admin/users", lazy: async () => ({ Component: (await import("@/screens/admin/admin-users-screen")).AdminUsersScreen }) },
         { path: "admin/orders", lazy: async () => ({ Component: (await import("@/screens/admin/admin-orders-screen")).AdminOrdersScreen }) },
+        { path: "admin/contacts", lazy: async () => ({ Component: (await import("@/screens/admin/admin-contacts-screen")).AdminContactsScreen }) },
         { path: "admin/prices", lazy: async () => ({ Component: (await import("@/screens/admin/admin-prices-screen")).AdminPricesScreen }) },
         { path: "admin/templates", lazy: async () => ({ Component: (await import("@/screens/admin/admin-templates-screen")).AdminTemplatesScreen }) },
         { path: "admin/themes", lazy: async () => ({ Component: (await import("@/screens/admin/admin-themes-screen")).AdminThemesScreen }) },

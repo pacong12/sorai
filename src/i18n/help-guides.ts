@@ -6,7 +6,7 @@ import { id } from "./help-guides/id";
 import type { Locale } from "./locales";
 
 /** In reading order. Each is an address: /docs/<topic>. */
-export const HELP_TOPICS = ["getting-started", "design", "guests", "replies", "check-in", "payments", "manage"] as const;
+export const HELP_TOPICS = ["getting-started", "design", "guests", "replies", "check-in", "guest-photos", "payments", "manage"] as const;
 export type HelpTopic = (typeof HELP_TOPICS)[number];
 
 /** A paragraph, steps to follow in order, or a list of points. Words between asterisks are names on the screen. */
