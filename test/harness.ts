@@ -115,6 +115,14 @@ export async function createHarness() {
     return app.request(`${BASE_URL}${path}`, { method, headers, ...(body ? { body } : {}) }, env);
   }
 
+  /** Like request, but goes on to where "/pricing?lang=fr" leads, with the language it set, as a browser would. */
+  async function visit(path: string, init: RequestOptions = {}) {
+    const res = await request(path, init);
+    if (res.status !== 301) return res;
+    const cookie = [init.cookie, ...res.headers.getSetCookie().map((each) => each.split(";")[0])].filter(Boolean).join("; ");
+    return request(res.headers.get("location") ?? "/", { ...init, cookie });
+  }
+
   let signUps = 0;
   async function signUp(email: string): Promise<string> {
     signUps += 1;
@@ -138,6 +146,7 @@ export async function createHarness() {
 
   return {
     request,
+    visit,
     signUp,
     createPage,
     outbox,

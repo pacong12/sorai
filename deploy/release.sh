@@ -19,6 +19,7 @@ if compose "$tag" up --detach --no-build --wait --wait-timeout 90; then
   echo "Running $tag"
   # Copies from before a release go after two weeks, like the daily ones: deleted customer data must not live on in them.
   docker exec wrenletters-web-1 find /data -maxdepth 1 -name 'before-*.sqlite' -mtime +14 -delete || true
+  deploy/indexnow.sh || echo "IndexNow could not be told; search engines will find the changes themselves" >&2
   exit 0
 fi
 compose "$tag" logs --tail 50 >&2

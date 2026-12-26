@@ -2,8 +2,10 @@ import type { Child } from "hono/jsx";
 import { brand } from "../../config/brand";
 import { HELP_TOPICS, helpLanguages, helpTexts, type HelpBlock, type HelpTopic } from "../../i18n/help-guides";
 import type { Locale } from "../../i18n/locales";
-import { howToPay, type SiteMessages } from "../../i18n/site-messages";
-import { BAND, ClosingBand, GUIDES_PATH, SiteShell } from "./site-shell";
+import { howToPay, siteMessages, type SiteMessages } from "../../i18n/site-messages";
+import { sitePath } from "../../lib/languages";
+import { Breadcrumb } from "./breadcrumb";
+import { BAND, ClosingBand, GUIDES_PATH, pageTitle, SiteShell } from "./site-shell";
 import { breadcrumbs } from "./structured-data";
 
 type GuidesProps = { canPayDollars: boolean; locale: Locale; m: SiteMessages };
@@ -58,14 +60,14 @@ export function GuidesPage(props: GuidesProps) {
   const { locale, m } = props;
   const { language, texts } = textsFor(props);
   return (
-    <SiteShell title={`${texts.title} · ${brand.name}`} description={texts.intro} locale={locale} m={m} path={GUIDES_PATH} languages={helpLanguages} structuredData={[breadcrumbs([{ name: texts.title, path: GUIDES_PATH }], language)]}>
+    <SiteShell title={pageTitle(texts.title)} description={texts.intro} locale={locale} m={m} path={GUIDES_PATH} languages={helpLanguages} structuredData={[breadcrumbs([{ name: texts.title, path: GUIDES_PATH }], language)]}>
       {/* The words may be English on a page whose menus are not. */}
       <article lang={language} dir="ltr">
         <Header title={texts.title} intro={texts.intro} />
         <ol class="mx-auto grid w-full max-w-6xl gap-x-12 px-5 py-12 md:grid-cols-2">
           {HELP_TOPICS.map((topic) => (
             <li class="border-b border-base-content/15">
-              <a href={pathOf(topic)} class="group flex h-full flex-col gap-1 py-6">
+              <a href={sitePath(pathOf(topic), locale)} class="group flex h-full flex-col gap-1 py-6">
                 <h2 class="font-display text-2xl font-bold group-hover:underline group-hover:underline-offset-4">{texts.guides[topic].title}</h2>
                 <p class="leading-relaxed text-base-content/80">{texts.guides[topic].intro}</p>
               </a>
@@ -73,14 +75,14 @@ export function GuidesPage(props: GuidesProps) {
           ))}
         </ol>
       </article>
-      <ClosingBand m={m} />
+      <ClosingBand m={m} locale={locale} />
     </SiteShell>
   );
 }
 
-function Neighbour({ topic, label, title, isNext }: { topic: HelpTopic; label: string; title: string; isNext?: boolean }) {
+function Neighbour({ topic, locale, label, title, isNext }: { topic: HelpTopic; locale: Locale; label: string; title: string; isNext?: boolean }) {
   return (
-    <a href={pathOf(topic)} rel={isNext ? "next" : "prev"} class={`group flex min-h-11 flex-col ${isNext ? "sm:col-start-2 sm:text-end" : ""}`}>
+    <a href={sitePath(pathOf(topic), locale)} rel={isNext ? "next" : "prev"} class={`group flex min-h-11 flex-col ${isNext ? "sm:col-start-2 sm:text-end" : ""}`}>
       <span class="text-sm text-base-content/70">{label}</span>
       <span class="font-semibold group-hover:underline">{title}</span>
     </a>
@@ -99,12 +101,10 @@ export function GuidePage({ topic, ...props }: GuidesProps & { topic: HelpTopic 
     { name: title, path: pathOf(topic) },
   ];
   return (
-    <SiteShell title={`${title} · ${brand.name}`} description={intro} locale={locale} m={m} path={pathOf(topic)} languages={helpLanguages} structuredData={[breadcrumbs(places, language)]}>
+    <SiteShell title={pageTitle(title)} description={intro} locale={locale} m={m} path={pathOf(topic)} languages={helpLanguages} structuredData={[breadcrumbs(places, language)]}>
       <article lang={language} dir="ltr">
         <Header title={title} intro={intro}>
-          <a href={GUIDES_PATH} class="link flex min-h-11 items-center self-start">
-            {texts.all}
-          </a>
+          <Breadcrumb home={siteMessages(language).navHome} places={[{ name: siteMessages(language).navGuides, path: GUIDES_PATH }]} current={title} locale={locale} />
         </Header>
         <div class="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1fr_2.5fr] md:gap-14">
           <nav aria-label={texts.onThisPage} class="self-start md:sticky md:top-24">
@@ -136,8 +136,8 @@ export function GuidePage({ topic, ...props }: GuidesProps & { topic: HelpTopic 
               </a>
             </section>
             <div class="grid gap-4 border-t border-base-content/15 pt-6 sm:grid-cols-2">
-              {previous && <Neighbour topic={previous} label={texts.previous} title={texts.guides[previous].title} />}
-              {next && <Neighbour topic={next} label={texts.next} title={texts.guides[next].title} isNext />}
+              {previous && <Neighbour topic={previous} locale={locale} label={texts.previous} title={texts.guides[previous].title} />}
+              {next && <Neighbour topic={next} locale={locale} label={texts.next} title={texts.guides[next].title} isNext />}
             </div>
           </div>
         </div>

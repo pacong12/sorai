@@ -6,6 +6,7 @@ export const ar: SiteMessages = {
   pricingDescription: "أسعار دعوات وبطاقات Wrenletters الرقمية: أنشئ وعاين مجانًا، وادفع مرة واحدة مقابل ما تستخدمه.",
   language: "اللغة",
   darkMode: "الوضع الداكن",
+  navHome: "الرئيسية",
   navPricing: "الأسعار",
   navGuides: "الأدلة",
   navLogin: "تسجيل الدخول",

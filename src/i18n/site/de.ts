@@ -6,6 +6,7 @@ export const de: SiteMessages = {
   pricingDescription: "Preise für digitale Einladungen und Karten von Wrenletters: kostenlos erstellen und ansehen, einmal zahlen, was du nutzt.",
   language: "Sprache",
   darkMode: "Dunkelmodus",
+  navHome: "Startseite",
   navPricing: "Preise",
   navGuides: "Anleitungen",
   navLogin: "Anmelden",

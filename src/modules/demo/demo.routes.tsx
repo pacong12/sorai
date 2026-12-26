@@ -4,6 +4,7 @@ import { formatChoices, isPageFormat } from "../../domain/page-formats";
 import { isGalleryLayout } from "../../domain/gallery";
 import { isPageTheme } from "../../domain/themes";
 import type { AppEnv } from "../../env";
+import { sitePath } from "../../lib/languages";
 import { edgeCachedHtml } from "../../lib/page-cache";
 import { redirectWithMessage } from "../../lib/http";
 import { PublicPageView } from "../../views/public/page-view";
@@ -47,7 +48,7 @@ demoRoutes.get("/:occasion/:theme/:format", async (c) => {
           formAction={demo.path}
           now={now}
           flash={flash}
-          sample={{ label: siteMessages(locale).sampleLabel, href: `/catalog/${demo.occasion}` }}
+          sample={{ label: siteMessages(locale).sampleLabel, href: sitePath(`/catalog/${demo.occasion}`, locale) }}
         />
       ),
     );

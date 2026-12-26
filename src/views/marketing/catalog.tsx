@@ -1,4 +1,3 @@
-import { brand } from "../../config/brand";
 import { demoPath } from "../../domain/demo-path";
 import type { Prices } from "../../domain/billing";
 import { OCCASIONS, isOccasion, type Occasion, type PageKind } from "../../domain/occasions";
@@ -9,6 +8,7 @@ import type { Locale } from "../../i18n/locales";
 import { searchTexts } from "../../i18n/search-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
 import { assetUrl } from "../../lib/assets";
+import { sitePath } from "../../lib/languages";
 import { demoTitle } from "../../modules/demo/demo-page";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import type { Offer } from "../../modules/discounts/discounts.repository";
@@ -16,7 +16,7 @@ import { NormalPrice, SaleNote } from "./sale";
 import { SCENE_LOOKS } from "../scenes";
 import { CardMotion } from "../scenes/motion";
 import { Faq } from "./faq";
-import { BAND, ClosingBand, LANDING_SCRIPT, SiteShell } from "./site-shell";
+import { BAND, ClosingBand, LANDING_SCRIPT, pageTitle, SiteShell } from "./site-shell";
 import { breadcrumbs, faqPage, templateList } from "./structured-data";
 
 type CatalogProps = Offer & { occasion: Occasion; templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages };
@@ -43,7 +43,7 @@ function cheapestPrice(templates: readonly TemplateChoice[], kind: PageKind, pri
 }
 
 /** The occasions of one product; invitations and cards never share a row. */
-function OccasionLinks({ label, kind, current, m }: { label: string; kind: PageKind; current: Occasion; m: SiteMessages }) {
+function OccasionLinks({ label, kind, current, m, locale }: { locale: Locale; label: string; kind: PageKind; current: Occasion; m: SiteMessages }) {
   return (
     <nav aria-label={label} class="flex flex-col gap-2">
       <h2 class="font-semibold">{label}</h2>
@@ -51,7 +51,7 @@ function OccasionLinks({ label, kind, current, m }: { label: string; kind: PageK
         {occasionsOf(kind).map((occasion) => (
           <li>
             <a
-              href={`/catalog/${occasion}`}
+              href={sitePath(`/catalog/${occasion}`, locale)}
               aria-current={occasion === current ? "page" : undefined}
               class="flex min-h-11 items-center rounded-full bg-base-100 px-4 font-medium text-base-content hover:underline aria-[current]:bg-primary aria-[current]:text-primary-content"
             >
@@ -76,7 +76,7 @@ export function TemplateCover({ occasion, template, locale }: { occasion: Occasi
   );
 }
 
-type Guide = NonNullable<ReturnType<typeof occasionGuide>>;
+type Guide = ReturnType<typeof occasionGuide>;
 
 /** Wording to copy and a few tips, so the page also answers people who are still deciding what to write. */
 function OccasionTips({ guide }: { guide: Guide }) {
@@ -95,14 +95,16 @@ function OccasionTips({ guide }: { guide: Guide }) {
             ))}
           </div>
         </div>
-        <div class="grid gap-6 md:grid-cols-[1fr_2fr]">
-          <h2 class={heading}>{guide.labels.tips}</h2>
-          <ul class="flex max-w-prose list-disc flex-col gap-3 ps-5 text-lg leading-relaxed">
-            {guide.tips.map((tip) => (
-              <li>{tip}</li>
-            ))}
-          </ul>
-        </div>
+        {guide.tips.length > 0 && (
+          <div class="grid gap-6 md:grid-cols-[1fr_2fr]">
+            <h2 class={heading}>{guide.labels.tips}</h2>
+            <ul class="flex max-w-prose list-disc flex-col gap-3 ps-5 text-lg leading-relaxed">
+              {guide.tips.map((tip) => (
+                <li>{tip}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -115,20 +117,20 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
   const title = searchTexts(locale).catalog[kind](m.occasions[occasion]);
   const about = searchTexts(locale).about[kind](cheapestPrice(templates, kind, prices, m, locale));
   const guide = occasionGuide(locale, occasion);
-  const structuredData = [breadcrumbs([{ name: title, path }], locale), templateList(title, templates.map(({ name, code }) => ({ name, path: `${path}/${code}` })), locale), ...(guide ? [faqPage(guide.faq)] : [])];
+  const structuredData = [breadcrumbs([{ name: title, path }], locale), templateList(title, templates.map(({ name, code }) => ({ name, path: `${path}/${code}` })), locale), ...(guide.faq.length > 0 ? [faqPage(guide.faq)] : [])];
   return (
-    <SiteShell title={`${title} · ${brand.name}`} description={guide?.intro ?? about} locale={locale} m={m} path={path} scripts={[LANDING_SCRIPT]} structuredData={structuredData}>
+    <SiteShell title={pageTitle(title)} description={guide.intro} locale={locale} m={m} path={path} scripts={[LANDING_SCRIPT]} structuredData={structuredData}>
       <section class={BAND}>
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pt-12 pb-14">
           <div class="flex flex-col gap-4">
             <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-6xl dark:text-secondary">{title}</h1>
             <p class="max-w-2xl text-lg leading-relaxed">
-              {guide?.intro} {about} {m.catalogIntro}
+              {guide.intro} {about} {m.catalogIntro}
             </p>
           </div>
           <SaleNote sale={sale} locale={locale} m={m} />
-          <OccasionLinks label={m.invitations} kind="invitation" current={occasion} m={m} />
-          <OccasionLinks label={m.cards} kind="card" current={occasion} m={m} />
+          <OccasionLinks label={m.invitations} kind="invitation" current={occasion} m={m} locale={locale} />
+          <OccasionLinks label={m.cards} kind="card" current={occasion} m={m} locale={locale} />
         </div>
       </section>
       <section class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-14">
@@ -136,7 +138,7 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
         <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
           {templates.map((template) => (
             <li>
-              <a href={`/catalog/${occasion}/${template.code}`} data-lively data-demo={demoPath(occasion, template.theme)} class="group flex min-w-0 flex-col gap-2.5">
+              <a href={sitePath(`/catalog/${occasion}/${template.code}`, locale)} data-lively data-demo={demoPath(occasion, template.theme)} class="group flex min-w-0 flex-col gap-2.5">
                 <TemplateCover occasion={occasion} template={template} locale={locale} />
                 <span class="flex flex-col">
                   <span class="text-lg font-semibold">{template.name}</span>
@@ -151,9 +153,9 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
           ))}
         </ul>
       </section>
-      {guide && <OccasionTips guide={guide} />}
-      {guide && <Faq title={guide.labels.questions} questions={guide.faq} />}
-      <ClosingBand m={m} />
+      <OccasionTips guide={guide} />
+      {guide.faq.length > 0 && <Faq title={guide.labels.questions} questions={guide.faq} />}
+      <ClosingBand m={m} locale={locale} />
     </SiteShell>
   );
 }

@@ -15,7 +15,7 @@ const jsonLd = (items: readonly StructuredData[]) => raw(JSON.stringify({ "@cont
 /** Palettes of our own pages; customers' pages use a PageTheme. */
 export type ThemeName = PageTheme | "site" | "brand";
 
-type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean; description?: string; scripts?: string[]; headScript?: string; shareImage?: string; lang?: Locale; /** The one address of this page, and the same page in other languages. */ links?: ReturnType<typeof languageLinks>; structuredData?: readonly StructuredData[] };
+type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean | /** Not listed, but the pages it links to may be. */ "follow"; description?: string; scripts?: string[]; headScript?: string; shareImage?: string; lang?: Locale; /** The one address of this page, and the same page in other languages. */ links?: ReturnType<typeof languageLinks>; structuredData?: readonly StructuredData[] };
 
 export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [], headScript, shareImage, lang = DEFAULT_LOCALE, links, structuredData = [] }: DocumentProps) {
   return (
@@ -25,7 +25,7 @@ export function Document({ title, children, theme = "brand", noindex = false, de
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
-          {noindex && <meta name="robots" content="noindex, nofollow" />}
+          {noindex && <meta name="robots" content={noindex === "follow" ? "noindex, follow" : "noindex, nofollow"} />}
           {description && <meta name="description" content={description} />}
           <title>{title}</title>
           {links && <link rel="canonical" href={links.canonical} />}

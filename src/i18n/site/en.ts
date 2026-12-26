@@ -6,6 +6,7 @@ export const en: SiteMessages = {
   pricingDescription: "Prices for Wrenletters digital invitations and greeting cards: create and preview for free, pay once for what you use.",
   language: "Language",
   darkMode: "Dark mode",
+  navHome: "Home",
   navPricing: "Pricing",
   navGuides: "Guides",
   navLogin: "Log in",

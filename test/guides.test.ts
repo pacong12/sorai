@@ -15,7 +15,7 @@ afterAll(async () => {
   await h.dispose();
 }, SLOW_MS);
 
-const text = async (path: string) => (await h.request(path)).text();
+const text = async (path: string) => (await h.visit(path)).text();
 const facts = { howToPay: "Pay here." };
 const linesOf = (block: HelpBlock): readonly string[] => (typeof block === "string" ? [block] : "steps" in block ? block.steps : block.points);
 
@@ -26,8 +26,8 @@ describe("T-069 public guides", () => {
       const index = await text(`/docs?lang=${language}`);
       expect(index).toContain(`<title>${title} · Wrenletters</title>`);
       for (const topic of HELP_TOPICS) {
-        expect(index).toContain(`href="/docs/${topic}"`);
-        const res = await h.request(`/docs/${topic}?lang=${language}`);
+        expect(index).toContain(`href="${language === "id" ? "/id" : ""}/docs/${topic}"`);
+        const res = await h.visit(`/docs/${topic}?lang=${language}`);
         expect(res.status).toBe(200);
         const html = await res.text();
         expect(html).toContain(`<article lang="${language}"`);
@@ -76,8 +76,8 @@ describe("T-069 public guides", () => {
     const [sitemap, summary] = await Promise.all([text("/sitemap.xml"), text("/llms.txt")]);
     for (const path of ["/docs", ...HELP_TOPICS.map((topic) => `/docs/${topic}`)]) {
       expect(sitemap).toContain(`<loc>${BASE_URL}${path}</loc>`);
-      expect(sitemap).toContain(`<loc>${BASE_URL}${path}?lang=id</loc>`);
-      expect(sitemap).not.toContain(`<loc>${BASE_URL}${path}?lang=fr</loc>`);
+      expect(sitemap).toContain(`<loc>${BASE_URL}/id${path}</loc>`);
+      expect(sitemap).not.toContain(`<loc>${BASE_URL}/fr${path}</loc>`);
       if (path !== "/docs") expect(summary).toContain(`(${BASE_URL}${path})`);
     }
   });

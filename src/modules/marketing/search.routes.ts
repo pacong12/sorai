@@ -5,6 +5,7 @@ import { OCCASIONS, isOccasion } from "../../domain/occasions";
 import type { AppEnv } from "../../env";
 import { HELP_TOPICS, helpLanguages, helpTexts } from "../../i18n/help-guides";
 import { LEGAL_PAGES, legalLanguages } from "../../i18n/legal-texts";
+import { templateLanguages } from "../../i18n/template-texts";
 import { LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
 import { howToPay, siteMessages } from "../../i18n/site-messages";
 import { absoluteUrl } from "../../lib/assets";
@@ -28,14 +29,21 @@ searchRoutes.get("/robots.txt", (c) => {
   return c.text(["User-agent: *", "Disallow: /api/", "Disallow: /dashboard/", "", `Sitemap: ${absoluteUrl("/sitemap.xml")}`, ""].join("\n"));
 });
 
-/** Every page in every language it is written in. A template is listed under the occasions it was drawn for, not under all of them. */
+/** Proves to IndexNow (Bing, Yandex, Naver and others) that the list deploy/indexnow.sh sends is ours. Public by design. */
+searchRoutes.get(`/${brand.indexNowKey}.txt`, (c) => c.text(brand.indexNowKey));
+
+/** Every page in every language it has a text of its own in. A template is listed under the occasions it was drawn for, not under all of them. */
 searchRoutes.get("/sitemap.xml", async (c) => {
   const templates = (await listSuitedTemplates(c.get("db"))).filter(({ occasion }) => isOccasion(occasion));
-  const paths = ["/", "/pricing", ...catalogPaths, ...templates.map(({ occasion, code }) => `/catalog/${occasion}/${code}`)];
-  const inLanguages = (path: string, languages: readonly Locale[]) => languages.map((locale) => pageUrl(path, locale));
-  const urls = [...paths.flatMap((path) => inLanguages(path, LOCALE_CODES)), ...guidePaths.flatMap((path) => inLanguages(path, helpLanguages)), ...LEGAL_PAGES.flatMap((page) => inLanguages(LEGAL_PATHS[page], legalLanguages))];
+  const groups: [paths: string[], languages: readonly Locale[], changed: string][] = [
+    [["/", "/pricing", ...catalogPaths], LOCALE_CODES, brand.siteDate],
+    [templates.map(({ occasion, code }) => `/catalog/${occasion}/${code}`), templateLanguages, brand.siteDate],
+    [guidePaths, helpLanguages, brand.siteDate],
+    [LEGAL_PAGES.map((page) => LEGAL_PATHS[page]), legalLanguages, brand.legalDate],
+  ];
+  const entries = groups.flatMap(([paths, languages, changed]) => paths.flatMap((path) => languages.map((locale) => `<url><loc>${pageUrl(path, locale)}</loc><lastmod>${changed}</lastmod></url>`)));
   c.header("Cache-Control", ONE_HOUR);
-  return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url.replaceAll("&", "&amp;")}</loc></url>`).join("\n")}\n</urlset>\n`, 200, { "Content-Type": "application/xml; charset=utf-8" });
+  return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`, 200, { "Content-Type": "application/xml; charset=utf-8" });
 });
 
 const PRICED_IN: Record<Region, string> = { id: "in Indonesia (rupiah)", mid: "in low and middle income countries (US dollars)", high: "in all other countries (US dollars)" };
@@ -64,7 +72,7 @@ searchRoutes.get("/llms.txt", async (c) => {
       `## Occasions\n${occasions.join("\n")}`,
       `## Guides\n${HELP_TOPICS.map((topic) => link(guides[topic].title, `${GUIDES_PATH}/${topic}`, guides[topic].intro)).join("\n")}`,
       `## Questions\n${m.faq.map(([question, answer]) => `- ${question} ${answer}`).join("\n")}`,
-      `## More\n${[link(m.navPricing, "/pricing", "prices, an example bill and questions"), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Add ?lang= and the language code to any address.\n- Contact: ${brand.supportEmail}`,
+      `## More\n${[link(m.navPricing, "/pricing", "prices, an example bill and questions"), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Put the language code first in the path for another language, for example ${pageUrl("/pricing", "fr")}.\n- Contact: ${brand.supportEmail}`,
       "",
     ].join("\n\n"),
   );

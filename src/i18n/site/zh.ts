@@ -6,6 +6,7 @@ export const zh: SiteMessages = {
   pricingDescription: "Wrenletters 电子请柬和贺卡价格：免费制作和预览，按使用内容一次性付费。",
   language: "语言",
   darkMode: "深色模式",
+  navHome: "首页",
   navPricing: "价格",
   navGuides: "使用指南",
   navLogin: "登录",

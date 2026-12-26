@@ -2,6 +2,9 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { isOccasion, OCCASIONS } from "../src/domain/occasions";
 import { LOCALE_CODES } from "../src/i18n/locales";
 import { occasionGuide } from "../src/i18n/occasion-guides";
+import { templateTexts } from "../src/i18n/template-texts";
+import { brand } from "../src/config/brand";
+import type { ShareCard } from "../src/domain/share-card";
 import { searchTexts } from "../src/i18n/search-texts";
 import { siteMessages } from "../src/i18n/site-messages";
 import { BASE_URL, createHarness, type Harness } from "./harness";
@@ -16,7 +19,7 @@ afterAll(async () => {
   await h.dispose();
 }, SLOW_MS);
 
-const text = async (path: string) => (await h.request(path)).text();
+const text = async (path: string) => (await h.visit(path)).text();
 const canonicalOf = (html: string) => html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
 type Item = Record<string, unknown> & { "@type": string };
 const factsOf = (html: string) => (JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] ?? '{"@graph":[]}') as { "@graph": Item[] })["@graph"];
@@ -25,12 +28,12 @@ describe("T-058 search engines and AI assistants", () => {
   test("a page has one address per language and points at all the others", async () => {
     expect(canonicalOf(await text("/pricing?lang=en"))).toBe(`${BASE_URL}/pricing`);
     const html = await text("/pricing?lang=fr");
-    expect(canonicalOf(html)).toBe(`${BASE_URL}/pricing?lang=fr`);
-    for (const code of [...LOCALE_CODES, "x-default"]) expect(html).toContain(`hreflang="${code}" href="${BASE_URL}/pricing${code === "en" || code === "x-default" ? "" : `?lang=${code}`}"`);
+    expect(canonicalOf(html)).toBe(`${BASE_URL}/fr/pricing`);
+    for (const code of [...LOCALE_CODES, "x-default"]) expect(html).toContain(`hreflang="${code}" href="${BASE_URL}${code === "en" || code === "x-default" ? "" : `/${code}`}/pricing"`);
   });
 
   test("a visitor whose language is unknown reads English, also at the plain address search engines keep", async () => {
-    for (const language of ["", "sv-SE,sv;q=0.9"]) expect(await (await h.request("/pricing", { headers: { "accept-language": language } })).text()).toContain('<html lang="en"');
+    for (const language of ["", "sv-SE,sv;q=0.9"]) expect(await (await h.visit("/pricing", { headers: { "accept-language": language } })).text()).toContain('<html lang="en"');
   });
 
   test("copies of a page name the original", async () => {
@@ -52,13 +55,12 @@ describe("T-058 search engines and AI assistants", () => {
     expect(await text("/catalog/eid_fitr?lang=en")).toContain("<title>Digital greeting cards: Eid al-Fitr · Wrenletters</title>");
   });
 
-  test("T-068 every occasion page has words of its own in English and Indonesian, and none in a language they are not written in", async () => {
+  test("T-068 every occasion page has words of its own in every language, with tips and questions in English and Indonesian", async () => {
     const occasions = Object.keys(OCCASIONS).filter(isOccasion);
     const all: string[] = [];
     for (const locale of ["en", "id"] as const) {
       for (const occasion of occasions) {
         const guide = occasionGuide(locale, occasion);
-        if (!guide) throw new Error(`No guide for ${locale} ${occasion}`);
         expect(guide.intro.length).toBeLessThanOrEqual(160);
         all.push(guide.intro, guide.wordingTitle, ...guide.tips, ...guide.wordings.map(([, words]) => words), ...guide.faq.flat());
         const html = await text(`/catalog/${occasion}?lang=${locale}`);
@@ -67,9 +69,70 @@ describe("T-058 search engines and AI assistants", () => {
       }
     }
     expect(all.filter((words, index) => all.indexOf(words) !== index)).toEqual([]);
-    const german = await text("/catalog/wedding?lang=de");
-    expect(german).not.toContain(occasionGuide("en", "wedding")?.wordingTitle ?? "");
+    for (const locale of LOCALE_CODES) {
+      const guides = occasions.map((occasion) => occasionGuide(locale, occasion));
+      for (const { intro, wordings } of guides) {
+        expect(intro.length).toBeLessThanOrEqual(160);
+        expect(wordings.length).toBe(3);
+      }
+      const words = guides.flatMap(({ intro, wordings }) => [intro, ...wordings.map(([, text]) => text)]);
+      expect(words.filter((each, index) => words.indexOf(each) !== index)).toEqual([]);
+    }
+    const german = await text("/de/catalog/wedding");
+    const { intro, wordings } = occasionGuide("de", "wedding");
+    expect(german).toContain(`<meta name="description" content="${intro}"`);
+    expect(german).toContain(wordings[0]?.[1] ?? "missing");
     expect(german).not.toContain("FAQPage");
+  });
+
+  test("T-101 a template page is listed where it has a text of its own, and only for the occasions it was drawn for", async () => {
+    const { results } = await h.env.DB.prepare("SELECT t.code FROM templates t WHERE t.kind = 'invitation' AND t.is_active = 1 AND t.id NOT IN (SELECT template_id FROM template_occasions WHERE occasion = 'wedding')").all<{ code: string }>();
+    const unsuited = results[0]?.code ?? "missing";
+    const sitemap = await text("/sitemap.xml");
+    const robots = (html: string) => html.match(/<meta name="robots" content="([^"]+)"/)?.[1];
+    for (const [path, listed] of [["/id/catalog/wedding/invitation-wayang", true], ["/fr/catalog/wedding/invitation-wayang", false], [`/id/catalog/wedding/${unsuited}`, false]] as const) {
+      const html = await text(path);
+      expect(robots(html)).toBe(listed ? undefined : "noindex, follow");
+      expect(canonicalOf(html)).toBe(listed ? `${BASE_URL}${path}` : undefined);
+      expect(sitemap.includes(`<loc>${BASE_URL}${path}</loc>`)).toBe(listed);
+    }
+    const html = await text("/id/catalog/wedding/invitation-wayang");
+    expect(html).toContain(templateTexts("id")?.themes.jawa ?? "missing");
+    expect(html).toContain('property="og:image" content="' + BASE_URL + '/catalog/wedding/invitation-wayang/card.png"');
+    expect(html.match(/hreflang="[^"]+" href="http/g)).toHaveLength(3);
+  });
+
+  test("T-101 a shared template shows its own picture, or ours where none can be drawn", async () => {
+    const path = "/catalog/wedding/invitation-wayang/card.png";
+    expect((await h.request(path)).headers.get("location")).toBe("/brand/share.png");
+    const cards: ShareCard[] = [];
+    h.env.SHARE_PICTURE = async (card) => (cards.push(card), new Uint8Array([1]));
+    const res = await h.request(path);
+    delete h.env.SHARE_PICTURE;
+    expect(res.headers.get("content-type")).toBe("image/png");
+    expect(cards[0]).toMatchObject({ theme: "jawa", title: "Wayang by Firefly Light", line: "Wrenletters" });
+    expect((await h.request("/catalog/wedding/nope/card.png")).status).toBe(404);
+  });
+
+  test("T-101 a template and a guide show where they are, in the language of the page", async () => {
+    const trail = (html: string) => [...(html.match(/<nav aria-label="Breadcrumb">.*?<\/nav>/s)?.[0] ?? "").matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    const french = await text("/fr/catalog/wedding/invitation-bali");
+    expect(trail(french)).toEqual(["/fr", "/fr/catalog/wedding"]);
+    expect(french).toMatch(/<li aria-current="page"[^>]*>Bali at First Light<\/li>/);
+    expect(trail(await text("/id/docs/guests"))).toEqual(["/id", "/id/docs"]);
+    expect(trail(await text("/fr/pricing"))).toEqual([]);
+  });
+
+  test("T-101 titles fit a search result, or leave the name of the site out", async () => {
+    for (const locale of LOCALE_CODES) {
+      const title = (await text(`/${locale}`)).match(/<title>([^<]+)</)?.[1] ?? "";
+      if (title.endsWith("Wrenletters")) expect(title.replaceAll("&amp;", "&").length).toBeLessThanOrEqual(60);
+    }
+  });
+
+  test("T-101 IndexNow finds its key, and the script that uses it reads the same one", async () => {
+    expect(await text(`/${brand.indexNowKey}.txt`)).toBe(brand.indexNowKey);
+    expect(await Bun.file(new URL("../src/config/brand.ts", import.meta.url)).text()).toMatch(/indexNowKey: "[0-9a-f]{32}"/);
   });
 
   test("T-068 the homepage stays light, and template names are not Indonesian", async () => {
@@ -107,9 +170,10 @@ describe("T-058 search engines and AI assistants", () => {
     const urls = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? "");
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.join("\n")).not.toMatch(/\/(u|c|app|api|dashboard|demo)\//);
-    const plain = urls.filter((url) => !url.includes("?"));
-    expect(plain.length).toBeGreaterThan(20);
-    for (const url of [...plain, ...urls.filter((each) => each.endsWith("lang=id"))]) {
+    expect(urls.filter((url) => url.includes("?"))).toEqual([]);
+    const checked = urls.filter((url) => !/^\/(ms|es|pt|fr|de|ar|hi|zh|ja|ko)(\/|$)/.test(url.slice(BASE_URL.length)) || url.endsWith("/catalog/wedding"));
+    expect(checked.length).toBeGreaterThan(300);
+    for (const url of checked) {
       const page = await h.request(url.slice(BASE_URL.length), { headers: { "accept-language": "" } });
       expect(page.status).toBe(200);
       expect(canonicalOf(await page.text())).toBe(url);

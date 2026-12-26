@@ -13,7 +13,7 @@ export type HelpTopic = (typeof HELP_TOPICS)[number];
 export type HelpBlock = string | { steps: readonly string[] } | { points: readonly string[] };
 export type HelpSection = readonly [anchor: string, heading: string, blocks: readonly HelpBlock[]];
 export type HelpGuide = { title: string; intro: string; sections: readonly HelpSection[] };
-export type HelpTexts = { title: string; intro: string; all: string; onThisPage: string; next: string; previous: string; stuck: string; write: string; guides: Record<HelpTopic, HelpGuide> };
+export type HelpTexts = { title: string; intro: string; onThisPage: string; next: string; previous: string; stuck: string; write: string; guides: Record<HelpTopic, HelpGuide> };
 /** `howToPay` is the answer the site gives today; it changes once dollars can be paid. */
 export type HelpFacts = { howToPay: string };
 

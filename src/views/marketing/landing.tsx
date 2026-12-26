@@ -1,6 +1,6 @@
-import { brand } from "../../config/brand";
 import type { Locale } from "../../i18n/locales";
 import { searchTexts } from "../../i18n/search-texts";
+import { sitePath } from "../../lib/languages";
 import type { SiteMessages } from "../../i18n/site-messages";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { Faq } from "./faq";
@@ -11,7 +11,7 @@ import { Reviews } from "./reviews";
 import { SaleNote } from "./sale";
 import { PricingTable, StartButtons } from "./pricing-table";
 import { FeatureScene } from "./feature-scenes";
-import { BAND, ClosingBand, LANDING_SCRIPT, LegalLinks, SECTIONS, SiteShell } from "./site-shell";
+import { BAND, ClosingBand, LANDING_SCRIPT, LegalLinks, SECTIONS, pageTitle, SiteShell } from "./site-shell";
 import { organization, service, website } from "./structured-data";
 
 type LandingProps = Offer & { /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages; reviews: readonly SiteReview[] };
@@ -25,7 +25,7 @@ function Hero({ locale, m }: { locale: Locale; m: SiteMessages }) {
       <div data-hero-copy class="mx-auto flex max-w-4xl flex-col items-center gap-6 px-5 pt-12 pb-14 text-center sm:pt-16">
         <h1 class="font-display text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-7xl dark:text-secondary">{m.tagline}</h1>
         <p class="max-w-xl text-lg leading-relaxed text-pretty">{m.description}</p>
-        <StartButtons m={m} />
+        <StartButtons m={m} locale={locale} />
       </div>
       {/* The side cards run past the bottom edge on purpose; the front card stays whole. */}
       <div class="pb-10">
@@ -37,18 +37,18 @@ function Hero({ locale, m }: { locale: Locale; m: SiteMessages }) {
 
 export function LandingPage({ templates, prices, sale, locale, m, reviews }: LandingProps) {
   return (
-    <SiteShell title={`${searchTexts(locale).home} · ${brand.name}`} description={m.description} locale={locale} m={m} path="/" scripts={[LANDING_SCRIPT]} structuredData={[organization(), website(locale), service(prices, locale, m)]}>
+    <SiteShell title={pageTitle(searchTexts(locale).home)} description={m.description} locale={locale} m={m} path="/" scripts={[LANDING_SCRIPT]} structuredData={[organization(), website(locale), service(prices, locale, m)]}>
       <Hero locale={locale} m={m} />
 
       <section id={SECTIONS.occasions} class={container}>
         <h2 class={heading}>{m.occasionsTitle}</h2>
-        <OccasionGallery m={m} />
+        <OccasionGallery m={m} locale={locale} />
       </section>
 
       <section class={container}>
         <h2 class={heading}>{m.scenesTitle}</h2>
         <SceneGallery templates={templates} locale={locale} />
-        <a href="/catalog" class="btn btn-primary min-h-13 self-center px-8 text-lg">
+        <a href={sitePath("/catalog", locale)} class="btn btn-primary min-h-13 self-center px-8 text-lg">
           {m.seeAll}
         </a>
       </section>
@@ -83,15 +83,15 @@ export function LandingPage({ templates, prices, sale, locale, m, reviews }: Lan
             <SaleNote sale={sale} locale={locale} m={m} />
           </div>
           <PricingTable prices={prices} sale={sale} m={m} locale={locale} />
-          <a href="/pricing" class="link link-primary self-start font-medium">
+          <a href={sitePath("/pricing", locale)} class="link link-primary self-start font-medium">
             {m.pricingLink}
           </a>
-          <LegalLinks m={m} />
+          <LegalLinks m={m} locale={locale} />
         </div>
       </section>
 
       <Faq title={m.faqTitle} questions={m.faq} />
-      <ClosingBand m={m} />
+      <ClosingBand m={m} locale={locale} />
     </SiteShell>
   );
 }

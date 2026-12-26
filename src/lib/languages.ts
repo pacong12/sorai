@@ -1,8 +1,13 @@
 import { DEFAULT_LOCALE, LOCALE_CODES, type Locale } from "../i18n/locales";
 import { absoluteUrl } from "./assets";
 
-/** The one address of a page in a language: the plain path in English, `?lang=` in the others. */
-export const pageUrl = (path: string, locale: Locale): string => absoluteUrl(locale === DEFAULT_LOCALE ? path : `${path}?lang=${locale}`);
+/** Where a marketing page lives in a language: "/pricing" in English, "/fr/pricing" in French. */
+export function sitePath(path: string, locale: Locale): string {
+  if (locale === DEFAULT_LOCALE) return path;
+  return `/${locale}${path.replace(/^\/(?=#|$)/, "")}`;
+}
+
+export const pageUrl = (path: string, locale: Locale): string => absoluteUrl(sitePath(path, locale));
 
 /** `languages` holds only those with a text of their own; a page read in any other is a copy of its last one. */
 export function languageLinks(path: string, locale: Locale, languages: readonly Locale[] = LOCALE_CODES) {

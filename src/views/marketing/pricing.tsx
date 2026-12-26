@@ -1,17 +1,16 @@
-import { brand } from "../../config/brand";
 import type { Offer } from "../../modules/discounts/discounts.repository";
 import { SaleNote } from "./sale";
 import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
 import { Faq } from "./faq";
 import { PricingTable } from "./pricing-table";
-import { BAND, ClosingBand, LANDING_SCRIPT, LegalLinks, SiteShell } from "./site-shell";
+import { BAND, ClosingBand, LANDING_SCRIPT, LegalLinks, pageTitle, SiteShell } from "./site-shell";
 import { breadcrumbs, faqPage, organization, service } from "./structured-data";
 
 /** Prices follow the country of the visitor (visitor-region.ts). Who really pays another way can say so at checkout. */
 export function PricingPage({ prices, sale, canPayDollars, locale, m }: Offer & { canPayDollars: boolean; locale: Locale; m: SiteMessages }) {
   return (
-    <SiteShell title={`${m.pricingTitle} · ${brand.name}`} description={m.pricingDescription} locale={locale} m={m} path="/pricing" scripts={[LANDING_SCRIPT]} structuredData={[organization(), service(prices, locale, m), faqPage(m.faq), breadcrumbs([{ name: m.pricingTitle, path: "/pricing" }], locale)]}>
+    <SiteShell title={pageTitle(m.pricingTitle)} description={m.pricingDescription} locale={locale} m={m} path="/pricing" scripts={[LANDING_SCRIPT]} structuredData={[organization(), service(prices, locale, m), faqPage(m.faq), breadcrumbs([{ name: m.pricingTitle, path: "/pricing" }], locale)]}>
       <section class={BAND}>
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 pt-12 pb-40">
           <h1 class="font-display text-5xl font-extrabold tracking-tight sm:text-7xl dark:text-secondary">{m.pricingTitle}</h1>
@@ -22,10 +21,10 @@ export function PricingPage({ prices, sale, canPayDollars, locale, m }: Offer & 
       </section>
       <div class="mx-auto -mt-28 w-full max-w-6xl px-5">
         <PricingTable prices={prices} sale={sale} m={m} locale={locale} />
-        <LegalLinks m={m} />
+        <LegalLinks m={m} locale={locale} />
       </div>
       <Faq title={m.faqTitle} questions={m.faq} />
-      <ClosingBand m={m} />
+      <ClosingBand m={m} locale={locale} />
     </SiteShell>
   );
 }
