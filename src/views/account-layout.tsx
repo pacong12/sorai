@@ -14,7 +14,7 @@ export function AccountLayout({ locale, title, subtitle, children }: { locale: L
     <Document title={`${title} · ${brand.name}`} lang={locale} noindex theme="site" headScript="/assets/site-theme.js">
       <div class="grid min-h-dvh bg-base-100 lg:grid-cols-2">
         <main class="flex flex-col px-5 py-4">
-          <Wordmark />
+          <Wordmark locale={locale} />
           <div class="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 py-12">
             <div class="flex flex-col gap-2">
               <h1 class="font-display text-4xl font-extrabold tracking-tight text-balance">{title}</h1>

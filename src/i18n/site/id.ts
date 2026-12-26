@@ -4,6 +4,7 @@ export const id = {
   pricingDescription: "Harga undangan digital dan kartu ucapan Wrenletters: buat dan lihat pratinjau gratis, bayar sekali sesuai yang dipakai.",
   language: "Bahasa",
   darkMode: "Mode gelap",
+  navHome: "Beranda",
   navPricing: "Harga",
   navGuides: "Panduan",
   navLogin: "Masuk",

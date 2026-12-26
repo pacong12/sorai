@@ -1,6 +1,7 @@
 import { type BillItem, INCLUDED_RECIPIENTS } from "../../domain/billing";
 import { formatMoney } from "../../domain/money";
 import type { Locale } from "../../i18n/locales";
+import { sitePath } from "../../lib/languages";
 import type { SiteMessages } from "../../i18n/site-messages";
 import type { Offer } from "../../modules/discounts/discounts.repository";
 import { NormalPrice } from "./sale";
@@ -81,13 +82,13 @@ export function PricingTable({ prices, sale, m, locale }: Copy) {
   );
 }
 
-export function StartButtons({ m }: { m: SiteMessages }) {
+export function StartButtons({ m, locale }: { m: SiteMessages; locale: Locale }) {
   return (
     <div class="flex flex-wrap justify-center gap-3">
       <a href="/app/register" class="btn btn-primary min-h-13 px-8 text-lg">
         {m.start}
       </a>
-      <a href="/catalog" class="btn btn-ghost min-h-13 px-6 text-lg">
+      <a href={sitePath("/catalog", locale)} class="btn btn-ghost min-h-13 px-6 text-lg">
         {m.seeDemo}
       </a>
     </div>

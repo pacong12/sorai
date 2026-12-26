@@ -8,4 +8,7 @@ export const brand = {
   company: { name: "PT Griya Srawung Murakabi", address: "Kabupaten Cilacap, Jawa Tengah, Indonesia" },
   /** When the legal texts in src/i18n/legal last changed. */
   legalDate: "2026-12-26",
+  /** When the words of the marketing pages last changed, for the sitemap. Search engines stop believing a date that moves without a reason. */
+  siteDate: "2026-12-26",
+  indexNowKey: "c7ee9306b4ede826ef719eda72d7bf17",
 } as const;

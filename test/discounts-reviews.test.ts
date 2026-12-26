@@ -152,10 +152,10 @@ describe("T-098 discount codes", () => {
   test("a sale crosses out the normal price for everyone, only while it runs", async () => {
     await stopAll();
     const pages = ["/pricing?lang=en", "/?lang=en", "/catalog/wedding?lang=en", "/catalog/wedding/invitation-wayang?lang=en"];
-    for (const path of pages) expect(await (await h.request(path)).text()).not.toContain("<s>");
+    for (const path of pages) expect(await (await h.visit(path)).text()).not.toContain("<s>");
     expect(await add("PROMO", 25, { isPublic: true })).toBe("ok");
     for (const path of pages) {
-      const html = await (await h.request(path)).text();
+      const html = await (await h.visit(path)).text();
       expect(html).toContain("<s>");
       expect(html).toContain("25% off until January 20, 2027");
       expect(html).not.toContain("PROMO<");
@@ -164,7 +164,7 @@ describe("T-098 discount codes", () => {
     const { bill, normalPrices } = await load();
     expect(bill.totalAmount).toBe(normalPrices.card - Math.floor(normalPrices.card / 4));
     await stopAll();
-    expect(await (await h.request("/pricing?lang=en")).text()).not.toContain("<s>");
+    expect(await (await h.visit("/pricing?lang=en")).text()).not.toContain("<s>");
     const promo = (await listed()).find(({ code }) => code === "PROMO");
     expect(await outcome(h.request(`/api/v1/admin/discounts/${promo?.id}`, { cookie: admin, method: "DELETE" }))).toBe("ok");
   });
@@ -173,7 +173,7 @@ describe("T-098 discount codes", () => {
 describe("T-099 reviews", () => {
   const TEXT = "Tamu kami senang, dan daftar hadirnya langsung rapi.";
   const write = (cookie: string, json: object) => outcome(h.request("/api/v1/account/review?lang=id", { cookie, method: "PUT", json: { name: "Rina & Dimas", text: TEXT, mayPublish: true, ...json } }));
-  const landing = async () => (await h.request("/?lang=id")).text();
+  const landing = async () => (await h.visit("/?lang=id")).text();
   type Listed = { id: number; text: string; updatedAt: string; isShown: boolean };
   const all = async () => (await (await h.request("/api/v1/admin/reviews", { cookie: support })).json<{ reviews: Listed[] }>()).reviews;
   const show = (review: Listed | undefined, isShown: boolean) => outcome(h.request(`/api/v1/admin/reviews/${review?.id}/shown`, { cookie: support, json: { isShown, updatedAt: review?.updatedAt } }));

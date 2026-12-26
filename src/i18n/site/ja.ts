@@ -6,6 +6,7 @@ export const ja: SiteMessages = {
   pricingDescription: "Wrenletters のデジタル招待状とカードの料金：作成とプレビューは無料、使った分だけ一度のお支払い。",
   language: "言語",
   darkMode: "ダークモード",
+  navHome: "ホーム",
   navPricing: "料金",
   navGuides: "使い方ガイド",
   navLogin: "ログイン",

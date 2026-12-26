@@ -1,4 +1,7 @@
 import { type Context, Hono } from "hono";
+import { drawable } from "../../domain/share-card";
+import { scenePicture } from "../../domain/themes";
+import { brand } from "../../config/brand";
 import { isOccasion, type Occasion } from "../../domain/occasions";
 import { formatChoices, isPageFormat } from "../../domain/page-formats";
 import type { AppEnv } from "../../env";
@@ -9,7 +12,7 @@ import { TemplatePage } from "../../views/marketing/template-page";
 import { listTemplateChoices } from "../pages/template.repository";
 import { loadOffer } from "../discounts/discounts.repository";
 import { shownRegion } from "../payments/visitor-region";
-import { resolveSiteLocale } from "./site-locale";
+import { languageAddress, resolveSiteLocale } from "./site-locale";
 
 const FIRST_OCCASION: Occasion = "wedding";
 
@@ -27,14 +30,14 @@ async function serveCatalog(c: Context<AppEnv>, occasion: Occasion) {
   return c.html(html);
 }
 
-catalogRoutes.get("/", (c) => serveCatalog(c, FIRST_OCCASION));
+catalogRoutes.get("/", languageAddress, (c) => serveCatalog(c, FIRST_OCCASION));
 
-catalogRoutes.get("/:occasion", (c) => {
+catalogRoutes.get("/:occasion", languageAddress, (c) => {
   const occasion = c.req.param("occasion");
   return isOccasion(occasion) ? serveCatalog(c, occasion) : c.notFound();
 });
 
-catalogRoutes.get("/:occasion/:code", async (c) => {
+catalogRoutes.get("/:occasion/:code", languageAddress, async (c) => {
   const { occasion, code } = c.req.param();
   if (!isOccasion(occasion)) return c.notFound();
   const db = c.get("db");
@@ -46,5 +49,16 @@ catalogRoutes.get("/:occasion/:code", async (c) => {
   const format = isPageFormat(asked) && formats.includes(asked) ? asked : (formats[0] ?? "scroll");
   const locale = resolveSiteLocale(c);
   c.header("Vary", "Accept-Language, Cookie");
-  return c.html(<TemplatePage occasion={occasion} template={template} format={format} view={c.req.query("view") === "phone" ? "phone" : "desktop"} {...offer} locale={locale} m={siteMessages(locale)} />);
+  return c.html(<TemplatePage occasion={occasion} templates={templates} template={template} format={format} view={c.req.query("view") === "phone" ? "phone" : "desktop"} {...offer} locale={locale} m={siteMessages(locale)} />);
+});
+
+/** The picture beside a shared link to a template: the design itself, with its name. */
+catalogRoutes.get("/:occasion/:code/card.png", async (c) => {
+  const { occasion, code } = c.req.param();
+  const template = isOccasion(occasion) ? (await listTemplateChoices(c.get("db"), occasion)).find((choice) => choice.code === code) : undefined;
+  if (!template) return c.notFound();
+  const card = { theme: template.theme, picture: scenePicture(template.theme, occasion), nameFont: "classic" as const, title: drawable(template.name), line: brand.name };
+  const png = await c.env.SHARE_PICTURE?.(card).catch((error: unknown) => console.error("Link preview failed", error));
+  if (!png) return c.redirect("/brand/share.png", 302);
+  return c.body(new Uint8Array(png), 200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" });
 });

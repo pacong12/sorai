@@ -6,6 +6,7 @@ export const fr: SiteMessages = {
   pricingDescription: "Tarifs des invitations numériques et cartes Wrenletters : création et aperçu gratuits, un seul paiement selon votre utilisation.",
   language: "Langue",
   darkMode: "Mode sombre",
+  navHome: "Accueil",
   navPricing: "Tarifs",
   navGuides: "Guides",
   navLogin: "Se connecter",

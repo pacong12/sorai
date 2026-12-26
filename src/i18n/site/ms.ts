@@ -6,6 +6,7 @@ export const ms: SiteMessages = {
   pricingDescription: "Harga jemputan digital dan kad ucapan Wrenletters: cipta dan pratonton percuma, bayar sekali mengikut penggunaan.",
   language: "Bahasa",
   darkMode: "Mod gelap",
+  navHome: "Laman utama",
   navPricing: "Harga",
   navGuides: "Panduan",
   navLogin: "Log masuk",

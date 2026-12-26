@@ -125,7 +125,7 @@ describe("T-067 paying through Polar", () => {
 
 describe("T-067 who sells", () => {
   test("the pricing page opens dollar payments only while Polar is set up", async () => {
-    const read = async (path: string) => (await h.request(path, { headers: US })).text();
+    const read = async (path: string) => (await h.visit(path, { headers: US })).text();
     const open = await read("/pricing");
     expect(open).toContain("another method Polar offers");
     expect(open).not.toContain("opening soon");
@@ -136,7 +136,7 @@ describe("T-067 who sells", () => {
   test("the site and the legal pages name Polar, and nothing of Paddle is left in any language", async () => {
     for (const page of ["/terms", "/privacy", "/refund"]) {
       for (const language of ["en", "id"]) {
-        const html = await (await h.request(`${page}?lang=${language}`)).text();
+        const html = await (await h.visit(`${page}?lang=${language}`)).text();
         expect(html).toContain("Polar");
         expect(html).not.toContain("Paddle");
       }

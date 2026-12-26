@@ -6,6 +6,7 @@ export const hi: SiteMessages = {
   pricingDescription: "Wrenletters के डिजिटल निमंत्रण और कार्ड की कीमतें: मुफ़्त में बनाएँ और देखें, जितना इस्तेमाल करें उतना एक बार चुकाएँ।",
   language: "भाषा",
   darkMode: "डार्क मोड",
+  navHome: "होम",
   navPricing: "कीमतें",
   navGuides: "गाइड",
   navLogin: "लॉग इन",

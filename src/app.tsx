@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
+import { trimTrailingSlash } from "hono/trailing-slash";
 import { MAP_TILES } from "./domain/map-point";
 import { YOUTUBE_PLAYER } from "./domain/youtube";
 import { rememberDeploy } from "./lib/assets";
@@ -21,6 +22,7 @@ import { searchRoutes } from "./modules/marketing/search.routes";
 import type { AppEnv } from "./env";
 import { authFor } from "./auth/auth";
 import { authApiRoutes } from "./modules/auth/auth-api.routes";
+import { LOCALE_CODES } from "./i18n/locales";
 import { serveRoutes } from "./modules/media/serve.routes";
 import { apiRoutes } from "./modules/api/api.routes";
 import { spaRoutes } from "./modules/spa/spa.routes";
@@ -55,7 +57,11 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
       formAction: ["'self'"],
       frameAncestors: [frameAncestors],
       baseUri: ["'none'"],
+      objectSrc: ["'none'"],
     },
+    strictTransportSecurity: "max-age=31536000; includeSubDomains",
+    // Guests record a voice message, and the reception desk scans codes.
+    permissionsPolicy: { camera: ["self"], microphone: ["self"], geolocation: [], payment: [], usb: [] },
     referrerPolicy: "strict-origin-when-cross-origin",
   });
   const pageHeaders = headersFramedBy("'none'");
@@ -64,6 +70,8 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   const headersFor = (path: string) => (FRAMED_PATH.test(path) ? previewHeaders : pageHeaders);
   app.use((c, next) => (STORED_FILE_PATH.test(c.req.path) ? next() : headersFor(c.req.path)(c, next)));
   app.use(rememberDeploy);
+  // "/pricing/" leads to "/pricing" instead of nowhere.
+  app.use(trimTrailingSlash());
   // Most pages show one person's data; a route that may be cached sets its own header.
   app.use(async (c, next) => {
     await next();
@@ -88,6 +96,11 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   app.route("/api/v1/auth", authApiRoutes);
   app.route("/api/v1", apiRoutes);
   app.route("/", marketingRoutes);
+  // English lives at the plain address; "/en/…" only leads there.
+  for (const locale of LOCALE_CODES) {
+    app.route(`/${locale}`, marketingRoutes);
+    app.route(`/${locale}/catalog`, catalogRoutes);
+  }
   app.route("/", searchRoutes);
   app.route("/catalog", catalogRoutes);
   app.route("/demo", demoRoutes);

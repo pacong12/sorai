@@ -19,20 +19,20 @@ const details = { brand: "Wrenletters", company: "PT Uji", address: "Jl. Uji 1",
 describe("T-057 legal pages", () => {
   test("each page opens without an account and every marketing page links to all three", async () => {
     for (const path of PATHS) {
-      const res = await h.request(path);
+      const res = await h.visit(path);
       expect(res.status).toBe(200);
       expect(await res.text()).toContain(brand.supportEmail);
     }
     for (const path of ["/", "/pricing", "/catalog"]) {
-      const html = await (await h.request(path)).text();
-      for (const target of PATHS) expect(html).toContain(`href="${target}"`);
+      const html = await (await h.visit(path)).text();
+      for (const target of PATHS) expect(html).toContain(`href="/id${target}"`);
     }
   });
 
   test("Indonesian readers get the binding text; everyone else the English one, marked as English", async () => {
-    expect(await (await h.request("/terms?lang=id")).text()).toContain('<article lang="id"');
+    expect(await (await h.visit("/terms?lang=id")).text()).toContain('<article lang="id"');
     for (const lang of ["en", "ar", "ja"]) {
-      const html = await (await h.request(`/terms?lang=${lang}`)).text();
+      const html = await (await h.visit(`/terms?lang=${lang}`)).text();
       expect(html).toContain('<article lang="en"');
       expect(html).toContain("the Indonesian version applies");
     }

@@ -4,7 +4,6 @@ import type { HelpWriter } from "../help-guides";
 export const id: HelpWriter = (d, { howToPay }) => ({
   title: "Panduan",
   intro: "Cara membuat halaman, mengirimkannya ke tamu, dan memantau jawaban mereka.",
-  all: "Semua panduan",
   onThisPage: "Di halaman ini",
   next: "Berikutnya",
   previous: "Sebelumnya",

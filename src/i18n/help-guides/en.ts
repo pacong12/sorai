@@ -4,7 +4,6 @@ import type { HelpWriter } from "../help-guides";
 export const en: HelpWriter = (d, { howToPay }) => ({
   title: "Guides",
   intro: "How to make a page, send it to your guests and follow up on their answers.",
-  all: "All guides",
   onThisPage: "On this page",
   next: "Next",
   previous: "Previous",

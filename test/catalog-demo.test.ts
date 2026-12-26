@@ -25,7 +25,7 @@ afterAll(async () => {
 
 const occasions = Object.keys(OCCASIONS).filter(isOccasion);
 const NOW = "2027-01-10T03:00:00.000Z";
-const text = async (path: string) => (await h.request(path)).text();
+const text = async (path: string) => (await h.visit(path)).text();
 
 describe("T-034 demo pages", () => {
   test.each(occasions)("%s: the sample is complete enough to publish and only uses its own details", (occasion: Occasion) => {
@@ -294,7 +294,7 @@ describe("T-034 demo pages", () => {
 describe("T-034 catalog", () => {
   test("lists the active templates of an occasion with their starting price, invitations apart from cards", async () => {
     const wedding = await text("/catalog/wedding?lang=id");
-    expect(wedding).toContain('href="/catalog/wedding/invitation-wayang"');
+    expect(wedding).toContain('href="/id/catalog/wedding/invitation-wayang"');
     expect(wedding).not.toContain("/card-");
     expect(wedding.replace(/\s/g, "")).toMatch(/MulaiRp35\.000.*MulaiRp45\.000/s);
     expect(await text("/catalog/eid_fitr?lang=id")).not.toContain("/invitation-");
@@ -331,7 +331,7 @@ describe("T-034 catalog", () => {
 
   test("the landing page leads to the catalog from every occasion", async () => {
     const html = await text("/?lang=id");
-    for (const occasion of occasions) expect(html).toContain(`href="/catalog/${occasion}"`);
+    for (const occasion of occasions) expect(html).toContain(`href="/id/catalog/${occasion}"`);
     expect(html).toContain(siteMessages("id").seeAll);
   });
 });

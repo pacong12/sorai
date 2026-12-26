@@ -16,7 +16,7 @@ import { listTemplateChoices } from "../pages/template.repository";
 import { loadOffer, type Offer } from "../discounts/discounts.repository";
 import { listShownReviews } from "../reviews/reviews.repository";
 import { shownRegion } from "../payments/visitor-region";
-import { resolveSiteLocale } from "./site-locale";
+import { languageAddress, resolveSiteLocale } from "./site-locale";
 
 export const marketingRoutes = new Hono<AppEnv>();
 
@@ -36,11 +36,11 @@ function servePage(render: (c: Context<AppEnv>, props: PageProps) => Promise<Chi
   };
 }
 
-// A 304 must still remember what was picked with ?lang= or ?currency=.
+// A 304 must still remember the language of the address.
 const revalidate = etag({ retainedHeaders: [...RETAINED_304_HEADERS, "set-cookie"] });
 
-marketingRoutes.get("/", revalidate, servePage(async (c, props) => <LandingPage {...props} templates={await listTemplateChoices(c.get("db"), "wedding")} reviews={await listShownReviews(c.get("db"), props.locale)} />));
-marketingRoutes.get("/pricing", revalidate, servePage(async (_, props) => <PricingPage {...props} />));
-for (const page of LEGAL_PAGES) marketingRoutes.get(LEGAL_PATHS[page], revalidate, servePage(async (_, { locale, m }) => <LegalPageView page={page} locale={locale} m={m} />));
-marketingRoutes.get(GUIDES_PATH, revalidate, servePage(async (_, props) => <GuidesPage {...props} />));
-for (const topic of HELP_TOPICS) marketingRoutes.get(`${GUIDES_PATH}/${topic}`, revalidate, servePage(async (_, props) => <GuidePage topic={topic} {...props} />));
+marketingRoutes.get("/", languageAddress, revalidate, servePage(async (c, props) => <LandingPage {...props} templates={await listTemplateChoices(c.get("db"), "wedding")} reviews={await listShownReviews(c.get("db"), props.locale)} />));
+marketingRoutes.get("/pricing", languageAddress, revalidate, servePage(async (_, props) => <PricingPage {...props} />));
+for (const page of LEGAL_PAGES) marketingRoutes.get(LEGAL_PATHS[page], languageAddress, revalidate, servePage(async (_, { locale, m }) => <LegalPageView page={page} locale={locale} m={m} />));
+marketingRoutes.get(GUIDES_PATH, languageAddress, revalidate, servePage(async (_, props) => <GuidesPage {...props} />));
+for (const topic of HELP_TOPICS) marketingRoutes.get(`${GUIDES_PATH}/${topic}`, languageAddress, revalidate, servePage(async (_, props) => <GuidePage topic={topic} {...props} />));

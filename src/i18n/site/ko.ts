@@ -6,6 +6,7 @@ export const ko: SiteMessages = {
   pricingDescription: "Wrenletters 디지털 초대장과 카드 가격: 만들기와 미리보기는 무료, 사용한 만큼 한 번만 결제합니다.",
   language: "언어",
   darkMode: "다크 모드",
+  navHome: "홈",
   navPricing: "요금",
   navGuides: "이용 가이드",
   navLogin: "로그인",
