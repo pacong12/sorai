@@ -3,6 +3,7 @@ import type { Currency } from "../domain/regions";
 import { brand } from "../config/brand";
 import { emailMessages, type EmailMessages } from "../i18n/email-messages";
 import { contactTexts } from "../i18n/contact-texts";
+import { cardMailTexts } from "../i18n/card-mail-texts";
 import { type Locale, textDirection } from "../i18n/locales";
 import type { Mail } from "./mailer";
 
@@ -15,6 +16,8 @@ type Body = {
   address?: { intro: string; url: string };
   action: { label: string; url: string };
   footer?: string;
+  /** Under an email to someone without an account: why it came, and who sends it. */
+  about?: string;
   /** Under an email that was asked for: why it came, how to stop it, and who sends it. */
   stop?: { why: string; label: string; url: string };
 };
@@ -27,7 +30,7 @@ const INK = "#430d45";
 const SENDER = `${brand.company.name}, ${brand.company.address}`;
 
 /** Mail programs ignore style sheets, so the styles stand on the elements. */
-function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, paragraphs, rows = [], address, action, footer, stop }: Body): Mail {
+function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, paragraphs, rows = [], address, action, footer, about, stop }: Body): Mail {
   const paragraph = (text: string) => `<p style="margin:0 0 16px">${escapeHtml(text)}</p>`;
   const link = (url: string, label: string, style: string) => `<a href="${escapeHtml(url)}" style="${style}">${escapeHtml(label)}</a>`;
   const table = rows.map(([label, value]) => `<tr><td style="padding:4px 0;padding-inline-end:24px;color:#6b6470">${escapeHtml(label)}</td><td style="padding:4px 0;font-weight:600"><bdi>${escapeHtml(value)}</bdi></td></tr>`).join("");
@@ -36,12 +39,13 @@ function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, par
     // A line break in a page title must not end the header.
     subject: `${subject} | ${brand.name}`.replace(/\s+/g, " "),
     text: [
-      m.hello(to.name),
+      ...(to.name ? [m.hello(to.name)] : []),
       ...paragraphs,
       ...(rows.length > 0 ? [rows.map(([label, value]) => `${label}: ${value}`).join("\n")] : []),
       ...(address ? [`${address.intro}\n${address.url}`] : []),
       ...(address?.url === action.url ? [] : [`${action.label}:\n${action.url}`]),
       ...(footer ? [footer] : []),
+      ...(about ? [`${about}\n${SENDER}`] : []),
       ...(stop ? [`${stop.why}\n${stop.label}: ${stop.url}\n${SENDER}`] : []),
       brand.name,
     ].join("\n\n"),
@@ -51,12 +55,13 @@ function compose(to: Recipient, locale: Locale, m: EmailMessages, { subject, par
       `<div style="max-width:520px;margin:0 auto;padding:28px;background:#ffffff;border-radius:12px">`,
       // The name stands beside the picture as text: many mail programs hide pictures at first.
       `<p style="margin:0 0 24px;font-size:24px;line-height:40px;font-weight:700;color:${INK}"><img src="${escapeHtml(new URL(brand.icon, action.url).href)}" alt="" width="40" height="40" style="border:0;vertical-align:middle;margin-inline-end:12px">${escapeHtml(brand.name)}</p>`,
-      paragraph(m.hello(to.name)),
+      to.name && paragraph(m.hello(to.name)),
       ...paragraphs.map(paragraph),
       table && `<table role="presentation" style="margin:0 0 16px;border-collapse:collapse;text-align:start">${table}</table>`,
       address && `<p style="margin:0 0 16px">${escapeHtml(address.intro)}<br><bdi dir="ltr">${link(address.url, address.url, `color:${ACCENT};word-break:break-all`)}</bdi></p>`,
       `<p style="margin:0 0 16px">${link(action.url, action.label, `display:inline-block;padding:10px 20px;background:${ACCENT};color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600`)}</p>`,
       footer && `<p style="margin:0;font-size:14px;color:#6b6470">${escapeHtml(footer)}</p>`,
+      about && `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #eadfe4;font-size:13px;color:#6b6470">${escapeHtml(about)}<br>${escapeHtml(SENDER)}</p>`,
       stop && `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #eadfe4;font-size:13px;color:#6b6470">${escapeHtml(stop.why)} ${link(stop.url, stop.label, "color:#6b6470")}<br>${escapeHtml(SENDER)}</p>`,
       "</div></body></html>",
     ]
@@ -119,4 +124,21 @@ export function reminderMail(to: Recipient, locale: Locale, { kind, title = "", 
   const fill = (text: string) => text.replaceAll("{d}", () => date).replaceAll("{t}", () => title);
   const { subject, intro, action } = texts[kind];
   return compose(to, locale, emailMessages(locale), { subject: fill(subject), paragraphs: [fill(intro)], action: { label: action, url }, stop: { why: texts.why, label: texts.stop, url: stopUrl } });
+}
+
+/** Mail programs turn an address inside a name into a link, which would make this email useful for spam. */
+const LOOKS_LIKE_LINK = /[\w-]\.[a-z]{2,}|:\/\/|@/i;
+const NAME_LENGTH = 60;
+
+/** T-097: the only email to someone without an account. Of the sender's own words it carries the name alone. */
+export function cardMail(email: string, locale: Locale, senderName: string, url: string): Mail {
+  const texts = cardMailTexts(locale);
+  const name = senderName.replace(/\s+/g, " ").trim();
+  const sender = name && name.length <= NAME_LENGTH && !LOOKS_LIKE_LINK.test(name) ? name : null;
+  return compose({ name: "", email }, locale, emailMessages(locale), {
+    subject: sender ? texts.from(sender) : texts.fromSomeone,
+    paragraphs: [texts.intro],
+    action: { label: texts.action, url },
+    about: texts.about(brand.supportEmail),
+  });
 }

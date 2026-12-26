@@ -45,7 +45,7 @@ export const occasionName = (occasion: string) => (site.occasions as Record<stri
 
 export const formatDay = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(iso))
 export const formatPrice = (amount: number, currency: Currency) => formatMoney(amount, currency, locale)
-export const itemName = (code: BillLine["code"]) => (code === "minimum" ? site.minimumCharge : site.billItems[code])
+export const itemName = (code: BillLine["code"]) => (code === "minimum" ? site.minimumCharge : code === "discount" ? site.discount : site.billItems[code])
 
 /** The server reads this cookie on every request (visitor-region.ts), so the prices on every screen follow. */
 export function switchCurrency(next: Currency): void {

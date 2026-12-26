@@ -58,6 +58,10 @@ export const ko: SiteMessages = {
   perPhoto: (price) => `사진당 ${price}`,
   currency: "통화",
   minimumCharge: "최소 결제 금액 보충",
+  discount: "할인",
+  normalPrice: "정상가",
+  sale: (percent, day) => `${day}까지 ${percent}% 할인`,
+  reviewsTitle: "사용 후기",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "인도네시아에서는 은행 또는 전자지갑 앱의 QRIS로 결제합니다. 다른 나라에서는 카드 등 Polar가 제공하는 방법으로 미국 달러로 결제합니다. 결제가 확인되면 페이지가 바로 게시됩니다.",
   dollarsSoon: "Polar를 통한 미국 달러 카드 결제가 곧 시작됩니다.",

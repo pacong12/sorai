@@ -43,6 +43,8 @@ const pageSchema = z.object({
   publicUrl: z.string(),
   opensAt: z.string().nullable(),
   opensZone: z.string().nullable(),
+  sendTo: z.string().nullable(),
+  mailedAt: z.string().nullable(),
   /** Where others write on the card; null = closed. */
   signUrl: z.string().nullable(),
 })
@@ -79,10 +81,14 @@ export const pageDataSchema = z.object({
   photos: z.array(z.object({ id: z.number(), kind: z.enum(["cover", "person", "gallery"]), personId: z.number().nullable(), storageKey: z.string() })),
   /** The sender's own recording. */
   voiceKey: z.string().nullable(),
+  mailState: z.enum(["waiting", "sent", "failed"]).nullable(),
   musicTrackId: z.number().nullable(),
   /** What the page still has to pay for. */
   bill: z.object({ lines: z.array(billLineSchema), totalAmount: z.number(), currency: currencySchema }),
   prices: pricesSchema,
+  normalPrices: pricesSchema,
+  /** What is taken off now: the owner's code, or a sale. */
+  discount: z.object({ code: z.string(), percent: z.number(), lastDay: z.string(), isPublic: z.boolean() }).nullable(),
   tracks: z.array(z.object({ id: z.number(), title: z.string(), artist: z.string() })),
   templates: z.array(z.object({ id: z.number(), name: z.string(), tier: z.enum(TEMPLATE_TIERS), theme: z.enum(PAGE_THEME_NAMES), suits: z.boolean() })),
   /** Example texts in the language of the page. */

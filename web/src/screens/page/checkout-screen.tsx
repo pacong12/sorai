@@ -19,6 +19,7 @@ import { brandName } from "@/lib/brand"
 import { formatPrice, m, messageText, occasionName, site, switchCurrency } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
 import { billSchema, useWaitForPayment } from "./bill-tab"
+import { DiscountSection } from "./discount-section"
 import { QrisPanel } from "./qris-panel"
 import { MissingParts } from "./missing-parts"
 import { Hint, PageContextProvider, pageDataSchema, usePage } from "./page-kit"
@@ -138,6 +139,7 @@ function Checkout() {
           <QrisPanel order={open} code={open.qris} refresh={reloadBill} />
           <PageItem />
           <BillLines lines={lines} extra={[[m.uniqueCode, open.totalAmount - open.amount]]} totalAmount={open.totalAmount} currency={currency} />
+          <DiscountSection onChange={reloadBill} />
           {bill.canChooseCurrency && <CurrencyChoice current={currency} />}
         </CardContent>
       </Card>
@@ -149,6 +151,7 @@ function Checkout() {
       <CardContent className="flex flex-col gap-5">
         <PageItem />
         <BillLines lines={lines} totalAmount={totalAmount} currency={currency} />
+        <DiscountSection onChange={reloadBill} />
         {bill.canChooseCurrency && <CurrencyChoice current={currency} />}
       </CardContent>
       <CardFooter className="flex-col items-stretch gap-3">

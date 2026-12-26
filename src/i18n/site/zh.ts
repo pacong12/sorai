@@ -58,6 +58,10 @@ export const zh: SiteMessages = {
   perPhoto: (price) => `每张 ${price}`,
   currency: "货币",
   minimumCharge: "最低付款补足",
+  discount: "折扣",
+  normalPrice: "原价",
+  sale: (percent, day) => `${percent}% 折扣，截至 ${day}`,
+  reviewsTitle: "用户怎么说",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "在印尼，通过银行或电子钱包应用的 QRIS 付款。在其他国家，使用银行卡或 Polar 提供的其他方式，以美元付款。收到付款后页面自动发布。",
   dollarsSoon: "通过 Polar 以美元刷卡付款的功能即将开放。",

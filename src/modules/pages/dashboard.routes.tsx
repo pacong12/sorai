@@ -1,3 +1,5 @@
+import { publicMessages } from "../../i18n/public-messages";
+import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
 import { Hono } from "hono";
 import { requireUser } from "../../auth/middleware";
 import { isStaff } from "../../domain/platform-roles";
@@ -17,8 +19,6 @@ import { loadMemberPage, type PageEnv } from "./page-access";
 import { visibleEvents } from "./page-content.repository";
 import { loadPageContent } from "./pages.repository";
 import { findOfferedTheme, findTemplateTheme } from "./template.repository";
-
-const PREVIEW_VIEWER = { recipientName: "Nama Penerima", recipientCode: null, paxQuota: 2 };
 
 /** The dashboard itself is the SPA under /app; only the preview renders here, with the same view guests see. */
 export const dashboardRoutes = new Hono<PageEnv>();
@@ -50,7 +50,7 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
       wishes={[]}
       notes={notes}
       voiceKey={voiceKey}
-      viewer={PREVIEW_VIEWER}
+      viewer={{ recipientName: publicMessages(isLocale(page.locale) ? page.locale : DEFAULT_LOCALE).sampleRecipient, recipientCode: null, paxQuota: 2 }}
       acceptsResponses={false}
       rsvpOpen={false}
       // Marks a page that is not paid for yet; guests never see it.

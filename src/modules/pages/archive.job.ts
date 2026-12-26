@@ -1,6 +1,7 @@
 import { and, eq, isNotNull, lt } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { pages, session } from "../../db/schema";
+import { forgetCardAddresses } from "../cards/card-mail";
 import { queueReminders } from "../contacts/contacts.repository";
 import { purgeOldAttempts } from "../auth/auth-throttle";
 import { purgeSettledEmails, queueGuestDataNotices } from "../notifications/notifications.repository";
@@ -16,6 +17,7 @@ export async function runDailyJobs(db: Db, now: string, files: R2Bucket): Promis
     db.delete(session).where(lt(session.expiresAt, new Date(now))),
     purgeOldAttempts(db, now),
     purgeSettledEmails(db, now),
+    forgetCardAddresses(db, now),
   ]);
   await purgeExpiredGuestData(db, now, files);
   await queueGuestDataNotices(db, now);

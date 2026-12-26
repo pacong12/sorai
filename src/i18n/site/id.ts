@@ -56,6 +56,10 @@ export const id = {
   perPhoto: (price: string) => `${price} per foto`,
   currency: "Mata uang",
   minimumCharge: "Tambahan pembayaran minimum",
+  discount: "Diskon",
+  normalPrice: "Harga normal",
+  sale: (percent: number, day: string) => `Diskon ${percent}% sampai ${day}`,
+  reviewsTitle: "Kata mereka",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "Dari Indonesia dengan QRIS lewat aplikasi bank atau e-wallet. Dari negara lain dengan kartu dan cara lain yang ditampilkan Polar, dalam dolar AS. Halaman terbit otomatis setelah pembayaran diterima.",
   /** Added to that answer, and shown next to dollar prices, until dollars can be paid. */

@@ -58,6 +58,10 @@ export const hi: SiteMessages = {
   perPhoto: (price) => `${price} प्रति फ़ोटो`,
   currency: "मुद्रा",
   minimumCharge: "न्यूनतम भुगतान की पूर्ति",
+  discount: "छूट",
+  normalPrice: "सामान्य कीमत",
+  sale: (percent, day) => `${day} तक ${percent}% की छूट`,
+  reviewsTitle: "लोग क्या कहते हैं",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "इंडोनेशिया में बैंक या वॉलेट ऐप से QRIS के ज़रिए। दूसरे देशों में कार्ड या Polar के किसी और तरीके से, अमेरिकी डॉलर में। भुगतान मिलते ही पेज प्रकाशित हो जाता है।",
   dollarsSoon: "Polar के ज़रिए अमेरिकी डॉलर में कार्ड से भुगतान जल्द शुरू होगा।",

@@ -6,6 +6,7 @@ import { opensInstant } from "../../domain/schedule";
 import type { PageRow } from "../pages/pages.repository";
 
 type Opening = Pick<PageRow, "opensAt" | "opensZone">;
+type Delivery = Opening & Pick<PageRow, "sendTo">;
 
 /** A card counts its days from when it opens, so one that is sent early is not archived early. */
 export function cardUntil(opening: Opening, publishedAt: string): string {
@@ -13,9 +14,9 @@ export function cardUntil(opening: Opening, publishedAt: string): string {
   return interactiveUntil("card", opens && opens > publishedAt ? opens : publishedAt, []);
 }
 
-export async function setOpening(db: Db, page: PageRow, opening: Opening, now: string): Promise<void> {
+export async function setOpening(db: Db, page: PageRow, opening: Delivery, now: string): Promise<void> {
   const expiry = page.status === "published" && page.publishedAt ? { expiresAt: cardUntil(opening, page.publishedAt) } : {};
-  await db.update(pages).set({ ...opening, ...expiry, updatedAt: now }).where(eq(pages.id, page.id));
+  await db.update(pages).set({ ...opening, mailedAt: null, ...expiry, updatedAt: now }).where(eq(pages.id, page.id));
 }
 
 export async function setSignToken(db: Db, pageId: number, signToken: string | null, now: string): Promise<void> {

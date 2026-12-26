@@ -58,6 +58,10 @@ export const ms: SiteMessages = {
   perPhoto: (price) => `${price} setiap foto`,
   currency: "Mata wang",
   minimumCharge: "Tambahan bayaran minimum",
+  discount: "Diskaun",
+  normalPrice: "Harga biasa",
+  sale: (percent, day) => `Diskaun ${percent}% hingga ${day}`,
+  reviewsTitle: "Kata mereka",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "Di Indonesia melalui QRIS daripada aplikasi bank atau e-dompet. Di negara lain dengan kad atau kaedah lain yang ditawarkan Polar, dalam dolar AS. Halaman diterbitkan sebaik sahaja bayaran diterima.",
   dollarsSoon: "Pembayaran kad dalam dolar AS, melalui Polar, akan dibuka tidak lama lagi.",

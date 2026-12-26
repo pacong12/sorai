@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { brand } from "../config/brand";
 import { mailerFromEnv } from "../email/mailer";
 import type { Bindings } from "../env";
-import { DAILY_CRON, FREQUENT_CRON } from "../crons";
+import { DAILY_CRON, FREQUENT_CRON, MINUTE_CRON } from "../crons";
 import worker from "../index";
 import { backupDatabase } from "./backup";
 import { fileBucket } from "./file-bucket";
@@ -18,7 +18,7 @@ const MINUTE_MS = 60_000;
 const FREQUENT_MINUTES = 15;
 const DAILY_HOUR_UTC = 18;
 const REQUIRED = ["BASE_URL", "BETTER_AUTH_SECRET", "IP_HASH_SALT"] as const;
-const OPTIONAL = ["SEARCH_INDEXING", "SAMPLE_TESTIMONIALS", "RESEND_API_KEY", "EMAIL_FROM", "NYECAN_API_KEY", "NYECAN_WEBHOOK_SECRET", "POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET", "POLAR_PRODUCT_ID", "POLAR_SANDBOX", "NYECAN_BASE_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "APPLE_CLIENT_ID", "APPLE_CLIENT_SECRET"] as const satisfies readonly (keyof Bindings)[];
+const OPTIONAL = ["SEARCH_INDEXING", "RESEND_API_KEY", "EMAIL_FROM", "NYECAN_API_KEY", "NYECAN_WEBHOOK_SECRET", "POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET", "POLAR_PRODUCT_ID", "POLAR_SANDBOX", "NYECAN_BASE_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "APPLE_CLIENT_ID", "APPLE_CLIENT_SECRET"] as const satisfies readonly (keyof Bindings)[];
 
 type Settings = Record<string, string | undefined>;
 type Folders = { data: string; public: string; migrations: string; /** Made by scripts/render-share.ts. */ share?: string };
@@ -42,6 +42,7 @@ export function serverBindings(settings: Settings, sqlite: Database, folders: Fo
 
 /** The scheduled jobs due in this minute, by the names wrangler.jsonc gives them. */
 export const cronsDue = (now: Date): string[] => [
+  MINUTE_CRON,
   ...(now.getUTCMinutes() % FREQUENT_MINUTES === 0 ? [FREQUENT_CRON] : []),
   ...(now.getUTCHours() === DAILY_HOUR_UTC && now.getUTCMinutes() === 0 ? [DAILY_CRON] : []),
 ];

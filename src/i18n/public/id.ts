@@ -1,5 +1,6 @@
 export const id = {
   greetingFormal: "Kepada Yth.",
+  sampleRecipient: "Nama Penerima",
   greetingCasual: "Untuk",
   nameSuffixFormal: "",
   nameSuffixCasual: "",

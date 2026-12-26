@@ -1,5 +1,5 @@
 import { isStaff, type PlatformRole } from "@domain/platform-roles"
-import { CalendarHeartIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react"
+import { BadgePercentIcon, CalendarHeartIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MessageSquareQuoteIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react"
 import { m, site } from "@/lib/i18n"
 
 export type NavItem = { title: string; to: string; icon: LucideIcon }
@@ -26,12 +26,14 @@ const STAFF_NAV: NavGroup[] = [
       { title: "Pengguna", to: "/admin/users", icon: UsersIcon },
       { title: "Pesanan", to: "/admin/orders", icon: ReceiptIcon },
       { title: "Kontak", to: "/admin/contacts", icon: ContactIcon },
+      { title: "Ulasan", to: "/admin/reviews", icon: MessageSquareQuoteIcon },
     ],
   },
   {
     label: "Katalog",
     items: [
       { title: "Harga", to: "/admin/prices", icon: TagIcon },
+      { title: "Diskon", to: "/admin/discounts", icon: BadgePercentIcon },
       { title: "Template", to: "/admin/templates", icon: LayoutTemplateIcon },
       { title: "Tema", to: "/admin/themes", icon: PaletteIcon },
       { title: "Momen", to: "/admin/occasions", icon: CalendarHeartIcon },

@@ -211,6 +211,20 @@
       "when": 1798268107207,
       "tag": "0029_together",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1798270270333,
+      "tag": "0030_card_mail",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1798270789742,
+      "tag": "0031_discounts_reviews",
+      "breakpoints": true
     }
   ]
 }

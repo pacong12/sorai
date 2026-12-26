@@ -10,19 +10,29 @@ import type { SiteMessages } from "../../i18n/site-messages";
 import { assetUrl } from "../../lib/assets";
 import { demoTitle } from "../../modules/demo/demo-page";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
+import type { Offer } from "../../modules/discounts/discounts.repository";
+import { NormalPrice, SaleNote } from "./sale";
 import { SCENE_LOOKS } from "../scenes";
 import { CardMotion } from "../scenes/motion";
 import { Faq } from "./faq";
 import { BAND, ClosingBand, SiteShell } from "./site-shell";
 import { breadcrumbs, faqPage, templateList } from "./structured-data";
 
-type CatalogProps = { occasion: Occasion; templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages };
+type CatalogProps = Offer & { occasion: Occasion; templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages };
 
 const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasion).filter((occasion) => OCCASIONS[occasion].kind === kind);
 
+const leastFor = ({ tier }: Pick<TemplateChoice, "tier">, kind: PageKind, prices: Prices) => prices[kind] + (tier === "premium" ? prices.theme : 0);
+
+/** The same at the normal prices, crossed out while there is a sale. */
+export function StartingNormalPrice({ template, kind, sale, locale, m }: { template: Pick<TemplateChoice, "tier">; kind: PageKind; sale: Offer["sale"]; locale: Locale; m: SiteMessages }) {
+  const total = sale ? leastFor(template, kind, sale.normal) : 0;
+  return sale && total > 0 ? <NormalPrice price={formatMoney(total, sale.normal.currency, locale)} m={m} /> : null;
+}
+
 /** The least a page with this template costs: the page itself, plus the theme when it is premium. */
-export function startingPrice({ tier }: Pick<TemplateChoice, "tier">, kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
-  const total = prices[kind] + (tier === "premium" ? prices.theme : 0);
+export function startingPrice(template: Pick<TemplateChoice, "tier">, kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
+  const total = leastFor(template, kind, prices);
   return total === 0 ? m.free : m.priceFrom(formatMoney(total, prices.currency, locale));
 }
 
@@ -97,7 +107,7 @@ function OccasionTips({ guide }: { guide: Guide }) {
   );
 }
 
-export function CatalogPage({ occasion, templates, prices, locale, m }: CatalogProps) {
+export function CatalogPage({ occasion, templates, prices, sale, locale, m }: CatalogProps) {
   const { kind } = OCCASIONS[occasion];
   // "/catalog" shows the first occasion, so its address is that occasion's.
   const path = `/catalog/${occasion}`;
@@ -115,6 +125,7 @@ export function CatalogPage({ occasion, templates, prices, locale, m }: CatalogP
               {guide?.intro} {about} {m.catalogIntro}
             </p>
           </div>
+          <SaleNote sale={sale} locale={locale} m={m} />
           <OccasionLinks label={m.invitations} kind="invitation" current={occasion} m={m} />
           <OccasionLinks label={m.cards} kind="card" current={occasion} m={m} />
         </div>
@@ -128,7 +139,10 @@ export function CatalogPage({ occasion, templates, prices, locale, m }: CatalogP
                 <TemplateCover occasion={occasion} template={template} locale={locale} />
                 <span class="flex flex-col">
                   <span class="text-lg font-semibold">{template.name}</span>
-                  <span class="tabular-nums opacity-80">{startingPrice(template, kind, prices, m, locale)}</span>
+                  <span class="tabular-nums opacity-80">
+                    <StartingNormalPrice template={template} kind={kind} sale={sale} locale={locale} m={m} />
+                    {startingPrice(template, kind, prices, m, locale)}
+                  </span>
                   <span class="font-medium text-primary underline-offset-4 group-hover:underline">{m.seeDemo}</span>
                 </span>
               </a>

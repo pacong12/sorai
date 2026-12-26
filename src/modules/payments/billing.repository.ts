@@ -2,6 +2,7 @@ import { and, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { media, orders, pages, plans, prices, recipients, templates } from "../../db/schema";
 import { addItems, type Bill, type BillItem, billablePhotos, billFor, BILL_ITEMS, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, usageOf } from "../../domain/billing";
+import type { Discount } from "../../domain/discounts";
 import { BASE_REGION, type Region } from "../../domain/regions";
 import type { PageMedia } from "../media/media.repository";
 import type { PageRow } from "../pages/pages.repository";
@@ -46,8 +47,8 @@ export async function loadCoverage(db: Db, page: BilledPage, region: Region): Pr
 
 export type PageBill = Bill & { prices: Prices; covered: Items; usage: Items };
 
-/** What the page still has to pay for, from what is on it right now. */
-export async function loadBill(db: Db, page: BilledPage, region: Region): Promise<PageBill> {
+/** What the page still has to pay for, from what is on it right now. Whether there is anything to pay does not depend on the discount. */
+export async function loadBill(db: Db, page: BilledPage, region: Region, discount: Discount | null = null): Promise<PageBill> {
   const [coverage, [photos, template, guests]] = await Promise.all([
     loadCoverage(db, page, region),
     db.batch([
@@ -64,7 +65,7 @@ export async function loadBill(db: Db, page: BilledPage, region: Region): Promis
     recipients: guests[0]?.n ?? 0,
     extras: page.extras,
   });
-  return { ...coverage, usage, ...billFor(usage, coverage.covered, coverage.prices) };
+  return { ...coverage, usage, ...billFor(usage, coverage.covered, coverage.prices, discount?.percent) };
 }
 
 export type PaidContent = { media: PageMedia; hasCheckin: boolean; hasAlbum: boolean };

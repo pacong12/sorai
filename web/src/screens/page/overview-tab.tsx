@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { ReviewCard } from "@/components/review-card"
 import { m } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
 import { Section, Stats, TabState, usePage } from "./page-kit"
@@ -66,6 +67,7 @@ export function OverviewTab() {
       )}
       {kind === "card" && <OpeningSection />}
       <Reach />
+      {data.page.publishedAt && status !== "draft" && <ReviewCard onlyNew />}
     </>
   )
 }

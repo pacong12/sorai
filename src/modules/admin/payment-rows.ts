@@ -5,7 +5,7 @@ import type { listPaidOrders } from "../payments/payments.repository";
 type PaidOrder = Awaited<ReturnType<typeof listPaidOrders>>[number];
 
 const HEADER = ["Nomor urut", "Nomor nota", "Nomor pesanan", "Tanggal bayar (WIB)", "Status", "Pembeli", "Email", "Halaman", "Isi", "Harga", "Kode unik", "Total", "Mata uang", "Penyedia", "Referensi penyedia"];
-const ITEM_NAMES: Record<BillLine["code"], string> = { minimum: "Tambahan minimum", invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu", album: "Album foto tamu" };
+const ITEM_NAMES: Record<BillLine["code"], string> = { minimum: "Tambahan minimum", discount: "Diskon", invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu", album: "Album foto tamu" };
 const STATUS_NAMES: Partial<Record<PaidOrder["order"]["status"], string>> = { paid: "Lunas", refunded: "Dikembalikan" };
 const WIB_OFFSET_MS = 7 * 3_600_000;
 const CENTS = 100;

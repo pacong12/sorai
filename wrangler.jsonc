@@ -15,12 +15,12 @@
   ],
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media-local" }],
-  "triggers": { "crons": ["0 18 * * *", "*/15 * * * *"] },
-  "vars": { "BASE_URL": "http://localhost:8787", "SAMPLE_TESTIMONIALS": "on" },
+  "triggers": { "crons": ["0 18 * * *", "*/15 * * * *", "* * * * *"] },
+  "vars": { "BASE_URL": "http://localhost:8787" },
   "env": {
     "staging": {
       "name": "sorai-staging",
-      "vars": { "BASE_URL": "https://sorai-staging.mutingudin12.workers.dev", "SAMPLE_TESTIMONIALS": "on" },
+      "vars": { "BASE_URL": "https://sorai-staging.mutingudin12.workers.dev" },
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sorai-media-staging" }],
       "d1_databases": [

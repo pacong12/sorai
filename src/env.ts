@@ -18,8 +18,6 @@ export type Bindings = SocialEnv &
   SHARE_PICTURE?: (card: ShareCard) => Promise<Uint8Array>;
   /** Id of the running deploy; versions the asset URLs. */
   CF_VERSION_METADATA?: { id: string };
-  /** "on" shows placeholder testimonials on the landing page; never set in production. */
-  SAMPLE_TESTIMONIALS?: string;
   /** "on" lets search engines list the site; only set in production, so copies of it stay out of the results. */
   SEARCH_INDEXING?: string;
   BASE_URL: string;

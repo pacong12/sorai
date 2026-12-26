@@ -5,9 +5,10 @@ import { isLocalDateTime } from "../../domain/datetime";
 import { isGoodSchedule } from "../../domain/schedule";
 import { apiError, apiOk, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
+import { countCardMails, MAILS_PER_CARD } from "./card-mail";
 import { setOpening, setSignToken } from "./cards.repository";
 
-const openingSchema = z.strictObject({ opensAt: z.string().refine(isLocalDateTime).nullable(), timezone: z.string().max(60) });
+const openingSchema = z.strictObject({ opensAt: z.string().refine(isLocalDateTime).nullable(), timezone: z.string().max(60), sendTo: z.preprocess((value) => (value === "" ? null : value), z.string().trim().toLowerCase().max(254).pipe(z.email()).nullable().default(null)) });
 const signingSchema = z.strictObject({ on: z.boolean() });
 
 const newToken = () => crypto.randomUUID().replaceAll("-", "").slice(0, 20);
@@ -19,13 +20,18 @@ const cardsOnly = createMiddleware<PageEnv>(async (c, next) => {
   await next();
 });
 
-/** T-092: when the card opens; null = as soon as it is published. */
+/** T-092: when the card opens; null = as soon as it is published. T-097: and who gets the link by email then. */
 cardRoutes.put("/opening", cardsOnly, async (c) => {
   const body = await parseJson(c, openingSchema);
   if (!body) return apiError(c, "invalid_input");
   const now = c.get("now")();
-  const opening = body.opensAt === null ? { opensAt: null, opensZone: null } : { opensAt: body.opensAt, opensZone: body.timezone };
+  const opening = body.opensAt === null ? { opensAt: null, opensZone: null, sendTo: null } : { opensAt: body.opensAt, opensZone: body.timezone, sendTo: body.sendTo };
   if (opening.opensAt !== null && !isGoodSchedule(opening, now)) return apiError(c, "opening_time");
+  if (opening.sendTo) {
+    // The email carries the sender's own name to someone who did not ask for it.
+    if (!c.get("user").emailVerified) return apiError(c, "confirm_email_first");
+    if ((await countCardMails(c.get("db"), c.get("page").id)) >= MAILS_PER_CARD) return apiError(c, "card_mail_limit");
+  }
   await setOpening(c.get("db"), c.get("page"), opening, now);
   return apiOk(c);
 });

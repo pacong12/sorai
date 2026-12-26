@@ -58,6 +58,10 @@ export const pt: SiteMessages = {
   perPhoto: (price) => `${price} por foto`,
   currency: "Moeda",
   minimumCharge: "Complemento do pagamento mínimo",
+  discount: "Desconto",
+  normalPrice: "Preço normal",
+  sale: (percent, day) => `${percent}% de desconto até ${day}`,
+  reviewsTitle: "O que dizem",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "Na Indonésia, com QRIS a partir de um app de banco ou carteira digital. Em outros países, com cartão ou outro método oferecido pela Polar, em dólares americanos. A página é publicada assim que o pagamento chega.",
   dollarsSoon: "Os pagamentos com cartão em dólares americanos, pela Polar, estarão disponíveis em breve.",

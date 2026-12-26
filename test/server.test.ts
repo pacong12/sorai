@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DAILY_CRON, FREQUENT_CRON } from "../src/crons";
+import { DAILY_CRON, FREQUENT_CRON, MINUTE_CRON } from "../src/crons";
 import { backupDatabase } from "../src/server/backup";
 import { fileBucket } from "../src/server/file-bucket";
 import { migrate } from "../src/server/migrate";
@@ -61,10 +61,10 @@ describe("T-060 the app on its own server", () => {
 
   test("the schedule is the one in wrangler.jsonc", async () => {
     const config = await Bun.file(join(ROOT, "wrangler.jsonc")).text();
-    expect(config).toContain(`"crons": ["${DAILY_CRON}", "${FREQUENT_CRON}"]`);
-    expect(cronsDue(new Date("2027-01-10T18:00:20Z"))).toEqual([FREQUENT_CRON, DAILY_CRON]);
-    expect(cronsDue(new Date("2027-01-10T09:45:00Z"))).toEqual([FREQUENT_CRON]);
-    expect(cronsDue(new Date("2027-01-10T18:07:00Z"))).toEqual([]);
+    expect(config).toContain(`"crons": ["${DAILY_CRON}", "${FREQUENT_CRON}", "${MINUTE_CRON}"]`);
+    expect(cronsDue(new Date("2027-01-10T18:00:20Z"))).toEqual([MINUTE_CRON, FREQUENT_CRON, DAILY_CRON]);
+    expect(cronsDue(new Date("2027-01-10T09:45:00Z"))).toEqual([MINUTE_CRON, FREQUENT_CRON]);
+    expect(cronsDue(new Date("2027-01-10T18:07:00Z"))).toEqual([MINUTE_CRON]);
   });
 
   test("the daily run leaves a readable backup and keeps two weeks", () => {

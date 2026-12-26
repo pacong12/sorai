@@ -37,7 +37,7 @@ export async function purgeGuestData(db: Db, pageIds: number[], now: string, fil
     db.delete(guestPhotos).where(inArray(guestPhotos.pageId, pageIds)),
     db.delete(rsvps).where(inArray(rsvps.pageId, pageIds)),
     db.delete(recipients).where(inArray(recipients.pageId, pageIds)),
-    db.update(pages).set({ guestDataPurgedAt: now, updatedAt: now }).where(inArray(pages.id, pageIds)),
+    db.update(pages).set({ sendTo: null, guestDataPurgedAt: now, updatedAt: now }).where(inArray(pages.id, pageIds)),
   ]);
 }
 

@@ -1,9 +1,10 @@
 import { useEffect, useId } from "react"
 import { Link } from "react-router"
 import { z } from "zod"
-import { type Extra, EXTRAS, INVITATION_EXTRAS, INCLUDED_RECIPIENTS } from "@domain/billing"
+import { type Extra, EXTRAS, INVITATION_EXTRAS, INCLUDED_RECIPIENTS, normalTotal } from "@domain/billing"
 import type { Currency } from "@domain/regions"
 import { BillLines, billLineSchema, currencySchema } from "@/components/bill-lines"
+import { NormalPrice } from "@/components/normal-price"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
@@ -109,6 +110,7 @@ function ExtraRow({ extra }: { extra: Extra }) {
           <Label htmlFor={id}>{site.billItems[extra]}</Label>
         </ItemTitle>
         <ItemDescription className="line-clamp-none text-start">
+          <NormalPrice normal={data.normalPrices[extra]} now={data.prices[extra]} currency={data.prices.currency} />
           {formatPrice(data.prices[extra], data.prices.currency)}
           {extra === "recipients" && `. ${m.recipientsHint(INCLUDED_RECIPIENTS)}`}
         </ItemDescription>
@@ -136,12 +138,15 @@ export function ExtrasSection() {
 
 /** The running total, in view while the page is being filled in. */
 export function Estimate({ className }: { className?: string }) {
-  const { totalAmount, currency } = usePage().data.bill
+  const { lines, totalAmount, currency } = usePage().data.bill
   if (totalAmount === 0) return null
   return (
     <p className={className} aria-live="polite">
       <span className="block text-xs text-muted-foreground">{m.estimate}</span>
-      <span className="block font-semibold tabular-nums">{formatPrice(totalAmount, currency)}</span>
+      <span className="block font-semibold tabular-nums">
+        <NormalPrice normal={normalTotal(lines)} now={totalAmount} currency={currency} />
+        {formatPrice(totalAmount, currency)}
+      </span>
     </p>
   )
 }

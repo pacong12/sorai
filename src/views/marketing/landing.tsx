@@ -1,17 +1,19 @@
 import { brand } from "../../config/brand";
-import type { Prices } from "../../domain/billing";
 import type { Locale } from "../../i18n/locales";
 import { searchTexts } from "../../i18n/search-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { Faq } from "./faq";
 import { CardFan, OccasionGallery, SceneGallery, Steps } from "./landing-showcase";
-import { SampleTestimonials } from "./sample-testimonials";
+import type { Offer } from "../../modules/discounts/discounts.repository";
+import type { SiteReview } from "../../modules/reviews/reviews.repository";
+import { Reviews } from "./reviews";
+import { SaleNote } from "./sale";
 import { PricingTable, StartButtons } from "./pricing-table";
 import { BAND, ClosingBand, LegalLinks, SECTIONS, SiteShell } from "./site-shell";
 import { organization, service, website } from "./structured-data";
 
-type LandingProps = { /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; prices: Prices; locale: Locale; m: SiteMessages; showSamples: boolean };
+type LandingProps = Offer & { /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages; reviews: readonly SiteReview[] };
 
 const LANDING_SCRIPT = "/assets/landing.js";
 const container = "mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-20";
@@ -33,7 +35,7 @@ function Hero({ locale, m }: { locale: Locale; m: SiteMessages }) {
   );
 }
 
-export function LandingPage({ templates, prices, locale, m, showSamples }: LandingProps) {
+export function LandingPage({ templates, prices, sale, locale, m, reviews }: LandingProps) {
   return (
     <SiteShell title={`${searchTexts(locale).home} · ${brand.name}`} description={m.description} locale={locale} m={m} path="/" scripts={[LANDING_SCRIPT]} structuredData={[organization(), website(locale), service(prices, locale, m)]}>
       <Hero locale={locale} m={m} />
@@ -70,15 +72,16 @@ export function LandingPage({ templates, prices, locale, m, showSamples }: Landi
         </div>
       </section>
 
-      {showSamples && <SampleTestimonials locale={locale} />}
+      <Reviews reviews={reviews} locale={locale} m={m} />
 
       <section class="bg-base-200">
         <div class={container}>
           <div class="flex flex-col gap-3">
             <h2 class={heading}>{m.pricingTitle}</h2>
             <p class="max-w-2xl text-lg">{m.pricingSubtitle}</p>
+            <SaleNote sale={sale} locale={locale} m={m} />
           </div>
-          <PricingTable prices={prices} m={m} locale={locale} />
+          <PricingTable prices={prices} sale={sale} m={m} locale={locale} />
           <a href="/pricing" class="link link-primary self-start font-medium">
             {m.pricingLink}
           </a>

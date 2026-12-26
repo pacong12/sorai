@@ -87,9 +87,7 @@ describe("T-058 search engines and AI assistants", () => {
     const facts = factsOf(html);
     expect(JSON.stringify(facts.find((item) => item["@type"] === "WebApplication"))).toContain('"price":41000,"priceCurrency":"IDR"');
     expect((facts.find((item) => item["@type"] === "FAQPage")?.mainEntity as unknown[]).length).toBe(siteMessages("en").faq.length);
-    h.env.SAMPLE_TESTIMONIALS = "on";
     const landing = JSON.stringify(factsOf(await text("/?lang=en")));
-    delete h.env.SAMPLE_TESTIMONIALS;
     expect(landing).toContain('"Organization"');
     expect(landing).not.toMatch(/aggregateRating|reviewRating|"review"/);
   });

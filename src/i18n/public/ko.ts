@@ -2,6 +2,7 @@ import type { PublicMessages } from "./id";
 
 export const ko: PublicMessages = {
   greetingFormal: "",
+  sampleRecipient: "받는 분 성함",
   greetingCasual: "",
   nameSuffixFormal: "님께",
   nameSuffixCasual: "에게",

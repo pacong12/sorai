@@ -16,6 +16,7 @@ export const id: LegalTexts = {
         "Harga dan pembayaran",
         [
           "Membuat halaman dan melihat pratinjaunya gratis. Anda membayar sekali untuk setiap halaman saat menerbitkannya, sesuai isi yang dipakai. Tidak ada langganan.",
+          "Kode diskon atau promo menurunkan harga sampai hari terakhirnya, atau sampai kuotanya habis. Diskon tidak digabung, tidak bisa ditukar uang, dan tidak mengubah yang sudah dibayar. Harga yang dicoret adalah harga normal kami.",
           "Harga yang berlaku adalah yang tampil saat Anda membayar. Nominal QRIS memuat tambahan kecil sebagai kode unik supaya pembayaran Anda dikenali; rinciannya ada di nota.",
           "Pembayaran rupiah memakai QRIS lewat Nyecan. Untuk pembayaran dolar AS, penjual resminya (merchant of record) adalah mitra kami Polar Software, Inc.: Polar menjual kepada Anda, memungut pajak yang berlaku, dan mengirim tanda terimanya sendiri. Syarat pembeli dari Polar juga berlaku.",
           "Isi yang ditambahkan setelah halaman terbit ditagih terpisah. Ketentuan uang kembali ada di halaman Pengembalian dana.",
@@ -75,7 +76,7 @@ export const id: LegalTexts = {
           "Halaman bisa dibuka siapa saja yang punya link-nya. Kami meminta mesin pencari untuk tidak menampilkannya, dan daftar tamu tidak pernah ditampilkan ke publik.",
         ],
       ],
-      ["Untuk apa data dipakai", ["Data dipakai untuk menjalankan layanan yang Anda minta, memproses pembayaran, mengirim email penting tentang akun dan halaman Anda, menjaga keamanan, dan memenuhi kewajiban hukum.", "Tips, promo, pengingat, dan ucapan ulang tahun hanya kami kirim kalau Anda memintanya. Persetujuan itu selalu bisa dicabut di Akun atau lewat link di setiap email tersebut, tanpa memengaruhi layanan yang Anda pakai. Pengingat memakai tanggal acara di halaman Anda.", "Data tamu tidak pernah kami pakai untuk promosi. Kami tidak mengirim pesan WhatsApp ke tamu; pemilik halaman mengirimnya sendiri."]],
+      ["Untuk apa data dipakai", ["Data dipakai untuk menjalankan layanan yang Anda minta, memproses pembayaran, mengirim email penting tentang akun dan halaman Anda, menjaga keamanan, dan memenuhi kewajiban hukum.", "Tips, promo, pengingat, dan ucapan ulang tahun hanya kami kirim kalau Anda memintanya. Persetujuan itu selalu bisa dicabut di Akun atau lewat link di setiap email tersebut, tanpa memengaruhi layanan yang Anda pakai. Pengingat memakai tanggal acara di halaman Anda.", "Data tamu tidak pernah kami pakai untuk promosi. Kami tidak mengirim pesan WhatsApp ke tamu; pemilik halaman mengirimnya sendiri.", "Kalau Anda meminta kartu dikirim lewat email, alamat penerima hanya kami pakai untuk mengirim tautan saat kartu terbuka. Pastikan penerima tidak keberatan."]],
       [
         "Siapa saja yang membantu kami",
         [
@@ -91,6 +92,8 @@ export const id: LegalTexts = {
             "Akun dan isi halaman: selama akun ada, atau sampai Anda meminta dihapus.",
             "Izin promosi, nomor WhatsApp, dan ulang tahun: sampai Anda menghapusnya di Akun. Nomor WhatsApp langsung dihapus saat izinnya dicabut.",
             "Sesi masuk: dihapus otomatis setelah berakhir, paling lama sekitar 30 hari tanpa dipakai.",
+            "Ulasan Anda tentang kami: sampai Anda menghapusnya di Akun atau menghapus akun. Nama dan tulisan Anda tampil di situs hanya kalau Anda setuju, dan setelah kami baca.",
+            "Alamat email penerima kartu yang Anda berikan: 30 hari setelah kartunya dikirim.",
             "Cadangan: data yang sudah dihapus dari aplikasi masih bisa ada di cadangan kami paling lama 30 hari, lalu hilang otomatis.",
             "Pesanan dan nota: 10 tahun, untuk kewajiban pajak dan pembukuan.",
           ],

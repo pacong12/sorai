@@ -58,6 +58,10 @@ export const ja: SiteMessages = {
   perPhoto: (price) => `1 枚 ${price}`,
   currency: "通貨",
   minimumCharge: "最低お支払い額への追加分",
+  discount: "割引",
+  normalPrice: "通常価格",
+  sale: (percent, day) => `${day}まで ${percent}% オフ`,
+  reviewsTitle: "お客様の声",
   /** The answer to "How do I pay?" once dollars can be paid. */
   payAnywhere: "インドネシアでは銀行アプリまたは電子マネーアプリからの QRIS 決済です。その他の国ではカードなど Polar が提供する方法で、米ドルでお支払いいただけます。入金後すぐにページが公開されます。",
   dollarsSoon: "Polar による米ドルでのカード決済は近日対応予定です。",

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { ReviewCard } from "@/components/review-card"
 import { UserAvatar } from "@/components/user-avatar"
 import { api } from "@/lib/api"
 import { m, messageText } from "@/lib/i18n"
@@ -90,6 +91,7 @@ export function AccountScreen() {
     <div className="grid gap-6 lg:grid-cols-2">
       <ProfileCard />
       {user.platformRole === "customer" && <ContactCard />}
+      {user.platformRole === "customer" && <ReviewCard />}
       <PasswordCard />
     </div>
   )

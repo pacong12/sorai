@@ -124,6 +124,8 @@ Disimpan untuk pesanan lama yang membeli paket. Tidak lagi membatasi halaman bar
 | music_track_id | INTEGER | FK → music_tracks, NULL; foto sampul ada di `media` (`kind = cover`) |
 | checkin_pin_hash | TEXT | NULL; PIN meja penerima tamu, SHA-256 bergaram per halaman (T-007) |
 | opens_at, opens_zone | TEXT | NULL, kartu saja; waktu dinding `YYYY-MM-DDTHH:mm` dan zona penerima saat kartu terbuka (T-092) |
+| send_to | TEXT | NULL, kartu saja; email penerima tautan saat kartu terbuka, dihapus 30 hari setelah terkirim (T-097) |
+| mailed_at | TEXT | NULL; kapan email itu masuk antrean, dikosongkan bila waktu atau alamat diganti (T-097) |
 | sign_token | TEXT | UNIQUE NULL, kartu saja; alamat `/sign/<token>` untuk menulis bersama, NULL = tertutup (T-094) |
 | suspended_reason | TEXT | NULL |
 | published_at, expires_at, archived_at | TEXT | NULL |
@@ -280,6 +282,12 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 
 ### `audit_logs` (T-008)
 `actor_user_id` NULL (tanpa FK, supaya menghapus pengguna tidak terhalang trigger), `action` (`page.suspend`, `page.restore`, `user.role`, `order.reconcile`, `music.add`, `music.toggle`, `price.update`, `template.*`), `entity_type`, `entity_id`, `meta_json`, `created_at`. Hanya INSERT; trigger `BEFORE UPDATE` dan `BEFORE DELETE` menolak perubahan.
+
+### `discounts` (T-098)
+`code` (UNIQUE, huruf besar dan angka), `percent` 5–90, `first_day`, `last_day` (`YYYY-MM-DD`; jam mulai dan berakhirnya di `src/domain/discounts.ts`), `max_uses` NULL = tanpa batas (dihitung dari pesanan lunas), `is_public` 1 = promo untuk semua orang, `is_active`. Potongannya menjadi baris `discount` bernilai minus di `orders.items`, dan `orders.discount_id` serta `pages.discount_id` menunjuk ke sini (ON DELETE SET NULL).
+
+### `reviews` (T-099)
+Satu ulasan per pelanggan (`user_id` UNIQUE, ikut terhapus bersama akun): `name`, `text`, `locale`, `occasion`, `is_shown` (default 0; kembali 0 setiap kali tulisannya diubah).
 
 ## 7. State machine
 

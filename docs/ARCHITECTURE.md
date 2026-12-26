@@ -256,6 +256,7 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 - Tabel tidak menyimpan alamat atau isi email. Keduanya dibaca saat mengirim; email yang sudah tidak relevan (halaman ditarik, data tamu sudah dihapus) menjadi `skipped`. Baris yang selesai dihapus setelah 90 hari.
 - Bahasa mengikuti `user.locale`, yang dicatat setiap dashboard dibuka. Teks ada di `src/i18n/email-messages.ts`. Negara pengguna tidak dicatat.
 - Email "halaman terbit" memuat judul buatan pengguna, jadi hanya dikirim ke alamat yang sudah dikonfirmasi.
+- Kartu terjadwal (T-097): cron setiap menit mencari kartu terbit yang baru terbuka dan punya `send_to`, lalu mengantrekan email `card`. Dari tulisan pemilik, email itu hanya memuat nama pengirim, dan nama yang mirip alamat web diganti kalimat umum. Batasnya 3 email per kartu dan 50 per akun dalam 24 jam; pemilik harus sudah mengonfirmasi emailnya sendiri. Aturannya di `src/modules/cards/card-mail.ts`.
 
 ## 4b. Cache
 
