@@ -407,3 +407,32 @@ describe("T-087 paying on our own screen", () => {
     expect(size).toBeGreaterThan(21 + 8);
   });
 });
+
+describe("T-102 marketing account", () => {
+  const setRole = (slug: string, role: string) => h.db.prepare("UPDATE user SET platform_role = ? WHERE email = ?").bind(role, `${slug}@example.com`).run();
+
+  test("its pages go out complete without a payment or an order, also after later additions", async () => {
+    const { cookie, editor } = await readyWedding("contoh-marketing");
+    await setRole("contoh-marketing", "marketing");
+    expect(await billOf(cookie, editor)).toMatchObject({ lines: [], totalAmount: 0, orders: [] });
+    expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
+    expect(await statusOf("contoh-marketing")).toBe("published");
+    await addPhoto(cookie, editor, "cover");
+    expect((await billOf(cookie, editor)).totalAmount).toBe(0);
+    expect(await (await h.request("/u/contoh-marketing")).text()).toContain("/media/");
+    expect(await latestOrder("contoh-marketing")).toBeNull();
+    // Taking the role away puts the page back under the rules every customer has.
+    await setRole("contoh-marketing", "customer");
+    expect((await billOf(cookie, editor)).totalAmount).toBeGreaterThan(0);
+  });
+
+  test("it is no staff account, and helping on a customer's page does not make that page free", async () => {
+    const { cookie, editor } = await readyWedding("bukan-staf");
+    const helper = await h.signUp("pembantu@example.com");
+    await setRole("pembantu", "marketing");
+    expect((await h.request("/api/v1/admin/overview", { cookie: helper })).status).toBe(404);
+    expect((await h.request(`${editor}/bill`, { cookie: helper })).status).toBe(404);
+    await h.db.prepare("INSERT INTO page_members (page_id, user_id, role, created_at) SELECT p.id, u.id, 'collaborator', p.created_at FROM pages p, user u WHERE p.slug = 'bukan-staf' AND u.email = 'pembantu@example.com'").run();
+    expect((await billOf(cookie, editor)).totalAmount).toBe(READY_TOTAL);
+  });
+});

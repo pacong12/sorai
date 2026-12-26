@@ -9,6 +9,8 @@ export type BillItem = (typeof BILL_ITEMS)[number];
 export type Items = Partial<Record<BillItem, number>>;
 /** In the smallest unit of their currency: rupiah, or US cents. */
 export type Prices = Record<BillItem, number> & { currency: Currency };
+/** T-102: enough of everything, for the pages of our own marketing account. */
+export const EVERYTHING: Items = Object.fromEntries(BILL_ITEMS.map((code) => [code, 1_000_000]));
 /** "discount" is negative. "minimum" tops a small bill up to what is worth sending through the gateway. Neither buys anything. */
 export type BillLine = { code: BillItem | "minimum" | "discount"; quantity: number; unitAmount: number };
 /** Whether an order still buys exactly what a bill asks for. */

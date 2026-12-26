@@ -34,7 +34,7 @@ export const ar: DashboardMessages = {
   darkMode: "استخدام المظهر الداكن",
   lightMode: "استخدام المظهر الفاتح",
   logout: "تسجيل الخروج",
-  roles: { customer: "عميل", support_admin: "مشرف الدعم", super_admin: "المشرف العام" },
+  roles: { customer: "عميل", marketing: "Marketing", support_admin: "مشرف الدعم", super_admin: "المشرف العام" },
 
   tagline: "دعوات وتهانٍ مليئة بالفرح",
   login: "تسجيل الدخول",

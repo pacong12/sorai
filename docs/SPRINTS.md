@@ -103,6 +103,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 90 | T-099 | Ulasan pelanggan | — | Selesai: pelanggan yang pernah menerbitkan halaman menulis satu ulasan dengan izin tampil; admin membaca dulu sebelum tampil di beranda; testimoni contoh dihapus dari kode |
 | 91 | T-100 | Demo singkat di kartu dan adegan beranda | — | Selesai: kartu momen, template, dan katalog memutar demo aslinya saat ditunjuk (di HP: kartu di tengah layar); cara kerja, fitur, dan contoh harga di beranda beranimasi. Pemilih tanggal, daftar pilihan, tombol file, dan pemutar suara memakai komponen sendiri, bukan bawaan browser. Belum: diuji di iPhone, Safari, dan Firefox |
 | 92 | T-101 | Alamat per bahasa dan isi untuk mesin pencari | — | Selesai: alamat bahasa jadi `/fr/…` (yang lama dialihkan) dan tautan tetap di bahasa itu; contoh kata-kata 20 momen dalam 12 bahasa; halaman template punya teks, gambar pratinjau, dan tautan ke desain lain, dan hanya didaftarkan dalam Inggris dan Indonesia; `lastmod`, IndexNow, garis miring di ujung alamat, dan header keamanan. Belum: teks 10 bahasa diperiksa penutur asli; statistik Cloudflare masih diblokir karena kebijakan privasi harus diumumkan dulu |
+| 93 | T-102 | Akun marketing | — | Selesai: role `marketing` menerbitkan kartu dan undangan contoh tanpa bayar; hanya super admin yang bisa memberikannya |
 
 ## Definisi selesai (setiap sprint)
 

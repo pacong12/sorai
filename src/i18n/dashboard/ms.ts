@@ -34,7 +34,7 @@ export const ms: DashboardMessages = {
   darkMode: "Guna tema gelap",
   lightMode: "Guna tema cerah",
   logout: "Log keluar",
-  roles: { customer: "Pelanggan", support_admin: "Admin sokongan", super_admin: "Super admin" },
+  roles: { customer: "Pelanggan", marketing: "Marketing", support_admin: "Admin sokongan", super_admin: "Super admin" },
 
   tagline: "Jemputan & ucapan penuh kegembiraan",
   login: "Log masuk",
