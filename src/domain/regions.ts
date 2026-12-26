@@ -3,6 +3,7 @@ export const REGIONS = ["id", "mid", "high"] as const;
 export type Region = (typeof REGIONS)[number];
 export const CURRENCIES = ["IDR", "USD"] as const;
 export type Currency = (typeof CURRENCIES)[number];
+export const isCurrency = (value: string): value is Currency => CURRENCIES.some((known) => known === value);
 
 /** An item is free in every region or in none, so questions about "free" may be asked with these prices. */
 export const BASE_REGION: Region = "id";

@@ -47,6 +47,8 @@ export const pt: PublicMessages = {
   },
   gallery: "Galeria",
   video: "Vídeo",
+  play: "Reproduzir",
+  pause: "Pausar",
   playVideo: "Reproduzir vídeo",
   videoNote: "O vídeo é reproduzido do YouTube.",
   viewPhoto: "Ver foto",

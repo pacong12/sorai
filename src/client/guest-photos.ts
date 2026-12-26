@@ -34,6 +34,9 @@ for (const fields of document.querySelectorAll<HTMLElement>("[data-guest-photos]
   const button = fields.querySelector("button");
   const progress = fields.querySelector("[data-photo-progress]");
   if (!form || !input || !name || !button || !progress) continue;
+  const chosen = fields.querySelector("[data-chosen]");
+  const showChosen = () => chosen && (chosen.textContent = [...(input.files ?? [])].map((photo) => photo.name).join(", "));
+  input.addEventListener("change", showChosen);
   button.disabled = false;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -55,6 +58,7 @@ for (const fields of document.querySelectorAll<HTMLElement>("[data-guest-photos]
     const rest = new DataTransfer();
     for (const photo of failed) rest.items.add(photo);
     input.files = rest.files;
+    showChosen();
     progress.textContent = `${isFull ? fields.dataset.full : fields.dataset.failed} (${failed.length}/${photos.length})`;
     button.disabled = false;
   });

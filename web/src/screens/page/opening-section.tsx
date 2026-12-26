@@ -1,6 +1,7 @@
 import type { FormEvent } from "react"
 import { DEFAULT_TIMEZONE } from "@domain/timezones"
 import { FieldDescription } from "@/components/ui/field"
+import { DateField } from "@/components/date-field"
 import { formValues, SelectField, TextField } from "@/components/form-fields"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -25,7 +26,7 @@ export function OpeningSection() {
     <Section title={m.openingTitle} description={m.openingIntro}>
       {/* A new time from the server fills the fields again. */}
       <form key={`${opensAt}${opensZone}${sendTo}`} onSubmit={submit} className="flex flex-col gap-4">
-        <TextField label={m.opensAt} name="opensAt" type="datetime-local" required defaultValue={opensAt ?? ""} />
+        <DateField withTime label={m.opensAt} name="opensAt" required defaultValue={opensAt ?? ""} />
         <SelectField label={m.recipientZone} name="timezone" defaultValue={zone} groups={TIMEZONE_GROUPS} />
         <div className="flex flex-col gap-2">
           <TextField label={m.sendCardTo} name="sendTo" type="email" maxLength={254} dir="ltr" autoComplete="off" defaultValue={sendTo ?? ""} />

@@ -46,6 +46,8 @@ export const id = {
   },
   gallery: "Galeri",
   video: "Video",
+  play: "Putar",
+  pause: "Jeda",
   playVideo: "Putar video",
   videoNote: "Video diputar dari YouTube.",
   viewPhoto: "Lihat foto",

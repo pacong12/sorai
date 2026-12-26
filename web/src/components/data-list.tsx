@@ -1,12 +1,11 @@
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, EllipsisIcon, SearchIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import type { Option } from "@/components/form-fields"
+import { Choice, type Option } from "@/components/choice"
 import { LoadError, TableSkeleton } from "@/components/loading"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { m } from "@/lib/i18n"
 import { PAGE_SIZES, type List } from "@/lib/use-list"
@@ -24,14 +23,7 @@ export function ListToolbar<T>({ list, searchLabel, filter }: ToolbarProps<T>) {
         <InputGroupInput type="search" aria-label={searchLabel} placeholder={searchLabel} maxLength={80} value={list.query} onChange={(event) => list.setQuery(event.target.value)} />
       </InputGroup>
       {filter && (
-        <NativeSelect aria-label={filter.label} value={list.filterValue} onChange={(event) => list.setFilterValue(event.target.value)}>
-          <NativeSelectOption value="">{`${filter.label}: ${m.all}`}</NativeSelectOption>
-          {filter.options.map(([value, label]) => (
-            <NativeSelectOption key={value} value={value}>
-              {label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+        <Choice aria-label={filter.label} value={list.filterValue} onValueChange={list.setFilterValue} options={[["", `${filter.label}: ${m.all}`], ...filter.options]} />
       )}
     </div>
   )
@@ -44,13 +36,7 @@ export function ListFooter<T>({ list }: { list: List<T> }) {
       <p aria-live="polite">{m.showing(list.from, list.to, list.total)}</p>
       <div className="flex items-center gap-2">
         {list.total > PAGE_SIZES[0] && (
-          <NativeSelect size="sm" aria-label={m.rowsPerPage} title={m.rowsPerPage} value={list.size} onChange={(event) => list.setSize(Number(event.target.value))}>
-            {PAGE_SIZES.map((size) => (
-              <NativeSelectOption key={size} value={size}>
-                {size}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <Choice size="sm" aria-label={m.rowsPerPage} title={m.rowsPerPage} value={String(list.size)} onValueChange={(size) => list.setSize(Number(size))} options={PAGE_SIZES.map((size) => [String(size), String(size)] as const)} />
         )}
         {list.pages > 1 && (
           <>

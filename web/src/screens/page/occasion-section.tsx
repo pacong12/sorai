@@ -1,6 +1,7 @@
 import { useRef, type FormEvent } from "react"
 import { contentOf, DETAIL_SPECS, partOfDetail, type DetailKey, type HideablePart } from "@domain/occasion-content"
 import { formValues, TextAreaField, TextField } from "@/components/form-fields"
+import { DateField } from "@/components/date-field"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { m } from "@/lib/i18n"
@@ -19,7 +20,7 @@ function DetailField({ name, value }: { name: DetailKey; value: string }) {
     case "number":
       return <TextField {...common} type="number" inputMode="numeric" min={1} max={max} />
     case "date":
-      return <TextField {...common} type="date" />
+      return <DateField {...common} />
     case "phone":
       return <TextField {...common} type="tel" inputMode="tel" maxLength={max} placeholder="0812…" />
     case "text":

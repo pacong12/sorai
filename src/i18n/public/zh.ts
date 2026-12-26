@@ -47,6 +47,8 @@ export const zh: PublicMessages = {
   },
   gallery: "相册",
   video: "视频",
+  play: "播放",
+  pause: "暂停",
   playVideo: "播放视频",
   videoNote: "视频由 YouTube 播放。",
   viewPhoto: "查看照片",

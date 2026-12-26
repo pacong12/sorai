@@ -56,7 +56,12 @@ describe("T-016 landing and pricing pages", () => {
     await h.env.DB.prepare("UPDATE prices SET amount_idr = 15000 WHERE code = 'card'").run();
     expect(html).toContain("Pertanyaan umum");
     expect(html).toMatch(/>Gratis</);
-    expect(html).not.toContain("/assets/landing.js");
+  });
+
+  test("only pages with something that moves load the script for it", async () => {
+    for (const [path, moves] of [["/", true], ["/pricing", true], ["/catalog/wedding", true], ["/terms", false], ["/privacy", false]] as const) {
+      expect([path, (await (await h.request(path)).text()).includes("/assets/landing.js")]).toEqual([path, moves]);
+    }
   });
 
   test("signed-out visitors are sent to the SPA to register or log in", async () => {

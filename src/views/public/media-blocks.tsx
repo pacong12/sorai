@@ -1,14 +1,15 @@
 import type { PublicMessages } from "../../i18n/public-messages";
+import { AudioPlayer } from "./audio-player";
 import type { TrackRow } from "../../modules/media/media.repository";
 
 /** Never autoplays (PRD §8): the guest starts the music with the player's own button. */
-export function MusicBlock({ track }: { track: TrackRow }) {
+export function MusicBlock({ track, m }: { track: TrackRow; m: PublicMessages }) {
   return (
     <figure data-reveal class="flex flex-col items-center gap-2 text-center">
       <figcaption class="text-sm opacity-70 [overflow-wrap:anywhere]">
         {track.title} · {track.artist}
       </figcaption>
-      <audio src={`/music/${track.storageKey}`} controls loop preload="none" class="w-full max-w-sm" />
+      <AudioPlayer loop src={`/music/${track.storageKey}`} label={track.title} m={m} />
     </figure>
   );
 }

@@ -1,6 +1,7 @@
 import { STICKER_NAMES, stickerPicture, STICKERS } from "@domain/stickers"
 import { z } from "zod"
 import { ListCard, ListFooter, ListToolbar, type Column } from "@/components/data-list"
+import { AudioPlayer } from "@/components/audio-player"
 import type { Option } from "@/components/form-fields"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -93,7 +94,7 @@ function WishDetail({ wish: { sticker, message, voiceKey, name } }: { wish: Resp
     <>
       {sticker && <img src={stickerPicture(sticker)} alt={STICKERS[sticker]} className="me-2 inline-block size-7" />}
       {message}
-      {voiceKey && <audio src={`/voice/${voiceKey}`} controls preload="none" aria-label={`${m.voiceTitle}: ${name}`} className="mt-2 block w-full max-w-sm" />}
+      {voiceKey && <div className="mt-2"><AudioPlayer src={`/voice/${voiceKey}`} label={`${m.voiceTitle}: ${name}`} /></div>}
     </>
   )
 }

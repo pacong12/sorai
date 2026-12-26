@@ -1,11 +1,12 @@
 import type { Child } from "hono/jsx";
 import { guestPath } from "../../domain/guest-link";
 import { OCCASIONS, type PageKind } from "../../domain/occasions";
+import { demoPath } from "../../domain/demo-path";
 import { textDirection, type Locale } from "../../i18n/locales";
 import { publicMessages } from "../../i18n/public-messages";
 import { siteMessages, type SiteMessages } from "../../i18n/site-messages";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
-import { scenePicture, themeSpec } from "../../domain/themes";
+import { type PageTheme, scenePicture, themeSpec } from "../../domain/themes";
 import { assetUrl } from "../../lib/assets";
 import { SCENE_LOOKS } from "../scenes";
 import { CardMotion } from "../scenes/motion";
@@ -95,6 +96,30 @@ export function CardFan({ locale, m }: { locale: Locale; m: SiteMessages }) {
 const isOccasionKey = (key: string): key is OccasionKey => Object.hasOwn(OCCASION_LOOKS, key);
 const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasionKey).filter((key) => OCCASIONS[key]?.kind === kind);
 
+/** The theme each occasion shows itself in when its card plays; each theme has its own movement, so neighbours differ. */
+const DEMO_THEMES: Record<OccasionKey, PageTheme> = {
+  wedding: "roses",
+  birthday: "party",
+  aqiqah: "arab",
+  khitanan: "melayu",
+  syukuran: "jawa",
+  graduation: "campus",
+  gathering: "bali",
+  anniversary: "france",
+  engagement: "india",
+  baby_shower: "japan",
+  housewarming: "portugal",
+  eid_fitr: "arab",
+  christmas: "alpine",
+  lunar_new_year: "china",
+  new_year: "fireworks",
+  thank_you: "korea",
+  congratulations: "campus",
+  birthday_card: "party",
+  valentine: "roses",
+  mothers_day: "france",
+};
+
 /** Every occasion Wrenletters supports. */
 export function OccasionGallery({ m }: { m: SiteMessages }) {
   const groups = [["invitation", m.invitations], ["card", m.cards]] as const;
@@ -106,8 +131,8 @@ export function OccasionGallery({ m }: { m: SiteMessages }) {
           <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
             {occasionsOf(kind).map((key) => (
               <li>
-                <a href={`/catalog/${key}`} data-lively class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
-                  <div data-theme={OCCASION_LOOKS[key].theme} class="overflow-hidden rounded-2xl">
+                <a href={`/catalog/${key}`} data-lively data-demo={demoPath(key, DEMO_THEMES[key])} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
+                  <div data-demo-box data-theme={OCCASION_LOOKS[key].theme} class="relative overflow-hidden rounded-2xl">
                     <OccasionArt occasion={key} />
                   </div>
                   <span class="font-medium">{m.occasions[key]}</span>
@@ -131,8 +156,8 @@ export function SceneGallery({ templates, locale }: { templates: readonly Templa
         if (!country) return null;
         return (
           <li>
-            <a href={`/catalog/wedding/${code}`} data-lively class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
-              <div data-theme={theme} class={`relative flex aspect-4/5 items-end overflow-hidden rounded-2xl ${SCENE_LOOKS[theme].cover}`}>
+            <a href={`/catalog/wedding/${code}`} data-lively data-demo={demoPath("wedding", theme)} class="flex min-w-0 flex-col gap-2.5 underline-offset-4 hover:underline">
+              <div data-demo-box data-theme={theme} class={`relative flex aspect-4/5 items-end overflow-hidden rounded-2xl ${SCENE_LOOKS[theme].cover}`}>
                 <img src={assetUrl(`/assets/scenes/${scenePicture(theme, "wedding")}.svg`)} alt="" loading="lazy" width="520" height="650" class="lively-picture size-full object-cover" />
                 <CardMotion theme={theme} />
               </div>
@@ -156,7 +181,7 @@ function PickMoment({ m }: { m: SiteMessages }) {
     <div class={`${panel} content-center`}>
       <div class="flex flex-wrap justify-center gap-2">
         {shown.map((key, index) => (
-          <span class={`rounded-full px-4 py-2 text-sm font-medium ${index === 0 ? "bg-primary text-primary-content" : "bg-base-100"}`}>{m.occasions[key]}</span>
+          <span class={`mini-pick rounded-full px-4 py-2 text-sm font-medium ${index > 0 ? `mini-${index}` : ""} ${index === 0 ? "bg-primary text-primary-content" : "bg-base-100"}`}>{m.occasions[key]}</span>
         ))}
       </div>
     </div>
@@ -167,7 +192,7 @@ function PersonalLinks({ m }: { m: SiteMessages }) {
   return (
     <div class={panel}>
       {SAMPLE_CODES.map((code, index) => (
-        <div class="min-w-0 rounded-xl bg-base-100 px-4 py-2.5">
+        <div class={`mini-arrive min-w-0 rounded-xl bg-base-100 px-4 py-2.5 ${index > 0 ? `mini-${index}` : ""}`}>
           <p class="font-semibold">{m.sampleGuests[index]}</p>
           <p dir="ltr" class="truncate text-sm text-primary rtl:text-right">{decodeURI(guestPath(SAMPLE_SLUG, m.sampleGuests[index] ?? "", code))}</p>
         </div>
@@ -184,7 +209,7 @@ function Replies({ locale, m }: { locale: Locale; m: SiteMessages }) {
       {replies.map(([label, tone], index) => (
         <div class="flex min-w-0 items-center justify-between gap-3 rounded-xl bg-base-100 px-4 py-3">
           <span class="min-w-0 truncate font-semibold">{m.sampleGuests[index]}</span>
-          <span class={`shrink-0 rounded-full px-3 py-1 text-sm font-medium ${tone}`}>{label}</span>
+          <span class={`mini-pop shrink-0 rounded-full px-3 py-1 text-sm font-medium ${index > 0 ? `mini-${index}` : ""} ${tone}`}>{label}</span>
         </div>
       ))}
     </div>
@@ -198,7 +223,7 @@ export function Steps({ locale, m }: { locale: Locale; m: SiteMessages }) {
     <ol class="grid gap-10 md:grid-cols-3 md:gap-6">
       {m.steps.map(([title, text], index) => (
         <li class="flex min-w-0 flex-col gap-5">
-          <div aria-hidden="true">{demos[index]}</div>
+          <div data-mini aria-hidden="true">{demos[index]}</div>
           <div class="flex flex-col gap-1.5">
             <h3 class="text-xl font-semibold">
               {index + 1}. {title}

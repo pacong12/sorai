@@ -1,8 +1,9 @@
 import { MAX_VOICE_SECONDS } from "../../domain/voice";
 import type { PublicMessages } from "../../i18n/public-messages";
+import { AudioPlayer } from "./audio-player";
 import { PageHeading } from "./blocks";
 
-export const VoicePlayer = ({ voiceKey, label }: { voiceKey: string; label: string }) => <audio src={`/voice/${voiceKey}`} controls preload="none" aria-label={label} class="w-full max-w-sm" />;
+export const VoicePlayer = ({ voiceKey, label, m }: { voiceKey: string; label: string; m: PublicMessages }) => <AudioPlayer src={`/voice/${voiceKey}`} label={label} m={m} />;
 
 /** T-093: the sender says it out loud. */
 export function VoiceBlock({ voiceKey, m }: { voiceKey: string | null; m: PublicMessages }) {
@@ -10,7 +11,7 @@ export function VoiceBlock({ voiceKey, m }: { voiceKey: string | null; m: Public
   return (
     <section data-reveal class="flex flex-col items-center gap-4">
       <PageHeading>{m.voice}</PageHeading>
-      <VoicePlayer voiceKey={voiceKey} label={m.voice} />
+      <VoicePlayer voiceKey={voiceKey} label={m.voice} m={m} />
     </section>
   );
 }
@@ -29,7 +30,7 @@ export function VoiceField({ m }: { m: PublicMessages }) {
           <span aria-hidden="true" class="size-3 animate-pulse rounded-full bg-error" />
           {m.voiceStop} <span data-voice-clock class="tabular-nums" />
         </button>
-        <audio data-voice-preview controls hidden aria-label={m.voice} class="w-full min-w-0" />
+        <AudioPlayer isPreview label={m.voice} m={m} />
         <button type="button" data-voice-remove hidden class="btn btn-ghost">
           {m.voiceRemove}
         </button>

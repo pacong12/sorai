@@ -37,7 +37,16 @@ function cycleGuestNames(): void {
   }, NAME_INTERVAL_MS);
 }
 
+/** The small scenes run only while they are on the screen. */
+function playScenes(): void {
+  const watcher = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) target.toggleAttribute("data-playing", isIntersecting);
+  }, { threshold: 0.3 });
+  for (const scene of document.querySelectorAll("[data-mini]")) watcher.observe(scene);
+}
+
 export function startLandingMotion(): void {
+  playScenes();
   openFan();
   cycleGuestNames();
 }

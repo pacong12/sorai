@@ -81,7 +81,7 @@ function TemplateFields({ value, fixedKind, disabled = false }: { value: Templat
   return (
     <>
       <TextField label="Nama" name="name" defaultValue={value.name} required maxLength={60} disabled={disabled} />
-      {!fixedKind && <SelectField label="Jenis" name="kind" options={KIND_OPTIONS} value={kind} onChange={(event) => setKind(event.target.value === "card" ? "card" : "invitation")} />}
+      {!fixedKind && <SelectField label="Jenis" name="kind" options={KIND_OPTIONS} value={kind} onValueChange={(next) => setKind(next === "card" ? "card" : "invitation")} />}
       <ThemeField theme={value.theme} disabled={disabled} />
       <FieldSet className="gap-0">
         <FieldLegend variant="label">Paling cocok untuk</FieldLegend>

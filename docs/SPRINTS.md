@@ -101,6 +101,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 88 | T-097 | Kirim kartu lewat email | — | Selesai: pemilik mengisi email penerima, tautan terkirim pada menit kartu terbuka dalam bahasa kartu (12 bahasa), statusnya terlihat di dashboard; alamat dihapus setelah 30 hari. Belum: diperiksa penutur asli |
 | 89 | T-098 | Kode diskon dan harga coret | — | Selesai: super admin membuat kode (persen, masa berlaku, batas pemakaian) di Admin → Diskon; kode dipakai saat checkout; promo untuk semua orang mencoret harga normal di beranda, halaman harga, katalog, dan tagihan, paling lama 60 hari; diskon tidak digabung. Belum: diuji dengan pembayaran sungguhan |
 | 90 | T-099 | Ulasan pelanggan | — | Selesai: pelanggan yang pernah menerbitkan halaman menulis satu ulasan dengan izin tampil; admin membaca dulu sebelum tampil di beranda; testimoni contoh dihapus dari kode |
+| 91 | T-100 | Demo singkat di kartu dan adegan beranda | — | Selesai: kartu momen, template, dan katalog memutar demo aslinya saat ditunjuk (di HP: kartu di tengah layar); cara kerja, fitur, dan contoh harga di beranda beranimasi. Pemilih tanggal, daftar pilihan, tombol file, dan pemutar suara memakai komponen sendiri, bukan bawaan browser. Belum: diuji di iPhone, Safari, dan Firefox |
 
 ## Definisi selesai (setiap sprint)
 

@@ -47,6 +47,8 @@ export const hi: PublicMessages = {
   },
   gallery: "गैलरी",
   video: "वीडियो",
+  play: "चलाएँ",
+  pause: "रोकें",
   playVideo: "वीडियो चलाएँ",
   videoNote: "वीडियो YouTube से चलता है।",
   viewPhoto: "फ़ोटो देखें",

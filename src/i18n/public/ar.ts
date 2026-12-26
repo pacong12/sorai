@@ -47,6 +47,8 @@ export const ar: PublicMessages = {
   },
   gallery: "معرض الصور",
   video: "فيديو",
+  play: "تشغيل",
+  pause: "إيقاف مؤقت",
   playVideo: "تشغيل الفيديو",
   videoNote: "يُعرض الفيديو من YouTube.",
   viewPhoto: "عرض الصورة",
