@@ -4,25 +4,29 @@ import { summarizeRsvps } from "../../domain/rsvp-summary";
 import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
 import { countRecipients } from "../recipients/recipients.repository";
-import { listRsvps, listWishes, setWishHidden } from "./responses.repository";
+import { listNotes, listRsvps, listWishes, setWishHidden, type WishRow } from "./responses.repository";
 
 const wishSchema = z.strictObject({ isHidden: z.boolean() });
+
+const wishView = ({ id, name, message, sticker, isHidden, voiceKey }: WishRow) => ({ id, name, message, sticker, isHidden, voiceKey });
 
 export const responsesDashboardRoutes = new Hono<PageEnv>();
 
 responsesDashboardRoutes.get("/responses", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [rsvps, wishes, recipientCount] = await Promise.all([
+  const [rsvps, wishes, notes, recipientCount] = await Promise.all([
     listRsvps(db, page.id),
     listWishes(db, page.id, { includeHidden: true }),
+    listNotes(db, page.id, { includeHidden: true }),
     countRecipients(db, page.id),
   ]);
   return c.json({
     summary: summarizeRsvps(rsvps, recipientCount),
     recipientCount,
     rsvps: rsvps.map(({ id, name, attendance, pax, foodNote }) => ({ id, name, attendance, pax, foodNote })),
-    wishes: wishes.map(({ id, name, message, sticker, isHidden }) => ({ id, name, message, sticker, isHidden })),
+    wishes: wishes.map(wishView),
+    notes: notes.map(wishView),
   });
 });
 

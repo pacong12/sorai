@@ -2,6 +2,7 @@ import { DownloadIcon } from "lucide-react"
 import { useMemo, useRef, useState } from "react"
 import { isQrShape, qrArt, QR_SHAPES, type QrShape } from "@domain/qr-art"
 import { THEME_INK } from "@domain/theme-ink"
+import { CopyLinkButton } from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
 import { Item } from "@/components/ui/item"
 import { Label } from "@/components/ui/label"
@@ -27,7 +28,7 @@ function QrPicture({ text, shape, color }: { text: string; shape: QrShape; color
 }
 
 /** T-081: the page's address as a QR code in the color of its template, for printed cards and signs. */
-export function QrSection() {
+export function QrSection({ url, intro = m.qrIntro, name = "qr" }: { /** Another address than the page itself. */ url?: string; intro?: string; name?: string }) {
   const { page, templates } = usePage().data
   const [shape, setShape] = useState<QrShape>("classic")
   const choices = useRef<HTMLDivElement>(null)
@@ -35,16 +36,16 @@ export function QrSection() {
   const color = theme ? THEME_INK[theme] : "#000000"
   const download = () => {
     const drawing = choices.current?.querySelector(`[data-shape="${shape}"] svg`)
-    if (drawing) void savePicture(drawing, PRINT_PX, `${page.slug}-qr-${shape}.png`)
+    if (drawing) void savePicture(drawing, PRINT_PX, `${page.slug}-${name}-${shape}.png`)
   }
   return (
-    <Section title={m.qrTitle} description={m.qrIntro}>
+    <Section title={m.qrTitle} description={intro} action={url && <CopyLinkButton value={url} />}>
       <RadioGroup ref={choices} value={shape} onValueChange={(next) => isQrShape(next) && setShape(next)} aria-label={m.qrTitle} className="grid-cols-2 sm:grid-cols-3">
         {QR_SHAPES.map((name) => (
           <Item key={name} variant="outline" className="p-0 has-data-checked:border-primary">
             <Label data-shape={name} className="flex min-w-0 flex-1 cursor-pointer flex-col items-stretch gap-2 p-2 leading-normal">
               <span className="aspect-square overflow-hidden rounded-md">
-                <QrPicture text={page.publicUrl} shape={name} color={color} />
+                <QrPicture text={url ?? page.publicUrl} shape={name} color={color} />
               </span>
               <span className="flex items-center gap-2">
                 <RadioGroupItem value={name} />

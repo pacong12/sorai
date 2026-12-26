@@ -4,6 +4,7 @@ import { pages } from "../../db/schema";
 import { interactiveUntil, nextStatus, publishBlockers, type PublishBlocker } from "../../domain/page-rules";
 import { BASE_REGION } from "../../domain/regions";
 import { err, ok, type Result } from "../../lib/result";
+import { cardUntil } from "../cards/cards.repository";
 import { grantFreeItems, loadBill } from "../payments/billing.repository";
 import { loadPageContent, publishCounts, setStatus, type PageRow } from "./pages.repository";
 
@@ -22,7 +23,7 @@ export async function publishPage(db: Db, page: PageRow, now: string): Promise<R
   if (bill.totalAmount > 0) return err("needs_payment");
   await grantFreeItems(db, page, bill);
   const content = await loadPageContent(db, page.id);
-  await setStatus(db, page.id, target, now, interactiveUntil(page.kind, now, content.events.map((event) => event.startsAt)));
+  await setStatus(db, page.id, target, now, page.kind === "card" ? cardUntil(page, now) : interactiveUntil(page.kind, now, content.events.map((event) => event.startsAt)));
   return ok(undefined);
 }
 

@@ -6,6 +6,7 @@ import { setupJoy } from "./joy";
 import { setupPhotoViewer } from "./photo-viewer";
 import { setupVenueMaps } from "./venue-map";
 import { setupVideo } from "./video";
+import { setupVoiceFields } from "./voice-field";
 import { countdownParts, type CountdownParts } from "../domain/countdown";
 
 const COPY_RESET_MS = 1500;
@@ -58,15 +59,30 @@ function revealOnScroll(): void {
 const COUNTDOWN_UNITS: readonly string[] = ["days", "hours", "minutes", "seconds"] satisfies (keyof CountdownParts)[];
 const isCountdownUnit = (value: string | undefined): value is keyof CountdownParts => value !== undefined && COUNTDOWN_UNITS.includes(value);
 
+const OPEN_WAIT_MS = 1000;
+const ASK_AGAIN_MS = 15_000;
+
+/** One voice or song at a time. */
+function setupAudio(): void {
+  document.addEventListener("play", ({ target }) => {
+    for (const audio of document.querySelectorAll("audio")) if (audio !== target) audio.pause();
+  }, true);
+}
+
 /** Fills the daisyUI countdown; it stays hidden when the event has passed. */
 function setupCountdowns(): void {
   for (const root of document.querySelectorAll<HTMLElement>("[data-countdown]")) {
     const target = Date.parse(root.dataset.countdown ?? "");
     if (Number.isNaN(target)) continue;
+    // Our clock may be a little ahead of the server's; then the card is not open yet, and we ask again.
+    const openPage = (wait: number) => window.setTimeout(() => window.location.reload(), wait);
+    let timer = 0;
     const tick = () => {
       const parts = countdownParts(target, Date.now());
       if (!parts) {
         root.hidden = true;
+        window.clearInterval(timer);
+        if ("opensPage" in root.dataset) openPage(timer ? OPEN_WAIT_MS : ASK_AGAIN_MS);
         return false;
       }
       for (const digit of root.querySelectorAll<HTMLElement>("[data-unit]")) {
@@ -80,7 +96,7 @@ function setupCountdowns(): void {
       root.hidden = false;
       return true;
     };
-    if (tick()) window.setInterval(tick, 1000);
+    if (tick()) timer = window.setInterval(tick, 1000);
   }
 }
 
@@ -117,6 +133,8 @@ setupCountdowns();
 setupFormats(prefersReducedMotion());
 setupGallery(prefersReducedMotion());
 setupVideo();
+setupAudio();
+setupVoiceFields();
 setupPhotoViewer(prefersReducedMotion());
 setupVenueMaps();
 setupJoy(prefersReducedMotion());

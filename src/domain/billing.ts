@@ -4,7 +4,7 @@ import { type Currency, currencyOf, type Region } from "./regions";
 import type { TemplateTier } from "./themes";
 
 /** Everything a page can be charged for (T-033). The first two are the page itself. */
-export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "recipients", "checkin"] as const;
+export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "recipients", "checkin", "album"] as const;
 export type BillItem = (typeof BILL_ITEMS)[number];
 export type Items = Partial<Record<BillItem, number>>;
 /** In the smallest unit of their currency: rupiah, or US cents. */
@@ -28,7 +28,9 @@ export function pricesIn(region: Region, rows: Readonly<Record<BillItem, PriceRo
 }
 
 /** What an owner switches on; the other items follow from what is on the page. */
-export const EXTRAS = ["checkin", "recipients"] as const;
+export const EXTRAS = ["checkin", "album", "recipients"] as const;
+/** What only an event needs. */
+export const INVITATION_EXTRAS: readonly Extra[] = ["checkin", "album"];
 export type Extra = (typeof EXTRAS)[number];
 
 export const INCLUDED_RECIPIENTS = 300;
@@ -55,6 +57,7 @@ export function usageOf(page: PageUse): Items {
     theme: page.tier === "free" ? 0 : 1,
     recipients: page.recipients > INCLUDED_RECIPIENTS || page.extras.includes("recipients") ? 1 : 0,
     checkin: page.kind === "invitation" && page.extras.includes("checkin") ? 1 : 0,
+    album: page.kind === "invitation" && page.extras.includes("album") ? 1 : 0,
   };
 }
 

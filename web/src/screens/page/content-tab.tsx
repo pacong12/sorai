@@ -13,6 +13,8 @@ import { GiftsSection, StoriesSection } from "./content-lists"
 import { ContentRows } from "./content-rows"
 import { OccasionSection } from "./occasion-section"
 import { Section, usePage } from "./page-kit"
+import { SigningSection } from "./signing-section"
+import { VoiceSection } from "./voice-section"
 
 const LOCALE_OPTIONS: readonly Option[] = Object.entries(LOCALES)
 
@@ -95,6 +97,8 @@ export function usePageParts() {
   return {
     isCard,
     stories: !isCard && isUsed("stories") && (usesStories(page.occasion) || content.stories.length > 0),
+    voice: isCard && isUsed("voice"),
+    notes: isCard && isUsed("notes"),
     gallery: isUsed("gallery"),
     video: isUsed("video"),
     gifts: isUsed("gifts") && (asksGifts(page.occasion) || content.gifts.length > 0),
@@ -103,11 +107,13 @@ export function usePageParts() {
 
 /** What the page says. A greeting card starts with its message; an invitation's own facts come first. */
 export function WordsSections() {
-  const { isCard, stories, gifts } = usePageParts()
+  const { isCard, stories, gifts, voice, notes } = usePageParts()
   return (
     <>
       {isCard && <DetailsSection />}
+      {voice && <VoiceSection />}
       <OccasionSection />
+      {notes && <SigningSection />}
       {!isCard && <DetailsSection />}
       {stories && <StoriesSection />}
       {gifts && <GiftsSection />}

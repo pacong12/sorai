@@ -17,6 +17,9 @@ export const OCCASION_FORMATS: Record<Occasion, readonly [PageFormat, ...PageFor
   graduation: ["poster", "story", "ticket"],
   gathering: ["ticket", "poster", "sheet"],
   anniversary: ["book", "story", "envelope"],
+  engagement: ["envelope", "scroll", "book"],
+  baby_shower: ["poster", "sheet", "story"],
+  housewarming: ["sheet", "poster", "ticket"],
   eid_fitr: ["fold", "envelope", "sheet"],
   christmas: ["fold", "story", "sheet"],
   lunar_new_year: ["envelope", "fold", "sheet"],
@@ -24,6 +27,8 @@ export const OCCASION_FORMATS: Record<Occasion, readonly [PageFormat, ...PageFor
   thank_you: ["sheet", "fold"],
   congratulations: ["sheet", "fold"],
   birthday_card: ["fold", "story", "book"],
+  valentine: ["envelope", "fold", "story"],
+  mothers_day: ["fold", "book", "story"],
 };
 
 export const isPageFormat = (value: string | undefined): value is PageFormat => PAGE_FORMATS.some((format) => format === value);

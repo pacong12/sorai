@@ -52,6 +52,16 @@ export const hi: DemoTexts = {
     sender: "बच्चे और पोते-पोतियाँ",
     stories: [{ title: "विवाह", body: "Bantul में माता-पिता के घर एक सादा समारोह।" }, { title: "पहला घर", body: "हम आम के पेड़ वाले एक छोटे घर में आए।" }],
   },
+  engagement: { sender: "Raka और Nadira के परिवार" },
+  baby_shower: {
+    title: "Laras की गोद भराई",
+    sender: "Laras की बहनें",
+    details: { giftIdeas: "चित्रों वाली किताबें\nसूती कंबल\nनवजात के डायपर" },
+  },
+  housewarming: {
+    title: "हमारा नया घर",
+    details: { bring: "बगीचे के लिए एक पौधा\nआपका पसंदीदा गाना", contactName: "Dimas" },
+  },
   eid_fitr: {
     title: "ईद मुबारक",
     sender: "Pratama परिवार",
@@ -85,6 +95,15 @@ export const hi: DemoTexts = {
     title: "जन्मदिन मुबारक, दादाजी",
     sender: "आपके पोते-पोतियाँ",
     details: { hopes: "स्वस्थ रहिए और अपनी कहानियाँ सुनाते रहिए।" },
+  },
+  valentine: {
+    title: "मेरे सबसे प्यारे इंसान के लिए",
+    details: { quote: "मैं हर जन्म में तुम्हें ही चुनूँगा।" },
+  },
+  mothers_day: {
+    title: "मातृ दिवस मुबारक, माँ",
+    sender: "Kirana और Arka",
+    details: { reason: "हर टिफ़िन और सोने से पहले की हर कहानी।" },
   },
   wishes: ["बधाई हो! आपका दिन बहुत शानदार रहे।", "आपके लिए बहुत ख़ुशी है। वहीं मिलते हैं!"],
   bank: "उदाहरण बैंक",

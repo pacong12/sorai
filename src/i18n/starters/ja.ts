@@ -41,6 +41,21 @@ export const ja: StarterTexts = {
     closing: "私たちの物語の一部でいてくださり、ありがとうございます。",
     events: ["記念パーティー", "ディナー"],
   },
+  engagement: {
+    opening: "このたび婚約いたしました。ぜひ一緒にお祝いしてください。",
+    closing: "皆さまと乾杯できるのを楽しみにしています。",
+    events: ["婚約パーティー", "お食事会"],
+  },
+  baby_shower: {
+    opening: "もうすぐ赤ちゃんがやってきます！ケーキとゲームで楽しいひとときを過ごしましょう。",
+    closing: "赤ちゃんをあたたかく迎えてくださり、ありがとうございます。",
+    events: ["ベビーシャワー", "ゲームとプレゼント"],
+  },
+  housewarming: {
+    opening: "新しい家に引っ越しました。ぜひ遊びに来てください。",
+    closing: "いつでもお気軽にお立ち寄りください。",
+    events: ["新居のお披露目", "お食事会"],
+  },
   eid_fitr: { message: "イード・ムバラク！平和と幸せ、健康に恵まれますように。" },
   christmas: { message: "メリークリスマス！ご家族の皆さまに平和と喜びがありますように。" },
   lunar_new_year: { message: "春節おめでとうございます。健康と幸せ、豊かさに恵まれますように。" },
@@ -48,4 +63,6 @@ export const ja: StarterTexts = {
   thank_you: { message: "ご親切とお力添えに、心より感謝いたします。" },
   congratulations: { message: "このたびは誠におめでとうございます。心からお祝い申し上げます。" },
   birthday_card: { message: "お誕生日おめでとうございます！健康と幸せ、そして願いがかないますように。" },
+  valentine: { message: "ハッピーバレンタイン！あなたと過ごす毎日が、いちばん好きな日です。" },
+  mothers_day: { message: "母の日おめでとう！いつも変わらない愛情と優しさを、本当にありがとう。" },
 };

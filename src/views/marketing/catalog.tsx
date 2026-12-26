@@ -11,6 +11,7 @@ import { assetUrl } from "../../lib/assets";
 import { demoTitle } from "../../modules/demo/demo-page";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import { SCENE_LOOKS } from "../scenes";
+import { CardMotion } from "../scenes/motion";
 import { Faq } from "./faq";
 import { BAND, ClosingBand, SiteShell } from "./site-shell";
 import { breadcrumbs, faqPage, templateList } from "./structured-data";
@@ -57,8 +58,9 @@ export function TemplateCover({ occasion, template, locale }: { occasion: Occasi
   const { cover, title } = SCENE_LOOKS[template.theme];
   return (
     <div data-theme={template.theme} aria-hidden="true" class={`relative aspect-4/5 overflow-hidden rounded-2xl ${cover}`}>
-      <img src={assetUrl(`/assets/scenes/${scenePicture(template.theme, occasion)}.svg`)} alt="" loading="lazy" width="520" height="650" class="absolute inset-x-0 bottom-0 size-full translate-y-[12%] object-cover" />
-      <p class={`absolute inset-x-0 top-[7%] px-4 text-center font-card text-2xl leading-tight text-balance ${title}`}>{demoTitle(occasion, locale)}</p>
+      <img src={assetUrl(`/assets/scenes/${scenePicture(template.theme, occasion)}.svg`)} alt="" loading="lazy" width="520" height="650" class="lively-picture absolute inset-x-0 bottom-0 size-full translate-y-[12%] object-cover" />
+      <CardMotion theme={template.theme} />
+      <p class={`absolute inset-x-0 top-[7%] z-1 px-4 text-center font-card text-2xl leading-tight text-balance ${title}`}>{demoTitle(occasion, locale)}</p>
     </div>
   );
 }
@@ -122,7 +124,7 @@ export function CatalogPage({ occasion, templates, prices, locale, m }: CatalogP
         <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
           {templates.map((template) => (
             <li>
-              <a href={`/catalog/${occasion}/${template.code}`} class="group flex min-w-0 flex-col gap-2.5">
+              <a href={`/catalog/${occasion}/${template.code}`} data-lively class="group flex min-w-0 flex-col gap-2.5">
                 <TemplateCover occasion={occasion} template={template} locale={locale} />
                 <span class="flex flex-col">
                   <span class="text-lg font-semibold">{template.name}</span>

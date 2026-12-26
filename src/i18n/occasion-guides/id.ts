@@ -115,6 +115,48 @@ export const id: OccasionGuides = {
         ["Bisakah tamu menulis pesan untuk pasangan?", "Bisa. Tamu menulis ucapan di halaman undangan, dan Anda bisa membacanya bersama setelah acara."],
       ],
     },
+    engagement: {
+      intro: "Contoh kata-kata undangan pertunangan dan lamaran, dari yang santai sampai yang disampaikan kedua keluarga.",
+      wordingTitle: "Contoh kata-kata undangan pertunangan",
+      wordings: [
+        ["Santai", "Satu pertanyaan, satu jawaban “iya”, dan satu alasan bagus untuk berkumpul. Datang ya, hari Sabtu sore!"],
+        ["Dari kedua keluarga", "Dengan memohon rahmat Tuhan, keluarga Bapak Hadi dan keluarga Bapak Ahmad mengundang Bapak/Ibu ke acara pertunangan putra-putri kami, Raka dan Nadira."],
+        ["Keluarga dekat saja", "Sebelum hari besar nanti, kami ingin makan malam sederhana bersama orang-orang terdekat. Kami tunggu di rumah pukul tujuh."],
+      ],
+      tips: ["Kabari keluarga dekat secara langsung sebelum undangannya dikirim. Jangan sampai mereka tahu dari tautan.", "Undang orang yang nanti juga akan Anda undang ke pernikahan.", "Format amplop menyimpan kabarnya sampai tamu membukanya sendiri."],
+      faq: [
+        ["Kapan undangan lamaran dikirim?", "Dua sampai empat minggu sebelumnya cukup, karena tamunya biasanya keluarga dan sahabat dekat."],
+        ["Apakah tamu perlu membawa hadiah?", "Tergantung kebiasaan keluarga. Bila tidak perlu, tulis satu kalimat ramah di undangan."],
+      ],
+    },
+    baby_shower: {
+      intro: "Contoh kata-kata undangan baby shower dan tujuh bulanan, lengkap dengan tempat untuk ide kado.",
+      wordingTitle: "Contoh kata-kata undangan baby shower",
+      wordings: [
+        ["Ceria", "Si kecil sebentar lagi datang! Yuk, temani Laras makan kue, bermain, dan berbagi cerita sebelum hari-hari begadang dimulai."],
+        ["Untuk kedua orang tua", "Laras dan Dimas sebentar lagi bertiga. Mari berkumpul dan mendoakan kelahiran buah hati mereka."],
+        ["Tujuh bulanan", "Memasuki bulan ketujuh kehamilan, kami mengundang Anda untuk bersama-sama mendoakan kesehatan ibu dan calon bayi."],
+      ],
+      tips: ["Waktu yang nyaman adalah empat sampai enam minggu sebelum perkiraan lahir.", "Tulis beberapa ide kado dengan harga berbeda, supaya tidak semua membawa selimut.", "Acaranya kejutan? Tulis di baris pertama, dan sebutkan siapa yang bisa dihubungi."],
+      faq: [
+        ["Siapa yang mengadakan baby shower?", "Biasanya sahabat, saudara, atau orang tua, tetapi calon ayah dan ibu juga boleh. Tulis nama penyelenggaranya di undangan."],
+        ["Bagaimana dengan teman yang jauh?", "Mereka bisa menulis ucapan di halaman undangan, dan orang tuanya bisa membacanya lagi kapan saja."],
+      ],
+    },
+    housewarming: {
+      intro: "Contoh kata-kata undangan syukuran rumah baru dan pindah rumah, dengan peta supaya tamu tidak tersesat.",
+      wordingTitle: "Contoh kata-kata undangan rumah baru",
+      wordings: [
+        ["Santai", "Kardusnya (hampir) sudah dibongkar semua. Mampir ya hari Minggu, kapan saja antara pukul dua dan enam sore."],
+        ["Doa bersama", "Sebagai rasa syukur atas rumah baru kami, kami mengundang Bapak/Ibu untuk doa bersama dan makan malam sederhana."],
+        ["Makan malam", "Dapur baru, ujian pertama. Datang makan malam hari Jumat, dan tolong maklumi yang masak."],
+      ],
+      tips: ["Pasang pin tepat di pintu masuk dan coba sendiri petanya. Belum ada tamu yang tahu jalannya.", "Tulis tempat parkir, blok, dan nomor rumah.", "Untuk acara santai, tulis jam mulai dan selesai supaya tamu tidak datang bersamaan."],
+      faq: [
+        ["Berapa lama setelah pindah sebaiknya mengundang?", "Dalam dua atau tiga bulan pertama. Beberapa kardus di pojok justru bikin akrab."],
+        ["Bagaimana kalau alamatnya tidak ingin tersebar?", "Kirim undangan hanya ke orang yang Anda undang, lalu tarik halamannya setelah acara."],
+      ],
+    },
     eid_fitr: {
       intro: "Contoh ucapan Idulfitri untuk keluarga, rekan kerja, dan teman jauh, di kartu Lebaran yang menyebut nama penerimanya.",
       wordingTitle: "Contoh ucapan Idulfitri",
@@ -211,6 +253,34 @@ export const id: OccasionGuides = {
       faq: [
         ["Apa bedanya dengan undangan ulang tahun?", "Kartu berisi ucapan untuk orang yang berulang tahun. Undangan mengajak tamu datang ke pestanya."],
         ["Berapa lama kartunya bisa dibuka?", "Halamannya tetap ada, jadi bisa dibuka lagi di ulang tahun berikutnya."],
+      ],
+    },
+    valentine: {
+      intro: "Contoh ucapan Valentine untuk pasangan, LDR, gebetan, dan sahabat, di kartu yang dibuka seperti surat.",
+      wordingTitle: "Contoh ucapan Valentine",
+      wordings: [
+        ["Untuk pasangan", "Setelah sekian tahun, kamu masih orang pertama yang kucari di setiap ruangan. Selamat Hari Valentine, Sayang."],
+        ["Untuk yang jauh", "Hari ini ada 900 kilometer di antara kita, dan tidak satu pun yang penting. Sebentar lagi kukatakan ini langsung kepadamu."],
+        ["Untuk sahabat", "Siapa bilang hari ini cuma untuk pasangan? Terima kasih sudah selalu jadi orang pertama yang kutelepon."],
+      ],
+      tips: ["Satu hal nyata lebih manis daripada sepuluh rayuan: caranya tertawa, atau lagu di perjalanan waktu itu.", "Pasang foto yang ceritanya hanya kalian berdua yang tahu.", "Di Jepang dan Korea, 14 Februari dibalas pada White Day, 14 Maret. Kartu bisa jadi balasan yang manis."],
+      faq: [
+        ["Apakah orang lain bisa melihat kartunya?", "Hanya yang punya tautannya, dan halamannya tidak masuk mesin pencari. Kirim tautannya ke satu orang saja."],
+        ["Bisakah kartunya memutar lagu kami?", "Tambahkan videonya dari YouTube ke kartu. Untuk musik latar yang lembut, pilih lagu dari koleksi kami."],
+      ],
+    },
+    mothers_day: {
+      intro: "Contoh ucapan Hari Ibu untuk ibu, istri, nenek, dan ibu mertua, dengan foto dan musik di kartunya.",
+      wordingTitle: "Contoh ucapan Hari Ibu",
+      wordings: [
+        ["Untuk Ibu", "Ibu mengajariku mengikat tali sepatu, dan mengajariku bangkit lagi. Terima kasih untuk keduanya. Selamat Hari Ibu."],
+        ["Untuk istri", "Aku melihatmu bersama anak-anak dan berpikir: beruntung sekali mereka, dan beruntung sekali aku. Selamat Hari Ibu."],
+        ["Untuk nenek", "Dapur Nenek masih tempat terbaik di dunia. Selamat Hari Ibu, Nek, dari kami semua."],
+      ],
+      tips: ["Di Indonesia Hari Ibu jatuh pada 22 Desember. Di banyak negara lain, Minggu kedua bulan Mei.", "Berterima kasihlah untuk hal kecil yang nyata. “Untuk setiap bekal sekolah” lebih berarti daripada “untuk semuanya”.", "Minta satu foto dari setiap saudara. Ibu pasti melihatnya berkali-kali."],
+      faq: [
+        ["Bisakah satu kartu dari sekeluarga?", "Bisa. Tulis semua nama sebagai pengirim, dan biarkan semua orang menambah satu kalimat."],
+        ["Bagaimana kalau Ibu jarang memakai HP?", "Simpan kartunya sebagai gambar atau PDF, cetak, lalu berikan bersama bunganya."],
       ],
     },
   },

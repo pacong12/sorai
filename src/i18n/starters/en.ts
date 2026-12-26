@@ -41,6 +41,21 @@ export const en: StarterTexts = {
     closing: "Thank you for being part of our story.",
     events: ["Anniversary party", "Dinner"],
   },
+  engagement: {
+    opening: "We said yes! Come and celebrate our engagement with us.",
+    closing: "We can’t wait to raise a glass with you.",
+    events: ["Engagement party", "Dinner"],
+  },
+  baby_shower: {
+    opening: "A little one is on the way! Join us for an afternoon of cake, games and good wishes.",
+    closing: "Thank you for welcoming our baby with so much love.",
+    events: ["Baby shower", "Games and gifts"],
+  },
+  housewarming: {
+    opening: "We have the keys! Come and see our new home.",
+    closing: "Our door is always open to you.",
+    events: ["Open house", "Dinner"],
+  },
   eid_fitr: { message: "Eid Mubarak! May this day bring you peace, happiness and good health." },
   christmas: { message: "Merry Christmas! May peace and joy be with you and your family." },
   lunar_new_year: { message: "Happy Lunar New Year! Wishing you health, happiness and good fortune." },
@@ -48,4 +63,6 @@ export const en: StarterTexts = {
   thank_you: { message: "Thank you so much for your kindness and help. It means a lot to me." },
   congratulations: { message: "Congratulations on your achievement! I am so happy for you." },
   birthday_card: { message: "Happy birthday! Wishing you health, happiness and everything you hope for." },
+  valentine: { message: "Happy Valentine’s Day! Every day with you is my favourite day." },
+  mothers_day: { message: "Happy Mother’s Day! Thank you for your love, your patience and everything you do." },
 };

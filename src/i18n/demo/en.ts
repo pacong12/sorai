@@ -52,6 +52,16 @@ export const en: DemoTexts = {
     sender: "Their children and grandchildren",
     stories: [{ title: "Married", body: "A simple ceremony at our parents’ home in Bantul." }, { title: "First home", body: "We moved into a small house with a mango tree." }],
   },
+  engagement: { sender: "The families of Raka and Nadira" },
+  baby_shower: {
+    title: "A Baby Shower for Laras",
+    sender: "Laras’s sisters",
+    details: { giftIdeas: "Picture books\nCotton blankets\nNewborn nappies" },
+  },
+  housewarming: {
+    title: "Our New Home",
+    details: { bring: "A plant for the garden\nYour favourite song", contactName: "Dimas" },
+  },
   eid_fitr: {
     title: "Eid Mubarak",
     sender: "The Pratama family",
@@ -85,6 +95,15 @@ export const en: DemoTexts = {
     title: "Happy Birthday, Grandpa",
     sender: "Your grandchildren",
     details: { hopes: "Stay healthy and keep telling your stories." },
+  },
+  valentine: {
+    title: "To My Favourite Person",
+    details: { quote: "I would choose you again, in every life." },
+  },
+  mothers_day: {
+    title: "Happy Mother’s Day, Mum",
+    sender: "Kirana & Arka",
+    details: { reason: "Every packed lunch and every bedtime story." },
   },
   wishes: ["Congratulations! Wishing you a wonderful day.", "So happy for you. See you there!"],
   bank: "Example Bank",

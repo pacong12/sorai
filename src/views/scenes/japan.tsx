@@ -275,8 +275,8 @@ const Pinwheel = ({ s = 1, tone = RED }: { s?: number; tone?: string }) => (
   <g transform={`scale(${s})`}><path d="M0 0V-84" stroke={WOOD} stroke-width="4" /><g transform="translate(0 -84)"><g class="pinwheel">{range(6).map((i) => <path d="M0 0C-2-14-14-24-2-34C12-30 14-12 0 0Z" fill={i % 2 ? CREAM : tone} stroke={tone} stroke-width="1" transform={`rotate(${i * 60})`} />)}<circle r="4" fill={GOLD} /></g></g></g>
 );
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** Who meets the guest on the bridge: a couple and their cranes, the lucky cat, or a girl with an umbrella. */
 export function japanProps(occasion: string): Child {

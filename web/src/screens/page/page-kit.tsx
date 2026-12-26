@@ -41,6 +41,10 @@ const pageSchema = z.object({
   suspendedReason: z.string().nullable(),
   publishedAt: z.string().nullable(),
   publicUrl: z.string(),
+  opensAt: z.string().nullable(),
+  opensZone: z.string().nullable(),
+  /** Where others write on the card; null = closed. */
+  signUrl: z.string().nullable(),
 })
 const personSchema = z.object({
   id: z.number(),
@@ -73,6 +77,8 @@ export const pageDataSchema = z.object({
   content: z.object({ people: z.array(personSchema), events: z.array(eventSchema), gifts: z.array(giftSchema), stories: z.array(storySchema) }),
   blockers: z.array(z.string()),
   photos: z.array(z.object({ id: z.number(), kind: z.enum(["cover", "person", "gallery"]), personId: z.number().nullable(), storageKey: z.string() })),
+  /** The sender's own recording. */
+  voiceKey: z.string().nullable(),
   musicTrackId: z.number().nullable(),
   /** What the page still has to pay for. */
   bill: z.object({ lines: z.array(billLineSchema), totalAmount: z.number(), currency: currencySchema }),

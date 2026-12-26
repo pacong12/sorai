@@ -263,6 +263,308 @@ html {
     transform: translateZ(var(--z, 0px)) rotateX(-88deg);
   }
 }
+/* Drawings and template pictures that come alive under the pointer (landing page and catalog). Hidden pieces are not animated, so a page full of cards costs nothing. */
+[data-card-motion] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  visibility: hidden;
+}
+[data-card-motion] > svg {
+  position: absolute;
+  left: var(--at);
+  width: var(--piece, 1.15rem);
+  aspect-ratio: 1;
+  overflow: visible;
+}
+[data-card-motion] > :nth-child(1) {
+  --at: 8%;
+  --high: 12%;
+  --wait: 0s;
+  --pace: 1;
+}
+[data-card-motion] > :nth-child(2) {
+  --at: 82%;
+  --high: 30%;
+  --wait: -1.7s;
+  --pace: 1.2;
+}
+[data-card-motion] > :nth-child(3) {
+  --at: 44%;
+  --high: 8%;
+  --wait: -3.1s;
+  --pace: 0.9;
+}
+[data-card-motion] > :nth-child(4) {
+  --at: 66%;
+  --high: 44%;
+  --wait: -0.8s;
+  --pace: 1.1;
+}
+[data-card-motion] > :nth-child(5) {
+  --at: 24%;
+  --high: 38%;
+  --wait: -2.4s;
+  --pace: 1.25;
+}
+[data-card-motion] > :nth-child(6) {
+  --at: 92%;
+  --high: 16%;
+  --wait: -3.7s;
+  --pace: 0.85;
+}
+[data-card-motion] > :nth-child(7) {
+  --at: 54%;
+  --high: 52%;
+  --wait: -1.2s;
+  --pace: 1;
+}
+[data-card-motion] > :nth-child(8) {
+  --at: 14%;
+  --high: 58%;
+  --wait: -2.9s;
+  --pace: 1.15;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lively {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .lively-picture {
+    transform-origin: bottom;
+    transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-lively]:is(:hover, :focus-visible) {
+    .lively-picture {
+      scale: 1.05;
+    }
+    [data-card-motion] {
+      visibility: visible;
+      animation: card-appear 300ms ease-out;
+    }
+    [data-card-motion="fall"] > svg {
+      animation:
+        card-fall calc(4.5s * var(--pace)) linear var(--wait) infinite,
+        motion-spin calc(4s * var(--pace)) linear var(--wait) infinite;
+    }
+    [data-card-motion="rise"] {
+      --piece: 2.75rem;
+    }
+    [data-card-motion="rise"] > svg {
+      animation:
+        card-rise calc(5s * var(--pace)) linear var(--wait) infinite,
+        motion-sway calc(1.8s * var(--pace)) ease-in-out var(--wait) infinite alternate;
+    }
+    [data-card-motion="fly"] {
+      --piece: 1.75rem;
+    }
+    [data-card-motion="fly"] > svg {
+      left: 0;
+      top: var(--high);
+      animation:
+        card-fly calc(4.5s * var(--pace)) linear var(--wait) infinite,
+        motion-flap 420ms ease-in-out var(--wait) infinite alternate;
+    }
+    [data-card-motion="glow"] > svg {
+      top: var(--high);
+      animation: motion-glow calc(1.4s * var(--pace)) ease-in-out var(--wait) infinite alternate;
+    }
+    [data-card-motion="burst"] {
+      --piece: 6rem;
+    }
+    [data-card-motion="burst"] > svg {
+      top: calc(var(--high) - 6%);
+      margin-inline-start: -2.5rem;
+      opacity: 0;
+      animation: motion-burst calc(2.2s * var(--pace)) ease-out calc(var(--wait) * 0.4) infinite;
+    }
+    .lively {
+      animation: var(--lively) var(--step, 0ms) infinite alternate ease-in-out;
+    }
+  }
+  .lively-swing {
+    --lively: lively-swing 1800ms;
+    transform-origin: top;
+  }
+  .lively-sway {
+    --lively: lively-sway 1600ms;
+    transform-origin: bottom;
+  }
+  .lively-rock {
+    --lively: lively-rock 1300ms;
+    transform-origin: bottom;
+  }
+  .lively-bob {
+    --lively: lively-bob 750ms;
+  }
+  .lively-hop {
+    --lively: lively-hop 380ms;
+  }
+  .lively-toss {
+    --lively: lively-toss 700ms;
+  }
+  .lively-peek {
+    --lively: lively-peek 800ms;
+  }
+  .lively-beat {
+    --lively: lively-beat 550ms;
+  }
+  .lively-blink {
+    --lively: lively-blink 450ms;
+  }
+  .lively-turn {
+    --lively: lively-turn 1100ms;
+  }
+  .lively-burst {
+    --lively: lively-burst 800ms;
+  }
+  .lively-flutter {
+    --lively: lively-flutter 900ms;
+  }
+  .lively-flicker {
+    --lively: lively-flicker 260ms;
+    transform-origin: bottom;
+  }
+  .lively-late-1 {
+    --step: 90ms;
+  }
+  .lively-late-2 {
+    --step: 180ms;
+  }
+  .lively-late-3 {
+    --step: 270ms;
+  }
+  .lively-late-4 {
+    --step: 360ms;
+  }
+  .lively-late-5 {
+    --step: 450ms;
+  }
+  .lively-late-6 {
+    --step: 540ms;
+  }
+  .lively-late-7 {
+    --step: 630ms;
+  }
+  .lively-late-8 {
+    --step: 720ms;
+  }
+  .lively-late-9 {
+    --step: 810ms;
+  }
+  .lively-late-10 {
+    --step: 900ms;
+  }
+  .lively-late-11 {
+    --step: 990ms;
+  }
+}
+@keyframes card-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes card-fall {
+  from {
+    translate: 0 -2rem;
+  }
+  to {
+    translate: 1rem calc(100cqh + 2rem);
+  }
+}
+@keyframes card-rise {
+  from {
+    translate: 0 calc(100cqh + 1rem);
+  }
+  to {
+    translate: 0 -4rem;
+  }
+}
+@keyframes card-fly {
+  from {
+    translate: -3rem 1rem;
+  }
+  to {
+    translate: calc(100cqw + 3rem) -1rem;
+  }
+}
+@keyframes lively-swing {
+  25% {
+    transform: rotate(-7deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes lively-sway {
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes lively-rock {
+  25% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes lively-bob {
+  to {
+    transform: translateY(-9px);
+  }
+}
+@keyframes lively-hop {
+  to {
+    transform: translateY(-12px);
+  }
+}
+@keyframes lively-toss {
+  to {
+    transform: translateY(-18px) rotate(10deg);
+  }
+}
+@keyframes lively-peek {
+  to {
+    transform: translateY(-14px);
+  }
+}
+@keyframes lively-beat {
+  to {
+    transform: scale(1.14);
+  }
+}
+@keyframes lively-blink {
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes lively-turn {
+  to {
+    transform: rotate(40deg) scale(1.08);
+  }
+}
+@keyframes lively-burst {
+  from {
+    transform: scale(0.35);
+    opacity: 0.3;
+  }
+}
+@keyframes lively-flutter {
+  to {
+    transform: translateY(12px) rotate(60deg);
+  }
+}
+@keyframes lively-flicker {
+  to {
+    transform: scale(0.85, 1.25);
+  }
+}
 /* What moves on a cover (src/views/scenes/motion.tsx). Only transforms and opacity, so phones can draw it cheaply. */
 .motion {
   position: absolute;

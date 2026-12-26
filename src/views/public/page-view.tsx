@@ -18,6 +18,7 @@ import { PosterFormat, SheetFormat, TicketFormat } from "./formats/flat";
 import type { FormatProps } from "./formats/kit";
 import { EnvelopeFormat, FoldFormat } from "./formats/opening";
 import { BookFormat, StoryFormat } from "./formats/paged";
+import { AlbumBlock } from "./guest-album";
 import { CheckinQrBlock, MusicBlock } from "./media-blocks";
 import { shownParts } from "./page-parts";
 import { SceneCover } from "./scene-cover";
@@ -30,6 +31,11 @@ type PublicPageProps = {
   content: PageContent;
   media: PageMedia;
   wishes: WishRow[];
+  /** Cards only: what others wrote on it, and the sender's voice. */
+  notes?: WishRow[];
+  voiceKey?: string | null;
+  /** Where guests share photos of the event; only when that was paid for. */
+  albumHref?: string | undefined;
   viewer: Viewer;
   acceptsResponses: boolean;
   /** false once the RSVP deadline has passed. */
@@ -97,7 +103,7 @@ const FORMATS: Record<PageFormat, FC<FormatProps>> = {
 };
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, theme, content, media, wishes, viewer, acceptsResponses, rsvpOpen, showWatermark, formAction, now, calendarBase, checkinQr, flash, sample, share } = props;
+  const { page, theme, content, media, wishes, notes = [], voiceKey = null, albumHref, viewer, acceptsResponses, rsvpOpen, showWatermark, formAction, now, calendarBase, checkinQr, flash, sample, share } = props;
   const locale = isLocale(page.locale) ? page.locale : DEFAULT_LOCALE;
   const m = publicMessages(locale);
   const formal = occasionSpec(page.occasion)?.register === "formal";
@@ -109,6 +115,7 @@ export function PublicPageView(props: PublicPageProps) {
   if (qr && page.format !== "ticket") replies.push({ id: "checkin", node: <CheckinQrBlock src={qr} m={m} /> });
   const isShown = (part: HideablePart) => !page.hiddenParts.includes(part);
   if (isInvitation && acceptsResponses && isShown("rsvp")) replies.push({ id: "rsvp", node: <RsvpBlock action={`${formAction}/rsvp`} viewer={viewer} open={rsvpOpen} deadline={page.rsvpDeadline} askFoodNote={page.askFoodNote} m={m} locale={locale} /> });
+  if (albumHref) replies.push({ id: "album", node: <AlbumBlock href={albumHref} m={m} /> });
   // A card's replies are for its sender, so guests never see each other's.
   if (page.allowWishes && isInvitation) replies.push({ id: "wishes", node: <WishesBlock action={`${formAction}/wishes`} wishes={wishes} viewer={viewer} open={acceptsResponses} m={m} /> });
   if (page.allowWishes && !isInvitation && acceptsResponses) replies.push({ id: "wishes", node: <ReplyBlock action={`${formAction}/wishes`} viewer={viewer} m={m} /> });
@@ -133,7 +140,7 @@ export function PublicPageView(props: PublicPageProps) {
             m={m}
             locale={locale}
             events={content.events}
-            parts={shownParts({ page, content, media, viewer, calendarBase, now, m, locale, isWide: page.format === "scroll" || page.format === "envelope" || page.format === "poster" })}
+            parts={shownParts({ page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide: page.format === "scroll" || page.format === "envelope" || page.format === "poster" })}
             galleryKeys={media.photos.flatMap((photo) => (photo.kind === "gallery" ? [photo.storageKey] : []))}
             calendarHref={calendarBase ? (event) => calendarLink(calendarBase, event, viewer) : undefined}
             checkinQr={qr}

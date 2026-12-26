@@ -51,6 +51,16 @@ export const id = {
     sender: "Anak & cucu",
     stories: [{ title: "Menikah", body: "Akad sederhana di rumah orang tua di Bantul." }, { title: "Rumah pertama", body: "Pindah ke rumah kecil dengan pohon mangga di halaman." }],
   },
+  engagement: { sender: "Keluarga Raka dan Nadira" },
+  baby_shower: {
+    title: "Baby Shower Laras",
+    sender: "Kakak dan adik Laras",
+    details: { giftIdeas: "Buku bergambar\nSelimut katun\nPopok bayi baru lahir" },
+  },
+  housewarming: {
+    title: "Rumah Baru Kami",
+    details: { bring: "Tanaman untuk kebun\nLagu favoritmu", contactName: "Mas Dimas" },
+  },
   eid_fitr: {
     title: "Selamat Idulfitri",
     sender: "Keluarga Pratama",
@@ -84,6 +94,15 @@ export const id = {
     title: "Selamat Ulang Tahun, Eyang",
     sender: "Cucu-cucu Eyang",
     details: { hopes: "Sehat selalu dan tetap rajin bercerita." },
+  },
+  valentine: {
+    title: "Untuk Orang Favoritku",
+    details: { quote: "Aku akan memilihmu lagi, di kehidupan mana pun." },
+  },
+  mothers_day: {
+    title: "Selamat Hari Ibu, Bu",
+    sender: "Kirana & Arka",
+    details: { reason: "Setiap bekal sekolah dan setiap dongeng sebelum tidur." },
   },
   wishes: ["Selamat! Semoga acaranya lancar dan penuh berkah.", "Ikut bahagia. Sampai jumpa di acara!"],
   bank: "Bank Contoh",

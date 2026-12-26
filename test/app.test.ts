@@ -109,7 +109,7 @@ describe("Sprint 1 auth throttling", () => {
 
   test("the daily job purges attempts older than the longest window", async () => {
     expect(await attempts("login_ip")).toBeGreaterThan(0);
-    await runDailyJobs(createDb(h.db), "2027-01-10T05:00:00.000Z");
+    await runDailyJobs(createDb(h.db), "2027-01-10T05:00:00.000Z", h.media);
     expect(await attempts("login_ip")).toBe(0);
     expect(await attempts("register_ip")).toBe(0);
   });
@@ -337,7 +337,7 @@ describe("AC-05 wishes", () => {
 describe("BR-04 archived pages", () => {
   test("stay readable but stop collecting responses", async () => {
     await publishedWedding("nikah-arsip");
-    await runDailyJobs(createDb(h.db), "2028-03-01T00:00:00.000Z");
+    await runDailyJobs(createDb(h.db), "2028-03-01T00:00:00.000Z", h.media);
     const res = await h.request("/u/nikah-arsip");
     expect(res.status).toBe(200);
     expect(await res.text()).not.toContain("Konfirmasi kehadiran");

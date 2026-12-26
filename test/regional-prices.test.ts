@@ -37,7 +37,7 @@ describe("T-061 region rules", () => {
   });
 
   test("a small dollar bill is topped up, a rupiah one and an empty one are not", () => {
-    const dollars: Prices = { invitation: 500, card: 300, photo: 20, music: 100, theme: 100, recipients: 200, checkin: 300, currency: "USD" };
+    const dollars: Prices = { invitation: 500, card: 300, photo: 20, music: 100, theme: 100, recipients: 200, checkin: 300, album: 300, currency: "USD" };
     expect(billFor({ photo: 3 }, {}, dollars)).toEqual({ lines: [{ code: "photo", quantity: 3, unitAmount: 20 }, { code: "minimum", quantity: 1, unitAmount: 140 }], totalAmount: 200, currency: "USD" });
     expect(billFor({ invitation: 1 }, {}, dollars).totalAmount).toBe(500);
     expect(billFor({}, {}, dollars)).toEqual({ lines: [], totalAmount: 0, currency: "USD" });

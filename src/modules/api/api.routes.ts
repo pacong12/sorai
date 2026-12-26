@@ -8,6 +8,7 @@ import { parseJson } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { adminRoutes } from "../admin/admin.routes";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
+import { contactRoutes } from "../contacts/contact.routes";
 import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
 import { listPagesForUser } from "../pages/pages.repository";
@@ -65,6 +66,8 @@ apiRoutes.post("/pages", async (c) => {
 });
 
 apiRoutes.route("/pages/:id{[0-9]+}", pageApiRoutes);
+
+apiRoutes.route("/account/contact", contactRoutes);
 
 apiRoutes.post("/account/password", async (c) => {
   const body = await parseJson(c, passwordSchema);

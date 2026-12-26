@@ -41,6 +41,21 @@ export const zh: StarterTexts = {
     closing: "感谢您成为我们故事的一部分。",
     events: ["周年庆典", "晚宴"],
   },
+  engagement: {
+    opening: "我们订婚了！诚邀您与我们一同庆祝。",
+    closing: "期待与您举杯同庆。",
+    events: ["订婚宴", "晚餐"],
+  },
+  baby_shower: {
+    opening: "宝宝就要来了！欢迎来和我们一起吃蛋糕、玩游戏、送祝福。",
+    closing: "感谢您用满满的爱迎接我们的宝宝。",
+    events: ["迎婴派对", "游戏与礼物"],
+  },
+  housewarming: {
+    opening: "我们搬进新家了！欢迎来做客。",
+    closing: "我们家的门永远为您敞开。",
+    events: ["参观新家", "晚餐"],
+  },
   eid_fitr: { message: "开斋节快乐！愿这一天带给您平安、幸福与健康。" },
   christmas: { message: "圣诞快乐！愿平安与喜乐伴随您和家人。" },
   lunar_new_year: { message: "恭贺新春！祝您身体健康、阖家幸福、万事如意。" },
@@ -48,4 +63,6 @@ export const zh: StarterTexts = {
   thank_you: { message: "非常感谢您的善意与帮助，这对我意义重大。" },
   congratulations: { message: "恭喜您取得这样的成就！我由衷为您高兴。" },
   birthday_card: { message: "生日快乐！祝你健康、幸福，心想事成。" },
+  valentine: { message: "情人节快乐！和你在一起的每一天，都是我最喜欢的一天。" },
+  mothers_day: { message: "母亲节快乐！谢谢您的爱、耐心和付出的一切。" },
 };

@@ -1,4 +1,5 @@
 import type { Child } from "hono/jsx";
+import { contactTexts } from "../i18n/contact-texts";
 import type { Locale } from "../i18n/locales";
 import { serverMessage, serverTexts } from "../i18n/server-texts";
 import { AccountLayout } from "./account-layout";
@@ -61,5 +62,21 @@ export function ResetPasswordPage({ locale, token, error }: { locale: Locale; to
         <Button>{m.save}</Button>
       </Form>
     </AuthLayout>
+  );
+}
+
+/** T-089: stops tips and reminders without signing in. */
+export function UnsubscribePage({ locale, action, isDone }: { locale: Locale; action: string; isDone: boolean }) {
+  const m = contactTexts(locale).stopPage;
+  return (
+    <AccountLayout locale={locale} title={m.title} subtitle={m.intro}>
+      {isDone ? (
+        <p role="status">{m.done}</p>
+      ) : (
+        <Form action={action}>
+          <Button>{m.button}</Button>
+        </Form>
+      )}
+    </AccountLayout>
   );
 }

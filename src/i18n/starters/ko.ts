@@ -41,6 +41,21 @@ export const ko: StarterTexts = {
     closing: "저희 이야기의 일부가 되어 주셔서 감사합니다.",
     events: ["기념 파티", "저녁 식사"],
   },
+  engagement: {
+    opening: "저희가 약혼합니다. 오셔서 함께 축하해 주세요.",
+    closing: "함께 건배할 날을 기다리겠습니다.",
+    events: ["약혼식", "저녁 식사"],
+  },
+  baby_shower: {
+    opening: "곧 아기가 태어납니다! 케이크와 게임, 따뜻한 덕담을 함께 나눠요.",
+    closing: "우리 아기를 사랑으로 맞아 주셔서 감사합니다.",
+    events: ["베이비 샤워", "게임과 선물"],
+  },
+  housewarming: {
+    opening: "새집으로 이사했습니다! 편하게 놀러 오세요.",
+    closing: "저희 집 문은 언제나 열려 있습니다.",
+    events: ["집 구경", "저녁 식사"],
+  },
   eid_fitr: { message: "이드 무바라크! 평화와 행복, 건강이 함께하기를 바랍니다." },
   christmas: { message: "메리 크리스마스! 가족 모두에게 평화와 기쁨이 가득하기를 바랍니다." },
   lunar_new_year: { message: "새해 복 많이 받으세요! 건강과 행복, 풍요가 함께하기를 바랍니다." },
@@ -48,4 +63,6 @@ export const ko: StarterTexts = {
   thank_you: { message: "친절과 도움에 진심으로 감사드립니다. 제게 큰 의미가 있습니다." },
   congratulations: { message: "멋진 성취를 축하드립니다! 정말 기쁩니다." },
   birthday_card: { message: "생일 축하해요! 건강하고 행복하며 바라는 일이 모두 이루어지길 바랍니다." },
+  valentine: { message: "행복한 밸런타인데이! 너와 함께하는 모든 날이 내가 가장 좋아하는 날이야." },
+  mothers_day: { message: "어머니날을 축하드려요! 늘 베풀어 주신 사랑과 인내에 감사드립니다." },
 };

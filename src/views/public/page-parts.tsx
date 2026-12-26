@@ -7,11 +7,13 @@ import type { EventRow, PageContent } from "../../modules/pages/page-content.rep
 import type { PageRow } from "../../modules/pages/pages.repository";
 import { bodyOf } from "../scenes/body";
 import { Countdown } from "../ui";
-import { EventsBlock, GiftsBlock, PeopleBlock, StoriesBlock, TextBlock, ThemeContext } from "./blocks";
+import type { WishRow } from "../../modules/responses/responses.repository";
+import { EventsBlock, GiftsBlock, NotesBlock, PeopleBlock, StoriesBlock, TextBlock, ThemeContext } from "./blocks";
 import { GalleryBlock } from "./gallery";
 import { BigLine, ContactBlock, FactsBlock, hasFacts, LinesBlock, occasionLine, PassageBlock, QuoteBlock, YearsBlock } from "./occasion-blocks";
 import type { Viewer } from "./page-view";
 import { VideoBlock } from "./video";
+import { VoiceBlock } from "./voice";
 
 /** ISO instant of the first event that has not started yet. */
 function nextEventInstant(events: EventRow[], now: string): string | null {
@@ -41,6 +43,9 @@ export type PartsProps = {
   page: PageRow;
   content: PageContent;
   media: PageMedia;
+  /** What others wrote on the card, and the sender's own voice. */
+  notes: WishRow[];
+  voiceKey: string | null;
   viewer: Viewer;
   calendarBase?: string | undefined;
   now: string;
@@ -50,7 +55,7 @@ export type PartsProps = {
   isWide: boolean;
 };
 
-function Part({ name, page, content, media, viewer, calendarBase, now, m, locale, isWide }: PartsProps & { name: PagePart }) {
+function Part({ name, page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide }: PartsProps & { name: PagePart }) {
   const { details } = page;
   switch (name) {
     case "opening":
@@ -91,6 +96,10 @@ function Part({ name, page, content, media, viewer, calendarBase, now, m, locale
       return <GalleryBlock layout={page.galleryLayout} photos={media.photos.flatMap((photo) => (photo.kind === "gallery" ? [photo.storageKey] : []))} m={m} isWide={isWide} />;
     case "video":
       return <VideoBlock youtubeId={page.youtubeId} cover={media.photos.find((photo) => photo.kind === "cover")?.storageKey} m={m} />;
+    case "voice":
+      return <VoiceBlock voiceKey={voiceKey} m={m} />;
+    case "notes":
+      return <NotesBlock notes={notes} m={m} />;
     case "giftIdeas":
       return <LinesBlock title={m.details.giftIdeas} text={details.giftIdeas} />;
     case "gifts":
@@ -111,7 +120,7 @@ function Part({ name, page, content, media, viewer, calendarBase, now, m, locale
 const filled = (...values: (string | undefined)[]) => values.some((value) => value?.trim());
 
 /** Whether a part has anything to show, so no format leaves an empty page or slide. */
-function hasPart(name: PagePart, { page, content, media, now }: PartsProps): boolean {
+function hasPart(name: PagePart, { page, content, media, notes, voiceKey, now }: PartsProps): boolean {
   const { details, openingText, message } = page;
   switch (name) {
     case "opening":
@@ -125,6 +134,10 @@ function hasPart(name: PagePart, { page, content, media, now }: PartsProps): boo
       return content[name].length > 0;
     case "gallery":
       return media.photos.some((photo) => photo.kind === "gallery");
+    case "voice":
+      return voiceKey !== null;
+    case "notes":
+      return notes.length > 0;
     case "video":
       return page.youtubeId !== null;
     case "countdown":

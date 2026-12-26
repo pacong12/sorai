@@ -19,6 +19,7 @@ import { usePageParts, WordsSections } from "./content-tab"
 import { ImageSection } from "./image-section"
 import { LookSections } from "./look-tab"
 import { isInSteps, MissingParts, STEP_OF_BLOCKER } from "./missing-parts"
+import { OpeningSection } from "./opening-section"
 import { PageContextProvider, pageDataSchema, Section, usePage, type PageContext } from "./page-kit"
 import { PageSteps, StepBar, stepTitles } from "./page-steps"
 import { PartsSection } from "./parts-section"
@@ -73,6 +74,7 @@ function PublishStep() {
           )}
         </Section>
         <div className={cn("grid min-w-0 items-start gap-6", isWide && "xl:grid-cols-2")}>
+          {page.kind === "card" && <OpeningSection />}
           <ExtrasSection />
           <BillSection />
         </div>

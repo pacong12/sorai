@@ -327,12 +327,13 @@ function GuestDataSection({ guestData, reload }: { guestData: RecipientList["gue
   const remove = () =>
     confirm({
       title: m.guestDataDeleteTitle,
+      description: m.guestDataAlso,
       acknowledge: m.guestDataConfirm,
       action: m.delete,
       onConfirm: () => send(`${base}/guest-data/delete`, { body: { confirm: true }, done: "ok_guest_data_deleted" }),
     })
   return (
-    <Section title={m.guestDataTitle} description={guestDataNote(guestData)}>
+    <Section title={m.guestDataTitle} description={guestData.purgedAt ? guestDataNote(guestData) : `${guestDataNote(guestData)} ${m.guestDataAlso}`}>
       <Button variant="destructive" className="self-start" onClick={remove}>
         {m.guestDataDelete}
       </Button>

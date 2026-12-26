@@ -11,9 +11,9 @@ import { drawable, shareDay, type ShareCard } from "../../domain/share-card";
 import { type PageTheme, scenePicture } from "../../domain/themes";
 import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
 import { publicMessages } from "../../i18n/public-messages";
-import { STICKER_NAMES } from "../../domain/stickers";
+import { waitsUntil } from "../../domain/schedule";
 import { isRecipientCode } from "../../domain/recipient-code";
-import { optionalText, requiredText } from "../../lib/form-fields";
+import { optionalText } from "../../lib/form-fields";
 import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
@@ -22,12 +22,15 @@ import { findPageBySlug, loadPageContent, type PageRow } from "../pages/pages.re
 import { loadPageMedia } from "../media/media.repository";
 import { findTemplateTheme } from "../pages/template.repository";
 import { findRecipientByCode, invitedEventIds, markOpened, type RecipientRow } from "../recipients/recipients.repository";
-import { addWish, countWishesSince, listWishes, saveRsvp } from "./responses.repository";
+import { senderVoice } from "../voices/voices.repository";
+import { WaitingCardView } from "../../views/public/waiting-card";
+import { albumPath } from "../album/album.routes";
+import { listNotes, listWishes, saveRsvp } from "./responses.repository";
+import { saveWish, WISH_LIMIT } from "./save-wish";
+import { voiceTooLarge, wishFields } from "./wish-form";
 
 const DEFAULT_PAX_QUOTA = 2;
 const MAX_PAX = 10;
-const WISH_LIMIT = 5;
-const WISH_WINDOW_MS = 10 * 60 * 1000;
 const DEFAULT_EVENT_MS = 2 * 60 * 60 * 1000;
 
 const rsvpSchema = z.object({
@@ -37,7 +40,6 @@ const rsvpSchema = z.object({
   pax: z.coerce.number().int().min(1).max(MAX_PAX).default(1),
   foodNote: optionalText(200),
 });
-const wishSchema = z.object({ to: optionalText(8), name: requiredText(80), message: requiredText(500), sticker: z.enum(STICKER_NAMES).nullable().catch(null).default(null) });
 
 export const publicRoutes = new Hono<AppEnv>();
 
@@ -79,15 +81,20 @@ publicRoutes.get("/u/:slug/:guest", async (c) => {
 
 async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: RecipientRow | undefined) {
   const db = c.get("db");
+  // T-092: until then nothing of the card leaves the server, and nobody has "opened" it.
+  const opens = page.kind === "card" ? waitsUntil(page, c.get("now")()) : null;
+  if (opens) return c.html(<WaitingCardView page={page} theme={await findTemplateTheme(db, page.templateId)} recipientName={recipient?.name ?? null} opens={opens} />);
   if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
-  const [allContent, allMedia, wishes, theme, invitedIds] = await Promise.all([
+  const [allContent, allMedia, wishes, theme, invitedIds, notes, voiceKey] = await Promise.all([
     loadPageContent(db, page.id),
     loadPageMedia(db, page),
     page.allowWishes && page.kind === "invitation" ? listWishes(db, page.id, { includeHidden: false }) : Promise.resolve([]),
     findTemplateTheme(db, page.templateId),
     recipient ? invitedEventIds(db, recipient.id) : [],
+    page.kind === "card" ? listNotes(db, page.id, { includeHidden: false }) : [],
+    page.kind === "card" ? senderVoice(db, page.id) : null,
   ]);
-  const { media, hasCheckin } = await paidContent(db, page, allMedia);
+  const { media, hasCheckin, hasAlbum } = await paidContent(db, page, allMedia);
   const content = { ...allContent, events: visibleEvents(allContent.events, invitedIds) };
   const now = c.get("now")();
   const card = shareCard(page, theme, allContent.events);
@@ -103,6 +110,9 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
       content={content}
       media={media}
       wishes={wishes}
+      notes={notes}
+      voiceKey={voiceKey}
+      albumHref={hasAlbum ? albumPath(page.slug) : undefined}
       viewer={viewer}
       acceptsResponses={acceptsResponses(page.status)}
       rsvpOpen={!rsvpDeadlinePassed(page.rsvpDeadline, allContent.events, now)}
@@ -200,17 +210,14 @@ publicRoutes.post("/u/:slug/rsvp", async (c) => {
 
 publicRoutes.post("/u/:slug/wishes", async (c) => {
   const page = await loadVisiblePage(c);
-  if (!page || !page.allowWishes) return c.notFound();
-  const db = c.get("db");
-  const form = await parseForm(c, wishSchema);
+  if (!page || !page.allowWishes || waitsUntil(page, c.get("now")())) return c.notFound();
+  // Before the form is read, so without the guest's own address.
+  if (voiceTooLarge(c)) return redirectWithMessage(c, pagePath(page, undefined), "voice_too_large");
+  const form = await parseForm(c, wishFields);
   const recipient = await resolveRecipient(c, page, form?.to);
   const back = pagePath(page, recipient);
   if (!acceptsResponses(page.status)) return redirectWithMessage(c, back, "closed");
   if (!form) return redirectWithMessage(c, back, "invalid_input");
-  const now = c.get("now")();
-  const ipHash = await saltedHash(c.req.header("cf-connecting-ip") ?? "unknown", c.env.IP_HASH_SALT);
-  const since = new Date(Date.parse(now) - WISH_WINDOW_MS).toISOString();
-  if ((await countWishesSince(db, ipHash, since)) >= WISH_LIMIT) return redirectWithMessage(c, back, "rate_limited");
-  await addWish(db, { pageId: page.id, recipientId: recipient?.id ?? null, name: form.name, message: form.message, sticker: form.sticker, ipHash, now });
-  return redirectWithMessage(c, back, "ok_wish");
+  const saved = await saveWish(c, { page, recipientId: recipient?.id ?? null, kind: "wish", form, limit: WISH_LIMIT });
+  return redirectWithMessage(c, back, saved.ok ? "ok_wish" : saved.error);
 });

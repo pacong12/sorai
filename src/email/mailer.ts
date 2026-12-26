@@ -1,6 +1,6 @@
 import { brand } from "../config/brand";
 
-export type Mail = { to: string; subject: string; text: string; html: string; /** Resend drops a second email with the same key. */ idempotencyKey?: string };
+export type Mail = { to: string; subject: string; text: string; html: string; /** Resend drops a second email with the same key. */ idempotencyKey?: string; headers?: Record<string, string> };
 export type Mailer = (mail: Mail) => Promise<void>;
 
 const RESEND_URL = "https://api.resend.com/emails";
@@ -10,7 +10,7 @@ export function resendMailer(apiKey: string, from: string, send: typeof fetch = 
     const res = await send(RESEND_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...(mail.idempotencyKey ? { "Idempotency-Key": mail.idempotencyKey } : {}) },
-      body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html }),
+      body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html, ...(mail.headers ? { headers: mail.headers } : {}) }),
     });
     if (!res.ok) throw new Error(`Resend rejected the email: ${res.status}`);
   };

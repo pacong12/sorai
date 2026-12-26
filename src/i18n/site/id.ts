@@ -61,7 +61,7 @@ export const id = {
   /** Added to that answer, and shown next to dollar prices, until dollars can be paid. */
   dollarsSoon: "Pembayaran dengan kartu dalam dolar AS, melalui Polar, segera dibuka.",
   runBy: "Dikelola oleh",
-  billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu" },
+  billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu", album: "Album foto dari tamu" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog template",
   catalogIntro: "Pilih momennya, lalu buka demo setiap template.",
@@ -86,6 +86,9 @@ export const id = {
     graduation: "Wisuda",
     gathering: "Gathering",
     anniversary: "Anniversary",
+    engagement: "Pertunangan",
+    baby_shower: "Baby shower",
+    housewarming: "Pindah rumah",
     eid_fitr: "Idulfitri",
     christmas: "Natal",
     lunar_new_year: "Imlek",
@@ -93,6 +96,8 @@ export const id = {
     thank_you: "Terima kasih",
     congratulations: "Selamat",
     birthday_card: "Kartu ulang tahun",
+    valentine: "Valentine",
+    mothers_day: "Hari Ibu",
   },
 };
 

@@ -18,6 +18,9 @@ export const OCCASIONS = {
   graduation: { kind: "invitation", label: "Wisuda", personRoles: ["graduate", "host"], register: "formal" },
   gathering: { kind: "invitation", label: "Gathering", personRoles: ["host"], register: "casual" },
   anniversary: { kind: "invitation", label: "Anniversary", personRoles: ["partner"], register: "formal" },
+  engagement: { kind: "invitation", label: "Pertunangan", personRoles: ["partner"], register: "formal" },
+  baby_shower: { kind: "invitation", label: "Baby Shower", personRoles: ["partner", "host"], register: "casual" },
+  housewarming: { kind: "invitation", label: "Pindah Rumah", personRoles: ["host"], register: "casual" },
   eid_fitr: { kind: "card", label: "Idulfitri", personRoles: ["sender"], register: "casual" },
   christmas: { kind: "card", label: "Natal", personRoles: ["sender"], register: "casual" },
   lunar_new_year: { kind: "card", label: "Imlek", personRoles: ["sender"], register: "casual" },
@@ -25,6 +28,8 @@ export const OCCASIONS = {
   thank_you: { kind: "card", label: "Terima Kasih", personRoles: ["sender"], register: "casual" },
   congratulations: { kind: "card", label: "Selamat", personRoles: ["sender"], register: "casual" },
   birthday_card: { kind: "card", label: "Kartu Ulang Tahun", personRoles: ["sender"], register: "casual" },
+  valentine: { kind: "card", label: "Valentine", personRoles: ["sender"], register: "casual" },
+  mothers_day: { kind: "card", label: "Hari Ibu", personRoles: ["sender"], register: "casual" },
 } as const satisfies Record<string, OccasionSpec>;
 
 export type Occasion = keyof typeof OCCASIONS;

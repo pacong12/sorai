@@ -9,6 +9,7 @@ import type { PublicMessages } from "../../i18n/public-messages";
 import { bodyOf, FramedPhoto } from "../scenes/body";
 import type { CoverPhoto } from "../../domain/occasion-content";
 import type { PageTheme } from "../../domain/themes";
+import { VoiceField, VoicePlayer } from "./voice";
 import type { Viewer } from "./page-view";
 import { photoUrl } from "../../lib/photo-url";
 
@@ -240,13 +241,14 @@ export function VenueMap({ event, m }: { event: EventRow; m: PublicMessages }) {
 
 type WishFormProps = { action: string; viewer: Viewer; label: string; submit: string; m: PublicMessages };
 
-function WishForm({ action, viewer, label, submit, m }: WishFormProps) {
+export function WishForm({ action, viewer, label, submit, m }: WishFormProps) {
   return (
     <Card>
-      <Form action={action}>
+      <Form action={action} hasFile>
         {viewer.recipientCode && <HiddenField name="to" value={viewer.recipientCode} />}
         <Field label={m.name} name="name" value={viewer.recipientName} required maxLength={80} />
         <TextArea label={label} name="message" required maxLength={500} rows={3} />
+        <VoiceField m={m} />
         <StickerChoice m={m} />
         <Button>{submit}</Button>
       </Form>
@@ -263,19 +265,39 @@ export function ReplyBlock({ action, viewer, m }: { action: string; viewer: View
   );
 }
 
+function Wishes({ wishes, m }: { wishes: WishRow[]; m: PublicMessages }) {
+  return (
+    <ul class="flex flex-col gap-3">
+      {wishes.map((wish) => (
+        <li class="rounded-box bg-base-200 p-4">
+          {wish.sticker && <img src={stickerPicture(wish.sticker)} alt={STICKERS[wish.sticker]} width={56} height={56} loading="lazy" class="float-end ms-3 size-14" />}
+          <p class="font-semibold [overflow-wrap:anywhere]">{wish.name}</p>
+          {wish.message && <p class="whitespace-pre-line [overflow-wrap:anywhere]">{wish.message}</p>}
+          {wish.voiceKey && (
+            <div class="clear-both pt-3">
+              <VoicePlayer voiceKey={wish.voiceKey} label={`${m.voice}: ${wish.name}`} />
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** T-094: everyone who signed the card. */
+export function NotesBlock({ notes, m }: { notes: WishRow[]; m: PublicMessages }) {
+  return (
+    <Block id="notes" title={m.notes}>
+      <Wishes wishes={notes} m={m} />
+    </Block>
+  );
+}
+
 export function WishesBlock({ action, wishes, viewer, open, m }: { action: string; wishes: WishRow[]; viewer: Viewer; open: boolean; m: PublicMessages }) {
   return (
     <Block id="wishes" title={m.wishes}>
       {open && <WishForm action={action} viewer={viewer} label={m.wish} submit={m.sendWish} m={m} />}
-      <ul class="flex flex-col gap-3">
-        {wishes.map((wish) => (
-          <li class="rounded-box bg-base-200 p-4">
-            {wish.sticker && <img src={stickerPicture(wish.sticker)} alt={STICKERS[wish.sticker]} width={56} height={56} loading="lazy" class="float-end ms-3 size-14" />}
-            <p class="font-semibold [overflow-wrap:anywhere]">{wish.name}</p>
-            <p class="whitespace-pre-line [overflow-wrap:anywhere]">{wish.message}</p>
-          </li>
-        ))}
-      </ul>
+      <Wishes wishes={wishes} m={m} />
     </Block>
   );
 }

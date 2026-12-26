@@ -1,0 +1,9 @@
+{
+  // T-090: the way backups leave the server (docs/DEPLOY-VPS.md). Not part of the app.
+  "name": "wrenletters-backup",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "wrenletters-backup" }]
+}

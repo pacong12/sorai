@@ -41,6 +41,21 @@ export const es: StarterTexts = {
     closing: "Gracias por ser parte de nuestra historia.",
     events: ["Fiesta de aniversario", "Cena"],
   },
+  engagement: {
+    opening: "¡Dijimos que sí! Ven a celebrar nuestro compromiso con nosotros.",
+    closing: "Tenemos muchas ganas de brindar contigo.",
+    events: ["Fiesta de compromiso", "Cena"],
+  },
+  baby_shower: {
+    opening: "¡Hay un bebé en camino! Acompáñanos en una tarde de pastel, juegos y buenos deseos.",
+    closing: "Gracias por recibir a nuestro bebé con tanto cariño.",
+    events: ["Baby shower", "Juegos y regalos"],
+  },
+  housewarming: {
+    opening: "¡Ya tenemos las llaves! Ven a conocer nuestra nueva casa.",
+    closing: "Nuestra puerta siempre está abierta para ti.",
+    events: ["Puertas abiertas", "Cena"],
+  },
   eid_fitr: { message: "¡Eid Mubarak! Que este día te traiga paz, felicidad y salud." },
   christmas: { message: "¡Feliz Navidad! Que la paz y la alegría estén contigo y con tu familia." },
   lunar_new_year: { message: "¡Feliz Año Nuevo Lunar! Te deseo salud, felicidad y prosperidad." },
@@ -48,4 +63,6 @@ export const es: StarterTexts = {
   thank_you: { message: "Muchas gracias por tu amabilidad y tu ayuda. Significa mucho para mí." },
   congratulations: { message: "¡Felicidades por tu logro! Me alegro muchísimo por ti." },
   birthday_card: { message: "¡Feliz cumpleaños! Te deseo salud, felicidad y que se cumplan tus sueños." },
+  valentine: { message: "¡Feliz San Valentín! Cada día contigo es mi día favorito." },
+  mothers_day: { message: "¡Feliz Día de la Madre! Gracias por tu amor, tu paciencia y todo lo que haces." },
 };

@@ -1,4 +1,5 @@
 import { NAME_FONT_CODES } from "../domain/name-fonts";
+import { VOICE_MIMES } from "../domain/voice";
 import { STICKER_NAMES } from "../domain/stickers";
 import { GALLERY_LAYOUTS } from "../domain/gallery";
 import type { BillItem, BillLine, Extra, Items } from "../domain/billing";
@@ -104,6 +105,11 @@ export const pages = sqliteTable(
     extras: text("extras", { mode: "json" }).$type<Extra[]>().notNull().default([]),
     /** T-033: what the page may use without a paid order: rights from before, and what was free at the time. */
     grantedItems: text("granted_items", { mode: "json" }).$type<Items>().notNull().default({}),
+    /** T-092, cards only: wall-clock time (YYYY-MM-DDTHH:mm) in this zone; null = opens at once. */
+    opensAt: text("opens_at"),
+    opensZone: text("opens_zone"),
+    /** T-094, cards only: the address where others add their words; null = closed. */
+    signToken: text("sign_token").unique(),
     musicTrackId: integer("music_track_id").references(() => musicTracks.id, { onDelete: "set null" }),
     suspendedReason: text("suspended_reason"),
     /** F-26: receptionist PIN, salted SHA-256; null = check-in desk closed. */
@@ -276,6 +282,8 @@ export const wishes = sqliteTable(
     message: text("message").notNull(),
     /** T-076: src/domain/stickers.ts. */
     sticker: text("sticker", { enum: STICKER_NAMES }),
+    /** T-094: a note is printed on a card that several people sign; a wish is an answer to the page. */
+    kind: text("kind", { enum: ["wish", "note"] }).notNull().default("wish"),
     isHidden: integer("is_hidden", { mode: "boolean" }).notNull().default(false),
     ipHash: text("ip_hash").notNull(),
     createdAt: createdAt(),
@@ -284,6 +292,45 @@ export const wishes = sqliteTable(
     index("wishes_page_created_idx").on(t.pageId, t.createdAt),
     index("wishes_ip_created_idx").on(t.ipHash, t.createdAt),
   ],
+);
+
+/** T-093: a recording of the sender, or of a guest beside their words. */
+export const voices = sqliteTable(
+  "voices",
+  {
+    id: integer("id").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    /** null = the sender's own. */
+    wishId: integer("wish_id")
+      .unique()
+      .references(() => wishes.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull().unique(),
+    mime: text("mime", { enum: VOICE_MIMES }).notNull(),
+    bytes: integer("bytes").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("voices_one_of_sender").on(t.pageId).where(sql`wish_id IS NULL`), index("voices_page_idx").on(t.pageId)],
+);
+
+/** T-095: photos from guests. Only the owner sees one until they let it in. */
+export const guestPhotos = sqliteTable(
+  "guest_photos",
+  {
+    id: integer("id").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    name: text("name").notNull().default(""),
+    storageKey: text("storage_key").notNull().unique(),
+    mime: text("mime", { enum: ["image/jpeg", "image/png", "image/webp"] }).notNull(),
+    bytes: integer("bytes").notNull(),
+    isShown: integer("is_shown", { mode: "boolean" }).notNull().default(false),
+    ipHash: text("ip_hash").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("guest_photos_page_idx").on(t.pageId), index("guest_photos_ip_created_idx").on(t.ipHash, t.createdAt)],
 );
 
 export const authAttempts = sqliteTable(
@@ -365,11 +412,28 @@ export const orders = sqliteTable(
 );
 
 /** T-055: emails to owners waiting to be sent, and what became of them. The address and the text are looked up when sending, not kept here. */
+/** T-089: what a customer allowed us to write to them about. No row, or an empty day, means no. */
+export const contacts = sqliteTable("contacts", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** In the link that stops the emails, so it works without signing in. */
+  stopToken: text("stop_token").notNull().unique(),
+  /** When they agreed to tips, offers and reminders by email. */
+  newsSince: text("news_since"),
+  /** Digits for wa.me; only kept while they agree to be contacted there. */
+  whatsapp: text("whatsapp"),
+  whatsappSince: text("whatsapp_since"),
+  /** "MM-DD"; the year is never asked. */
+  birthday: text("birthday"),
+  updatedAt: updatedAt(),
+});
+
 export const emails = sqliteTable(
   "emails",
   {
     id: integer("id").primaryKey(),
-    kind: text("kind", { enum: ["payment", "published", "password", "guest_data"] }).notNull(),
+    kind: text("kind", { enum: ["payment", "published", "password", "guest_data", "draft", "again", "birthday"] }).notNull(),
     /** One email per thing that happened, however often it is reported. */
     dedupeKey: text("dedupe_key").notNull().unique(),
     userId: text("user_id")
@@ -396,7 +460,7 @@ export const paymentEvents = sqliteTable("payment_events", {
   receivedAt: text("received_at").notNull(),
 });
 
-export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "order.export", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete"] as const;
+export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "order.export", "contact.export", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete"] as const;
 export type AuditAction = (typeof auditActions)[number];
 export const auditEntityTypes = ["page", "user", "order", "music", "plan", "price", "template"] as const;
 export type AuditEntityType = (typeof auditEntityTypes)[number];

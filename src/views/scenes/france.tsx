@@ -175,8 +175,8 @@ const WindmillBoy = () => (
 );
 const Pigeon = ({ step }: { step: number }) => <><path d="M-4 0V-6M3 0V-6" stroke={ROSE} stroke-width="2" /><g class={`merpati-paris step-${step}`}><path d="M-24-12C-14-10-12-22 0-22C6-22 8-32 15-31C22-30 22-22 18-18C14-6 4-3-6-5C-14-6-20-8-24-12Z" fill={ZINC} /><path d="M-14-11C-8-20 4-20 8-14C2-8-8-7-14-11Z" fill={MAUVE} /><path d="M21-26L27-23L20-22Z" fill={GOLD} /><circle cx="17" cy="-27" r="1.5" fill={INK} /></g></>;
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** A couple under a rose arch, a merry-go-round, or a girl on her bicycle. */
 export function franceProps(occasion: string): Child {

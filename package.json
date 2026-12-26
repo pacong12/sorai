@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "bun run build:assets && wrangler dev",
     "build:css": "mkdir -p public/assets/fonts && cp node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2 node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2 node_modules/@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2 node_modules/@fontsource/playfair-display/files/playfair-display-latin-500-normal.woff2 node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2 node_modules/@fontsource/josefin-sans/files/josefin-sans-latin-500-normal.woff2 node_modules/@fontsource/fredoka/files/fredoka-latin-500-normal.woff2 public/assets/fonts/ && cp node_modules/photoswipe/dist/photoswipe.css public/assets/photos.css && cp node_modules/leaflet/dist/leaflet.css public/assets/map.css && tailwindcss -i src/styles.css -o public/assets/app.css --minify",
-    "build:client": "bun build src/client/app.ts src/client/landing.ts src/client/card-image.ts src/client/confetti.ts src/client/photos.ts src/client/map.ts --outdir public/assets --minify --target browser && bun build src/client/site-theme.ts --outdir public/assets --minify --target browser --format iife",
+    "build:client": "bun build src/client/app.ts src/client/landing.ts src/client/card-image.ts src/client/confetti.ts src/client/photos.ts src/client/map.ts src/client/guest-photos.ts --outdir public/assets --minify --target browser && bun build src/client/site-theme.ts --outdir public/assets --minify --target browser --format iife",
     "build:assets": "bun run build:css && bun run build:client && bun run build:web",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
@@ -14,6 +14,7 @@
     "test:server": "TEST_STORAGE=server bun test",
     "check": "bun run build:assets && bun run build:share && bun run typecheck && bun test",
     "build:share": "bun run scripts/render-share.ts",
+    "backup:restore": "bun run scripts/restore-backup.ts",
     "build:art": "bun run scripts/render-art.ts",
     "build:web": "bun run build:art && cd web && bun run build",
     "dev:web": "bun run build:art && cd web && bun run dev",

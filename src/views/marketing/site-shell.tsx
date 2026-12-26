@@ -190,7 +190,7 @@ export function ClosingBand({ m }: { m: SiteMessages }) {
       </div>
       <div aria-hidden="true" class="grid grid-cols-3 md:grid-cols-6">
         {CLOSING_ART.map((key) => (
-          <div data-theme={OCCASION_LOOKS[key].theme}>
+          <div data-lively data-theme={OCCASION_LOOKS[key].theme}>
             <OccasionArt occasion={key} />
           </div>
         ))}

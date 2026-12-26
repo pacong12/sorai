@@ -62,7 +62,7 @@ describe("BR-05 guest data retention", () => {
     await archive("retensi-lama", "2027-01-01T00:00:00.000Z");
     await archive("retensi-baru", "2027-03-15T00:00:00.000Z");
 
-    await runDailyJobs(createDb(h.db), "2027-04-02T00:00:00.000Z");
+    await runDailyJobs(createDb(h.db), "2027-04-02T00:00:00.000Z", h.media);
 
     expect(await guestRows("retensi-lama")).toEqual({ recipients: 0, rsvps: 0, wishes: 0, purgedAt: "2027-04-02T00:00:00.000Z" });
     expect(await guestRows("retensi-baru")).toMatchObject({ recipients: 1, rsvps: 1, wishes: 1, purgedAt: null });

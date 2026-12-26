@@ -24,7 +24,7 @@ export const en: LegalTexts = {
       [
         "How long a page lasts",
         [
-          "RSVPs and wishes stay open until 1 year after the last event for an invitation, or 90 days after publishing for a greeting card. The page is then archived: it can still be opened, but takes no new replies.",
+          "RSVPs and wishes stay open until 1 year after the last event for an invitation, or 90 days after a greeting card is published or, if you set a time, opens. The page is then archived: it can still be opened, but takes no new replies.",
           `A page can be opened for as long as ${brand} is in service. If we close the service, we will tell you by email at least 90 days ahead.`,
         ],
       ],
@@ -56,6 +56,7 @@ export const en: LegalTexts = {
             "If you sign in with Google or Apple: your name, email, profile picture if provided, and an identifier from that service.",
             "Your IP address and browser type when you sign in, to keep the account safe.",
             "The content of your pages: names, event dates and places, photos, stories, and gift account numbers if you add them.",
+            "Only if you enter it yourself under Account: your permission for tips and offers, your WhatsApp number, and the day and month of your birthday, without the year.",
             "Your orders and receipts. We do not receive details of the bank account or card you pay with.",
           ],
         ],
@@ -67,17 +68,18 @@ export const en: LegalTexts = {
             "The name, WhatsApp number and group entered by the page's owner.",
             "When a personal link was first opened, the RSVP, the number of people, and the check-in time at the event.",
             "A food note, if asked for. It can concern health, so only the people who manage the page can see it.",
-            "Wishes. They appear on the page unless the owner hides them.",
-            "A scrambled code made from the IP address of whoever writes a wish, to prevent spam.",
+            "Wishes, words on a card that several people sign, and voice messages that guests choose to record. They appear on the page unless the owner hides them. A reply to a greeting card is only for its sender.",
+            "Photos that guests send to the album of an event, with their name if they give it. Only the owner sees a photo until they approve it. We remove the location from a photo before it is sent.",
+            "A scrambled code made from the IP address of whoever writes a wish or sends a photo, to prevent spam.",
           ],
           "Anyone who has the link can open a page. We ask search engines not to list pages, and guest lists are never shown in public.",
         ],
       ],
-      ["What we use data for", ["To run the service you asked for, process payments, send important emails about your account and pages, keep things secure, and meet legal duties. We do not send WhatsApp messages to guests; page owners send them themselves."]],
+      ["What we use data for", ["To run the service you asked for, process payments, send important emails about your account and pages, keep things secure, and meet legal duties.", "We send tips, offers, reminders and birthday greetings only if you ask for them. You can take that back at any time under Account or with the link in each of those emails, without any effect on the service you use. Reminders use the event date on your page.", "We never use guest data for promotion. We do not send WhatsApp messages to guests; page owners send them themselves."]],
       [
         "Who helps us",
         [
-          ["Hostinger: provides the server that holds the app, the database and the photos.", "Cloudflare: carries and protects the traffic between visitors and that server.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Polar: payments in US dollars. We send it the amount, order number and your language; you give Polar your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them.", "YouTube (Google): only when a guest plays a video that the page owner added. It then receives data such as the guest's IP address, under Google's privacy policy.", "OpenStreetMap Foundation: only when a guest opens the map of a venue, or an owner places a pin. OpenStreetMap then receives data such as the IP address, and the place the owner searches for."],
+          ["Hostinger: provides the server that holds the app, the database, the photos and the voice messages.", "Cloudflare: carries and protects the traffic between visitors and that server, and keeps our backups. They are encrypted before they are sent, and Cloudflare does not have the key.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Polar: payments in US dollars. We send it the amount, order number and your language; you give Polar your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them.", "YouTube (Google): only when a guest plays a video that the page owner added. It then receives data such as the guest's IP address, under Google's privacy policy.", "OpenStreetMap Foundation: only when a guest opens the map of a venue, or an owner places a pin. OpenStreetMap then receives data such as the IP address, and the place the owner searches for."],
           "Some of these providers may process data outside Indonesia. We give data to others only when the law requires it.",
         ],
       ],
@@ -85,9 +87,11 @@ export const en: LegalTexts = {
         "How long we keep it",
         [
           [
-            "Guest data, RSVPs and wishes: deleted 90 days after the page is archived. The owner can delete them earlier, and we send a reminder by email 7 days ahead.",
+            "Guest data, RSVPs, wishes, voice messages and photos from guests: deleted 90 days after the page is archived. The owner can delete them earlier, and we send a reminder by email 7 days ahead.",
             "Accounts and page content: for as long as the account exists, or until you ask us to delete them.",
+            "Permission for offers, WhatsApp number and birthday: until you remove them under Account. The WhatsApp number is deleted as soon as you take the permission back.",
             "Sign-in sessions: deleted automatically once they end, after about 30 days without use at most.",
+            "Backups: whatever is deleted from the app can stay in our backups for up to 30 days more, and then disappears from them automatically.",
             "Orders and receipts: 10 years, for tax and bookkeeping duties.",
           ],
         ],

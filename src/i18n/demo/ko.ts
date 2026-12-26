@@ -52,6 +52,16 @@ export const ko: DemoTexts = {
     sender: "자녀와 손주 일동",
     stories: [{ title: "결혼", body: "Bantul의 부모님 댁에서 소박한 예식을 올렸습니다." }, { title: "첫 집", body: "망고나무가 있는 작은 집으로 이사했습니다." }],
   },
+  engagement: { sender: "Raka와 Nadira의 가족" },
+  baby_shower: {
+    title: "Laras의 베이비 샤워",
+    sender: "Laras의 자매들",
+    details: { giftIdeas: "그림책\n면 담요\n신생아 기저귀" },
+  },
+  housewarming: {
+    title: "우리의 새집",
+    details: { bring: "정원에 심을 화분\n가장 좋아하는 노래", contactName: "Dimas" },
+  },
   eid_fitr: {
     title: "이드 무바라크",
     sender: "Pratama 가족",
@@ -85,6 +95,15 @@ export const ko: DemoTexts = {
     title: "할아버지, 생신 축하드려요",
     sender: "손주 일동",
     details: { hopes: "늘 건강하시고 재미있는 이야기 계속 들려주세요." },
+  },
+  valentine: {
+    title: "내가 가장 사랑하는 사람에게",
+    details: { quote: "어느 생에서든 다시 너를 선택할 거야." },
+  },
+  mothers_day: {
+    title: "엄마, 어머니날 축하해요",
+    sender: "Kirana와 Arka",
+    details: { reason: "매일 싸 주신 도시락과 잠들기 전 이야기." },
   },
   wishes: ["축하합니다! 멋진 하루 보내세요.", "정말 기뻐요. 그날 만나요!"],
   bank: "예시은행",

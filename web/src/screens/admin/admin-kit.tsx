@@ -16,7 +16,7 @@ export function StaffOnly({ children }: { children: ReactNode }) {
 }
 
 /** The admin screens stay in Indonesian; customers read these names in their own language. */
-export const BILL_ITEM_LABEL: Record<BillItem | "minimum", string> = { minimum: "Tambahan minimum", invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu" }
+export const BILL_ITEM_LABEL: Record<BillItem | "minimum", string> = { minimum: "Tambahan minimum", invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu", album: "Album foto tamu" }
 
 export function EmptyList({ text }: { text: string }) {
   return (

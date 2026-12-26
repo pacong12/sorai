@@ -126,7 +126,8 @@ describe("T-053 the card to save as a picture", () => {
     expect(await send("/publish", {})).toBe("ok");
     const policy = (await h.request(imageOf(editor), { cookie })).headers.get("Content-Security-Policy");
     expect(policy).toContain("frame-ancestors 'self'");
-    expect(policy).not.toContain("blob:");
+    expect(policy).toContain("img-src 'self' data: https:");
+    expect(policy).not.toMatch(/img-src[^;]*blob:/);
     expect((await h.request("/app/")).headers.get("Content-Security-Policy")).toContain("img-src 'self' data: blob:");
   });
 });

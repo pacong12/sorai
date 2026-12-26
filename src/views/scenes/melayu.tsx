@@ -318,8 +318,8 @@ export const melayu: Sheet[] = [
   },
 ];
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 const FEET = 484;
 const handOf = (x: number, s: number): [number, number] => [x + HAND[0] * s, FEET + HAND[1] * s];

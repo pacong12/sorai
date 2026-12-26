@@ -10,6 +10,8 @@ import { PublicPageView } from "../../views/public/page-view";
 import { ThemePreview } from "../../views/public/theme-preview";
 import { loadPageMedia } from "../media/media.repository";
 import { BASE_REGION } from "../../domain/regions";
+import { listNotes } from "../responses/responses.repository";
+import { senderVoice } from "../voices/voices.repository";
 import { loadBill } from "../payments/billing.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
 import { visibleEvents } from "./page-content.repository";
@@ -36,7 +38,7 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
   const page = c.get("page");
   const db = c.get("db");
   const tried = await findOfferedTheme(db, Number(c.req.query("template")), page.occasion);
-  const [content, media, bill, theme] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page, BASE_REGION), tried ?? findTemplateTheme(db, page.templateId)]);
+  const [content, media, bill, theme, notes, voiceKey] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page, BASE_REGION), tried ?? findTemplateTheme(db, page.templateId), listNotes(db, page.id, { includeHidden: false }), senderVoice(db, page.id)]);
   const format = c.req.query("format");
   const shown = isPageFormat(format) && formatChoices(page.occasion, page.format).includes(format) ? { ...page, format } : page;
   return c.html(
@@ -46,6 +48,8 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
       content={content}
       media={media}
       wishes={[]}
+      notes={notes}
+      voiceKey={voiceKey}
       viewer={PREVIEW_VIEWER}
       acceptsResponses={false}
       rsvpOpen={false}

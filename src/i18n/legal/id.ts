@@ -24,7 +24,7 @@ export const id: LegalTexts = {
       [
         "Masa aktif halaman",
         [
-          "RSVP dan ucapan terbuka sampai 1 tahun setelah acara terakhir untuk undangan, atau 90 hari setelah terbit untuk kartu ucapan. Setelah itu halaman diarsipkan: tetap bisa dibuka, tetapi tidak menerima jawaban baru.",
+          "RSVP dan ucapan terbuka sampai 1 tahun setelah acara terakhir untuk undangan, atau 90 hari setelah terbit, atau setelah terbuka bila Anda mengatur waktunya, untuk kartu ucapan. Setelah itu halaman diarsipkan: tetap bisa dibuka, tetapi tidak menerima jawaban baru.",
           `Halaman bisa dibuka selama layanan ${brand} berjalan. Kalau layanan ini dihentikan, kami memberi tahu Anda lewat email paling lambat 90 hari sebelumnya.`,
         ],
       ],
@@ -56,6 +56,7 @@ export const id: LegalTexts = {
             "Kalau Anda masuk dengan Google atau Apple: nama, email, foto profil bila diberikan, dan tanda pengenal dari layanan itu.",
             "Alamat IP dan jenis browser saat masuk, untuk keamanan akun.",
             "Isi halaman: nama, tanggal dan tempat acara, foto, cerita, serta nomor rekening hadiah kalau Anda mengisinya.",
+            "Hanya kalau Anda mengisinya sendiri di Akun: izin menerima tips dan promo, nomor WhatsApp, serta tanggal dan bulan ulang tahun Anda, tanpa tahun.",
             "Riwayat pesanan dan nota. Kami tidak menerima data rekening atau kartu yang Anda pakai untuk membayar.",
           ],
         ],
@@ -67,17 +68,18 @@ export const id: LegalTexts = {
             "Nama, nomor WhatsApp, dan kelompok yang diisi pemilik halaman.",
             "Waktu link pribadi dibuka pertama kali, jawaban RSVP, jumlah orang, dan waktu check-in di acara.",
             "Catatan makanan, kalau ditanyakan. Catatan ini bisa menyangkut kesehatan, jadi hanya terlihat oleh pengelola halaman.",
-            "Ucapan yang ditulis. Ucapan tampil di halaman kecuali disembunyikan pemiliknya.",
-            "Kode acak dari alamat IP pengirim ucapan, untuk mencegah spam.",
+            "Ucapan, tulisan di kartu yang diisi bersama, dan pesan suara yang direkam tamu atas pilihannya sendiri. Semuanya tampil di halaman kecuali disembunyikan pemiliknya. Balasan untuk kartu ucapan hanya untuk pengirim kartunya.",
+            "Foto yang dikirim tamu ke album acara, beserta namanya kalau diisi. Sebelum disetujui, foto hanya terlihat oleh pemilik halaman. Lokasi di dalam foto kami hapus sebelum foto dikirim.",
+            "Kode acak dari alamat IP pengirim ucapan atau foto, untuk mencegah spam.",
           ],
           "Halaman bisa dibuka siapa saja yang punya link-nya. Kami meminta mesin pencari untuk tidak menampilkannya, dan daftar tamu tidak pernah ditampilkan ke publik.",
         ],
       ],
-      ["Untuk apa data dipakai", ["Data dipakai untuk menjalankan layanan yang Anda minta, memproses pembayaran, mengirim email penting tentang akun dan halaman Anda, menjaga keamanan, dan memenuhi kewajiban hukum. Kami tidak mengirim pesan WhatsApp ke tamu; pemilik halaman mengirimnya sendiri."]],
+      ["Untuk apa data dipakai", ["Data dipakai untuk menjalankan layanan yang Anda minta, memproses pembayaran, mengirim email penting tentang akun dan halaman Anda, menjaga keamanan, dan memenuhi kewajiban hukum.", "Tips, promo, pengingat, dan ucapan ulang tahun hanya kami kirim kalau Anda memintanya. Persetujuan itu selalu bisa dicabut di Akun atau lewat link di setiap email tersebut, tanpa memengaruhi layanan yang Anda pakai. Pengingat memakai tanggal acara di halaman Anda.", "Data tamu tidak pernah kami pakai untuk promosi. Kami tidak mengirim pesan WhatsApp ke tamu; pemilik halaman mengirimnya sendiri."]],
       [
         "Siapa saja yang membantu kami",
         [
-          ["Hostinger: penyedia server tempat aplikasi, database, dan foto disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Polar: pembayaran dolar AS. Kami mengirim nominal, nomor pesanan, dan bahasa Anda; email, negara, dan data pembayaran Anda isi sendiri di Polar, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka.", "YouTube (Google): hanya saat tamu memutar video yang dipasang pemilik halaman. YouTube lalu menerima data seperti alamat IP tamu, sesuai kebijakan privasi Google.", "OpenStreetMap Foundation: hanya saat tamu membuka peta lokasi, atau pemilik memasang pin. OpenStreetMap lalu menerima data seperti alamat IP, dan tempat yang dicari pemilik."],
+          ["Hostinger: penyedia server tempat aplikasi, database, foto, dan pesan suara disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu, serta menyimpan cadangan kami. Cadangan dikunci sebelum dikirim, dan Cloudflare tidak memegang kuncinya.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Polar: pembayaran dolar AS. Kami mengirim nominal, nomor pesanan, dan bahasa Anda; email, negara, dan data pembayaran Anda isi sendiri di Polar, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka.", "YouTube (Google): hanya saat tamu memutar video yang dipasang pemilik halaman. YouTube lalu menerima data seperti alamat IP tamu, sesuai kebijakan privasi Google.", "OpenStreetMap Foundation: hanya saat tamu membuka peta lokasi, atau pemilik memasang pin. OpenStreetMap lalu menerima data seperti alamat IP, dan tempat yang dicari pemilik."],
           "Sebagian penyedia ini bisa memproses data di luar Indonesia. Selain kepada mereka, data hanya kami berikan kalau diwajibkan hukum.",
         ],
       ],
@@ -85,9 +87,11 @@ export const id: LegalTexts = {
         "Berapa lama disimpan",
         [
           [
-            "Data tamu, RSVP, dan ucapan: dihapus 90 hari setelah halaman diarsipkan. Pemilik halaman bisa menghapusnya lebih awal, dan kami mengingatkan lewat email 7 hari sebelumnya.",
+            "Data tamu, RSVP, ucapan, pesan suara, dan foto dari tamu: dihapus 90 hari setelah halaman diarsipkan. Pemilik halaman bisa menghapusnya lebih awal, dan kami mengingatkan lewat email 7 hari sebelumnya.",
             "Akun dan isi halaman: selama akun ada, atau sampai Anda meminta dihapus.",
+            "Izin promosi, nomor WhatsApp, dan ulang tahun: sampai Anda menghapusnya di Akun. Nomor WhatsApp langsung dihapus saat izinnya dicabut.",
             "Sesi masuk: dihapus otomatis setelah berakhir, paling lama sekitar 30 hari tanpa dipakai.",
+            "Cadangan: data yang sudah dihapus dari aplikasi masih bisa ada di cadangan kami paling lama 30 hari, lalu hilang otomatis.",
             "Pesanan dan nota: 10 tahun, untuk kewajiban pajak dan pembukuan.",
           ],
         ],

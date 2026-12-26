@@ -41,6 +41,21 @@ export const ms: StarterTexts = {
     closing: "Terima kasih kerana menjadi sebahagian daripada kisah kami.",
     events: ["Majlis ulang tahun", "Makan malam"],
   },
+  engagement: {
+    opening: "Dengan gembira, kami menjemput anda ke majlis pertunangan kami.",
+    closing: "Kehadiran dan doa anda amat bermakna bagi kami.",
+    events: ["Majlis pertunangan", "Jamuan makan"],
+  },
+  baby_shower: {
+    opening: "Si kecil bakal tiba! Jom berkumpul, bermain dan berkongsi doa bersama kami.",
+    closing: "Terima kasih kerana menyambut bayi kami dengan penuh kasih sayang.",
+    events: ["Baby shower", "Permainan dan hadiah"],
+  },
+  housewarming: {
+    opening: "Kami sudah berpindah ke rumah baharu. Jemput datang ke rumah!",
+    closing: "Pintu rumah kami sentiasa terbuka untuk anda.",
+    events: ["Doa selamat", "Jamuan makan"],
+  },
   eid_fitr: { message: "Selamat Hari Raya Aidilfitri. Maaf zahir dan batin. Semoga kita sentiasa sihat dan bahagia." },
   christmas: { message: "Selamat Hari Krismas. Semoga damai dan gembira bersama anda sekeluarga." },
   lunar_new_year: { message: "Selamat Tahun Baru Cina. Semoga tahun ini membawa kesihatan, kebahagiaan dan rezeki." },
@@ -48,4 +63,6 @@ export const ms: StarterTexts = {
   thank_you: { message: "Terima kasih banyak atas kebaikan dan bantuan anda. Ia sangat bermakna bagi saya." },
   congratulations: { message: "Tahniah atas pencapaian anda! Saya turut gembira dan bangga." },
   birthday_card: { message: "Selamat hari jadi! Semoga sihat, bahagia dan segala impian tercapai." },
+  valentine: { message: "Selamat Hari Valentine! Setiap hari bersamamu ialah hari kegemaranku." },
+  mothers_day: { message: "Selamat Hari Ibu! Terima kasih atas kasih sayang, kesabaran dan segala yang Ibu lakukan." },
 };

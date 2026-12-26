@@ -52,6 +52,7 @@ Penerima dan pengunjung tidak punya akun.
 ### Admin support (T-008)
 - Mencari pengguna (nama, email) dan halaman (alamat, judul, email pemilik).
 - Melihat 50 pesanan terbaru dan meminta status langsung ke Nyecan bila webhook tidak sampai.
+- Melihat dan mengunduh kontak pelanggan yang memberi izin promosi: hanya super admin, unduhannya tercatat.
 - Mengunduh rekap semua pembayaran (CSV, memuat nama dan email pembeli): hanya super admin, dan tercatat di riwayat.
 - Menangguhkan atau memulihkan halaman dengan alasan tertulis; pemilik melihat alasannya di editor.
 - Mengelola pustaka musik berlisensi.
@@ -83,6 +84,8 @@ Penerima dan pengunjung tidak punya akun.
 | Kelola penerima | – | S | S | – | S | – | – |
 | Lihat nomor HP penerima | – | S | S | – | S | ✓¹ | ✓¹ |
 | Lihat rekap RSVP & ucapan | – | S | S | S² | S | ✓ | ✓ |
+| Kirim foto ke album acara | ✓ | ✓ | ✓ | – | – | – | – |
+| Setujui, sembunyikan, hapus, unduh foto tamu | – | S | S | – | S | – | – |
 | Sembunyikan ucapan | – | S | S | – | S | ✓ | ✓ |
 | Check-in tamu | – | S | S | S | S | – | – |
 | Bayar tagihan halaman | – | S | – | – | S | – | – |

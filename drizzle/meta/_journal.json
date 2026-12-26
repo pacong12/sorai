@@ -190,6 +190,27 @@
       "when": 1798265998616,
       "tag": "0026_order_qris",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1798266760551,
+      "tag": "0027_contacts",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1798267923571,
+      "tag": "0028_more_moments",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1798268107207,
+      "tag": "0029_together",
+      "breakpoints": true
     }
   ]
 }

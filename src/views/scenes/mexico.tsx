@@ -193,8 +193,8 @@ const Player = () => (
 );
 const Note = ({ fill }: { fill: string }) => <><ellipse cx="-5" cy="8" rx="6" ry="4.6" fill={fill} transform="rotate(-20 -5 8)" /><path d="M0.5 7V-14Q10-10 9 0" fill="none" stroke={fill} stroke-width="3" stroke-linecap="round" /></>;
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** A couple between two hummingbirds, children breaking a piñata, or a dancer with a musician. */
 export function mexicoProps(occasion: string): Child {

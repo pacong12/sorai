@@ -67,21 +67,22 @@ export async function loadBill(db: Db, page: BilledPage, region: Region): Promis
   return { ...coverage, usage, ...billFor(usage, coverage.covered, coverage.prices) };
 }
 
-export type PaidContent = { media: PageMedia; hasCheckin: boolean };
+export type PaidContent = { media: PageMedia; hasCheckin: boolean; hasAlbum: boolean };
 
 /** What guests may see of the page's photos, music and check-in code. */
 export async function paidContent(db: Db, page: BilledPage, all: PageMedia): Promise<PaidContent> {
   const { covered, prices: now } = await loadCoverage(db, page, BASE_REGION);
   return {
-    media: { photos: paidPhotos(all.photos, page.hiddenParts, covered, now), music: isPaidFor("music", covered, now) ? all.music : null },
+    media: { ...all, photos: paidPhotos(all.photos, page.hiddenParts, covered, now), music: isPaidFor("music", covered, now) ? all.music : null },
     hasCheckin: page.extras.includes("checkin") && isPaidFor("checkin", covered, now),
+    hasAlbum: page.extras.includes("album") && isPaidFor("album", covered, now),
   };
 }
 
-export async function checkinPaid(db: Db, page: BilledPage): Promise<boolean> {
-  if (!page.extras.includes("checkin")) return false;
+export async function extraPaid(db: Db, page: BilledPage, extra: Extra): Promise<boolean> {
+  if (!page.extras.includes(extra)) return false;
   const { covered, prices: now } = await loadCoverage(db, page, BASE_REGION);
-  return isPaidFor("checkin", covered, now);
+  return isPaidFor(extra, covered, now);
 }
 
 /** What was free when the page was published stays free for it, also after a price is set. */

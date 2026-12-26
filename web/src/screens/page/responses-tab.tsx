@@ -10,11 +10,15 @@ import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { Hint, Row, Rows, Section, Stats, TabState, usePage } from "./page-kit"
 
+const wishSchema = z.object({ id: z.number(), name: z.string(), message: z.string(), sticker: z.enum(STICKER_NAMES).nullable(), isHidden: z.boolean(), voiceKey: z.string().nullable() })
+
 export const responsesSchema = z.object({
   summary: z.object({ yes: z.number(), no: z.number(), maybe: z.number(), unanswered: z.number(), attendingPax: z.number() }),
   recipientCount: z.number(),
   rsvps: z.array(z.object({ id: z.number(), name: z.string(), attendance: z.enum(["yes", "no", "maybe"]), pax: z.number(), foodNote: z.string().nullable() })),
-  wishes: z.array(z.object({ id: z.number(), name: z.string(), message: z.string(), sticker: z.enum(STICKER_NAMES).nullable(), isHidden: z.boolean() })),
+  wishes: z.array(wishSchema),
+  /** What others wrote on a card that is signed together. */
+  notes: z.array(wishSchema),
 })
 type Responses = z.infer<typeof responsesSchema>
 
@@ -84,7 +88,17 @@ const WISH_STATES: Option[] = [
   ["hidden", m.hidden],
 ]
 
-function WishesSection({ wishes, reload }: Pick<Responses, "wishes"> & Reload) {
+function WishDetail({ wish: { sticker, message, voiceKey, name } }: { wish: Responses["wishes"][number] }) {
+  return (
+    <>
+      {sticker && <img src={stickerPicture(sticker)} alt={STICKERS[sticker]} className="me-2 inline-block size-7" />}
+      {message}
+      {voiceKey && <audio src={`/voice/${voiceKey}`} controls preload="none" aria-label={`${m.voiceTitle}: ${name}`} className="mt-2 block w-full max-w-sm" />}
+    </>
+  )
+}
+
+function WishesSection({ wishes, reload, title = m.wishes, empty = m.noWishes }: Pick<Responses, "wishes"> & Reload & { title?: string; empty?: string }) {
   const { base } = usePage()
   const { busy, send } = useChange(reload)
   const list = useList(wishes, {
@@ -92,9 +106,9 @@ function WishesSection({ wishes, reload }: Pick<Responses, "wishes"> & Reload) {
     filter: (wish, state) => wish.isHidden === (state === "hidden"),
   })
   return (
-    <Section title={m.wishes}>
+    <Section title={title}>
       {wishes.length === 0 ? (
-        <Hint>{m.noWishes}</Hint>
+        <Hint>{empty}</Hint>
       ) : (
         <>
           <ListToolbar list={list} searchLabel={m.searchWishes} filter={{ label: m.status, options: WISH_STATES }} />
@@ -104,7 +118,7 @@ function WishesSection({ wishes, reload }: Pick<Responses, "wishes"> & Reload) {
               <Row
                 key={wish.id}
                 title={wish.name}
-                detail={wish.sticker ? <><img src={stickerPicture(wish.sticker)} alt={STICKERS[wish.sticker]} className="me-2 inline-block size-7" />{wish.message}</> : wish.message}
+                detail={<WishDetail wish={wish} />}
                 badges={wish.isHidden && <Badge variant="outline">{m.hidden}</Badge>}
                 actions={
                   <Button size="sm" variant="outline" disabled={busy} onClick={() => void send(`${base}/wishes/${wish.id}`, { method: "PUT", body: { isHidden: !wish.isHidden } })}>
@@ -138,6 +152,7 @@ export function ResponsesTab() {
           ]}
         />
       )}
+      {(data.notes.length > 0 || pageData.page.signUrl) && <WishesSection wishes={data.notes} reload={reload} title={m.notesTitle} empty={m.noNotes} />}
       <WishesSection wishes={wishes} reload={reload} />
     </>
   )

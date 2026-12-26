@@ -115,8 +115,8 @@ const Deer = ({ stag = true }: { stag?: boolean }) => (
   </>
 );
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** What stands in the glass ball. The dressed tree is for Christmas only. */
 export function alpineProps(occasion: string): Child {

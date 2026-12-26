@@ -263,8 +263,8 @@ const Seesaw = () => (
   </>
 );
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** The folding screen with a couple at their wedding table, a farmers' band, or two girls on a seesaw before it. */
 export function koreaProps(occasion: string): Child {

@@ -77,12 +77,12 @@ export function HiddenField({ name, value }: { name: string; value: string | num
   return <input type="hidden" name={name} value={String(value)} />;
 }
 
-type FormProps = { action: string; children: Child; class?: string };
+type FormProps = { action: string; children: Child; class?: string; /** For a form that can carry a file. */ hasFile?: boolean };
 
 /** POST form with consistent vertical rhythm. */
-export function Form({ action, children, class: extra = "" }: FormProps) {
+export function Form({ action, children, class: extra = "", hasFile = false }: FormProps) {
   return (
-    <form method="post" action={action} class={`flex flex-col gap-4 ${extra}`}>
+    <form method="post" action={action} class={`flex flex-col gap-4 ${extra}`} {...(hasFile ? { enctype: "multipart/form-data" } : {})}>
       {children}
     </form>
   );

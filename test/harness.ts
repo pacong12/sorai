@@ -132,7 +132,7 @@ export async function createHarness() {
     const res = await request("/api/v1/pages", { cookie, json: { occasion, slug } });
     if (res.status !== 201) throw new Error(`create page failed: ${res.status}`);
     const { id } = await res.json<{ id: number }>();
-    if (isPaid) await db.prepare("UPDATE pages SET granted_items = json_object(kind, 1, 'photo', 200, 'music', 1, 'theme', 1, 'recipients', 1, 'checkin', 1) WHERE id = ?").bind(id).run();
+    if (isPaid) await db.prepare("UPDATE pages SET granted_items = json_object(kind, 1, 'photo', 200, 'music', 1, 'theme', 1, 'recipients', 1, 'checkin', 1, 'album', 1) WHERE id = ?").bind(id).run();
     return `/api/v1/pages/${id}`;
   }
 

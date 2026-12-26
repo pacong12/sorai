@@ -26,6 +26,9 @@
       ],
       "@domain/*": [
         "../src/domain/*"
+      ],
+      "@client/*": [
+        "../src/client/*"
       ]
     }
   },

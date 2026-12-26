@@ -28,6 +28,7 @@ import { catalogRoutes } from "./catalog.routes";
 import { loadAdminOverview } from "./overview.repository";
 import { toCsv } from "../../domain/csv";
 import { paymentRows } from "./payment-rows";
+import { listContacts } from "../contacts/contacts.repository";
 import { requireSuperAdmin } from "./require-super-admin";
 
 const suspendSchema = z.strictObject({ reason: z.string().trim().min(5).max(300) });
@@ -103,6 +104,22 @@ adminRoutes.get("/payments.csv", requireSuperAdmin, async (c) => {
   return c.body(toCsv(paymentRows(paid)), 200, {
     "Content-Type": "text/csv; charset=utf-8",
     "Content-Disposition": `attachment; filename="wrenletters-payments-${now.slice(0, 10)}.csv"`,
+    "Cache-Control": "private, no-store",
+  });
+});
+
+/** T-089: customers who agreed to hear from us. */
+adminRoutes.get("/contacts", requireSuperAdmin, async (c) => c.json({ contacts: await listContacts(c.get("db")) }));
+
+adminRoutes.get("/contacts.csv", requireSuperAdmin, async (c) => {
+  const db = c.get("db");
+  const now = c.get("now")();
+  const found = await listContacts(db);
+  await auditInsert(db, { actorUserId: c.get("user").id, action: "contact.export", entityType: "user", entityId: "contacts", meta: { rows: found.length } }, now);
+  const rows = found.map((contact) => [contact.name, contact.email, contact.newsSince, contact.whatsapp, contact.whatsappSince, contact.birthday, contact.locale, contact.pages, contact.paid]);
+  return c.body(toCsv([["Nama", "Email", "Izin email sejak", "WhatsApp", "Izin WhatsApp sejak", "Ulang tahun (bulan-tanggal)", "Bahasa", "Halaman", "Pesanan lunas"], ...rows]), 200, {
+    "Content-Type": "text/csv; charset=utf-8",
+    "Content-Disposition": `attachment; filename="wrenletters-contacts-${now.slice(0, 10)}.csv"`,
     "Cache-Control": "private, no-store",
   });
 });

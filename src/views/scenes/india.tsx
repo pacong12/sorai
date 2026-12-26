@@ -204,8 +204,8 @@ const Elephant = ({ rider = true }: { rider?: boolean }) => (
   </>
 );
 
-const COUPLES: readonly string[] = ["wedding", "anniversary"];
-const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering"];
+const COUPLES: readonly string[] = ["wedding", "anniversary", "engagement", "valentine"];
+const MERRY: readonly string[] = ["birthday", "birthday_card", "graduation", "congratulations", "new_year", "gathering", "baby_shower", "housewarming"];
 
 /** A couple with their garlands between two peacocks, a child riding an elephant, or a peacock opening its tail. */
 export function indiaProps(occasion: string): Child {

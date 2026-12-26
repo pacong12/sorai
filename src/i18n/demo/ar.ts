@@ -52,6 +52,16 @@ export const ar: DemoTexts = {
     sender: "الأبناء والأحفاد",
     stories: [{ title: "الزواج", body: "مراسم بسيطة في منزل والدينا في Bantul." }, { title: "البيت الأول", body: "انتقلنا إلى بيت صغير في فنائه شجرة مانجو." }],
   },
+  engagement: { sender: "عائلتا Raka وNadira" },
+  baby_shower: {
+    title: "حفل استقبال مولود Laras",
+    sender: "أخوات Laras",
+    details: { giftIdeas: "كتب مصورة\nبطانيات قطنية\nحفاضات لحديثي الولادة" },
+  },
+  housewarming: {
+    title: "بيتنا الجديد",
+    details: { bring: "نبتة للحديقة\nأغنيتكم المفضلة", contactName: "Dimas" },
+  },
   eid_fitr: {
     title: "عيد مبارك",
     sender: "عائلة Pratama",
@@ -85,6 +95,15 @@ export const ar: DemoTexts = {
     title: "عيد ميلاد سعيد يا جدي",
     sender: "أحفادك",
     details: { hopes: "دمت بصحة جيدة، ولا تتوقف عن رواية قصصك." },
+  },
+  valentine: {
+    title: "إلى أحب الناس إلى قلبي",
+    details: { quote: "سأختارك مرة أخرى، في كل حياة." },
+  },
+  mothers_day: {
+    title: "عيد أم سعيد يا أمي",
+    sender: "Kirana وArka",
+    details: { reason: "كل وجبة أعددتِها وكل حكاية قبل النوم." },
   },
   wishes: ["مبارك! نتمنى لكم يومًا رائعًا.", "سعداء جدًا من أجلكم. نراكم هناك!"],
   bank: "بنك تجريبي",
