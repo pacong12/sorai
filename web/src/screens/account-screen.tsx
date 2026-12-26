@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { UserAvatar } from "@/components/user-avatar"
 import { api } from "@/lib/api"
 import { m, messageText } from "@/lib/i18n"
 
@@ -18,7 +19,8 @@ function ProfileCard() {
         <CardTitle>{m.profile}</CardTitle>
         <CardDescription>{m.profileIntro}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        <UserAvatar user={user} className="size-16" />
         <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
           <dt className="text-muted-foreground">{m.name}</dt>
           <dd className="[overflow-wrap:anywhere]">{user.name}</dd>
