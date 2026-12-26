@@ -183,6 +183,13 @@
       "when": 1798244731490,
       "tag": "0025_stickers_letters_map",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1798265998616,
+      "tag": "0026_order_qris",
+      "breakpoints": true
     }
   ]
 }

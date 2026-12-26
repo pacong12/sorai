@@ -84,7 +84,7 @@ describe("T-067 paying through Polar", () => {
     mockPolar("chk_us");
     const { cookie, editor, bill, checkout } = await readyWedding("polar-nikah");
     expect(bill).toMatchObject({ currency: "USD", paymentsEnabled: true });
-    expect(await (await checkout()).json()).toEqual({ checkoutUrl: "https://sandbox.polar.sh/checkout/chk_us" });
+    expect(await (await checkout()).json()).toEqual({ checkoutUrl: "https://sandbox.polar.sh/checkout/chk_us", hasQris: false });
     const call = h.paymentCalls.at(-1);
     expect(call?.url).toBe("https://sandbox-api.polar.sh/v1/checkouts/");
     const asked = askedOf(call?.init);

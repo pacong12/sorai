@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { billablePhotos, billFor, paidPhotos, usageOf } from "../src/domain/billing";
 import { formatMoney } from "../src/domain/money";
 import { paymentOutcome } from "../src/domain/payment-outcome";
+import { qrisDrawing, qrisMerchant } from "../src/domain/qris";
 import { nyecanFromEnv, signWebhook, verifyWebhook } from "../src/modules/payments/nyecan";
 import { createHarness, outcome, previewOf, type Harness } from "./harness";
 
@@ -163,7 +164,7 @@ describe("F-20 checkout", () => {
     const res = await checkout(cookie, editor, READY_TOTAL);
     expect(res.status).toBe(201);
     const order = await latestOrder("bayar-nikah");
-    const answer = { checkoutUrl: `https://pay.example.test/c/${order?.publicId}` };
+    const answer = { checkoutUrl: `https://pay.example.test/c/${order?.publicId}`, hasQris: true };
     expect(await res.json()).toEqual(answer);
     expect(order).toMatchObject({ total: READY_TOTAL + 123, status: "pending" });
     const sent = JSON.parse(String(h.paymentCalls.at(-1)?.init?.body)) as Record<string, unknown>;
@@ -256,6 +257,30 @@ describe("F-20 / F-21 webhook", () => {
     expect((await h.request(`${editor}/receipts/${order.publicId}`, { cookie: stranger })).status).toBe(404);
   });
 
+  test("T-088 the buyer keeps the receipt after the page is gone, and only a super admin gets the export", async () => {
+    const { cookie, order, paid } = await pendingOrder("nota-tetap");
+    const mine = `/api/v1/payments/${order.publicId}/receipt`;
+    expect((await h.request(mine, { cookie })).status).toBe(404);
+    await deliver(paid, "evt-nota-tetap");
+    await h.db.prepare("DELETE FROM pages WHERE slug = 'nota-tetap'").run();
+    expect(await (await h.request(mine, { cookie })).json()).toMatchObject({ pageTitle: null, occasion: null, totalAmount: READY_TOTAL + 123, seller: { name: "PT Griya Srawung Murakabi", email: "hello@wrenletters.online" } });
+    const other = await h.signUp("rekap@example.com");
+    expect((await h.request(mine, { cookie: other })).status).toBe(404);
+
+    const setRole = (role: string) => h.db.prepare("UPDATE user SET platform_role = ? WHERE email = 'rekap@example.com'").bind(role).run();
+    const download = () => h.request("/api/v1/admin/payments.csv", { cookie: other });
+    expect((await download()).status).toBe(404);
+    await setRole("support_admin");
+    expect((await download()).status).not.toBe(200);
+    await setRole("super_admin");
+    const lines = (await (await download()).text()).split("\r\n");
+    expect(lines[0]).toContain("Nomor urut,Nomor nota,Nomor pesanan");
+    const row = lines.find((line) => line.includes(order.publicId));
+    expect(row).toMatch(/^\d+,INV-[0-9A-F]{16},WRL-/);
+    expect(row).toContain(`,nota-tetap@example.com,,Undangan; Tema premium,${READY_TOTAL},123,${READY_TOTAL + 123},IDR,Nyecan (QRIS),`);
+    expect(await h.db.prepare("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'order.export'").first<{ n: number }>()).toEqual({ n: 1 });
+  });
+
   test("what is added after publishing is billed on its own, and guests see it once it is paid", async () => {
     const { cookie, editor, paid } = await pendingOrder("tambah-foto");
     await deliver(paid, "evt-tambah-1");
@@ -269,8 +294,9 @@ describe("F-20 / F-21 webhook", () => {
     expect(await guests()).toBe(2);
     const { totalAmount, orders } = await billOf(cookie, editor);
     expect(totalAmount).toBe(0);
-    const [second, first] = orders.map(({ receipt }) => Number(receipt?.split("-")[2]));
-    expect(second).toBe((first ?? 0) + 1);
+    expect(orders.map(({ receipt }) => receipt)).toEqual(orders.map(({ publicId }) => publicId.replace("WRL-", "INV-")));
+    const { results } = await h.db.prepare("SELECT invoice_number AS n FROM orders WHERE page_id = (SELECT id FROM pages WHERE slug = 'tambah-foto') ORDER BY id").all<{ n: number }>();
+    expect(results[1]?.n).toBe((results[0]?.n ?? 0) + 1);
 
     // Prices may change; what is paid stays paid.
     await h.db.prepare("UPDATE prices SET amount_idr = 5000 WHERE code = 'photo'").run();
@@ -350,4 +376,34 @@ test("T-086 an invoice reports to our own address, but never to one Nyecan canno
   const invoice = { externalId: "A", amount: 5_000, expiresInMinutes: 30, returnUrl: "https://example.test/", description: "x" };
   for (const origin of ["https://example.test", "http://localhost:8787"]) await nyecan?.createInvoice({ ...invoice, callbackUrl: `${origin}/api/payments/webhook/nyecan` });
   expect(sent.map((body) => body.callback_url)).toEqual(["https://example.test/api/payments/webhook/nyecan", undefined]);
+});
+
+describe("T-087 paying on our own screen", () => {
+  const CODE = "00020101021226150011ID.TEST.WWW5303360540545123" + "5802ID5907TOKO AB6007CILACAP6304ABCD";
+  const ordersOf = async (cookie: string, editor: string) => ((await (await h.request(`${editor}/bill`, { cookie })).json()) as { orders: { amount: number; totalAmount: number; status: string; qris: string | null; secondsLeft: number }[] }).orders;
+
+  test("the owner gets the code, both amounts and the time left, and no code once it is too late", async () => {
+    h.respondToPayments(({ init }) => {
+      const body = JSON.parse(String(init?.body)) as { external_id: string; amount: number };
+      return Response.json({ ...invoiceFor(body.external_id, body.amount), qris_string: CODE }, { status: 201 });
+    });
+    const { cookie, editor } = await readyWedding("qris-sendiri");
+    expect((await checkout(cookie, editor, READY_TOTAL)).status).toBe(201);
+    const [order] = await ordersOf(cookie, editor);
+    expect(order).toMatchObject({ amount: READY_TOTAL, totalAmount: READY_TOTAL + 123, status: "pending", qris: CODE });
+    expect(order?.secondsLeft).toBeGreaterThan(0);
+    await h.db.prepare("UPDATE orders SET expires_at = '2020-01-01T00:00:00.000Z' WHERE qris = ?").bind(CODE).run();
+    expect((await ordersOf(cookie, editor))[0]).toMatchObject({ status: "expired", qris: null, secondsLeft: 0 });
+  });
+
+  test("reads the name a bank app shows, and survives a broken code", () => {
+    expect(qrisMerchant(CODE)).toBe("TOKO AB");
+    for (const broken of ["", "5", "59xx", "000201", "5900"]) expect(qrisMerchant(broken)).toBeNull();
+  });
+
+  test("draws a black code with an empty edge", () => {
+    const { size, path } = qrisDrawing(CODE);
+    expect(path).toStartWith("M4 4h1");
+    expect(size).toBeGreaterThan(21 + 8);
+  });
 });

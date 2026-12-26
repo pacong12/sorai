@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { orders, pages, paymentEvents, plans, user } from "../../db/schema";
 import { queueEmail } from "../notifications/notifications.repository";
@@ -31,16 +31,29 @@ export async function listUserOrders(db: Db, userId: string) {
     .all();
 }
 
-/** One paid order with its buyer. Orders from before T-033 name the plan they bought. */
-export async function findReceipt(db: Db, pageId: number, publicId: string) {
+/** One paid order with its buyer: found by whoever manages the page, or by the buyer, also once the page is deleted. Orders from before T-033 name the plan they bought. */
+export async function findReceipt(db: Db, owner: { pageId: number } | { userId: string }, publicId: string) {
   return db
     .select({ order: orders, planName: plans.name, buyerName: user.name, buyerEmail: user.email, pageTitle: pages.title, pageSlug: pages.slug, occasion: pages.occasion })
     .from(orders)
     .innerJoin(plans, eq(plans.id, orders.planId))
-    .innerJoin(pages, eq(pages.id, orders.pageId))
+    .leftJoin(pages, eq(pages.id, orders.pageId))
     .leftJoin(user, eq(user.id, orders.userId))
-    .where(and(eq(orders.pageId, pageId), eq(orders.publicId, publicId), eq(orders.status, "paid")))
+    .where(and("pageId" in owner ? eq(orders.pageId, owner.pageId) : eq(orders.userId, owner.userId), eq(orders.publicId, publicId), eq(orders.status, "paid")))
     .get();
+}
+
+/** Every payment that arrived, in the order of the receipts. */
+export async function listPaidOrders(db: Db) {
+  return db
+    .select({ order: orders, planName: plans.name, buyerName: user.name, buyerEmail: user.email, pageSlug: pages.slug })
+    .from(orders)
+    .innerJoin(plans, eq(plans.id, orders.planId))
+    .leftJoin(pages, eq(pages.id, orders.pageId))
+    .leftJoin(user, eq(user.id, orders.userId))
+    .where(isNotNull(orders.paidAt))
+    .orderBy(asc(orders.invoiceNumber))
+    .all();
 }
 
 export async function eventSeen(db: Db, providerEventId: string): Promise<boolean> {

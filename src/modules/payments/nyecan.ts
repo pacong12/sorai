@@ -15,6 +15,7 @@ export type NyecanInvoice = {
   status: "PENDING" | "PAID" | "EXPIRED";
   total_amount: number;
   checkout_url: string;
+  qris_string?: string;
   expires_at: string;
 };
 
@@ -40,7 +41,8 @@ function isInvoice(value: unknown): value is NyecanInvoice {
     typeof v.total_amount === "number" &&
     typeof v.checkout_url === "string" &&
     v.checkout_url.startsWith("https://") &&
-    typeof v.expires_at === "string"
+    typeof v.expires_at === "string" &&
+    (v.qris_string === undefined || typeof v.qris_string === "string")
   );
 }
 

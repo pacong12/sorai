@@ -86,6 +86,6 @@ describe("T-063 payments of all pages", () => {
     await order("WRL-OTHER", other, "paid", at(2));
     const { orders } = await (await h.request("/api/v1/payments", { cookie: mine.cookie })).json<Payments>();
     expect(orders.map(({ publicId, status, pageId }) => [publicId, status, pageId])).toEqual([["WRL-LATE", "expired", mine.pageId], ["WRL-MINE", "paid", mine.pageId]]);
-    expect(orders[1]?.receipt).toMatch(/^NOTA-2027-\d{5}$/);
+    expect(orders[1]?.receipt).toBe("INV-MINE");
   });
 });

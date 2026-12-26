@@ -52,6 +52,7 @@ Penerima dan pengunjung tidak punya akun.
 ### Admin support (T-008)
 - Mencari pengguna (nama, email) dan halaman (alamat, judul, email pemilik).
 - Melihat 50 pesanan terbaru dan meminta status langsung ke Nyecan bila webhook tidak sampai.
+- Mengunduh rekap semua pembayaran (CSV, memuat nama dan email pembeli): hanya super admin, dan tercatat di riwayat.
 - Menangguhkan atau memulihkan halaman dengan alasan tertulis; pemilik melihat alasannya di editor.
 - Mengelola pustaka musik berlisensi.
 - Setelah masuk langsung ke Ringkasan admin. Menu Halaman saya dan Akun milik pelanggan tidak tampil; ganti kata sandi lewat menu nama di bawah sidebar. Berlaku juga untuk super admin.

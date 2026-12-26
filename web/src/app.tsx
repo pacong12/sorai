@@ -28,6 +28,7 @@ const router = createBrowserRouter(
     { path: "login", element: <AuthLayout><LoginForm /></AuthLayout> },
     { path: "register", element: <AuthLayout><SignupForm /></AuthLayout> },
     { path: "pages/:id/checkout", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/checkout-screen")).CheckoutScreen }) },
+    { path: "receipts/:publicId", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/receipt-screen")).ReceiptScreen }) },
     { path: "pages/:id/receipts/:publicId", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/receipt-screen")).ReceiptScreen }) },
     {
       element: <DashboardLayout />,

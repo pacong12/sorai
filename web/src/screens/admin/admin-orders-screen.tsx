@@ -1,16 +1,17 @@
-import { RefreshCwIcon } from "lucide-react"
+import { DownloadIcon, RefreshCwIcon } from "lucide-react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { billLineSchema, currencySchema } from "@/components/bill-lines"
 import { ListCard, RowMenu, type Column } from "@/components/data-list"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { api } from "@/lib/api"
 import { messageText } from "@/lib/messages"
 import { useApi } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
-import { BILL_ITEM_LABEL, EmptyList, NEWEST_ONLY, StaffOnly, formatDate, formatPrice } from "./admin-kit"
+import { BILL_ITEM_LABEL, EmptyList, NEWEST_ONLY, StaffOnly, formatDate, formatPrice, useIsSuperAdmin } from "./admin-kit"
 
 const orderSchema = z.object({
   publicId: z.string(),
@@ -54,10 +55,14 @@ const SORTS = {
   created: (order: Order) => order.createdAt,
 }
 
+/** A receipt carries the code of its order behind another prefix. */
+const RECEIPT_PREFIX = /^inv-/
+
 function OrdersTable() {
+  const isSuperAdmin = useIsSuperAdmin()
   const { data, error, reload } = useApi("/admin/orders", listSchema)
   const list = useList(data?.orders ?? [], {
-    match: (order, query) => `${order.publicId} ${order.pageSlug ?? ""} ${itemsText(order)}`.toLowerCase().includes(query),
+    match: (order, query) => `${order.publicId} ${order.pageSlug ?? ""} ${itemsText(order)}`.toLowerCase().includes(query.replace(RECEIPT_PREFIX, "")),
     filter: (order, status) => order.status === status,
     sorts: SORTS,
   })
@@ -72,6 +77,14 @@ function OrdersTable() {
     <ListCard
       title="Pesanan"
       description={NEWEST_ONLY}
+      action={
+        isSuperAdmin && (
+          <Button variant="outline" render={<a href="/api/v1/admin/payments.csv" download />}>
+            <DownloadIcon data-icon="inline-start" />
+            Unduh rekap
+          </Button>
+        )
+      }
       list={list}
       searchLabel="Cari nomor pesanan, halaman, atau isi"
       filter={{ label: "Status", options: Object.entries(STATUS).map(([status, { label }]) => [status, label] as const) }}

@@ -58,7 +58,7 @@ async function write(db: Db, email: typeof emails.$inferSelect, baseUrl: string)
   }
   const order = email.orderId === null ? undefined : await db.select().from(orders).where(eq(orders.id, email.orderId)).get();
   if (!order || order.invoiceNumber === null || !order.paidAt) return null;
-  return paymentMail(to, locale, { receipt: receiptNumber(order.invoiceNumber, order.paidAt), title, totalAmount: order.totalAmount, currency: order.currency, receiptUrl: `${dashboard}/receipts/${order.publicId}`, pageUrl });
+  return paymentMail(to, locale, { receipt: receiptNumber(order.publicId), title, totalAmount: order.totalAmount, currency: order.currency, receiptUrl: `${dashboard}/receipts/${order.publicId}`, pageUrl });
 }
 
 /** Sends what is due. Each email is claimed first, so two runs at once do not both send it; a failed one waits for a later run. */

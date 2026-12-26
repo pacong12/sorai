@@ -87,7 +87,9 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 74 | T-083 | Gambar pratinjau link | — | Selesai: gambar 1200×630 per halaman (nama, tanggal, gambar template) digambar server dengan Satori dan resvg; tanggal acara privat tidak ikut. Hanya di server sendiri; Cloudflare memakai gambar umum. Nama di luar huruf Latin tidak ditulis di gambar. Belum: dilihat di WhatsApp sungguhan |
 | 75 | T-084 | Foto HEIC | — | Selesai: foto iPhone diubah ke JPG di browser (heic-to, LGPL, berkas terpisah) sebelum dipotong. Belum: dicoba di iPhone |
 | 76 | T-085 | Tur dashboard | — | Selesai: driver.js, muncul sekali saat pelanggan belum punya halaman, bisa diulang dari layar Bantuan; 12 bahasa |
-| 77 | T-086 | Satu akun Nyecan untuk beberapa aplikasi | — | Selesai: setiap tagihan membawa `callback_url` Wrenletters dan label `app`, jadi akunnya bisa dipakai bersama aplikasi lain. Belum: kunci live di server, satu pembayaran sungguhan |
+| 77 | T-086 | Satu akun Nyecan untuk beberapa aplikasi | — | Selesai: setiap tagihan membawa `callback_url` Wrenletters dan label `app`, jadi akunnya bisa dipakai bersama aplikasi lain. Kunci live dipasang dan satu pembayaran sungguhan lunas lewat webhook pada 26 Desember 2026 |
+| 78 | T-087 | Layar QRIS sendiri | — | Selesai: QRIS tampil di checkout Wrenletters dengan nominal, nama penerima, hitung mundur, salin nominal, dan simpan gambar; status berubah sendiri saat lunas; halaman Nyecan menjadi cadangan; 12 bahasa. Belum: dibayar dari layar ini dengan uang sungguhan |
+| 79 | T-088 | Nota lengkap dan rekap pembayaran | — | Selesai: nomor nota acak (`INV-` + kode pesanan, tanpa tahun atau tanggal), nomor urut hanya di rekap; nota memuat nama perusahaan, kabupaten, dan email bantuan; pembeli tetap bisa membuka notanya setelah halaman dihapus; super admin mengunduh rekap semua pembayaran (CSV) dan unduhannya tercatat di riwayat admin. Belum: faktur pajak (hanya bila perusahaan sudah PKP) |
 
 ## Definisi selesai (setiap sprint)
 

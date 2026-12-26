@@ -11,6 +11,9 @@ export type Items = Partial<Record<BillItem, number>>;
 export type Prices = Record<BillItem, number> & { currency: Currency };
 /** "minimum" tops a small bill up to what is worth sending through the gateway; it buys nothing. */
 export type BillLine = { code: BillItem | "minimum"; quantity: number; unitAmount: number };
+/** Whether an order still buys exactly what a bill asks for. */
+export const sameLines = (a: readonly BillLine[], b: readonly BillLine[]): boolean =>
+  a.length === b.length && a.every((line, index) => line.code === b[index]?.code && line.quantity === b[index]?.quantity && line.unitAmount === b[index]?.unitAmount);
 export type Bill = { lines: BillLine[]; totalAmount: number; currency: Currency };
 
 /** Polar keeps about 50 cents of every payment, so one photo on its own would cost us money. Nyecan has no such fee. */
@@ -104,5 +107,5 @@ export function priceRowAllowed({ amountIdr, usdMid, usdHigh }: PriceRow, bounds
   return priceAllowed(amountIdr, bounds.IDR) && priceAllowed(usdMid, bounds.USD) && priceAllowed(usdHigh, bounds.USD);
 }
 
-/** NOTA-2027-00012: numbered in the order payments arrived. */
-export const receiptNumber = (invoiceNumber: number, paidAt: string): string => `NOTA-${paidAt.slice(0, 4)}-${String(invoiceNumber).padStart(5, "0")}`;
+/** INV-7982ADAE7F8D4CC9: the random part of the order number, so it tells nobody when someone paid or how much we sell. The running number stays in our own books. */
+export const receiptNumber = (orderId: string): string => `INV-${orderId.replace(/^[A-Z]+-/, "")}`;

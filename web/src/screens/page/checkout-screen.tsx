@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
+import { sameLines } from "@domain/billing"
 import { CURRENCIES, type Currency } from "@domain/regions"
 import { BillLines } from "@/components/bill-lines"
 import { CardsSkeleton, LoadError } from "@/components/loading"
@@ -18,18 +19,22 @@ import { brandName } from "@/lib/brand"
 import { formatPrice, m, messageText, occasionName, site, switchCurrency } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
 import { billSchema, useWaitForPayment } from "./bill-tab"
+import { QrisPanel } from "./qris-panel"
 import { MissingParts } from "./missing-parts"
 import { Hint, PageContextProvider, pageDataSchema, usePage } from "./page-kit"
 import { PageMissing } from "./page-layout"
 
-function PayButton({ totalAmount, currency }: { totalAmount: number; currency: Currency }) {
+/** Opens the QRIS code on this screen, or takes the buyer to the page of the gateway. */
+function PayButton({ totalAmount, currency, onCode }: { totalAmount: number; currency: Currency; onCode: () => Promise<void> }) {
   const { reload, base } = usePage()
   const [busy, setBusy] = useState(false)
   const pay = async () => {
     setBusy(true)
-    const result = await api(`${base}/checkout`, z.object({ checkoutUrl: z.url() }), { method: "POST", body: { totalAmount, currency } })
-    if (result.ok) return window.location.assign(result.data.checkoutUrl)
+    const result = await api(`${base}/checkout`, z.object({ checkoutUrl: z.url(), hasQris: z.boolean() }), { method: "POST", body: { totalAmount, currency } })
+    if (result.ok && !result.data.hasQris) return window.location.assign(result.data.checkoutUrl)
+    if (result.ok) await onCode()
     setBusy(false)
+    if (result.ok) return
     toast.error(messageText(result.code))
     await reload()
   }
@@ -109,7 +114,10 @@ function Checkout() {
   const { data, reload, base } = usePage()
   const { data: bill, error, reload: reloadBill } = useApi(`${base}/bill`, billSchema)
   const isWaiting = bill?.orders.some(({ status }) => status === "pending") ?? false
-  useWaitForPayment(isWaiting, reloadBill)
+  const { lines, totalAmount, currency } = data.bill
+  const sameBill = bill?.orders.filter((order) => order.currency === currency && sameLines(order.items, lines)) ?? []
+  const open = sameBill.find(({ qris }) => qris !== null)
+  useWaitForPayment(isWaiting, reloadBill, open ? Number.POSITIVE_INFINITY : undefined)
   const paidOrders = bill?.orders.filter(({ status }) => status === "paid") ?? []
   const paidCount = paidOrders.length
   // The payment that just arrived changes the bill, and may have published the page.
@@ -117,8 +125,19 @@ function Checkout() {
     if (paidCount) void reload()
   }, [paidCount, reload])
   if (!bill) return error ? <LoadError error={error} onRetry={reloadBill} /> : <CardsSkeleton count={1} />
-  const { lines, totalAmount, currency } = data.bill
   if (totalAmount === 0) return <Settled receiptId={paidOrders[0]?.publicId} />
+  if (open?.qris) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col gap-6">
+          <QrisPanel order={open} code={open.qris} refresh={reloadBill} />
+          <PageItem />
+          <BillLines lines={lines} extra={[[m.uniqueCode, open.totalAmount - open.amount]]} totalAmount={open.totalAmount} currency={currency} />
+          {bill.canChooseCurrency && <CurrencyChoice current={currency} />}
+        </CardContent>
+      </Card>
+    )
+  }
   const isIncomplete = data.page.status === "draft" && data.blockers.length > 0
   return (
     <Card>
@@ -128,7 +147,8 @@ function Checkout() {
         {bill.canChooseCurrency && <CurrencyChoice current={currency} />}
       </CardContent>
       <CardFooter className="flex-col items-stretch gap-3">
-        {isIncomplete ? <MissingParts /> : bill.paymentsEnabled ? <PayButton totalAmount={totalAmount} currency={currency} /> : <Hint>{m.paymentsOff}</Hint>}
+        {sameBill[0]?.status === "expired" && currency === "IDR" && <p role="status" className="text-sm">{m.qrisExpired}</p>}
+        {isIncomplete ? <MissingParts /> : bill.paymentsEnabled ? <PayButton totalAmount={totalAmount} currency={currency} onCode={reloadBill} /> : <Hint>{m.paymentsOff}</Hint>}
         {isWaiting && (
           <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
             <Spinner />

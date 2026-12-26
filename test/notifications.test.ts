@@ -68,7 +68,7 @@ describe("T-055 payment email", () => {
     await sendQueuedEmails(db, collect(sent), "https://wrenletters.online", minutesLater(60));
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ to: email, idempotencyKey: "payment:SRI-surel-lunas" });
-    expect(sent[0]?.subject).toMatch(/^Pembayaran diterima, NOTA-2027-\d{5}/);
+    expect(sent[0]?.subject).toMatch(/^Pembayaran diterima, INV-surel-lunas/);
     expect(sent[0]?.text).toContain("35.123");
     expect(sent[0]?.text).toContain("https://wrenletters.online/u/surel-lunas");
     expect(sent[0]?.text).toContain(`https://wrenletters.online/app/pages/${id}/receipts/SRI-surel-lunas`);
@@ -198,12 +198,12 @@ describe("T-055 texts", () => {
     const seen = new Set<string>();
     for (const locale of LOCALE_CODES) {
       const mails = [
-        paymentMail(to, locale, { receipt: "NOTA-2027-00001", title: "Budi & Ani", totalAmount: 45_123, currency: "IDR", receiptUrl: "https://x/r", pageUrl: "https://x/u/a" }),
+        paymentMail(to, locale, { receipt: "INV-7982ADAE", title: "Budi & Ani", totalAmount: 45_123, currency: "IDR", receiptUrl: "https://x/r", pageUrl: "https://x/u/a" }),
         publishedMail(to, locale, "Budi & Ani", "https://x/u/a"),
         passwordChangedMail(to, locale, "https://x/f"),
         guestDataMail(to, locale, "Budi & Ani", "2027-04-10T03:00:00.000Z", "https://x/g"),
       ];
-      expect(mails[0]?.subject).toContain("NOTA-2027-00001");
+      expect(mails[0]?.subject).toContain("INV-7982ADAE");
       expect(mails[1]?.subject).toContain("Budi & Ani");
       expect(mails[3]?.text).toContain("Budi & Ani");
       for (const mail of mails) {

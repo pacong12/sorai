@@ -354,6 +354,8 @@ export const orders = sqliteTable(
     provider: text("provider", { enum: ["nyecan", "polar"] }).notNull(),
     providerRef: text("provider_ref").notNull().unique(),
     checkoutUrl: text("checkout_url").notNull(),
+    /** T-087: the QRIS code itself, for our own payment screen; null for cards and older orders. */
+    qris: text("qris"),
     paidAt: text("paid_at"),
     expiresAt: text("expires_at").notNull(),
     createdAt: createdAt(),
@@ -394,7 +396,7 @@ export const paymentEvents = sqliteTable("payment_events", {
   receivedAt: text("received_at").notNull(),
 });
 
-export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete"] as const;
+export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "order.export", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete"] as const;
 export type AuditAction = (typeof auditActions)[number];
 export const auditEntityTypes = ["page", "user", "order", "music", "plan", "price", "template"] as const;
 export type AuditEntityType = (typeof auditEntityTypes)[number];
