@@ -34,7 +34,7 @@ export const ko: DashboardMessages = {
   darkMode: "어두운 테마 사용",
   lightMode: "밝은 테마 사용",
   logout: "로그아웃",
-  roles: { customer: "고객", support_admin: "지원 관리자", super_admin: "최고 관리자" },
+  roles: { customer: "고객", marketing: "Marketing", support_admin: "지원 관리자", super_admin: "최고 관리자" },
 
   tagline: "기쁨이 가득한 초대장과 축하 카드",
   login: "로그인",

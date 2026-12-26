@@ -34,7 +34,7 @@ export const hi: DashboardMessages = {
   darkMode: "गहरी थीम इस्तेमाल करें",
   lightMode: "हल्की थीम इस्तेमाल करें",
   logout: "लॉग आउट",
-  roles: { customer: "ग्राहक", support_admin: "सपोर्ट एडमिन", super_admin: "सुपर एडमिन" },
+  roles: { customer: "ग्राहक", marketing: "Marketing", support_admin: "सपोर्ट एडमिन", super_admin: "सुपर एडमिन" },
 
   tagline: "खुशियों से भरे निमंत्रण और शुभकामनाएँ",
   login: "लॉग इन",

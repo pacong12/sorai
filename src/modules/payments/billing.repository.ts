@@ -1,8 +1,9 @@
 import { and, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { media, orders, pages, plans, prices, recipients, templates } from "../../db/schema";
-import { addItems, type Bill, type BillItem, billablePhotos, billFor, BILL_ITEMS, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, usageOf } from "../../domain/billing";
+import { media, orders, pageMembers, pages, plans, prices, recipients, templates, user } from "../../db/schema";
+import { addItems, type Bill, type BillItem, billablePhotos, billFor, BILL_ITEMS, EVERYTHING, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, usageOf } from "../../domain/billing";
 import type { Discount } from "../../domain/discounts";
+import { parsePlatformRole, publishesFree } from "../../domain/platform-roles";
 import { BASE_REGION, type Region } from "../../domain/regions";
 import type { PageMedia } from "../media/media.repository";
 import type { PageRow } from "../pages/pages.repository";
@@ -27,22 +28,29 @@ export async function loadPriceTable(db: Db): Promise<PriceTable> {
 
 export const loadPrices = async (db: Db, region: Region): Promise<Prices> => pricesIn(region, await loadPriceTable(db));
 
-/** Prices, and what the page has: earlier rights plus every paid order. Added up from the orders, so no payment can count twice. */
+/** Prices, and what the page has: earlier rights plus every paid order, or everything for our marketing account. Added up from the orders, so no payment can count twice. */
 export async function loadCoverage(db: Db, page: BilledPage, region: Region): Promise<{ prices: Prices; covered: Items }> {
-  const [priceRows, paid] = await db.batch([
+  const [priceRows, paid, owners] = await db.batch([
     db.select(priceColumns).from(prices),
     db
       .select({ items: orders.items, maxPhotos: plans.maxPhotos, hasMusic: plans.hasMusic, hasCheckin: plans.hasCheckin })
       .from(orders)
       .innerJoin(plans, eq(plans.id, orders.planId))
       .where(and(eq(orders.pageId, page.id), eq(orders.status, "paid"))),
+    db
+      .select({ role: user.platformRole })
+      .from(pageMembers)
+      .innerJoin(user, eq(user.id, pageMembers.userId))
+      .where(and(eq(pageMembers.pageId, page.id), eq(pageMembers.role, "owner"))),
   ]);
+  const now = pricesIn(region, tableFrom(priceRows));
+  if (owners.some(({ role }) => publishesFree(parsePlatformRole(role)))) return { prices: now, covered: EVERYTHING };
   const granted: Items = { ...page.grantedItems };
   for (const plan of paid.filter(({ items }) => items.length === 0)) {
     const bought = itemsOfPlan(page.kind, plan);
     for (const code of BILL_ITEMS) granted[code] = Math.max(granted[code] ?? 0, bought[code] ?? 0);
   }
-  return { prices: pricesIn(region, tableFrom(priceRows)), covered: addItems(granted, ...paid.map(({ items }) => itemsOf(items))) };
+  return { prices: now, covered: addItems(granted, ...paid.map(({ items }) => itemsOf(items))) };
 }
 
 export type PageBill = Bill & { prices: Prices; covered: Items; usage: Items };

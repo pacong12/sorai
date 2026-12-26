@@ -34,7 +34,7 @@ export const fr: DashboardMessages = {
   darkMode: "Utiliser le thème sombre",
   lightMode: "Utiliser le thème clair",
   logout: "Se déconnecter",
-  roles: { customer: "Client", support_admin: "Admin support", super_admin: "Super admin" },
+  roles: { customer: "Client", marketing: "Marketing", support_admin: "Admin support", super_admin: "Super admin" },
 
   tagline: "Invitations et vœux pleins de joie",
   login: "Se connecter",

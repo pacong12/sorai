@@ -39,7 +39,7 @@ Tabel akun mengikuti skema bawaan Better Auth (`user`, `session`, `account`, `ve
 
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
-| platform_role | TEXT | `customer` \| `partner` \| `support_admin` \| `super_admin`, default `customer` |
+| platform_role | TEXT | `customer` \| `marketing` \| `partner` \| `support_admin` \| `super_admin`, default `customer` |
 | notices_seen_at | TEXT | Kabar terbaru di lonceng yang sudah dilihat; NULL = belum ada (T-063) |
 | deleted_at | TEXT | NULL; soft delete sebelum purge |
 

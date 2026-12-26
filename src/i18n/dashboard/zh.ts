@@ -34,7 +34,7 @@ export const zh: DashboardMessages = {
   darkMode: "使用深色主题",
   lightMode: "使用浅色主题",
   logout: "退出登录",
-  roles: { customer: "客户", support_admin: "客服管理员", super_admin: "超级管理员" },
+  roles: { customer: "客户", marketing: "Marketing", support_admin: "客服管理员", super_admin: "超级管理员" },
 
   tagline: "充满喜悦的请柬与祝福",
   login: "登录",

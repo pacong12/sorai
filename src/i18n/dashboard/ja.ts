@@ -34,7 +34,7 @@ export const ja: DashboardMessages = {
   darkMode: "ダークテーマにする",
   lightMode: "ライトテーマにする",
   logout: "ログアウト",
-  roles: { customer: "お客様", support_admin: "サポート管理者", super_admin: "最高管理者" },
+  roles: { customer: "お客様", marketing: "Marketing", support_admin: "サポート管理者", super_admin: "最高管理者" },
 
   tagline: "喜びにあふれた招待状とメッセージ",
   login: "ログイン",

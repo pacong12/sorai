@@ -34,7 +34,7 @@ export const id = {
   darkMode: "Pakai tema gelap",
   lightMode: "Pakai tema terang",
   logout: "Keluar",
-  roles: { customer: "Pelanggan", support_admin: "Admin support", super_admin: "Super admin" },
+  roles: { customer: "Pelanggan", marketing: "Marketing", support_admin: "Admin support", super_admin: "Super admin" },
 
   // Sign-in and sign-up
   tagline: "Undangan & ucapan penuh suka cita",

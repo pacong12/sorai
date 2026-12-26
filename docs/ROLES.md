@@ -17,6 +17,7 @@ Penerima dan pengunjung tidak punya akun.
 | Kolaborator (`collaborator`) | halaman | P2 | Keluarga, panitia | Menambah penerima dan mengirim link tanpa mengubah data inti atau pembayaran |
 | Penerima tamu (`receptionist`) | halaman | P1 | Petugas meja tamu (undangan saja) | Memindai QR, mencari tamu, menandai check-in |
 | Pelanggan (`customer`) | platform | P0 | Semua akun biasa | Default untuk pendaftar baru |
+| Marketing (`marketing`) | platform | P1 | Tim Wrenletters | Membuat kartu dan undangan contoh untuk promosi; terbit tanpa bayar |
 | Partner (`partner`) | platform | P2 | WO / reseller / percetakan | Mengelola banyak halaman klien, tagihan grosir |
 | Admin support (`support_admin`) | platform | P1 | Staf CS | Mencari pengguna, membantu kendala, melihat pesanan, moderasi |
 | Super admin (`super_admin`) | platform | P1 | Pemilik bisnis | Semua izin admin + harga, template, manajemen admin |
@@ -48,6 +49,12 @@ Penerima dan pengunjung tidak punya akun.
 - Menandai hadir dengan jumlah orang, atau membatalkan check-in.
 - Melihat total tamu dan orang yang sudah hadir; tidak melihat nomor HP.
 - Belum ada mode luring: check-in butuh koneksi (utang teknis).
+
+### Marketing (T-102)
+- Membuat dan mengelola halamannya sendiri lewat dashboard pelanggan yang sama. Semua item (foto, musik, tema premium, check-in, album) tanpa tagihan, tanpa pesanan, jadi tidak masuk rekap pembayaran.
+- Hanya super admin yang memberi role ini. Bila dicabut, halamannya kembali mengikuti aturan bayar: yang belum dibayar tidak lagi terlihat tamu.
+- Tidak punya akses admin dan tidak bisa membuka halaman orang lain.
+- Isinya contoh: tidak boleh memakai data tamu asli.
 
 ### Admin support (T-008)
 - Mencari pengguna (nama, email) dan halaman (alamat, judul, email pemilik).
