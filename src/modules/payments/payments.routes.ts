@@ -2,6 +2,10 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { brand } from "../../config/brand";
 import { type Bill, type BillLine, EXTRAS, INVITATION_EXTRAS, receiptNumber, sameLines } from "../../domain/billing";
+import { readCode } from "../../domain/discounts";
+import { saltedHash } from "../../lib/salted-hash";
+import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
+import { discountFor, findDiscountByCode, setPageDiscount } from "../discounts/discounts.repository";
 import { apiError, apiOk, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
 import { blockersOf } from "../pages/publish";
@@ -45,7 +49,7 @@ paymentsRoutes.get("/bill", async (c) => {
   const db = c.get("db");
   const page = c.get("page");
   const now = c.get("now")();
-  const [bill, orders] = await Promise.all([loadBill(db, page, visitorRegion(c)), listPageOrders(db, page.id)]);
+  const [bill, orders] = await Promise.all([loadBill(db, page, visitorRegion(c), await discountFor(db, page, now)), listPageOrders(db, page.id)]);
   const canPayDollars = c.get("polar") !== null;
   return c.json({ ...bill, orders: orders.map((order) => orderView(order, now)), paymentsEnabled: bill.currency === "IDR" ? c.get("payments") !== null : canPayDollars, canChooseCurrency: canPayDollars });
 });
@@ -55,6 +59,31 @@ paymentsRoutes.put("/extras", async (c) => {
   const body = await parseJson(c, extrasSchema);
   if (!body || (page.kind === "card" && body.extras.some((extra) => INVITATION_EXTRAS.includes(extra)))) return apiError(c, "invalid_input");
   await setExtras(c.get("db"), page.id, EXTRAS.filter((extra) => body.extras.includes(extra)), c.get("now")());
+  return apiOk(c);
+});
+
+const codeSchema = z.strictObject({ code: z.string().max(40) });
+
+/** T-098: the owner's discount code; empty takes it off again. Tries are counted, so codes cannot be guessed. */
+paymentsRoutes.put("/discount", async (c) => {
+  const body = await parseJson(c, codeSchema);
+  if (!body) return apiError(c, "invalid_input");
+  const db = c.get("db");
+  const page = c.get("page");
+  const now = c.get("now")();
+  const code = readCode(body.code);
+  if (code === "") {
+    await setPageDiscount(db, page.id, null, now);
+    return apiOk(c);
+  }
+  const keys: ThrottleKey[] = [{ scope: "discount_user", keyHash: await saltedHash(c.get("user").id, c.env.IP_HASH_SALT) }];
+  if (await isThrottled(db, keys, now)) return apiError(c, "discount_locked");
+  const found = await findDiscountByCode(db, code, now);
+  if (!found) {
+    await recordAttempts(db, keys, now);
+    return apiError(c, "discount_invalid");
+  }
+  await setPageDiscount(db, page.id, found.id, now);
   return apiOk(c);
 });
 
@@ -134,11 +163,12 @@ paymentsRoutes.post("/checkout", async (c) => {
   // A draft goes out as soon as it is paid, so it has to be complete first.
   const [blocker] = page.status === "draft" ? await blockersOf(db, page) : [];
   if (blocker) return apiError(c, blocker);
-  const bill = await loadBill(db, page, region);
+  const now = c.get("now")();
+  const discount = await discountFor(db, page, now);
+  const bill = await loadBill(db, page, region, discount);
   if (bill.totalAmount !== body.totalAmount || bill.currency !== body.currency) return apiError(c, "bill_changed");
   if (bill.totalAmount === 0) return apiError(c, "payment_failed");
 
-  const now = c.get("now")();
   const provider = bill.currency === "IDR" ? "nyecan" : "polar";
   const isOpen = (order: OrderRow) => order.status === "pending" && order.provider === provider && order.currency === bill.currency && Date.parse(order.expiresAt) - REUSE_MARGIN_MS > Date.parse(now) && sameLines(order.items, bill.lines);
   const open = (await listPageOrders(db, page.id)).find(isOpen);
@@ -147,6 +177,6 @@ paymentsRoutes.post("/checkout", async (c) => {
   const publicId = newOrderId();
   const started = await (bill.currency === "IDR" ? startQris(c, publicId, bill) : startCard(c, publicId, bill));
   if (!started.ok) return apiError(c, started.error);
-  await createOrder(db, { publicId, userId: c.get("user").id, pageId: page.id, planId: page.planId, items: bill.lines, amount: bill.totalAmount, currency: bill.currency, ...started.checkout, createdAt: now });
+  await createOrder(db, { discountId: bill.lines.some(({ code }) => code === "discount") ? (discount?.id ?? null) : null, publicId, userId: c.get("user").id, pageId: page.id, planId: page.planId, items: bill.lines, amount: bill.totalAmount, currency: bill.currency, ...started.checkout, createdAt: now });
   return c.json({ checkoutUrl: started.checkout.checkoutUrl, hasQris: Boolean(started.checkout.qris) }, 201);
 });

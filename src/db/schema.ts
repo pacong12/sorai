@@ -6,7 +6,7 @@ import type { BillItem, BillLine, Extra, Items } from "../domain/billing";
 import type { HideablePart, OccasionDetails } from "../domain/occasion-content";
 import { PAGE_FORMATS } from "../domain/page-formats";
 import { sql } from "drizzle-orm";
-import { index, integer, real, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { type AnySQLiteColumn, index, integer, real, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export * from "./auth-schema";
 import { user } from "./auth-schema";
@@ -108,8 +108,14 @@ export const pages = sqliteTable(
     /** T-092, cards only: wall-clock time (YYYY-MM-DDTHH:mm) in this zone; null = opens at once. */
     opensAt: text("opens_at"),
     opensZone: text("opens_zone"),
+    /** T-097, cards only: who gets the link by email when the card opens. */
+    sendTo: text("send_to"),
+    /** When that email was queued; a new time or address clears it. */
+    mailedAt: text("mailed_at"),
     /** T-094, cards only: the address where others add their words; null = closed. */
     signToken: text("sign_token").unique(),
+    /** T-098: the discount whose code the owner filled in. */
+    discountId: integer("discount_id").references((): AnySQLiteColumn => discounts.id, { onDelete: "set null" }),
     musicTrackId: integer("music_track_id").references(() => musicTracks.id, { onDelete: "set null" }),
     suspendedReason: text("suspended_reason"),
     /** F-26: receptionist PIN, salted SHA-256; null = check-in desk closed. */
@@ -337,7 +343,7 @@ export const authAttempts = sqliteTable(
   "auth_attempts",
   {
     id: integer("id").primaryKey(),
-    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip", "reset_email", "reset_ip", "verify_user", "checkin_pin", "checkin_page"] }).notNull(),
+    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip", "reset_email", "reset_ip", "verify_user", "checkin_pin", "checkin_page", "discount_user"] }).notNull(),
     keyHash: text("key_hash").notNull(),
     createdAt: createdAt(),
   },
@@ -403,6 +409,8 @@ export const orders = sqliteTable(
     checkoutUrl: text("checkout_url").notNull(),
     /** T-087: the QRIS code itself, for our own payment screen; null for cards and older orders. */
     qris: text("qris"),
+    /** T-098: the discount in `items`. */
+    discountId: integer("discount_id").references((): AnySQLiteColumn => discounts.id, { onDelete: "set null" }),
     paidAt: text("paid_at"),
     expiresAt: text("expires_at").notNull(),
     createdAt: createdAt(),
@@ -433,7 +441,7 @@ export const emails = sqliteTable(
   "emails",
   {
     id: integer("id").primaryKey(),
-    kind: text("kind", { enum: ["payment", "published", "password", "guest_data", "draft", "again", "birthday"] }).notNull(),
+    kind: text("kind", { enum: ["payment", "published", "password", "guest_data", "draft", "again", "birthday", "card"] }).notNull(),
     /** One email per thing that happened, however often it is reported. */
     dedupeKey: text("dedupe_key").notNull().unique(),
     userId: text("user_id")
@@ -460,9 +468,9 @@ export const paymentEvents = sqliteTable("payment_events", {
   receivedAt: text("received_at").notNull(),
 });
 
-export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "order.export", "contact.export", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete"] as const;
+export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "order.export", "contact.export", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete", "discount.create", "discount.update", "discount.delete", "review.show", "review.hide"] as const;
 export type AuditAction = (typeof auditActions)[number];
-export const auditEntityTypes = ["page", "user", "order", "music", "plan", "price", "template"] as const;
+export const auditEntityTypes = ["page", "user", "order", "music", "plan", "price", "template", "discount", "review"] as const;
 export type AuditEntityType = (typeof auditEntityTypes)[number];
 
 // Append-only: SQLite triggers in 0008_admin reject UPDATE and DELETE (DATABASE.md §6).
@@ -480,3 +488,35 @@ export const auditLogs = sqliteTable(
   },
   (t) => [index("audit_logs_created_idx").on(t.createdAt)],
 );
+
+/** T-098: a percentage off every bill, for whoever has the code, or for everyone when it is public. */
+export const discounts = sqliteTable("discounts", {
+  id: integer("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  percent: integer("percent").notNull(),
+  /** YYYY-MM-DD; when these days begin and end is in domain/discounts.ts. */
+  firstDay: text("first_day").notNull(),
+  lastDay: text("last_day").notNull(),
+  /** Paid orders after which it stops; null = no limit. */
+  maxUses: integer("max_uses"),
+  isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: createdAt(),
+});
+
+/** T-099: what a customer says about us, one each. On the site only once an admin has read it. */
+export const reviews = sqliteTable("reviews", {
+  id: integer("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .unique()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** As they want to be named, which need not be the name of the account. */
+  name: text("name").notNull(),
+  text: text("text").notNull(),
+  locale: text("locale").notNull(),
+  occasion: text("occasion").notNull(),
+  isShown: integer("is_shown", { mode: "boolean" }).notNull().default(false),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});

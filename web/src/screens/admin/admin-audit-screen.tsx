@@ -20,6 +20,11 @@ const ACTIONS: Record<string, string> = {
   "template.create": "Tambah template",
   "template.delete": "Hapus template",
   "template.update": "Ubah template",
+  "discount.create": "Tambah diskon",
+  "discount.update": "Ubah diskon",
+  "discount.delete": "Hapus diskon",
+  "review.show": "Tampilkan ulasan",
+  "review.hide": "Sembunyikan ulasan",
   "music.add": "Tambah lagu",
   "music.toggle": "Ubah status lagu",
 }

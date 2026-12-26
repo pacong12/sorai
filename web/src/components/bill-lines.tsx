@@ -1,10 +1,11 @@
 import { z } from "zod"
-import { BILL_ITEMS } from "@domain/billing"
+import { BILL_ITEMS, normalTotal } from "@domain/billing"
 import { CURRENCIES, type Currency } from "@domain/regions"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { NormalPrice } from "@/components/normal-price"
 import { formatPrice, itemName, m, site } from "@/lib/i18n"
 
-export const billLineSchema = z.object({ code: z.enum([...BILL_ITEMS, "minimum"]), quantity: z.number(), unitAmount: z.number() })
+export const billLineSchema = z.object({ code: z.enum([...BILL_ITEMS, "minimum", "discount"]), quantity: z.number(), unitAmount: z.number() })
 export const currencySchema = z.enum(CURRENCIES)
 export type BillLine = z.infer<typeof billLineSchema>
 
@@ -45,7 +46,10 @@ export function BillLines({ lines, totalAmount, currency, extra = [] }: BillLine
       <TableFooter className="bg-transparent">
         <TableRow className="text-base font-semibold">
           <TableCell className="ps-0">{site.total}</TableCell>
-          <TableCell className="pe-0 text-end tabular-nums">{money(totalAmount)}</TableCell>
+          <TableCell className="pe-0 text-end tabular-nums">
+            <NormalPrice normal={normalTotal(lines)} now={totalAmount} currency={currency} />
+            {money(totalAmount)}
+          </TableCell>
         </TableRow>
       </TableFooter>
     </Table>

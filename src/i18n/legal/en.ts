@@ -16,6 +16,7 @@ export const en: LegalTexts = {
         "Prices and payment",
         [
           "Making a page and previewing it is free. You pay once for each page when you publish it, for what it uses. There is no subscription.",
+          "A discount code or sale lowers the price until its last day, or until it is used up. Discounts are not added together, cannot be exchanged for money and do not change what you have already paid. A price that is crossed out is our normal price.",
           "The price shown when you pay is the one that applies. A QRIS amount includes a small extra as a unique code, so that your payment can be recognised; the receipt lists it.",
           "Payments in rupiah use QRIS through Nyecan. For payments in US dollars, our reseller Polar Software, Inc. is the merchant of record: Polar sells to you, collects any tax that is due, and sends its own receipt. Polar's buyer terms then apply as well.",
           "Content added after publishing is billed separately. The Refunds page explains when you get money back.",
@@ -75,7 +76,7 @@ export const en: LegalTexts = {
           "Anyone who has the link can open a page. We ask search engines not to list pages, and guest lists are never shown in public.",
         ],
       ],
-      ["What we use data for", ["To run the service you asked for, process payments, send important emails about your account and pages, keep things secure, and meet legal duties.", "We send tips, offers, reminders and birthday greetings only if you ask for them. You can take that back at any time under Account or with the link in each of those emails, without any effect on the service you use. Reminders use the event date on your page.", "We never use guest data for promotion. We do not send WhatsApp messages to guests; page owners send them themselves."]],
+      ["What we use data for", ["To run the service you asked for, process payments, send important emails about your account and pages, keep things secure, and meet legal duties.", "We send tips, offers, reminders and birthday greetings only if you ask for them. You can take that back at any time under Account or with the link in each of those emails, without any effect on the service you use. Reminders use the event date on your page.", "We never use guest data for promotion. We do not send WhatsApp messages to guests; page owners send them themselves.", "If you ask us to email a card, we use the recipient's address only to send the link when the card opens. Please make sure they are happy to receive it."]],
       [
         "Who helps us",
         [
@@ -91,6 +92,8 @@ export const en: LegalTexts = {
             "Accounts and page content: for as long as the account exists, or until you ask us to delete them.",
             "Permission for offers, WhatsApp number and birthday: until you remove them under Account. The WhatsApp number is deleted as soon as you take the permission back.",
             "Sign-in sessions: deleted automatically once they end, after about 30 days without use at most.",
+            "A review you write about us: until you delete it under Account or delete the account. Your name and words appear on our site only if you agree, and only after we have read them.",
+            "The email address you give us to send a card to: 30 days after the card was sent.",
             "Backups: whatever is deleted from the app can stay in our backups for up to 30 days more, and then disappears from them automatically.",
             "Orders and receipts: 10 years, for tax and bookkeeping duties.",
           ],

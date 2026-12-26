@@ -43,6 +43,8 @@ const ERROR_STATUS: Record<string, ContentfulStatusCode> = {
   not_found: 404,
   conflict: 409,
   slug_taken: 409,
+  discount_taken: 409,
+  discount_locked: 429,
   photo_too_large: 413,
   payment_failed: 502,
   payment_pool_full: 503,

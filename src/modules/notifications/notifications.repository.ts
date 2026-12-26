@@ -3,7 +3,7 @@ import type { Db } from "../../db/client";
 import { contacts, emails, orders, pageEvents, pageMembers, pages, recipients, rsvps, user, wishes } from "../../db/schema";
 import { receiptNumber } from "../../domain/billing";
 import type { Mail, Mailer } from "../../email/mailer";
-import { guestDataMail, passwordChangedMail, paymentMail, publishedMail, reminderMail } from "../../email/templates";
+import { cardMail, guestDataMail, passwordChangedMail, paymentMail, publishedMail, reminderMail } from "../../email/templates";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../i18n/locales";
 import { guestDataPurgeDate, retentionCutoff } from "../privacy/guest-data.repository";
 
@@ -52,6 +52,11 @@ async function write(db: Db, email: typeof emails.$inferSelect, baseUrl: string)
   if (email.pageId === null) return null;
   const page = await db.select().from(pages).where(eq(pages.id, email.pageId)).get();
   if (!page) return null;
+  if (email.kind === "card") {
+    // A later time or another address has an email of its own.
+    const isDue = page.status === "published" && page.sendTo && page.mailedAt === email.createdAt && to.emailVerified;
+    return isDue && page.sendTo ? cardMail(page.sendTo, isLocale(page.locale) ? page.locale : DEFAULT_LOCALE, page.senderName, `${baseUrl}/u/${page.slug}`) : null;
+  }
   const title = page.title || page.slug;
   const dashboard = `${baseUrl}/app/pages/${page.id}`;
   const pageUrl = page.status === "published" ? `${baseUrl}/u/${page.slug}` : undefined;

@@ -2,6 +2,7 @@ import type { PublicMessages } from "./id";
 
 export const es: PublicMessages = {
   greetingFormal: "Estimado/a",
+  sampleRecipient: "Nombre del destinatario",
   greetingCasual: "Para",
   nameSuffixFormal: "",
   nameSuffixCasual: "",

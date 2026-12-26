@@ -2,6 +2,7 @@ import type { PublicMessages } from "./id";
 
 export const ar: PublicMessages = {
   greetingFormal: "إلى السيد/السيدة",
+  sampleRecipient: "اسم المستلم",
   greetingCasual: "إلى",
   nameSuffixFormal: "",
   nameSuffixCasual: "",

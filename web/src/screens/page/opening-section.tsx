@@ -1,8 +1,10 @@
 import type { FormEvent } from "react"
 import { DEFAULT_TIMEZONE } from "@domain/timezones"
+import { FieldDescription } from "@/components/ui/field"
 import { formValues, SelectField, TextField } from "@/components/form-fields"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { m } from "@/lib/i18n"
+import { formatDay, m } from "@/lib/i18n"
 import { TIMEZONE_GROUPS } from "@/lib/timezone-options"
 import { useChange } from "@/lib/use-api"
 import { Section, usePage } from "./page-kit"
@@ -11,20 +13,34 @@ import { Section, usePage } from "./page-kit"
 export function OpeningSection() {
   const { data, reload, base } = usePage()
   const { busy, send } = useChange(reload)
-  const { opensAt, opensZone } = data.page
+  const { opensAt, opensZone, sendTo, mailedAt } = data.page
   const zone = opensZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? DEFAULT_TIMEZONE
-  const save = (body: { opensAt: string | null; timezone: string }) => void send(`${base}/opening`, { method: "PUT", body })
+  const save = (body: { opensAt: string | null; timezone: string; sendTo?: string }) => void send(`${base}/opening`, { method: "PUT", body })
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const { opensAt: at = "", timezone = zone } = formValues(event.currentTarget)
-    save({ opensAt: at, timezone })
+    const { opensAt: at = "", timezone = zone, sendTo: to = "" } = formValues(event.currentTarget)
+    save({ opensAt: at, timezone, sendTo: to })
   }
   return (
     <Section title={m.openingTitle} description={m.openingIntro}>
       {/* A new time from the server fills the fields again. */}
-      <form key={`${opensAt}${opensZone}`} onSubmit={submit} className="flex flex-col gap-4">
+      <form key={`${opensAt}${opensZone}${sendTo}`} onSubmit={submit} className="flex flex-col gap-4">
         <TextField label={m.opensAt} name="opensAt" type="datetime-local" required defaultValue={opensAt ?? ""} />
         <SelectField label={m.recipientZone} name="timezone" defaultValue={zone} groups={TIMEZONE_GROUPS} />
+        <div className="flex flex-col gap-2">
+          <TextField label={m.sendCardTo} name="sendTo" type="email" maxLength={254} dir="ltr" autoComplete="off" defaultValue={sendTo ?? ""} />
+          <FieldDescription>{m.sendCardHint}</FieldDescription>
+        </div>
+        {data.mailState === "sent" && mailedAt && (
+          <Alert>
+            <AlertDescription>{m.cardMailSent(formatDay(mailedAt))}</AlertDescription>
+          </Alert>
+        )}
+        {data.mailState === "failed" && (
+          <Alert variant="destructive">
+            <AlertDescription>{m.cardMailFailed}</AlertDescription>
+          </Alert>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy}>
             {m.save}

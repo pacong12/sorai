@@ -2,6 +2,7 @@ import type { PublicMessages } from "./id";
 
 export const hi: PublicMessages = {
   greetingFormal: "आदरणीय",
+  sampleRecipient: "प्राप्तकर्ता का नाम",
   greetingCasual: "प्रिय",
   nameSuffixFormal: "जी",
   nameSuffixCasual: "",

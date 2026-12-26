@@ -28,6 +28,9 @@ import { contentRoutes } from "./content.routes";
 import { duplicatePage } from "./duplicate-page.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
 import { loadPageContent, setFormat, setGalleryLayout, setOccasionDetails, setParts, setStatus, setNameFont, setYoutubeId, updateDetails, type PageRow } from "./pages.repository";
+import { reducedPrices } from "../../domain/discounts";
+import { discountFor } from "../discounts/discounts.repository";
+import { cardMailState } from "../cards/card-mail";
 import { queueEmail } from "../notifications/notifications.repository";
 import { sendEmailsSoon } from "../notifications/send-soon";
 import { blockersOf, publishPage } from "./publish";
@@ -56,9 +59,9 @@ const detailsSchema = z.strictObject({
 
 /** What the editor shows; internal columns such as the check-in PIN hash stay on the server. */
 function pageView(page: PageRow, baseUrl: string) {
-  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, extras, format, lockVersion, templateId, suspendedReason, publishedAt, opensAt, opensZone, signToken } = page;
+  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, extras, format, lockVersion, templateId, suspendedReason, publishedAt, opensAt, opensZone, sendTo, mailedAt, signToken } = page;
   const publicUrl = new URL(`/u/${slug}`, baseUrl).toString();
-  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl, opensAt, opensZone, signUrl: signToken && new URL(`/sign/${signToken}`, baseUrl).toString() };
+  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl, opensAt, opensZone, sendTo, mailedAt, signUrl: signToken && new URL(`/sign/${signToken}`, baseUrl).toString() };
 }
 
 /** Everything about one page under /api/v1/pages/:id; non-members get 404 on every path. */
@@ -68,14 +71,16 @@ pageApiRoutes.use("*", loadMemberPage);
 pageApiRoutes.get("/", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [content, blockers, media, bill, tracks, templates, voiceKey] = await Promise.all([
+  const discount = await discountFor(db, page, c.get("now")());
+  const [content, blockers, media, bill, tracks, templates, voiceKey, mailState] = await Promise.all([
     loadPageContent(db, page.id),
     blockersOf(db, page),
     loadPageMedia(db, page),
-    loadBill(db, page, visitorRegion(c)),
+    loadBill(db, page, visitorRegion(c), discount),
     listActiveTracks(db),
     listTemplateChoices(db, page.occasion),
     senderVoice(db, page.id),
+    cardMailState(db, page),
   ]);
   return c.json({
     page: pageView(page, c.env.BASE_URL),
@@ -83,9 +88,13 @@ pageApiRoutes.get("/", async (c) => {
     blockers,
     photos: media.photos,
     voiceKey,
+    mailState,
     musicTrackId: media.music?.id ?? null,
     bill: { lines: bill.lines, totalAmount: bill.totalAmount, currency: bill.currency },
-    prices: bill.prices,
+    /** Today's prices, and the normal ones to cross out beside them. */
+    prices: discount ? reducedPrices(bill.prices, discount.percent) : bill.prices,
+    normalPrices: bill.prices,
+    discount: discount && { code: discount.code, percent: discount.percent, lastDay: discount.lastDay, isPublic: discount.isPublic },
     paid: bill.covered,
     tracks: tracks.map(({ id, title, artist }) => ({ id, title, artist })),
     starter: starterText(page.locale, page.occasion),

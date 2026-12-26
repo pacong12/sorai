@@ -142,21 +142,10 @@ describe("caching", () => {
   });
 });
 
-describe("brand assets and placeholder content", () => {
-  test("placeholder testimonials need the switch and are labelled as samples", async () => {
+describe("brand assets and reviews", () => {
+  test("without real reviews there is no review section, and no sample quotes anywhere", async () => {
     expect(await (await h.request("/?lang=id")).text()).not.toContain("Kata mereka");
-    h.env.SAMPLE_TESTIMONIALS = "on";
-    const html = await (await h.request("/?lang=id")).text();
-    delete h.env.SAMPLE_TESTIMONIALS;
-    expect(html).toContain("Kata mereka");
-    expect(html).toContain(">Contoh<");
-  });
-
-  test("production never switches placeholder testimonials on", async () => {
-    const config = await Bun.file(new URL("../wrangler.jsonc", import.meta.url)).text();
-    const production = config.slice(config.indexOf('"production"'));
-    expect(production).toContain("https://wrenletters.online");
-    expect(production).not.toContain("SAMPLE_TESTIMONIALS");
+    expect(await Bun.file(new URL("../wrangler.jsonc", import.meta.url)).text()).not.toContain("TESTIMONIALS");
   });
 
   test("every icon and share image a page points at exists", async () => {

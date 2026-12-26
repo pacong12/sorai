@@ -9,15 +9,15 @@ export type BillItem = (typeof BILL_ITEMS)[number];
 export type Items = Partial<Record<BillItem, number>>;
 /** In the smallest unit of their currency: rupiah, or US cents. */
 export type Prices = Record<BillItem, number> & { currency: Currency };
-/** "minimum" tops a small bill up to what is worth sending through the gateway; it buys nothing. */
-export type BillLine = { code: BillItem | "minimum"; quantity: number; unitAmount: number };
+/** "discount" is negative. "minimum" tops a small bill up to what is worth sending through the gateway. Neither buys anything. */
+export type BillLine = { code: BillItem | "minimum" | "discount"; quantity: number; unitAmount: number };
 /** Whether an order still buys exactly what a bill asks for. */
 export const sameLines = (a: readonly BillLine[], b: readonly BillLine[]): boolean =>
   a.length === b.length && a.every((line, index) => line.code === b[index]?.code && line.quantity === b[index]?.quantity && line.unitAmount === b[index]?.unitAmount);
 export type Bill = { lines: BillLine[]; totalAmount: number; currency: Currency };
 
-/** Polar keeps about 50 cents of every payment, so one photo on its own would cost us money. Nyecan has no such fee. */
-export const MINIMUM_BILL: Record<Currency, number> = { IDR: 0, USD: 200 };
+/** Polar keeps about 50 cents of every payment, so one photo on its own would cost us money. Nyecan has no such fee, but takes nothing below Rp1.000. */
+export const MINIMUM_BILL: Record<Currency, number> = { IDR: 1_000, USD: 200 };
 
 export type PriceRow = { amountIdr: number; usdMid: number; usdHigh: number };
 const COLUMN_OF = { id: "amountIdr", mid: "usdMid", high: "usdHigh" } as const satisfies Record<Region, keyof PriceRow>;
@@ -66,13 +66,22 @@ export function shortfall(usage: Items, covered: Items): Items {
   return Object.fromEntries(BILL_ITEMS.map((code) => [code, (usage[code] ?? 0) - (covered[code] ?? 0)] as const).filter(([, missing]) => missing > 0));
 }
 
-export function billFor(usage: Items, covered: Items, prices: Prices): Bill {
+/** What a discount takes off one piece. Rounded down per piece, so a crossed-out price list and the bill always agree. */
+export const reduction = (amount: number, percent: number): number => Math.floor((amount * percent) / 100);
+
+const sumOf = (lines: readonly BillLine[]): number => lines.reduce((total, { quantity, unitAmount }) => total + quantity * unitAmount, 0);
+/** What the same things cost without the discount. */
+export const normalTotal = (lines: readonly BillLine[]): number => sumOf(lines.filter(({ code }) => code !== "discount" && code !== "minimum"));
+
+export function billFor(usage: Items, covered: Items, prices: Prices, percentOff = 0): Bill {
   const missing = shortfall(usage, covered);
   const lines: BillLine[] = BILL_ITEMS.flatMap((code) => {
     const quantity = missing[code] ?? 0;
     return quantity > 0 && prices[code] > 0 ? [{ code, quantity, unitAmount: prices[code] }] : [];
   });
-  const sum = lines.reduce((total, { quantity, unitAmount }) => total + quantity * unitAmount, 0);
+  const off = lines.reduce((total, { quantity, unitAmount }) => total + quantity * reduction(unitAmount, percentOff), 0);
+  if (off > 0) lines.push({ code: "discount", quantity: 1, unitAmount: -off });
+  const sum = sumOf(lines);
   const topUp = sum === 0 ? 0 : Math.max(0, MINIMUM_BILL[prices.currency] - sum);
   if (topUp > 0) lines.push({ code: "minimum", quantity: 1, unitAmount: topUp });
   return { lines, totalAmount: sum + topUp, currency: prices.currency };

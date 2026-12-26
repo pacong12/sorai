@@ -7,7 +7,7 @@ import { edgeCachedHtml } from "../../lib/page-cache";
 import { CatalogPage } from "../../views/marketing/catalog";
 import { TemplatePage } from "../../views/marketing/template-page";
 import { listTemplateChoices } from "../pages/template.repository";
-import { loadPrices } from "../payments/billing.repository";
+import { loadOffer } from "../discounts/discounts.repository";
 import { shownRegion } from "../payments/visitor-region";
 import { resolveSiteLocale } from "./site-locale";
 
@@ -20,8 +20,8 @@ async function serveCatalog(c: Context<AppEnv>, occasion: Occasion) {
   const locale = resolveSiteLocale(c);
   const region = shownRegion(c);
   const html = await edgeCachedHtml(c, `${locale}-${region}`, async () => {
-    const [templates, prices] = await Promise.all([listTemplateChoices(c.get("db"), occasion), loadPrices(c.get("db"), region)]);
-    return String(await (<CatalogPage occasion={occasion} templates={templates} prices={prices} locale={locale} m={siteMessages(locale)} />));
+    const [templates, offer] = await Promise.all([listTemplateChoices(c.get("db"), occasion), loadOffer(c.get("db"), region, c.get("now")())]);
+    return String(await (<CatalogPage occasion={occasion} templates={templates} {...offer} locale={locale} m={siteMessages(locale)} />));
   });
   c.header("Vary", "Accept-Language, Cookie");
   return c.html(html);
@@ -38,7 +38,7 @@ catalogRoutes.get("/:occasion/:code", async (c) => {
   const { occasion, code } = c.req.param();
   if (!isOccasion(occasion)) return c.notFound();
   const db = c.get("db");
-  const [templates, prices] = await Promise.all([listTemplateChoices(db, occasion), loadPrices(db, shownRegion(c))]);
+  const [templates, offer] = await Promise.all([listTemplateChoices(db, occasion), loadOffer(db, shownRegion(c), c.get("now")())]);
   const template = templates.find((choice) => choice.code === code);
   if (!template) return c.notFound();
   const formats = formatChoices(occasion);
@@ -46,5 +46,5 @@ catalogRoutes.get("/:occasion/:code", async (c) => {
   const format = isPageFormat(asked) && formats.includes(asked) ? asked : (formats[0] ?? "scroll");
   const locale = resolveSiteLocale(c);
   c.header("Vary", "Accept-Language, Cookie");
-  return c.html(<TemplatePage occasion={occasion} template={template} format={format} view={c.req.query("view") === "phone" ? "phone" : "desktop"} prices={prices} locale={locale} m={siteMessages(locale)} />);
+  return c.html(<TemplatePage occasion={occasion} template={template} format={format} view={c.req.query("view") === "phone" ? "phone" : "desktop"} {...offer} locale={locale} m={siteMessages(locale)} />);
 });

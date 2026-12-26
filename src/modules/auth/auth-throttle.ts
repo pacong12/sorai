@@ -15,6 +15,7 @@ export const THROTTLE_RULES: Record<Scope, Rule> = {
   verify_user: { limit: 3, windowMs: 60 * MINUTE },
   checkin_pin: { limit: 10, windowMs: 15 * MINUTE },
   checkin_page: { limit: 30, windowMs: 60 * MINUTE },
+  discount_user: { limit: 10, windowMs: 60 * MINUTE },
 };
 const LONGEST_WINDOW_MS = Math.max(...Object.values(THROTTLE_RULES).map((rule) => rule.windowMs));
 

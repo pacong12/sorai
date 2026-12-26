@@ -2,6 +2,7 @@ import type { PublicMessages } from "./id";
 
 export const ja: PublicMessages = {
   greetingFormal: "",
+  sampleRecipient: "受取人のお名前",
   greetingCasual: "",
   nameSuffixFormal: "様",
   nameSuffixCasual: "さんへ",

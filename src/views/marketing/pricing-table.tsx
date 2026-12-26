@@ -1,25 +1,35 @@
-import { type BillItem, INCLUDED_RECIPIENTS, type Prices } from "../../domain/billing";
+import { type BillItem, INCLUDED_RECIPIENTS } from "../../domain/billing";
 import { formatMoney } from "../../domain/money";
 import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
+import type { Offer } from "../../modules/discounts/discounts.repository";
+import { NormalPrice } from "./sale";
 
-type Copy = { prices: Prices; m: SiteMessages; locale: Locale };
+type Copy = Offer & { m: SiteMessages; locale: Locale };
 
 const EXTRAS: readonly BillItem[] = ["photo", "music", "theme", "recipients", "checkin", "album"];
 /** A wedding most couples would recognise, added up with today's prices. */
 const EXAMPLE: readonly (readonly [code: BillItem, quantity: number])[] = [["invitation", 1], ["photo", 12], ["music", 1], ["checkin", 1]];
 
 /** Prices come from the same table as the bill, so this page never disagrees with checkout. */
-export function PricingTable({ prices, m, locale }: Copy) {
+export function PricingTable({ prices, sale, m, locale }: Copy) {
   const money = (amount: number) => formatMoney(amount, prices.currency, locale);
   const price = (code: BillItem, quantity = 1) => (prices[code] === 0 ? m.free : money(prices[code] * quantity));
+  /** The normal price of the same things, while there is a sale. */
+  const normal = (items: readonly (readonly [code: BillItem, quantity: number])[], extra?: string) => {
+    const total = items.reduce((sum, [code, quantity]) => sum + (sale?.normal[code] ?? 0) * quantity, 0);
+    return total > 0 && <NormalPrice price={money(total)} m={m} {...(extra ? { class: extra } : {})} />;
+  };
   return (
     <div class="grid gap-4 lg:grid-cols-3">
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
         {([["invitation", m.kindInvitation], ["card", m.kindCard]] as const).map(([code, name]) => (
           <article class="flex min-w-0 flex-col gap-2 rounded-2xl bg-primary p-6 text-primary-content">
             <h3 class="font-display text-xl font-bold">{name}</h3>
-            <p class="font-display text-4xl font-extrabold tabular-nums">{price(code)}</p>
+            <p class="font-display text-4xl font-extrabold tabular-nums">
+              {normal([[code, 1]], "block text-xl")}
+              {price(code)}
+            </p>
             <p class="text-sm">{m.oneTime}</p>
             <p class="mt-auto pt-3 text-sm">
               {m.recipientsIncluded(INCLUDED_RECIPIENTS)} {m.forever}
@@ -33,7 +43,10 @@ export function PricingTable({ prices, m, locale }: Copy) {
           {EXTRAS.map((code) => (
             <div class="flex items-baseline justify-between gap-4 py-3">
               <dt class="min-w-0">{m.billItems[code]}</dt>
-              <dd class="shrink-0 font-bold tabular-nums">{code === "photo" && prices.photo > 0 ? m.perPhoto(price("photo")) : price(code)}</dd>
+              <dd class="shrink-0 text-end font-bold tabular-nums">
+                {normal([[code, 1]])}
+                {code === "photo" && prices.photo > 0 ? m.perPhoto(price("photo")) : price(code)}
+              </dd>
             </div>
           ))}
         </dl>
@@ -52,7 +65,10 @@ export function PricingTable({ prices, m, locale }: Copy) {
           ))}
           <div class="flex items-baseline justify-between gap-4 py-3 text-lg font-bold">
             <dt>{m.total}</dt>
-            <dd class="tabular-nums">{money(EXAMPLE.reduce((sum, [code, quantity]) => sum + prices[code] * quantity, 0))}</dd>
+            <dd class="text-end tabular-nums">
+              {normal(EXAMPLE)}
+              {money(EXAMPLE.reduce((sum, [code, quantity]) => sum + prices[code] * quantity, 0))}
+            </dd>
           </div>
         </dl>
       </article>

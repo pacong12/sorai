@@ -29,6 +29,8 @@ import { loadAdminOverview } from "./overview.repository";
 import { toCsv } from "../../domain/csv";
 import { paymentRows } from "./payment-rows";
 import { listContacts } from "../contacts/contacts.repository";
+import { discountAdminRoutes } from "../discounts/discount-admin.routes";
+import { reviewAdminRoutes } from "../reviews/review.routes";
 import { requireSuperAdmin } from "./require-super-admin";
 
 const suspendSchema = z.strictObject({ reason: z.string().trim().min(5).max(300) });
@@ -178,4 +180,6 @@ adminRoutes.post("/music/:id/active", async (c) => {
   return found ? c.json({ isActive: body.isActive }) : c.json({ error: "not_found" }, 404);
 });
 
+adminRoutes.route("/discounts", discountAdminRoutes);
+adminRoutes.route("/reviews", reviewAdminRoutes);
 adminRoutes.route("/", catalogRoutes);

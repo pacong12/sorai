@@ -12,7 +12,7 @@ import { contactRoutes } from "../contacts/contact.routes";
 import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
 import { listPagesForUser } from "../pages/pages.repository";
-import { loadPrices } from "../payments/billing.repository";
+import { loadOffer } from "../discounts/discounts.repository";
 import { findReceipt, listUserOrders } from "../payments/payments.repository";
 import { orderView, receiptView } from "../payments/payments.routes";
 import { visitorRegion } from "../payments/visitor-region";
@@ -20,6 +20,7 @@ import { resolveSiteLocale } from "../marketing/site-locale";
 import { queueEmail, rememberLocale } from "../notifications/notifications.repository";
 import { noticesRoutes } from "../notifications/notices.routes";
 import { sendEmailsSoon } from "../notifications/send-soon";
+import { reviewRoutes } from "../reviews/review.routes";
 import { listTemplateChoices } from "../pages/template.repository";
 
 const newPageSchema = z.strictObject({ occasion: z.string().max(40), slug: z.string().max(60), format: z.enum(PAGE_FORMATS).optional(), templateId: z.number().int().positive().optional() });
@@ -53,7 +54,7 @@ apiRoutes.route("/notices", noticesRoutes);
 
 /** What a page of this occasion can look like, before the page exists. */
 apiRoutes.get("/templates/:occasion", async (c) => {
-  const [templates, prices] = await Promise.all([listTemplateChoices(c.get("db"), c.req.param("occasion")), loadPrices(c.get("db"), visitorRegion(c))]);
+  const [templates, { prices }] = await Promise.all([listTemplateChoices(c.get("db"), c.req.param("occasion")), loadOffer(c.get("db"), visitorRegion(c), c.get("now")())]);
   return c.json({ templates, prices });
 });
 
@@ -68,6 +69,7 @@ apiRoutes.post("/pages", async (c) => {
 apiRoutes.route("/pages/:id{[0-9]+}", pageApiRoutes);
 
 apiRoutes.route("/account/contact", contactRoutes);
+apiRoutes.route("/account/review", reviewRoutes);
 
 apiRoutes.post("/account/password", async (c) => {
   const body = await parseJson(c, passwordSchema);

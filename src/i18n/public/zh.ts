@@ -2,6 +2,7 @@ import type { PublicMessages } from "./id";
 
 export const zh: PublicMessages = {
   greetingFormal: "敬致",
+  sampleRecipient: "收件人姓名",
   greetingCasual: "致",
   nameSuffixFormal: "",
   nameSuffixCasual: "",

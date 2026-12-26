@@ -1,17 +1,18 @@
 import { brand } from "../../config/brand";
-import type { Prices } from "../../domain/billing";
 import { OCCASIONS, type Occasion } from "../../domain/occasions";
 import { formatChoices, type PageFormat } from "../../domain/page-formats";
 import type { Locale } from "../../i18n/locales";
 import { searchTexts } from "../../i18n/search-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
-import { startingPrice } from "./catalog";
+import type { Offer } from "../../modules/discounts/discounts.repository";
+import { startingPrice, StartingNormalPrice } from "./catalog";
+import { SaleNote } from "./sale";
 import { SiteShell } from "./site-shell";
 import { breadcrumbs } from "./structured-data";
 
 export type TemplateView = "phone" | "desktop";
-type TemplatePageProps = { occasion: Occasion; template: TemplateChoice; format: PageFormat; /** "desktop" still shows the phone's width on a small window. */ view: TemplateView; prices: Prices; locale: Locale; m: SiteMessages };
+type TemplatePageProps = Offer & { occasion: Occasion; template: TemplateChoice; format: PageFormat; /** "desktop" still shows the phone's width on a small window. */ view: TemplateView; locale: Locale; m: SiteMessages };
 
 const FRAME = "h-[min(88svh,64rem)] w-full rounded-3xl border-8 border-neutral bg-base-200 shadow-xl";
 
@@ -33,7 +34,7 @@ function Choices({ label, choices, class: extra = "" }: { label: string; choices
 }
 
 /** One template with its demo, as wide as the page or in the width of a phone. */
-export function TemplatePage({ occasion, template, format, view, prices, locale, m }: TemplatePageProps) {
+export function TemplatePage({ occasion, template, format, view, prices, sale, locale, m }: TemplatePageProps) {
   const path = `/catalog/${occasion}/${template.code}`;
   const { kind } = OCCASIONS[occasion];
   const price = startingPrice(template, kind, prices, m, locale);
@@ -52,7 +53,11 @@ export function TemplatePage({ occasion, template, format, view, prices, locale,
               {catalogTitle}
             </a>
             <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-6xl">{template.name}</h1>
-            <p class="text-xl font-semibold tabular-nums">{price}</p>
+            <p class="text-xl font-semibold tabular-nums">
+              <StartingNormalPrice template={template} kind={kind} sale={sale} locale={locale} m={m} />
+              {price}
+            </p>
+            <SaleNote sale={sale} locale={locale} m={m} />
           </div>
           <div class="flex flex-wrap gap-3">
             <a href={`/app/pages/new?${start}`} class="btn btn-primary min-h-13 px-8 text-lg">
