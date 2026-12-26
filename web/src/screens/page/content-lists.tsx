@@ -14,6 +14,7 @@ import { locale, m, messageText } from "@/lib/i18n"
 import { TIMEZONE_GROUPS } from "@/lib/timezone-options"
 import { useChange } from "@/lib/use-api"
 import { PersonPhoto } from "./content-media"
+import { MapField } from "./map-field"
 import { Row, Rows, Section, usePage, type PageData } from "./page-kit"
 
 type Values = Record<string, string>
@@ -154,6 +155,7 @@ function EventFields({ value, timezone, names }: { value?: Content["events"][num
       <TextField label={m.venue} name="venueName" defaultValue={value?.venueName} required maxLength={120} />
       <TextAreaField label={m.address} name="address" defaultValue={value?.address} required maxLength={300} rows={2} />
       <TextField label={m.mapsLink} name="mapsUrl" type="url" defaultValue={value?.mapsUrl ?? ""} maxLength={500} placeholder="https://maps.app.goo.gl/…" />
+      <MapField latitude={value?.latitude ?? null} longitude={value?.longitude ?? null} />
       <MoreFields open={!!(value?.dressCode || value?.note || value?.isPrivate)}>
       <TextField label={m.dressCode} name="dressCode" defaultValue={value?.dressCode ?? ""} maxLength={80} />
       <TextAreaField label={m.eventNote} name="note" defaultValue={value?.note ?? ""} maxLength={300} rows={2} placeholder={m.eventNoteExample} />
@@ -174,7 +176,7 @@ export function EventsSection() {
       addLabel={m.addEvent}
       // Events of one invitation usually share a zone.
       newFields={<EventFields timezone={events.at(-1)?.timezone ?? DEFAULT_TIMEZONE} names={starter.events} />}
-      toBody={({ isPrivate, ...values }) => ({ ...values, isPrivate: isPrivate === "on" })}
+      toBody={({ isPrivate, latitude, longitude, ...values }) => ({ ...values, isPrivate: isPrivate === "on", latitude: latitude ? Number(latitude) : null, longitude: longitude ? Number(longitude) : null })}
       rows={events.map((event) => ({
         id: event.id,
         title: event.title,

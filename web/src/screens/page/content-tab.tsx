@@ -96,6 +96,7 @@ export function usePageParts() {
     isCard,
     stories: !isCard && isUsed("stories") && (usesStories(page.occasion) || content.stories.length > 0),
     gallery: isUsed("gallery"),
+    video: isUsed("video"),
     gifts: isUsed("gifts") && (asksGifts(page.occasion) || content.gifts.length > 0),
   }
 }

@@ -77,7 +77,7 @@ export const id: LegalTexts = {
       [
         "Siapa saja yang membantu kami",
         [
-          ["Hostinger: penyedia server tempat aplikasi, database, dan foto disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Polar: pembayaran dolar AS. Kami mengirim nominal, nomor pesanan, dan bahasa Anda; email, negara, dan data pembayaran Anda isi sendiri di Polar, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka."],
+          ["Hostinger: penyedia server tempat aplikasi, database, dan foto disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Polar: pembayaran dolar AS. Kami mengirim nominal, nomor pesanan, dan bahasa Anda; email, negara, dan data pembayaran Anda isi sendiri di Polar, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka.", "YouTube (Google): hanya saat tamu memutar video yang dipasang pemilik halaman. YouTube lalu menerima data seperti alamat IP tamu, sesuai kebijakan privasi Google.", "OpenStreetMap Foundation: hanya saat tamu membuka peta lokasi, atau pemilik memasang pin. OpenStreetMap lalu menerima data seperti alamat IP, dan tempat yang dicari pemilik."],
           "Sebagian penyedia ini bisa memproses data di luar Indonesia. Selain kepada mereka, data hanya kami berikan kalau diwajibkan hukum.",
         ],
       ],

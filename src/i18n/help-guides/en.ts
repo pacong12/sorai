@@ -59,7 +59,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
     },
     design: {
       title: "Choose the look",
-      intro: "Formats, templates, photos, music and the language your guests read.",
+      intro: "Formats, templates, photos, video, music and the language your guests read.",
       sections: [
         ["format", "Format", ["The format decides how the page opens: as a long page, an envelope, a book, a poster, a ticket and so on. Each occasion offers the formats that suit it.", "You can switch at any time. The content stays the same."]],
         ["template", "Template", [`The template is the drawing and its animation. The ones marked *${d.suits}* were made for your occasion, but you can use any of them.`, `Some templates are premium and add to the bill. To change a published page to a premium template, choose *${d.unpublish}* first, pick the template, then pay.`]],
@@ -69,7 +69,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
           [
             {
               points: [
-                "JPG, PNG or WebP, up to 5 MB each.",
+                "JPG, PNG, WebP, or HEIC from an iPhone. After you choose a photo you can crop, zoom and turn it. Photos over 5 MB are made smaller there.",
                 `One page holds up to ${MAX_PHOTOS} photos, and each photo adds to the bill.`,
                 "Without a cover photo, the cover uses the drawing of the template.",
                 `Under *${d.galleryLayout}* you choose how the gallery is arranged.`,
@@ -77,6 +77,8 @@ export const en: HelpWriter = (d, { howToPay }) => ({
             },
           ],
         ],
+        ["video", "Video", [`Put the video on YouTube first, as *Unlisted* if only your guests should see it. Then paste its link under *${d.youtubeLink}*.`, "Guests see a play button. Nothing is loaded from YouTube until they press it. A video is free."]],
+        ["lettering", "Lettering", [`Under *${d.nameFont}* you choose the letters of the names and headings. They are made for Latin letters; other scripts keep their usual look.`]],
         ["music", "Music", ["Pick a song from our library. It never starts by itself: guests press play when they want to hear it."]],
         ["language", "Page language", [`Under *${d.pageLanguage}* you choose the language of the buttons and labels your guests see. There are 12. What you write yourself is not translated.`]],
       ],
@@ -117,6 +119,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
             "Send a personal link only to the guest it belongs to. Anyone who has it can answer in that guest's name.",
           ],
         ],
+        ["qr", "QR code", [`On *${d.tabs.overview}*, *${d.qrTitle}* gives you a code in the color of your template, in five shapes, such as a heart. Print it on a card or a sign; whoever scans it opens your page. Scan it yourself once before you print.`]],
         ["picture", "Send a picture or print a card", [`Once the page is published, *${d.imageTitle}* makes a picture for a status, a story or a chat, and a PDF in A5 or A6. The PDF has 3 mm extra on every side for the print shop to cut.`]],
       ],
     },
@@ -126,7 +129,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
       sections: [
         ["status", "What the status means", [{ points: [`*${d.notSent}*: you have not sent the link from here yet. A link you copied yourself stays on this status until it is opened.`, `*${d.sent}*: you chose *${d.sendWhatsapp}*. We cannot see whether you pressed send in WhatsApp.`, `*${d.opened}*: the personal link was opened.`] }]],
         ["rsvp", "RSVPs", ["A guest answers yes, no or not sure, and says how many people are coming, up to 2 on one link. A guest with a personal link can answer again to change it, and only the last answer counts.", `*${d.tabs.responses}* adds everything up, including the total number of people.`, `You can set an *${d.rsvpDeadline}*. Answers are accepted until the end of that day. You can also switch on a question about dietary needs and allergies.`]],
-        ["wishes", "Wishes and replies", [`Wishes on an invitation are visible to everyone who opens the page. Choose *${d.hide}* next to one to take it off the page.`, "Replies to a greeting card are different: only you can read them."]],
+        ["wishes", "Wishes and replies", [`Wishes on an invitation are visible to everyone who opens the page. Choose *${d.hide}* next to one to take it off the page.`, "Guests may add a sticker to their words.", "Replies to a greeting card are different: only you can read them."]],
         ["export", "Download the list", [`*${d.downloadCsv}* gives you a file that opens in Excel or Google Sheets.`]],
         ["closing", "When answers stop", ["An invitation takes RSVPs and wishes until 1 year after the last event, a greeting card until 90 days after it was published. After that the page stays online, but no longer takes answers."]],
       ],

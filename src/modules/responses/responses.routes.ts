@@ -22,7 +22,7 @@ responsesDashboardRoutes.get("/responses", async (c) => {
     summary: summarizeRsvps(rsvps, recipientCount),
     recipientCount,
     rsvps: rsvps.map(({ id, name, attendance, pax, foodNote }) => ({ id, name, attendance, pax, foodNote })),
-    wishes: wishes.map(({ id, name, message, isHidden }) => ({ id, name, message, isHidden })),
+    wishes: wishes.map(({ id, name, message, sticker, isHidden }) => ({ id, name, message, sticker, isHidden })),
   });
 });
 

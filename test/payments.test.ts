@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { billablePhotos, billFor, paidPhotos, usageOf } from "../src/domain/billing";
 import { formatMoney } from "../src/domain/money";
 import { paymentOutcome } from "../src/domain/payment-outcome";
-import { signWebhook, verifyWebhook } from "../src/modules/payments/nyecan";
+import { nyecanFromEnv, signWebhook, verifyWebhook } from "../src/modules/payments/nyecan";
 import { createHarness, outcome, previewOf, type Harness } from "./harness";
 
 let h: Harness;
@@ -167,7 +167,7 @@ describe("F-20 checkout", () => {
     expect(await res.json()).toEqual(answer);
     expect(order).toMatchObject({ total: READY_TOTAL + 123, status: "pending" });
     const sent = JSON.parse(String(h.paymentCalls.at(-1)?.init?.body)) as Record<string, unknown>;
-    expect(sent).toMatchObject({ amount: READY_TOTAL, external_id: order?.publicId, description: "Wrenletters Undangan" });
+    expect(sent).toMatchObject({ amount: READY_TOTAL, external_id: order?.publicId, app: "wrenletters", description: "Wrenletters Undangan" });
     for (const secret of ["bayar-nikah", "Budi"]) expect(JSON.stringify(sent)).not.toContain(secret);
     expect(String(sent.return_url)).toEndWith(`${editor.replace("/api/v1/", "/app/")}/checkout`);
 
@@ -339,4 +339,15 @@ describe("F-20 / F-21 webhook", () => {
     const res = await deliver({ event: "ping", data: {} }, "evt-ping");
     expect(await res.json()).toEqual({ result: "ignored" });
   });
+});
+
+test("T-086 an invoice reports to our own address, but never to one Nyecan cannot reach", async () => {
+  const sent: Record<string, unknown>[] = [];
+  const nyecan = nyecanFromEnv({ NYECAN_API_KEY: crypto.randomUUID(), NYECAN_WEBHOOK_SECRET: crypto.randomUUID() }, async (_url, init) => {
+    sent.push(JSON.parse(String(init?.body)));
+    return Response.json(invoiceFor("A", 5_000), { status: 201 });
+  });
+  const invoice = { externalId: "A", amount: 5_000, expiresInMinutes: 30, returnUrl: "https://example.test/", description: "x" };
+  for (const origin of ["https://example.test", "http://localhost:8787"]) await nyecan?.createInvoice({ ...invoice, callbackUrl: `${origin}/api/payments/webhook/nyecan` });
+  expect(sent.map((body) => body.callback_url)).toEqual(["https://example.test/api/payments/webhook/nyecan", undefined]);
 });

@@ -6,7 +6,7 @@ import { apiError, apiOk, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
 import { blockersOf } from "../pages/publish";
 import { loadBill, setExtras } from "./billing.repository";
-import { NYECAN_MAX_AMOUNT, NYECAN_MIN_AMOUNT } from "./nyecan";
+import { NYECAN_MAX_AMOUNT, NYECAN_MIN_AMOUNT, PAYMENT_WEBHOOK_PREFIX } from "./nyecan";
 import { createOrder, findReceipt, listPageOrders, type NewOrder, type OrderRow } from "./payments.repository";
 import { resolveSiteLocale } from "../marketing/site-locale";
 import { visitorRegion } from "./visitor-region";
@@ -90,6 +90,7 @@ async function startQris(c: Context<PageEnv>, orderId: string, { totalAmount }: 
     amount: totalAmount,
     expiresInMinutes: PAYMENT_WINDOW_MINUTES,
     returnUrl: new URL(`/app/pages/${page.id}/checkout`, c.env.BASE_URL).toString(),
+    callbackUrl: new URL(`${PAYMENT_WEBHOOK_PREFIX}/nyecan`, c.env.BASE_URL).toString(),
     description: page.kind === "card" ? `${brand.name} Kartu ucapan` : `${brand.name} Undangan`,
   });
   if (!created.ok) return failed(created.error === "pool_full" ? "payment_pool_full" : "payment_failed");

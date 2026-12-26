@@ -3,6 +3,7 @@ import { Children, createContext, Fragment, use, type ReactNode } from "react"
 import { useOutletContext } from "react-router"
 import { z } from "zod"
 import { BILL_ITEMS, type BillItem, EXTRAS } from "@domain/billing"
+import { NAME_FONT_CODES } from "@domain/name-fonts"
 import { PAGE_FORMATS } from "@domain/page-formats"
 import { PAGE_THEME_NAMES, TEMPLATE_TIERS } from "@domain/themes"
 import { billLineSchema, currencySchema } from "@/components/bill-lines"
@@ -31,6 +32,8 @@ const pageSchema = z.object({
   details: z.record(z.string(), z.string()),
   hiddenParts: z.array(z.string()),
   galleryLayout: z.enum(GALLERY_LAYOUTS),
+  youtubeId: z.string().nullable(),
+  nameFont: z.enum(NAME_FONT_CODES),
   extras: z.array(z.enum(EXTRAS)),
   format: z.enum(PAGE_FORMATS),
   lockVersion: z.number(),
@@ -56,6 +59,8 @@ const eventSchema = z.object({
   venueName: z.string(),
   address: z.string(),
   mapsUrl: z.string().nullable(),
+  latitude: z.number().nullable(),
+  longitude: z.number().nullable(),
   dressCode: z.string().nullable(),
   note: z.string().nullable(),
   isPrivate: z.boolean(),

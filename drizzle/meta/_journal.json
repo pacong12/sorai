@@ -169,6 +169,20 @@
       "when": 1798217741956,
       "tag": "0023_poetic_template_names",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1798244003624,
+      "tag": "0024_page_video",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1798244731490,
+      "tag": "0025_stickers_letters_map",
+      "breakpoints": true
     }
   ]
 }

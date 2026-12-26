@@ -113,6 +113,8 @@ Disimpan untuk pesanan lama yang membeli paket. Tidak lagi membatasi halaman bar
 | message | TEXT | Kartu: pesan utama (≤ 1000); undangan: opsional |
 | opening_text, closing_text | TEXT | Salam, kutipan, penutup |
 | allow_wishes | INTEGER | 0/1, default 1 |
+| youtube_id | TEXT | NULL; id video YouTube (T-075) |
+| name_font | TEXT | Huruf nama dan judul, default `classic` (T-080) |
 | locale | TEXT | Bahasa halaman untuk tamu: `id`, `en`, `ms`, `es`, `pt`, `fr`, `de`, `ar` (RTL), `hi`, `zh`, `ja`, `ko`; default `id` (T-022) |
 | rsvp_deadline | TEXT | NULL; hari terakhir RSVP `YYYY-MM-DD`, sampai akhir hari di zona acara pertama (T-025) |
 | ask_food_note | INTEGER | 0/1, default 0; RSVP menanyakan catatan makanan/alergi (T-025) |
@@ -157,6 +159,7 @@ Kolom isi dan bentuk halaman:
 | timezone | TEXT | Nama zona IANA, mis. `Asia/Jakarta`, `Europe/London`; default formulir `Asia/Jakarta` (T-024) |
 | venue_name, address | TEXT | NOT NULL |
 | maps_url | TEXT | NULL, wajib `https://` |
+| latitude, longitude | REAL | NULL; pin di peta, keduanya atau tidak sama sekali (T-079) |
 | dress_code | TEXT | NULL |
 | note | TEXT | NULL, ≤ 300, mis. "Tamu pria dan wanita terpisah" (T-025) |
 | is_private | INTEGER | 0/1, default 0; hanya tampil untuk penerima di `recipient_events` (T-025) |
@@ -228,7 +231,7 @@ Index: `recipients(page_id, name)`.
 Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 
 ### `wishes` (P0)
-`page_id` FK CASCADE, `recipient_id` FK SET NULL NULL, `name` (1–80), `message` (1–500), `is_hidden` 0/1, `ip_hash` (SHA-256 + salt), `created_at`. Index `wishes(page_id, created_at DESC)`.
+`page_id` FK CASCADE, `recipient_id` FK SET NULL NULL, `name` (1–80), `message` (1–500), `sticker` NULL (T-076), `is_hidden` 0/1, `ip_hash` (SHA-256 + salt), `created_at`. Index `wishes(page_id, created_at DESC)`.
 
 ## 6. Pembayaran dan audit
 

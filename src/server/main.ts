@@ -2,7 +2,7 @@ import { join, resolve } from "node:path";
 import { createServer } from "./server";
 
 const root = resolve(process.env.APP_ROOT ?? ".");
-const app = createServer(process.env, { data: resolve(process.env.DATA_DIR ?? "data"), public: join(root, "public"), migrations: join(root, "drizzle") });
+const app = createServer(process.env, { data: resolve(process.env.DATA_DIR ?? "data"), public: join(root, "public"), migrations: join(root, "drizzle"), share: join(root, "share") });
 if (app.migrated.length > 0) console.log(`Migrations applied: ${app.migrated.join(", ")}`);
 
 const MAX_BODY_BYTES = 12 * 1024 * 1024;

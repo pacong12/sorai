@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { useSessionUser } from "@/app/session"
@@ -13,7 +13,8 @@ import { useApi } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { PageStatusBadge } from "@/components/page-status-badge"
 import type { Option } from "@/components/form-fields"
-import { Link } from "react-router"
+import { Link, useLocation, useNavigate } from "react-router"
+import { hasSeenTour, startTour } from "@/lib/tour"
 import { isInSteps } from "@/screens/page/missing-parts"
 
 const pageSchema = z.object({
@@ -78,13 +79,22 @@ export function PagesScreen() {
     filter: (page, kind) => page.kind === kind,
     sorts: SORTS,
   })
+  // Asked for on the help screen, or the first visit of someone who has nothing yet.
+  const isAsked = useLocation().state === "tour"
+  const wantsTour = data !== null && (isAsked || (data.pages.length === 0 && !hasSeenTour()))
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (!wantsTour) return
+    if (isAsked) void navigate(".", { replace: true, state: null })
+    startTour()
+  }, [wantsTour, isAsked, navigate])
   return (
     <div className="flex flex-col gap-6">
       <VerifyEmailAlert />
       <ListCard
         title={m.myPages}
         description={m.myPagesIntro}
-        action={<Button render={<Link to="/pages/new" />}>{m.newPage}</Button>}
+        action={<Button data-tour="new" render={<Link to="/pages/new" />}>{m.newPage}</Button>}
         list={list}
         searchLabel={m.searchPages}
         filter={{ label: m.occasion, options: KINDS }}

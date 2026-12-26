@@ -15,7 +15,7 @@ export function SiteHeader({ crumbs }: { crumbs: readonly Crumb[] }) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b">
       <div className="flex w-full min-w-0 items-center gap-1 px-4 lg:gap-2 lg:px-6">
-        <SidebarTrigger className="-ms-1" aria-label={m.toggleMenu} />
+        <SidebarTrigger className="-ms-1" aria-label={m.toggleMenu} data-tour="menu" />
         <Separator orientation="vertical" className="mx-2 h-4 data-vertical:self-auto" />
         <Breadcrumb className="min-w-0">
           <BreadcrumbList className="flex-nowrap">
@@ -38,7 +38,7 @@ export function SiteHeader({ crumbs }: { crumbs: readonly Crumb[] }) {
           </BreadcrumbList>
         </Breadcrumb>
         <div className="ms-auto flex items-center">
-          {!isStaff(useSessionUser().platformRole) && <NoticeBell />}
+          {!isStaff(useSessionUser().platformRole) && <span data-tour="bell"><NoticeBell /></span>}
           <LanguageMenu />
           <ModeToggle />
         </div>

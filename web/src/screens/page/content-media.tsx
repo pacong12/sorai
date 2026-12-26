@@ -1,5 +1,5 @@
 import { GalleryLayoutChoices } from "./gallery-layout-choices"
-import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react"
+import { lazy, Suspense, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { MAX_PHOTOS } from "@domain/billing"
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { apiUpload } from "@/lib/api"
 import { formatPrice, m, messageText, site } from "@/lib/i18n"
+import { isHeicFile, readHeic } from "@/lib/read-heic"
 import { useChange } from "@/lib/use-api"
 import { useStepForm } from "@/lib/use-step-save"
 import { Hint, Section, usePage, type PageData } from "./page-kit"
@@ -18,15 +19,27 @@ import { Hint, Section, usePage, type PageData } from "./page-kit"
 type Photo = PageData["photos"][number]
 type Slot = { kind: Photo["kind"]; personId?: number }
 
-/** Picking a file uploads it straight away; the server checks type and size again. */
+const CropDialog = lazy(() => import("@/components/crop-dialog"))
+
+/** Picking a file opens it to be framed, then uploads it; the server checks type and size again. */
 function UploadButton({ slot, label }: { slot: Slot; label: string }) {
   const { reload, base } = usePage()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
-  const upload = async (event: ChangeEvent<HTMLInputElement>) => {
+  const [picked, setPicked] = useState<File | null>(null)
+  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = ""
     if (!file) return
+    if (!isHeicFile(file)) return setPicked(file)
+    setBusy(true)
+    const photo = await readHeic(file).catch(() => null)
+    setBusy(false)
+    if (photo) setPicked(photo)
+    else toast.error(messageText("photo_type"))
+  }
+  const upload = async (file: File) => {
+    setPicked(null)
     if (file.size > MAX_IMAGE_BYTES) return void toast.error(messageText("photo_too_large"))
     const form = new FormData()
     form.set("kind", slot.kind)
@@ -42,10 +55,15 @@ function UploadButton({ slot, label }: { slot: Slot; label: string }) {
   }
   return (
     <>
-      <Input ref={input} type="file" accept="image/jpeg,image/png,image/webp" aria-label={label} className="hidden" onChange={(event) => void upload(event)} />
+      <Input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" aria-label={label} className="hidden" onChange={(event) => void pick(event)} />
       <Button size="sm" variant="outline" disabled={busy} className="self-start" onClick={() => input.current?.click()}>
         {busy ? m.processing : label}
       </Button>
+      {picked && (
+        <Suspense>
+          <CropDialog file={picked} startsSquare={slot.kind === "person"} onDone={(file) => void upload(file)} onCancel={() => setPicked(null)} />
+        </Suspense>
+      )}
     </>
   )
 }

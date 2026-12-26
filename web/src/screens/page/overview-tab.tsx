@@ -6,6 +6,7 @@ import { useApi } from "@/lib/use-api"
 import { Section, Stats, TabState, usePage } from "./page-kit"
 import { recipientListSchema } from "./recipients-tab"
 import { responsesSchema } from "./responses-tab"
+import { QrSection } from "./qr-section"
 import { ShareSection } from "./share-section"
 
 /** How the page is doing with its guests, and who still has to get the link. */
@@ -49,6 +50,7 @@ export function OverviewTab() {
   return (
     <>
       {status === "published" && <ShareSection />}
+      {status === "published" && <QrSection />}
       {status === "draft" && (
         <Section title={m.readyTitle} description={m.readyIntro}>
           <div className="flex flex-wrap gap-2">

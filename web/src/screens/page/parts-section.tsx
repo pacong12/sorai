@@ -18,6 +18,7 @@ const NAMES: Partial<Record<HideablePart, string>> = {
   events: m.eventsTitle,
   stories: m.storiesTitle,
   gallery: m.gallery,
+  video: m.video,
   gifts: m.giftsTitle,
   rsvp: m.rsvpTitle,
   closing: m.closingText,

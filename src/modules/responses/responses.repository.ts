@@ -1,9 +1,10 @@
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { rsvps, wishes } from "../../db/schema";
+import type { Sticker } from "../../domain/stickers";
 
 export type Attendance = "yes" | "no" | "maybe";
-export type WishRow = Pick<typeof wishes.$inferSelect, "id" | "name" | "message" | "isHidden" | "createdAt">;
+export type WishRow = Pick<typeof wishes.$inferSelect, "id" | "name" | "message" | "sticker" | "isHidden" | "createdAt">;
 export type RsvpRow = Pick<typeof rsvps.$inferSelect, "id" | "name" | "attendance" | "pax" | "foodNote" | "updatedAt" | "recipientId">;
 
 export type RsvpInput = {
@@ -41,7 +42,7 @@ export async function saveRsvp(db: Db, input: RsvpInput): Promise<void> {
     });
 }
 
-export type WishInput = { pageId: number; recipientId: number | null; name: string; message: string; ipHash: string; now: string };
+export type WishInput = { pageId: number; recipientId: number | null; name: string; message: string; sticker: Sticker | null; ipHash: string; now: string };
 
 export async function addWish(db: Db, input: WishInput): Promise<void> {
   await db.insert(wishes).values({
@@ -49,6 +50,7 @@ export async function addWish(db: Db, input: WishInput): Promise<void> {
     recipientId: input.recipientId,
     name: input.name,
     message: input.message,
+    sticker: input.sticker,
     ipHash: input.ipHash,
     createdAt: input.now,
   });
@@ -68,7 +70,7 @@ const PUBLIC_WISH_LIMIT = 50;
 export async function listWishes(db: Db, pageId: number, opts: { includeHidden: boolean }): Promise<WishRow[]> {
   const visibility = opts.includeHidden ? undefined : eq(wishes.isHidden, false);
   const query = db
-    .select({ id: wishes.id, name: wishes.name, message: wishes.message, isHidden: wishes.isHidden, createdAt: wishes.createdAt })
+    .select({ id: wishes.id, name: wishes.name, message: wishes.message, sticker: wishes.sticker, isHidden: wishes.isHidden, createdAt: wishes.createdAt })
     .from(wishes)
     .where(and(eq(wishes.pageId, pageId), visibility))
     .orderBy(desc(wishes.createdAt));

@@ -20,6 +20,8 @@
 @import "./campus.css";
 @import "./fireworks.css";
 @import "./card-image.css";
+@import "./name-fonts.css";
+@import "./map.css";
 @source "./";
 
 /* Only the marketing pages have a dark theme here; the dashboard brings its own. */

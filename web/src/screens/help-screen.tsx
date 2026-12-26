@@ -1,5 +1,6 @@
-import { BookOpenIcon, MailIcon } from "lucide-react"
+import { BookOpenIcon, CompassIcon, MailIcon } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { supportEmail } from "@/lib/brand"
@@ -34,6 +35,10 @@ export function HelpScreen() {
           <CardDescription>{m.contactIntro}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-start gap-2">
+          <Button variant="outline" render={<Link to="/" state="tour" />}>
+            <CompassIcon />
+            {m.tourStart}
+          </Button>
           <Button variant="outline" render={<a href="/docs" target="_blank" rel="noopener" />}>
             <BookOpenIcon />
             {site.navGuides}

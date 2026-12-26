@@ -22,14 +22,17 @@ import { isInSteps, MissingParts, STEP_OF_BLOCKER } from "./missing-parts"
 import { PageContextProvider, pageDataSchema, Section, usePage, type PageContext } from "./page-kit"
 import { PageSteps, StepBar, stepTitles } from "./page-steps"
 import { PartsSection } from "./parts-section"
+import { QrSection } from "./qr-section"
 import { ShareSection } from "./share-section"
+import { VideoSection } from "./video-section"
 
 function PhotosStep() {
-  const { gallery } = usePageParts()
+  const { gallery, video } = usePageParts()
   return (
     <>
       <CoverPhotoSection />
       {gallery && <GallerySection />}
+      {video && <VideoSection />}
       <MusicSection />
     </>
   )
@@ -47,6 +50,7 @@ function PublishStep() {
       {page.status === "published" && (
         <>
           <ShareSection withView />
+          <QrSection />
           <ImageSection />
         </>
       )}
