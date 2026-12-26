@@ -20,8 +20,9 @@ export function PricingTable({ prices, sale, m, locale }: Copy) {
     const total = items.reduce((sum, [code, quantity]) => sum + (sale?.normal[code] ?? 0) * quantity, 0);
     return total > 0 && <NormalPrice price={money(total)} m={m} {...(extra ? { class: extra } : {})} />;
   };
+  const total = money(EXAMPLE.reduce((sum, [code, quantity]) => sum + prices[code] * quantity, 0));
   return (
-    <div class="grid gap-4 lg:grid-cols-3">
+    <div data-bill data-currency={prices.currency} class="grid gap-4 lg:grid-cols-3">
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
         {([["invitation", m.kindInvitation], ["card", m.kindCard]] as const).map(([code, name]) => (
           <article class="flex min-w-0 flex-col gap-2 rounded-2xl bg-primary p-6 text-primary-content">
@@ -41,7 +42,7 @@ export function PricingTable({ prices, sale, m, locale }: Copy) {
         <h3 class="font-display text-xl font-bold">{m.extrasTitle}</h3>
         <dl class="flex flex-col divide-y divide-base-300">
           {EXTRAS.map((code) => (
-            <div class="flex items-baseline justify-between gap-4 py-3">
+            <div data-bill-extra={code} class="flex items-baseline justify-between gap-4 py-3">
               <dt class="min-w-0">{m.billItems[code]}</dt>
               <dd class="shrink-0 text-end font-bold tabular-nums">
                 {normal([[code, 1]])}
@@ -51,11 +52,11 @@ export function PricingTable({ prices, sale, m, locale }: Copy) {
           ))}
         </dl>
       </article>
-      <article class="flex min-w-0 flex-col gap-4 rounded-2xl bg-base-100 p-6 ring-1 ring-base-300">
+      <article data-bill-example class="flex min-w-0 flex-col gap-4 rounded-2xl bg-base-100 p-6 ring-1 ring-base-300">
         <h3 class="font-display text-xl font-bold">{m.exampleTitle}</h3>
         <dl class="flex flex-col divide-y divide-base-300">
           {EXAMPLE.map(([code, quantity]) => (
-            <div class="flex items-baseline justify-between gap-4 py-3">
+            <div data-bill-line={code} data-amount={prices[code] * quantity} class="flex items-baseline justify-between gap-4 py-3">
               <dt class="min-w-0">
                 {m.billItems[code]}
                 {quantity > 1 && <bdi class="tabular-nums"> × {quantity}</bdi>}
@@ -67,7 +68,11 @@ export function PricingTable({ prices, sale, m, locale }: Copy) {
             <dt>{m.total}</dt>
             <dd class="text-end tabular-nums">
               {normal(EXAMPLE)}
-              {money(EXAMPLE.reduce((sum, [code, quantity]) => sum + prices[code] * quantity, 0))}
+              {/* The number on the screen counts up; readers of the page itself always get the real total. */}
+              <span class="sr-only">{total}</span>
+              <span data-bill-total aria-hidden="true">
+                {total}
+              </span>
             </dd>
           </div>
         </dl>

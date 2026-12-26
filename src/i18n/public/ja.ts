@@ -47,6 +47,8 @@ export const ja: PublicMessages = {
   },
   gallery: "ギャラリー",
   video: "動画",
+  play: "再生",
+  pause: "一時停止",
   playVideo: "動画を再生",
   videoNote: "動画は YouTube から再生されます。",
   viewPhoto: "写真を見る",

@@ -5,6 +5,7 @@ import { asksAge, asksParents } from "@domain/occasion-content"
 import { occasionSpec } from "@domain/occasions"
 import { DEFAULT_TIMEZONE } from "@domain/timezones"
 import { deletion, useConfirm } from "@/components/confirm"
+import { DateField } from "@/components/date-field"
 import { FormDialog } from "@/components/form-dialog"
 import { CheckboxField, formValues, SelectField, TextAreaField, TextField } from "@/components/form-fields"
 import { Badge } from "@/components/ui/badge"
@@ -105,7 +106,7 @@ function PersonFields({ occasion, value }: { occasion: string; value?: Content["
   const showAge = asksAge(occasion) || (value?.age ?? null) !== null
   return (
     <>
-      <SelectField label={m.personRole} name="role" value={role} onChange={(event) => setRole(event.target.value)} options={roles.map((role) => [role, m.personRoles[role]] as const)} />
+      <SelectField label={m.personRole} name="role" value={role} onValueChange={setRole} options={roles.map((role) => [role, m.personRoles[role]] as const)} />
       <TextField label={m.fullName} name="fullName" defaultValue={value?.fullName} required maxLength={120} />
       {showParents && <TextField label={m.parents} name="parentsText" defaultValue={value?.parentsText ?? ""} maxLength={200} placeholder={m.parentsExample} />}
       {showAge && <TextField label={m.age} name="age" type="number" inputMode="numeric" defaultValue={value?.age ?? ""} min={0} max={150} />}
@@ -149,8 +150,8 @@ function EventFields({ value, timezone, names }: { value?: Content["events"][num
           ))}
         </div>
       )}
-      <TextField label={m.startsAt} name="startsAt" type="datetime-local" defaultValue={value?.startsAt} required />
-      <TextField label={m.endsAt} name="endsAt" type="datetime-local" defaultValue={value?.endsAt ?? ""} />
+      <DateField withTime label={m.startsAt} name="startsAt" defaultValue={value?.startsAt} required />
+      <DateField withTime label={m.endsAt} name="endsAt" defaultValue={value?.endsAt ?? ""} />
       <SelectField label={m.timezone} name="timezone" defaultValue={timezone} groups={TIMEZONE_GROUPS} />
       <TextField label={m.venue} name="venueName" defaultValue={value?.venueName} required maxLength={120} />
       <TextAreaField label={m.address} name="address" defaultValue={value?.address} required maxLength={300} rows={2} />
@@ -192,7 +193,7 @@ function StoryFields({ value }: { value?: Content["stories"][number] }) {
   return (
     <>
       <TextField label={m.title} name="title" defaultValue={value?.title} required maxLength={80} placeholder={m.storyExample} />
-      <TextField label={m.date} name="happenedOn" type="date" defaultValue={value?.happenedOn ?? ""} />
+      <DateField label={m.date} name="happenedOn" defaultValue={value?.happenedOn ?? ""} />
       <TextAreaField label={m.story} name="body" defaultValue={value?.body} required maxLength={1000} rows={4} />
     </>
   )
@@ -224,7 +225,7 @@ function GiftFields({ value }: { value?: Content["gifts"][number] }) {
   const [kind, setKind] = useState<string>(value?.kind ?? "bank")
   return (
     <>
-      <SelectField label={m.giftKind} name="kind" value={kind} onChange={(event) => setKind(event.target.value)} options={giftKindOptions()} />
+      <SelectField label={m.giftKind} name="kind" value={kind} onValueChange={setKind} options={giftKindOptions()} />
       {kind === "link" ? (
         <>
           <TextField key="link-name" label={m.giftLinkName} name="provider" defaultValue={value?.provider} required maxLength={40} placeholder="Amazon" />

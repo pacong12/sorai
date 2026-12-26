@@ -1,4 +1,5 @@
 import { brand } from "../../config/brand";
+import { demoPath } from "../../domain/demo-path";
 import type { Prices } from "../../domain/billing";
 import { OCCASIONS, isOccasion, type Occasion, type PageKind } from "../../domain/occasions";
 import { scenePicture } from "../../domain/themes";
@@ -15,7 +16,7 @@ import { NormalPrice, SaleNote } from "./sale";
 import { SCENE_LOOKS } from "../scenes";
 import { CardMotion } from "../scenes/motion";
 import { Faq } from "./faq";
-import { BAND, ClosingBand, SiteShell } from "./site-shell";
+import { BAND, ClosingBand, LANDING_SCRIPT, SiteShell } from "./site-shell";
 import { breadcrumbs, faqPage, templateList } from "./structured-data";
 
 type CatalogProps = Offer & { occasion: Occasion; templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages };
@@ -67,7 +68,7 @@ function OccasionLinks({ label, kind, current, m }: { label: string; kind: PageK
 export function TemplateCover({ occasion, template, locale }: { occasion: Occasion; template: TemplateChoice; locale: Locale }) {
   const { cover, title } = SCENE_LOOKS[template.theme];
   return (
-    <div data-theme={template.theme} aria-hidden="true" class={`relative aspect-4/5 overflow-hidden rounded-2xl ${cover}`}>
+    <div data-demo-box data-theme={template.theme} aria-hidden="true" class={`relative aspect-4/5 overflow-hidden rounded-2xl ${cover}`}>
       <img src={assetUrl(`/assets/scenes/${scenePicture(template.theme, occasion)}.svg`)} alt="" loading="lazy" width="520" height="650" class="lively-picture absolute inset-x-0 bottom-0 size-full translate-y-[12%] object-cover" />
       <CardMotion theme={template.theme} />
       <p class={`absolute inset-x-0 top-[7%] z-1 px-4 text-center font-card text-2xl leading-tight text-balance ${title}`}>{demoTitle(occasion, locale)}</p>
@@ -116,7 +117,7 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
   const guide = occasionGuide(locale, occasion);
   const structuredData = [breadcrumbs([{ name: title, path }], locale), templateList(title, templates.map(({ name, code }) => ({ name, path: `${path}/${code}` })), locale), ...(guide ? [faqPage(guide.faq)] : [])];
   return (
-    <SiteShell title={`${title} · ${brand.name}`} description={guide?.intro ?? about} locale={locale} m={m} path={path} structuredData={structuredData}>
+    <SiteShell title={`${title} · ${brand.name}`} description={guide?.intro ?? about} locale={locale} m={m} path={path} scripts={[LANDING_SCRIPT]} structuredData={structuredData}>
       <section class={BAND}>
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pt-12 pb-14">
           <div class="flex flex-col gap-4">
@@ -135,7 +136,7 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
         <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
           {templates.map((template) => (
             <li>
-              <a href={`/catalog/${occasion}/${template.code}`} data-lively class="group flex min-w-0 flex-col gap-2.5">
+              <a href={`/catalog/${occasion}/${template.code}`} data-lively data-demo={demoPath(occasion, template.theme)} class="group flex min-w-0 flex-col gap-2.5">
                 <TemplateCover occasion={occasion} template={template} locale={locale} />
                 <span class="flex flex-col">
                   <span class="text-lg font-semibold">{template.name}</span>

@@ -1,4 +1,5 @@
 import { brand } from "../../config/brand";
+import { demoPath } from "../../domain/demo-path";
 import { OCCASIONS, type Occasion } from "../../domain/occasions";
 import { formatChoices, type PageFormat } from "../../domain/page-formats";
 import type { Locale } from "../../i18n/locales";
@@ -40,7 +41,7 @@ export function TemplatePage({ occasion, template, format, view, prices, sale, l
   const price = startingPrice(template, kind, prices, m, locale);
   const catalogTitle = searchTexts(locale).catalog[kind](m.occasions[occasion]);
   const about = searchTexts(locale).about[kind](price);
-  const demo = `/demo/${occasion}/${template.theme}/${format}`;
+  const demo = demoPath(occasion, template.theme, format);
   const start = new URLSearchParams({ occasion, template: String(template.id), format });
   const title = `${m.seeDemo}: ${template.name}`;
   const linkTo = (to: PageFormat, on: TemplateView) => `${path}?format=${to}${on === "phone" ? "&view=phone" : ""}`;

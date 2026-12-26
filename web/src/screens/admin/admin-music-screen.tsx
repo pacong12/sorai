@@ -2,9 +2,10 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { useConfirm } from "@/components/confirm"
+import { AudioPlayer } from "@/components/audio-player"
 import { ListCard, type Column } from "@/components/data-list"
 import { FormDialog } from "@/components/form-dialog"
-import { TextField } from "@/components/form-fields"
+import { FileField, TextField } from "@/components/form-fields"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -42,7 +43,7 @@ function AddTrackDialog({ reload }: { reload: () => Promise<void> }) {
       <TextField label="Judul" name="title" required maxLength={120} />
       <TextField label="Artis" name="artist" required maxLength={120} />
       <TextField label="Lisensi" name="license" required minLength={3} maxLength={300} />
-      <TextField label="File MP3 (maks. 10 MB)" name="file" type="file" accept="audio/mpeg" required />
+      <FileField label="File MP3 (maks. 10 MB)" name="file" accept="audio/mpeg" required />
     </FormDialog>
   )
 }
@@ -88,7 +89,7 @@ function MusicLibrary() {
             <span className="block text-muted-foreground">{track.artist}</span>
           </TableCell>
           <TableCell className="hidden max-w-64 whitespace-normal [overflow-wrap:anywhere] md:table-cell">{track.license}</TableCell>
-          <TableCell className="hidden sm:table-cell">{track.isActive ? <audio controls preload="none" src={`/music/${track.storageKey}`} className="h-8 max-w-48" /> : "-"}</TableCell>
+          <TableCell className="hidden sm:table-cell">{track.isActive ? <AudioPlayer src={`/music/${track.storageKey}`} label={track.title} /> : "-"}</TableCell>
           <TableCell className="text-end">
             <ActiveSwitch track={track} reload={reload} />
           </TableCell>

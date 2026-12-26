@@ -8,16 +8,17 @@ function setupField(field: HTMLElement): void {
   const stop = part<HTMLButtonElement>("[data-voice-stop]");
   const remove = part<HTMLButtonElement>("[data-voice-remove]");
   const clock = part("[data-voice-clock]");
-  const preview = part<HTMLAudioElement>("[data-voice-preview]");
+  const player = part("[data-voice-preview]");
+  const preview = player?.querySelector("audio");
   const problem = part("[data-voice-problem]");
   const message = field.closest("form")?.querySelector("textarea");
   const send = field.closest("form")?.querySelector<HTMLButtonElement>('button[type="submit"]');
-  if (!file || !start || !stop || !remove || !clock || !preview || !problem) return;
+  if (!file || !start || !stop || !remove || !clock || !player || !preview || !problem) return;
 
   const show = (state: "empty" | "recording" | "ready") => {
     start.hidden = state !== "empty";
     stop.hidden = state !== "recording";
-    preview.hidden = remove.hidden = state !== "ready";
+    player.hidden = remove.hidden = state !== "ready";
     // Sent halfway, the recording would be lost.
     if (send) send.disabled = state === "recording";
     // A voice is enough on its own.
@@ -53,6 +54,7 @@ function setupField(field: HTMLElement): void {
     file.value = "";
     URL.revokeObjectURL(preview.src);
     preview.removeAttribute("src");
+    preview.load();
     show("empty");
     start.focus();
   });

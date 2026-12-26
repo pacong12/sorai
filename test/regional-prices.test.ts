@@ -51,7 +51,7 @@ test("T-065 until Polar is set up dollar prices say they cannot be paid yet, and
   switchOff();
   const html = await pricing(from("US"));
   expect(html).toContain(">$12<");
-  expect(html).toContain("?currency=IDR");
+  expect(html).not.toContain("?currency=");
   expect(html).toContain("<p>Card payments in US dollars, handled by Polar, are opening soon.</p>");
   expect(html).toContain("For now, with QRIS");
   const indonesia = await pricing(from("ID"));

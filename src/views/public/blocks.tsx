@@ -275,7 +275,7 @@ function Wishes({ wishes, m }: { wishes: WishRow[]; m: PublicMessages }) {
           {wish.message && <p class="whitespace-pre-line [overflow-wrap:anywhere]">{wish.message}</p>}
           {wish.voiceKey && (
             <div class="clear-both pt-3">
-              <VoicePlayer voiceKey={wish.voiceKey} label={`${m.voice}: ${wish.name}`} />
+              <VoicePlayer voiceKey={wish.voiceKey} label={`${m.voice}: ${wish.name}`} m={m} />
             </div>
           )}
         </li>

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { z } from "zod"
 import { endsAt, isRunning, MAX_PERCENT, MIN_PERCENT, startsAt } from "@domain/discounts"
 import { useConfirm } from "@/components/confirm"
+import { DateField } from "@/components/date-field"
 import { ListCard, type Column } from "@/components/data-list"
 import { FormDialog } from "@/components/form-dialog"
 import { CheckboxField, formValues, TextField } from "@/components/form-fields"
@@ -44,8 +45,8 @@ function DiscountFields({ discount, disabled = false }: { discount?: Discount; d
   return (
     <>
       <TextField label="Diskon (%)" name="percent" type="number" inputMode="numeric" min={MIN_PERCENT} max={MAX_PERCENT} step={1} required defaultValue={discount?.percent} disabled={disabled} />
-      <TextField label="Hari pertama" name="firstDay" type="date" required defaultValue={discount?.firstDay} disabled={disabled} />
-      <TextField label="Hari terakhir" name="lastDay" type="date" required defaultValue={discount?.lastDay} disabled={disabled} />
+      <DateField label="Hari pertama" name="firstDay" required defaultValue={discount?.firstDay} disabled={disabled} />
+      <DateField label="Hari terakhir" name="lastDay" required defaultValue={discount?.lastDay} disabled={disabled} />
       <TextField label="Batas pemakaian (kosongkan bila tanpa batas)" name="maxUses" type="number" inputMode="numeric" min={1} step={1} defaultValue={discount?.maxUses ?? ""} disabled={disabled} />
       <CheckboxField label="Promo untuk semua orang: tanpa kode, harga normal dicoret di situs (paling lama 60 hari)" name="isPublic" defaultChecked={discount?.isPublic ?? false} disabled={disabled} />
       <CheckboxField label="Aktif" name="isActive" defaultChecked={discount?.isActive ?? true} disabled={disabled} />

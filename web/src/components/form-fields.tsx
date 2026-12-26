@@ -1,13 +1,15 @@
 import { cn } from "cn"
-import { useId, type ComponentProps, type ReactNode } from "react"
+import { UploadIcon } from "lucide-react"
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react"
+import { Choice, type ChoiceProps, type Option, type OptionGroup } from "@/components/choice"
+import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
+import { m } from "@/lib/i18n"
 
-export type Option = readonly [value: string, label: string]
-export type OptionGroup = { label: string; options: readonly Option[] }
+export type { Option, OptionGroup }
 
 function Labeled({ label, children }: { label: string; children: (id: string) => ReactNode }) {
   const id = useId()
@@ -40,26 +42,25 @@ export function CheckboxField({ label, className, ...props }: { label: string; c
   )
 }
 
-const optionElement = ([value, label]: Option) => (
-  <NativeSelectOption key={value} value={value}>
-    {label}
-  </NativeSelectOption>
-)
+export function SelectField({ label, ...props }: { label: string } & Omit<ChoiceProps, "id">) {
+  return <Labeled label={label}>{(id) => <Choice id={id} className="w-full" {...props} />}</Labeled>
+}
 
-type SelectFieldProps = { label: string; options?: readonly Option[]; groups?: readonly OptionGroup[] } & Omit<ComponentProps<typeof NativeSelect>, "id" | "children">
-
-export function SelectField({ label, options = [], groups = [], ...props }: SelectFieldProps) {
+/** A file next to the other fields of a form, with our own button instead of the browser's. */
+export function FileField({ label, ...props }: { label: string } & Omit<ComponentProps<typeof Input>, "id" | "type" | "onChange">) {
+  const [name, setName] = useState("")
+  const input = useRef<HTMLInputElement>(null)
   return (
     <Labeled label={label}>
       {(id) => (
-        <NativeSelect id={id} {...props}>
-          {options.map(optionElement)}
-          {groups.map((group) => (
-            <NativeSelectOptGroup key={group.label} label={group.label}>
-              {group.options.map(optionElement)}
-            </NativeSelectOptGroup>
-          ))}
-        </NativeSelect>
+        <div className="relative flex min-w-0 items-center gap-3">
+          <Button id={id} type="button" variant="outline" onClick={() => input.current?.click()}>
+            <UploadIcon data-icon="inline-start" />
+            {m.chooseFile}
+          </Button>
+          <span className="min-w-0 truncate text-sm text-muted-foreground">{name}</span>
+          <Input ref={input} type="file" tabIndex={-1} aria-hidden="true" onChange={(event) => setName(event.target.files?.[0]?.name ?? "")} className="pointer-events-none absolute inset-x-0 bottom-0 -z-1 h-px p-0 opacity-0" {...props} />
+        </div>
       )}
     </Labeled>
   )

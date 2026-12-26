@@ -10,12 +10,12 @@ import type { SiteReview } from "../../modules/reviews/reviews.repository";
 import { Reviews } from "./reviews";
 import { SaleNote } from "./sale";
 import { PricingTable, StartButtons } from "./pricing-table";
-import { BAND, ClosingBand, LegalLinks, SECTIONS, SiteShell } from "./site-shell";
+import { FeatureScene } from "./feature-scenes";
+import { BAND, ClosingBand, LANDING_SCRIPT, LegalLinks, SECTIONS, SiteShell } from "./site-shell";
 import { organization, service, website } from "./structured-data";
 
 type LandingProps = Offer & { /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages; reviews: readonly SiteReview[] };
 
-const LANDING_SCRIPT = "/assets/landing.js";
 const container = "mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-20";
 const heading = "font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl";
 
@@ -62,8 +62,9 @@ export function LandingPage({ templates, prices, sale, locale, m, reviews }: Lan
         <div class={container}>
           <h2 class={heading}>{m.featuresTitle}</h2>
           <dl class="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {m.features.map(([title, text]) => (
+            {m.features.map(([title, text], index) => (
               <div class="flex min-w-0 flex-col gap-2">
+                <FeatureScene index={index} locale={locale} m={m} />
                 <dt class="font-display text-2xl font-bold text-secondary">{title}</dt>
                 <dd class="leading-relaxed opacity-90">{text}</dd>
               </div>

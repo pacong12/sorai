@@ -10,6 +10,9 @@ import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "./motifs";
 import { StartButtons } from "./pricing-table";
 import type { StructuredData } from "./structured-data";
 
+/** Moves the cards and small scenes of the marketing pages. */
+export const LANDING_SCRIPT = "/assets/landing.js";
+
 type SiteShellProps = { title: string; description: string; children: Child; locale: Locale; m: SiteMessages; path: string; scripts?: string[]; /** Only the languages this page is written in. */ languages?: readonly Locale[]; structuredData?: readonly StructuredData[] };
 type ChromeProps = { locale: Locale; m: SiteMessages; path: string };
 

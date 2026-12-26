@@ -47,6 +47,8 @@ export const ms: PublicMessages = {
   },
   gallery: "Galeri",
   video: "Video",
+  play: "Main",
+  pause: "Jeda",
   playVideo: "Mainkan video",
   videoNote: "Video dimainkan dari YouTube.",
   viewPhoto: "Lihat foto",

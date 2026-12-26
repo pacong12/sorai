@@ -25,8 +25,11 @@ function PhotoForm({ action, m }: { action: string; m: PublicMessages }) {
       <Form action={action} hasFile>
         <div data-guest-photos data-sending={m.sendingPhotos} data-failed={m.photosFailed} data-full={m.album_full} class="contents">
           <label class="flex min-w-0 flex-col gap-1">
-            <span class="text-sm font-medium">{m.choosePhotos}</span>
-            <input type="file" name="file" accept="image/jpeg,image/png,image/webp" multiple required class="file-input w-full" />
+            <span class="relative flex min-w-0 items-center gap-3">
+              <span class="btn btn-outline has-[+_input]:shrink-0">{m.choosePhotos}</span>
+              <input type="file" name="file" accept="image/jpeg,image/png,image/webp" multiple required class="peer absolute inset-0 cursor-pointer opacity-0" />
+              <span data-chosen class="min-w-0 truncate rounded text-sm outline-offset-4 peer-focus-visible:outline-2" />
+            </span>
           </label>
           <Field label={m.nameOptional} name="name" maxLength={80} autocomplete="name" />
           <p class="text-sm opacity-80">{m.albumNote}</p>

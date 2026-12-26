@@ -146,7 +146,7 @@ export function PublicPageView(props: PublicPageProps) {
             checkinQr={qr}
             replies={replies}
             flash={flash ? <Flash code={flash} text={!isInvitation && flash === "ok_wish" ? m.replySent : publicFlash(m, flash)} /> : null}
-            music={media.music ? <MusicBlock track={media.music} /> : null}
+            music={media.music ? <MusicBlock track={media.music} m={m} /> : null}
             watermark={showWatermark ? <footer class="pb-8 text-center text-xs opacity-60">{m.watermark}</footer> : null}
           />
         </main>

@@ -4,6 +4,7 @@ import { OCCASIONS, type Occasion } from "@domain/occasions"
 import { defaultTitle } from "@i18n/default-titles"
 import { isLocale, LOCALES } from "@i18n/locales"
 import { CheckboxField, formValues, SelectField, TextAreaField, TextField, type Option } from "@/components/form-fields"
+import { DateField } from "@/components/date-field"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { locale, m } from "@/lib/i18n"
@@ -74,7 +75,7 @@ export function DetailsSection({ only }: { only?: DetailsPiece }) {
           {uses("closing") && shows("closing") && <TextAreaField label={m.closingText} name="closingText" defaultValue={page.closingText} maxLength={1000} />}
           {showsRsvp && (
             <>
-              <TextField label={m.rsvpDeadline} name="rsvpDeadline" type="date" defaultValue={page.rsvpDeadline ?? ""} />
+              <DateField label={m.rsvpDeadline} name="rsvpDeadline" defaultValue={page.rsvpDeadline ?? ""} />
               <CheckboxField label={m.askFoodNote} name="askFoodNote" defaultChecked={page.askFoodNote} />
             </>
           )}

@@ -47,6 +47,8 @@ export const ko: PublicMessages = {
   },
   gallery: "갤러리",
   video: "동영상",
+  play: "재생",
+  pause: "일시정지",
   playVideo: "동영상 재생",
   videoNote: "동영상은 YouTube에서 재생됩니다.",
   viewPhoto: "사진 보기",

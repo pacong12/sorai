@@ -5,6 +5,7 @@ import { z } from "zod"
 import { MAX_VOICE_SECONDS } from "@domain/voice"
 import { canRecord, clockText, startRecording } from "@client/recorder"
 import { deletion, useConfirm } from "@/components/confirm"
+import { AudioPlayer } from "@/components/audio-player"
 import { Button } from "@/components/ui/button"
 import { apiUpload } from "@/lib/api"
 import { m, messageText } from "@/lib/i18n"
@@ -47,7 +48,7 @@ export function VoiceSection() {
 
   return (
     <Section title={m.voiceTitle} description={m.voiceIntro}>
-      {voiceKey && !stop && <audio src={`/voice/${voiceKey}`} controls preload="none" aria-label={m.voiceTitle} className="w-full max-w-sm" />}
+      {voiceKey && !stop && <AudioPlayer src={`/voice/${voiceKey}`} label={m.voiceTitle} />}
       {!canRecord() ? (
         <Hint>{m.cannotRecord}</Hint>
       ) : (
