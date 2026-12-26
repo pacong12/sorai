@@ -14,3 +14,8 @@ test("dashboard screens build controls from shadcn components, not raw HTML", ()
   }
   expect(found).toEqual([]);
 });
+
+test("T-073: the Google button shows its mark in Google's four colours", () => {
+  const source = readFileSync(join(WEB, "components", "social-buttons.tsx"), "utf8");
+  for (const color of ["#EA4335", "#4285F4", "#FBBC05", "#34A853"]) expect(source).toContain(color);
+});

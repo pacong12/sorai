@@ -9,6 +9,7 @@ import { formValues, SelectField, type Option } from "@/components/form-fields"
 import { Badge } from "@/components/ui/badge"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { TableCell, TableRow } from "@/components/ui/table"
+import { UserAvatar } from "@/components/user-avatar"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList, useSettled } from "@/lib/use-list"
 import { StaffOnly, formatDate, useIsSuperAdmin } from "./admin-kit"
@@ -72,8 +73,13 @@ function UsersTable() {
         row={(user) => (
           <TableRow key={user.id}>
             <TableCell className="max-w-72 min-w-36 whitespace-normal [overflow-wrap:anywhere]">
-              <span className="block font-medium">{user.name}</span>
-              <span className="block text-muted-foreground">{user.email}</span>
+              <div className="flex items-center gap-3">
+                <UserAvatar user={user} />
+                <div className="min-w-0">
+                  <span className="block font-medium">{user.name}</span>
+                  <span className="block text-muted-foreground">{user.email}</span>
+                </div>
+              </div>
             </TableCell>
             <TableCell className="hidden tabular-nums sm:table-cell">{user.pages}</TableCell>
             <TableCell className="hidden md:table-cell">{formatDate(user.createdAt)}</TableCell>
