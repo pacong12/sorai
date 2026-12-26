@@ -122,7 +122,7 @@ describe("T-061 with dollar payments", () => {
     expect((await pays()).status).toBe(201);
     // Asked again, the open checkout is offered instead of a second one.
     const calls = h.paymentCalls.length;
-    expect(await (await pays()).json()).toEqual({ checkoutUrl: "https://sandbox.polar.sh/checkout/chk_us" });
+    expect(await (await pays()).json()).toEqual({ checkoutUrl: "https://sandbox.polar.sh/checkout/chk_us", hasQris: false });
     expect(h.paymentCalls.length).toBe(calls);
     const orderId = (await orderOf("chk_us"))?.publicId ?? "";
     expect(await pay("chk_us", orderId, total)).toEqual({ result: "fulfilled" });

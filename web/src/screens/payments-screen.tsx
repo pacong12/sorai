@@ -64,7 +64,7 @@ export function PaymentsScreen() {
           <TableCell>
             <OrderStatus order={payment} />
           </TableCell>
-          <TableCell className="text-end">{payment.pageId !== null && <OrderAction order={payment} base={`/pages/${payment.pageId}`} />}</TableCell>
+          <TableCell className="text-end"><OrderAction order={payment} base={payment.pageId === null ? null : `/pages/${payment.pageId}`} /></TableCell>
         </TableRow>
       )}
     />

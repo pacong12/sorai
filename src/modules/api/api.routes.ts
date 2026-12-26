@@ -12,8 +12,8 @@ import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
 import { listPagesForUser } from "../pages/pages.repository";
 import { loadPrices } from "../payments/billing.repository";
-import { listUserOrders } from "../payments/payments.repository";
-import { orderView } from "../payments/payments.routes";
+import { findReceipt, listUserOrders } from "../payments/payments.repository";
+import { orderView, receiptView } from "../payments/payments.routes";
 import { visitorRegion } from "../payments/visitor-region";
 import { resolveSiteLocale } from "../marketing/site-locale";
 import { queueEmail, rememberLocale } from "../notifications/notifications.repository";
@@ -40,6 +40,12 @@ apiRoutes.get("/payments", async (c) => {
   const now = c.get("now")();
   const found = await listUserOrders(c.get("db"), c.get("user").id);
   return c.json({ orders: found.map(({ order, pageTitle, pageSlug }) => ({ ...orderView(order, now), pageId: order.pageId, pageTitle: pageTitle || pageSlug })) });
+});
+
+/** The buyer keeps the receipt after deleting the page. */
+apiRoutes.get("/payments/:publicId/receipt", async (c) => {
+  const receipt = receiptView(await findReceipt(c.get("db"), { userId: c.get("user").id }, c.req.param("publicId")));
+  return receipt ? c.json(receipt) : c.json({ error: "not_found" }, 404);
 });
 
 apiRoutes.route("/notices", noticesRoutes);

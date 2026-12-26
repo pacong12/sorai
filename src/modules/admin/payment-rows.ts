@@ -1,0 +1,24 @@
+import { type BillLine, receiptNumber } from "../../domain/billing";
+import type { CsvValue } from "../../domain/csv";
+import type { listPaidOrders } from "../payments/payments.repository";
+
+type PaidOrder = Awaited<ReturnType<typeof listPaidOrders>>[number];
+
+const HEADER = ["Nomor urut", "Nomor nota", "Nomor pesanan", "Tanggal bayar (WIB)", "Status", "Pembeli", "Email", "Halaman", "Isi", "Harga", "Kode unik", "Total", "Mata uang", "Penyedia", "Referensi penyedia"];
+const ITEM_NAMES: Record<BillLine["code"], string> = { minimum: "Tambahan minimum", invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu" };
+const STATUS_NAMES: Partial<Record<PaidOrder["order"]["status"], string>> = { paid: "Lunas", refunded: "Dikembalikan" };
+const WIB_OFFSET_MS = 7 * 3_600_000;
+const CENTS = 100;
+
+/** "2026-12-26 13:17", which a spreadsheet reads as a date. */
+const wib = (iso: string) => new Date(Date.parse(iso) + WIB_OFFSET_MS).toISOString().slice(0, 16).replace("T", " ");
+
+/** T-088: one row for every payment that arrived. Dollars are written in dollars, not cents. */
+export function paymentRows(paid: readonly PaidOrder[]): CsvValue[][] {
+  const rows = paid.map(({ order, planName, buyerName, buyerEmail, pageSlug }): CsvValue[] => {
+    const money = (amount: number) => (order.currency === "USD" ? amount / CENTS : amount);
+    const items = order.items.length === 0 ? `Paket ${planName}` : order.items.map(({ code, quantity }) => `${ITEM_NAMES[code]}${quantity > 1 ? ` ${quantity}` : ""}`).join("; ");
+    return [order.invoiceNumber, receiptNumber(order.publicId), order.publicId, order.paidAt ? wib(order.paidAt) : "", STATUS_NAMES[order.status] ?? order.status, buyerName, buyerEmail, pageSlug ? `/u/${pageSlug}` : "", items, money(order.amount), money(order.totalAmount - order.amount), money(order.totalAmount), order.currency, order.provider === "nyecan" ? "Nyecan (QRIS)" : "Polar", order.providerRef];
+  });
+  return [HEADER, ...rows];
+}

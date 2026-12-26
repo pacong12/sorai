@@ -250,6 +250,7 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | provider | TEXT | `nyecan` |
 | provider_ref | TEXT | UNIQUE, id invoice Nyecan |
 | checkout_url | TEXT | Halaman bayar Nyecan |
+| qris | TEXT | Kode QRIS untuk layar bayar sendiri; NULL untuk kartu dan pesanan lama (T-087) |
 | paid_at, expires_at | TEXT | |
 | created_at, updated_at | TEXT | |
 

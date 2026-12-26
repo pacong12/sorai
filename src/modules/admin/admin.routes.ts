@@ -9,7 +9,7 @@ import type { AppEnv } from "../../env";
 import { parseId, parseJson } from "../../lib/http";
 import { musicObjectKey } from "../media/serve.routes";
 import { sendEmailsSoon } from "../notifications/send-soon";
-import { findOrderByPublicId, recordPaymentEvent } from "../payments/payments.repository";
+import { findOrderByPublicId, listPaidOrders, recordPaymentEvent } from "../payments/payments.repository";
 import {
   addTrack,
   auditInsert,
@@ -26,6 +26,8 @@ import {
 } from "./admin.repository";
 import { catalogRoutes } from "./catalog.routes";
 import { loadAdminOverview } from "./overview.repository";
+import { toCsv } from "../../domain/csv";
+import { paymentRows } from "./payment-rows";
 import { requireSuperAdmin } from "./require-super-admin";
 
 const suspendSchema = z.strictObject({ reason: z.string().trim().min(5).max(300) });
@@ -91,6 +93,19 @@ adminRoutes.post("/users/:id/role", requireSuperAdmin, async (c) => {
 });
 
 adminRoutes.get("/orders", async (c) => c.json({ orders: await listAdminOrders(c.get("db")) }));
+
+/** T-088: for the bookkeeping. It names buyers, so only a super admin gets it and each download is logged. */
+adminRoutes.get("/payments.csv", requireSuperAdmin, async (c) => {
+  const db = c.get("db");
+  const now = c.get("now")();
+  const paid = await listPaidOrders(db);
+  await auditInsert(db, { actorUserId: c.get("user").id, action: "order.export", entityType: "order", entityId: "paid", meta: { rows: paid.length } }, now);
+  return c.body(toCsv(paymentRows(paid)), 200, {
+    "Content-Type": "text/csv; charset=utf-8",
+    "Content-Disposition": `attachment; filename="wrenletters-payments-${now.slice(0, 10)}.csv"`,
+    "Cache-Control": "private, no-store",
+  });
+});
 
 /** Asks the order's own gateway when a webhook never arrived; fulfils with the same checks as the webhook. */
 adminRoutes.post("/orders/:publicId/reconcile", async (c) => {

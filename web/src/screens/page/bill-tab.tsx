@@ -23,18 +23,18 @@ const POLL_MS = 5_000
 const POLLS = 60
 
 /** While a payment is on its way, asks again until it has arrived. */
-export function useWaitForPayment(isWaiting: boolean, refresh: () => Promise<void>) {
+export function useWaitForPayment(isWaiting: boolean, refresh: () => Promise<void>, polls = POLLS) {
   useEffect(() => {
     if (!isWaiting) return
-    let polls = 0
+    let asked = 0
     const timer = setInterval(() => {
       if (document.hidden) return
-      polls += 1
-      if (polls >= POLLS) clearInterval(timer)
+      asked += 1
+      if (asked >= polls) clearInterval(timer)
       void refresh()
     }, POLL_MS)
     return () => clearInterval(timer)
-  }, [isWaiting, refresh])
+  }, [isWaiting, refresh, polls])
 }
 
 /** What the page still has to pay. The items come with the page itself, so they follow every change. */
