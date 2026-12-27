@@ -1,5 +1,5 @@
 import { isStaff, type PlatformRole } from "@domain/platform-roles"
-import { BadgePercentIcon, CalendarHeartIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MessageSquareQuoteIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react"
+import { BadgePercentIcon, BrushIcon, CalendarHeartIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MessageSquareQuoteIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react"
 import { m, site } from "@/lib/i18n"
 
 export type NavItem = { title: string; to: string; icon: LucideIcon }
@@ -10,6 +10,7 @@ const CUSTOMER_NAV: NavGroup[] = [
     label: m.customerMenu,
     items: [
       { title: m.myPages, to: "/", icon: LayoutDashboardIcon },
+      { title: m.designs, to: "/designs", icon: BrushIcon },
       { title: site.navCatalog, to: "/catalog", icon: LayoutTemplateIcon },
       { title: m.paymentsTitle, to: "/payments", icon: ReceiptIcon },
       { title: m.help, to: "/help", icon: CircleHelpIcon },

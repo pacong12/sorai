@@ -65,7 +65,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
           "own-design",
           "Design your own card",
           [
-            "For greeting cards only. Under format, choose *Your own design* and open the editor. There you arrange text, photos, decorations, colors and motion on a canvas.",
+            "For greeting cards only. Open *Designs* in the menu and press *New design*, or choose *Your own design* under the format of your card. There you arrange text, photos, decorations, colors and motion on a canvas.",
             {
               points: [
                 "Start from *Samples*. *Change the style* swaps the fonts and colors of the whole card and leaves its content alone.",

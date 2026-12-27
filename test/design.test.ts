@@ -431,6 +431,20 @@ describe("T-103 a card drawn by its owner", () => {
     expect(await read("Sampai jumpa")).toContain("Sampai jumpa");
   });
 
+  test("the list of designs holds the drawn cards of this user, each with its first sheet", async () => {
+    const { cookie, editor } = await drawnCard("kanvas-daftar");
+    await h.createPage(cookie, "christmas", "bukan-kanvas");
+    const list = async (as: string) => (await (await h.request("/api/v1/designs", { cookie: as })).json<{ designs: { slug: string; sheets: number; front: CardDesign | null }[] }>()).designs;
+    expect(await list(cookie)).toMatchObject([{ slug: "kanvas-daftar", sheets: 0, front: null }]);
+    await save(cookie, editor, cardOf(sheetWith("Depan"), sheetWith("Belakang")));
+    const [design] = await list(cookie);
+    expect(design?.sheets).toBe(2);
+    expect(design?.front?.sheets).toHaveLength(1);
+    expect(design?.front?.sheets[0]?.elements[0]).toMatchObject({ text: "Depan" });
+    expect(await list(await h.signUp("kanvas-orang-lain@example.com"))).toEqual([]);
+    expect((await h.request("/api/v1/designs")).status).toBe(401);
+  });
+
   test("the preview shows the drawing before it is out", async () => {
     const { cookie, editor } = await drawnCard("kanvas-pratinjau");
     await save(cookie, editor, withText("Halo"));

@@ -8,7 +8,7 @@ import { DemoDialog } from "@/components/demo-dialog"
 import { FormatChoices } from "@/components/format-choices"
 import { TextField } from "@/components/form-fields"
 import { CardsSkeleton, LoadError } from "@/components/loading"
-import { OccasionPicture } from "@/components/occasion-picture"
+import { OccasionChoice } from "@/components/occasion-choice"
 import { ThemePicture } from "@/components/theme-picture"
 import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
@@ -42,24 +42,6 @@ function ProductChoice({ kind, onChange }: { kind: PageKind; onChange: (kind: Pa
               <ItemTitle className="text-base">{name}</ItemTitle>
               <ItemDescription className="line-clamp-none text-start">{hint}</ItemDescription>
             </ItemContent>
-          </Label>
-        </Item>
-      ))}
-    </RadioGroup>
-  )
-}
-
-function OccasionChoice({ kind, value, onChange }: { kind: PageKind; value: Occasion; onChange: (occasion: Occasion) => void }) {
-  return (
-    <RadioGroup value={value} onValueChange={(next) => isOccasion(next) && onChange(next)} aria-label={m.occasion} className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-      {occasionsOf(kind).map((occasion) => (
-        <Item key={occasion} variant="outline" className="overflow-hidden p-0 has-data-checked:border-primary has-data-checked:ring-1 has-data-checked:ring-primary">
-          <Label className="flex-1 cursor-pointer flex-col items-stretch gap-0 leading-normal">
-            <OccasionPicture occasion={occasion} className="w-full" />
-            <span className="flex items-center gap-2 p-3">
-              <RadioGroupItem value={occasion} />
-              {occasionName(occasion)}
-            </span>
           </Label>
         </Item>
       ))}

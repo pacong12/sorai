@@ -47,6 +47,7 @@ const router = createBrowserRouter(
       children: [
         { index: true, element: <HomeScreen /> },
         { path: "account", element: <AccountScreen /> },
+        { path: "designs", lazy: async () => ({ Component: (await import("@/screens/designs-screen")).DesignsScreen }) },
         { path: "payments", lazy: async () => ({ Component: (await import("@/screens/payments-screen")).PaymentsScreen }) },
         { path: "help", lazy: async () => ({ Component: (await import("@/screens/help-screen")).HelpScreen }) },
         { path: "catalog", lazy: async () => ({ Component: (await import("@/screens/catalog-screen")).CatalogScreen }) },

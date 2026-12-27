@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, inArray, lt, notInArray, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { designAssets, pageDesignAssets, pageDesigns, pages } from "../../db/schema";
-import { type CardDesign, cardSchema } from "../../domain/design/model";
+import { designAssets, pageDesignAssets, pageDesigns, pageMembers, pages } from "../../db/schema";
+import { type CardDesign, cardSchema, type Sheet, type SheetSize } from "../../domain/design/model";
 import { elementsOn, photosOn } from "../../domain/design/sheets";
 import type { ImageMime } from "../../domain/image-sniff";
 import { err, ok, type Result } from "../../lib/result";
@@ -22,6 +22,29 @@ export async function loadDesign(db: Db, pageId: number): Promise<{ design: Card
   const row = await db.select({ design: pageDesigns.design, lockVersion: pageDesigns.lockVersion, pictureKey: pageDesigns.pictureKey }).from(pageDesigns).where(eq(pageDesigns.pageId, pageId)).get();
   // Read through the schema, so a design from before a new setting existed gets its default.
   return row ? { ...row, design: cardSchema.parse(row.design) } : null;
+}
+
+/** The drawn cards of this user, each with its first sheet to show. */
+export async function listDesigns(db: Db, userId: string) {
+  const rows = await db
+    .select({
+      id: pages.id,
+      slug: pages.slug,
+      occasion: pages.occasion,
+      status: pages.status,
+      title: pages.title,
+      senderName: pages.senderName,
+      publishedAt: pages.publishedAt,
+      size: sql<SheetSize | null>`json_extract(${pageDesigns.design}, '$.size')`,
+      sheet: sql<string | null>`json_extract(${pageDesigns.design}, '$.sheets[0]')`,
+      sheets: sql<number | null>`json_array_length(${pageDesigns.design}, '$.sheets')`,
+    })
+    .from(pages)
+    .innerJoin(pageMembers, eq(pageMembers.pageId, pages.id))
+    .leftJoin(pageDesigns, eq(pageDesigns.pageId, pages.id))
+    .where(and(eq(pageMembers.userId, userId), eq(pages.format, "canvas")))
+    .orderBy(desc(pages.updatedAt));
+  return rows.map(({ size, sheet, sheets, ...page }) => ({ ...page, sheets: sheets ?? 0, front: size && sheet ? cardSchema.parse({ version: 2, size, sheets: [JSON.parse(sheet) as Sheet] }) : null }));
 }
 
 export async function countDesigned(db: Db, pageId: number): Promise<number> {

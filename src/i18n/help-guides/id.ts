@@ -65,7 +65,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
           "own-design",
           "Desain kartu sendiri",
           [
-            "Khusus kartu ucapan. Di pilihan format, pilih *Desain sendiri*, lalu buka editornya. Di sana Anda mengatur teks, foto, hiasan, warna, dan gerakan di kanvas.",
+            "Khusus kartu ucapan. Buka menu *Desain* lalu tekan *Buat desain baru*, atau pilih *Desain sendiri* di pilihan format kartu Anda. Di sana Anda mengatur teks, foto, hiasan, warna, dan gerakan di kanvas.",
             {
               points: [
                 "Mulai dari *Contoh*. *Ganti gaya* menukar font dan warna seluruh kartu tanpa mengubah isinya.",
