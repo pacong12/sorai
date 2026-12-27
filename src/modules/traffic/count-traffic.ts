@@ -14,21 +14,22 @@ const isLookedAt = (c: Context) => !/prefetch|prerender/.test(`${header(c, "sec-
 
 async function count(c: Context<AppEnv>, area: NonNullable<ReturnType<typeof areaOf>>): Promise<void> {
   const db = c.get("db");
-  const day = wibDay(c.get("now")());
+  const now = c.get("now")();
+  const day = wibDay(now);
   const userAgent = header(c, "user-agent").slice(0, MAX_USER_AGENT);
   const bot = botName({ userAgent, secFetchDest: header(c, "sec-fetch-dest") });
-  if (bot) return addCounts(db, day, [["bot", bot]]);
+  if (bot) return addCounts(db, now, [["bot", bot]]);
   // The day is part of the hash, so the same person cannot be followed from one day to the next.
   const hash = await saltedHash([day, area.area, header(c, "cf-connecting-ip"), userAgent].join("|"), c.env.IP_HASH_SALT);
   const isNew = await isNewVisitor(db, day, hash);
-  if (area.area === "guest") return addCounts(db, day, isNew ? [["guest_views"], ["guest_visitors"]] : [["guest_views"]]);
+  if (area.area === "guest") return addCounts(db, now, isNew ? [["guest_views"], ["guest_visitors"]] : [["guest_views"]]);
   const counts: Count[] = [["views"], ["page", area.page]];
   if (isNew) {
     const url = new URL(c.req.url);
     const source = sourceOf({ query: url.searchParams, referer: header(c, "referer"), ownHost: new URL(c.env.BASE_URL).host });
     counts.push(["visitors"], ["source", source], ["country", countryOf(header(c, "cf-ipcountry"))], ["device", deviceOf(userAgent)]);
   }
-  return addCounts(db, day, counts);
+  return addCounts(db, now, counts);
 }
 
 /** T-105: counts a page once it has been answered. No cookie, no address kept; a problem here never reaches the visitor. */

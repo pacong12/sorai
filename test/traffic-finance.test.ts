@@ -109,10 +109,29 @@ describe("T-105 counting", () => {
     const customer = await account("trafik-pelanggan@example.com", "customer");
     expect((await h.request("/api/v1/admin/traffic", { cookie: customer })).status).toBe(404);
     expect((await h.request("/api/v1/admin/traffic?days=31", { cookie: support })).status).toBe(400);
-    const report = await (await h.request("/api/v1/admin/traffic?days=7", { cookie: support })).json<{ since: string; days: { day: string; visitors: number; views: number }[]; signUps: number; botVisits: number; pages: unknown[] }>();
-    expect(report.days).toHaveLength(7);
-    expect(report.days.at(-1)).toEqual({ day: "2027-01-10", visitors: 2, views: 4 });
+    const report = await (await h.request("/api/v1/admin/traffic?days=7", { cookie: support })).json<{ since: string; slots: { at: string; visitors: number; views: number }[]; signUps: number; botVisits: number; pages: unknown[] }>();
+    expect(report.slots).toHaveLength(7);
+    expect(report.slots.at(-1)).toEqual({ at: "2027-01-10", visitors: 2, views: 4 });
     expect(report).toMatchObject({ since: "2027-01-10", visitors: 2, views: 4, botVisits: 1, pages: [{ name: "/pricing", count: 3 }, { name: "/", count: 1 }] });
+  });
+});
+
+describe("T-107 the last 24 hours", () => {
+  test("counts by the hour in Jakarta, leaves out what is older, and drops old hours", async () => {
+    const support = await account("trafik-jam@example.com", "support_admin");
+    const old = "INSERT INTO traffic_hours (hour, kind, name, count) VALUES (?, 'visitors', '', ?)";
+    await h.db.prepare(old).bind("2027-01-09 11", 5).run();
+    await h.db.prepare(old).bind("2027-01-09 10", 50).run();
+    await h.db.prepare(old).bind("2027-01-07 10", 500).run();
+    // The clock of the harness stands at 03:00 UTC, 10:00 in Jakarta.
+    const report = await (await h.request("/api/v1/admin/traffic?days=1", { cookie: support })).json<{ visitors: number; views: number; slots: { at: string; visitors: number; views: number }[] }>();
+    expect(report.slots).toHaveLength(24);
+    expect(report.slots[0]).toEqual({ at: "2027-01-09 11", visitors: 5, views: 0 });
+    expect(report.slots.at(-1)).toEqual({ at: "2027-01-10 10", visitors: 2, views: 4 });
+    expect(report).toMatchObject({ visitors: 7, views: 4, pages: [{ name: "/pricing", count: 3 }, { name: "/", count: 1 }] });
+    await runDailyJobs(createDb(h.db), "2027-01-10T03:00:00.000Z", h.media);
+    expect((await h.db.prepare("SELECT hour FROM traffic_hours WHERE count = 500").all()).results).toHaveLength(0);
+    expect((await h.db.prepare("SELECT hour FROM traffic_hours WHERE count = 50").all()).results).toHaveLength(1);
   });
 });
 

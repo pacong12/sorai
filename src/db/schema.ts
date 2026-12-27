@@ -586,6 +586,18 @@ export const trafficDays = sqliteTable(
   (t) => [primaryKey({ columns: [t.day, t.kind, t.name] })],
 );
 
+/** T-107: the same counts per Jakarta hour ("2026-12-26 13"), for the last 24 hours; the daily job deletes older ones. */
+export const trafficHours = sqliteTable(
+  "traffic_hours",
+  {
+    hour: text("hour").notNull(),
+    kind: text("kind", { enum: TRAFFIC_KINDS }).notNull(),
+    name: text("name").notNull().default(""),
+    count: integer("count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.hour, t.kind, t.name] })],
+);
+
 /** T-105: tells a new visitor from a returning one for the rest of that day; the daily job deletes it after that. */
 export const trafficVisitors = sqliteTable("traffic_visitors", { day: text("day").notNull(), hash: text("hash").notNull() }, (t) => [primaryKey({ columns: [t.day, t.hash] })]);
 

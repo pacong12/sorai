@@ -111,7 +111,7 @@ export const en: LegalTexts = {
     intro: "You can preview a page for free before you pay. If something is still wrong after paying, these are the rules.",
     sections: [
       ["Full refund", [["You ask within 14 days of paying, and the page has not been shared with guests or recipients.", "You paid the same bill twice.", "The page cannot be published or opened because of a fault on our side, and we have not fixed it within 3 working days of your report."]]],
-      ["Not refunded", [["A page that has been shared and works as it should.", "Paid content that you removed yourself, such as photos or music.", "A page suspended for breaking the Terms of service."], "Your rights under the consumer law of your country remain."]],
+      ["Not refunded", [["A page that has been shared and works as it should.", "Paid content that you removed yourself, such as photos.", "A page suspended for breaking the Terms of service."], "Your rights under the consumer law of your country remain."]],
       ["How to ask", [`Write to ${email} from the email address of your account, with the receipt number and the reason. We answer within 3 working days.`]],
       ["How and when you are paid back", ["If you paid in US dollars, Polar returns the money to the payment method you used.", `For QRIS, we send the money to your bank account or e-wallet within 14 working days of approval, because a QRIS payment cannot always be returned to where it came from. We ask only for the account number and name. ${brand} never asks for a PIN, OTP or password.`, "Once the money is returned, the page is taken offline."]],
     ],

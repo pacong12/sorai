@@ -108,6 +108,8 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 95 | T-104 | Bot tidak merayapi dashboard | — | Selesai: `robots.txt` menutup `/app/` kecuali halaman masuk dan daftar, karena bot membuka ribuan variasi `/app/pages/new` dari tautan katalog |
 | 96 | T-105 | Trafik di admin | — | Selesai: server menghitung sendiri pengunjung, halaman, asal, negara, perangkat, dan bot per hari (WIB), tanpa cookie, alamat IP, atau pihak ketiga; grafik 7, 30, dan 90 hari serta urutan pengunjung sampai membayar di Admin → Trafik |
 | 97 | T-106 | Keuangan di admin | — | Selesai: pemasukan, pengeluaran, laba, dan diskon per bulan untuk rupiah dan dolar secara terpisah, isi pemasukan per item, pengeluaran diisi sendiri, dan buku kas CSV; hanya super admin. Pengembalian uang dan potongan Nyecan/Polar dicatat dengan tangan |
+| 98 | T-107 | Trafik 24 jam | — | Selesai: pilihan 24 jam di Admin → Trafik dengan grafik per jam (WIB); hitungan per jam dihapus setelah dua hari |
+| 99 | T-108 | Musik gratis | — | Selesai: harga musik diatur ke nol di admin; panduan dan kebijakan refund tidak lagi menyebutnya sebagai isi berbayar |
 
 ## Definisi selesai (setiap sprint)
 

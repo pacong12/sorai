@@ -12,10 +12,10 @@ import { useApi } from "@/lib/use-api"
 import { Figure, FIGURES_GRID, REPORT_GRID, StaffOnly } from "./admin-kit"
 
 const namedSchema = z.array(z.object({ name: z.string(), count: z.number() }))
-const daySchema = z.object({ day: z.string(), visitors: z.number(), views: z.number() })
+const slotSchema = z.object({ at: z.string(), visitors: z.number(), views: z.number() })
 const trafficSchema = z.object({
   since: z.string().nullable(),
-  days: z.array(daySchema),
+  slots: z.array(slotSchema),
   visitors: z.number(),
   views: z.number(),
   guestVisitors: z.number(),
@@ -37,6 +37,11 @@ const number = new Intl.NumberFormat("id-ID")
 const percent = new Intl.NumberFormat("id-ID", { style: "percent", maximumFractionDigits: 1 })
 const shortDay = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" })
 const longDay = new Intl.DateTimeFormat("id-ID", { dateStyle: "full", timeZone: "UTC" })
+/** "2026-12-26 13" is an hour, "2026-12-26" a day. */
+const isHour = (at: string) => at.includes(" ")
+const hourOf = (at: string) => `${at.slice(11)}.00`
+const shortSlot = (at: string) => (isHour(at) ? hourOf(at) : shortDay.format(new Date(at)))
+const longSlot = (at: string) => (isHour(at) ? `${longDay.format(new Date(at.slice(0, 10)))}, ${hourOf(at)} sampai ${at.slice(11)}.59` : longDay.format(new Date(at)))
 const countryNames = new Intl.DisplayNames("id-ID", { type: "region" })
 const DEVICE_NAMES: Record<Device, string> = { phone: "HP", tablet: "Tablet", desktop: "Komputer" }
 const isDevice = (name: string): name is Device => name in DEVICE_NAMES
@@ -46,23 +51,23 @@ const CHART = { visitors: { label: "Pengunjung", color: "var(--primary)" }, view
 
 const ranked = (rows: Named, nameOf: (name: string) => string = (name) => name): Ranked[] => rows.map(({ name, count }) => ({ name: nameOf(name), value: count, text: number.format(count) }))
 
-function DaysChart({ days }: { days: Traffic["days"] }) {
+function SlotsChart({ slots }: { slots: Traffic["slots"] }) {
   return (
     <>
       <ChartContainer config={CHART} className="aspect-auto h-64 w-full">
-        <BarChart accessibilityLayer data={days} margin={{ left: 0, right: 0, top: 8 }}>
+        <BarChart accessibilityLayer data={slots} margin={{ left: 0, right: 0, top: 8 }}>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={28} tickFormatter={(day: string) => shortDay.format(new Date(day))} />
+          <XAxis dataKey="at" tickLine={false} axisLine={false} tickMargin={8} minTickGap={28} tickFormatter={shortSlot} />
           <YAxis width={40} tickLine={false} axisLine={false} allowDecimals={false} tickFormatter={(value: number) => number.format(value)} />
           <ChartTooltip
             content={
               <ChartTooltipContent
                 hideIndicator
-                labelFormatter={(_, [bar]) => (bar ? longDay.format(new Date(daySchema.parse(bar.payload).day)) : null)}
+                labelFormatter={(_, [bar]) => (bar ? longSlot(slotSchema.parse(bar.payload).at) : null)}
                 formatter={(value, _, item) => (
                   <span className="grid gap-1 tabular-nums">
                     <span>{number.format(Number(value))} pengunjung</span>
-                    <span className="text-muted-foreground">{number.format(daySchema.parse(item.payload).views)} halaman dibuka</span>
+                    <span className="text-muted-foreground">{number.format(slotSchema.parse(item.payload).views)} halaman dibuka</span>
                   </span>
                 )}
               />
@@ -75,15 +80,15 @@ function DaysChart({ days }: { days: Traffic["days"] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Hari</TableHead>
+              <TableHead>Waktu</TableHead>
               <TableHead>Pengunjung</TableHead>
               <TableHead>Halaman dibuka</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {days.map(({ day, visitors, views }) => (
-              <TableRow key={day}>
-                <TableCell>{longDay.format(new Date(day))}</TableCell>
+            {slots.map(({ at, visitors, views }) => (
+              <TableRow key={at}>
+                <TableCell>{longSlot(at)}</TableCell>
                 <TableCell>{visitors}</TableCell>
                 <TableCell>{views}</TableCell>
               </TableRow>
@@ -103,6 +108,7 @@ function stepsOf({ visitors, signUps, published, paid }: Traffic): Ranked[] {
 function TrafficReport() {
   const [days, setDays] = useState("30")
   const { data, error, reload } = useApi(`/admin/traffic?days=${days}`, trafficSchema)
+  const isHourly = data?.slots.some(({ at }) => isHour(at)) ?? false
   if (!data && error) return <LoadError error={error} onRetry={reload} />
   return (
     <div className="flex flex-col gap-4">
@@ -110,7 +116,7 @@ function TrafficReport() {
         <ToggleGroup variant="outline" aria-label="Periode" value={[days]} onValueChange={([next]) => next && setDays(String(next))}>
           {TRAFFIC_PERIODS.map((period) => (
             <ToggleGroupItem key={period} value={String(period)}>
-              {period} hari
+              {period === 1 ? "24 jam" : `${period} hari`}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
@@ -127,11 +133,11 @@ function TrafficReport() {
           <Card>
             <CardHeader>
               <CardTitle>
-                <h2>Pengunjung per hari</h2>
+                <h2>{isHourly ? "Pengunjung per jam" : "Pengunjung per hari"}</h2>
               </CardTitle>
-              <CardDescription>Orang yang datang lagi di hari lain dihitung lagi.</CardDescription>
+              <CardDescription>{isHourly ? "Dihitung pada jam pertama mereka datang hari itu, menurut WIB." : "Orang yang datang lagi di hari lain dihitung lagi."}</CardDescription>
             </CardHeader>
-            <CardContent>{data.visitors > 0 ? <DaysChart days={data.days} /> : <p className="text-sm text-muted-foreground">{NOTHING}</p>}</CardContent>
+            <CardContent>{data.visitors > 0 ? <SlotsChart slots={data.slots} /> : <p className="text-sm text-muted-foreground">{NOTHING}</p>}</CardContent>
           </Card>
           <div className={REPORT_GRID}>
             <RankedList title="Dari pengunjung sampai membayar" description="Persentase dibanding jumlah pengunjung." rows={stepsOf(data)} of={data.visitors} empty={NOTHING} />
