@@ -57,6 +57,7 @@ export const pt: SiteMessages = {
   exampleTitle: "Exemplo de convite de casamento",
   total: "Total",
   recipientsIncluded: (count) => `Inclui ${count} destinatários.`,
+  photosIncluded: (count) => `As primeiras ${count} fotos são grátis`,
   perPhoto: (price) => `${price} por foto`,
   currency: "Moeda",
   minimumCharge: "Complemento do pagamento mínimo",

@@ -57,6 +57,7 @@ export const de: SiteMessages = {
   exampleTitle: "Beispiel Hochzeitseinladung",
   total: "Summe",
   recipientsIncluded: (count) => `${count} Empfänger inklusive.`,
+  photosIncluded: (count) => `Die ersten ${count} Fotos sind kostenlos`,
   perPhoto: (price) => `${price} pro Foto`,
   currency: "Währung",
   minimumCharge: "Aufschlag auf den Mindestbetrag",

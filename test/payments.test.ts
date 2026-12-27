@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { billablePhotos, billFor, paidPhotos, usageOf } from "../src/domain/billing";
+import { billablePhotos, billFor, chargedPhotos, paidPhotos, photosAllowed, usageOf } from "../src/domain/billing";
 import { formatMoney } from "../src/domain/money";
 import { paymentOutcome } from "../src/domain/payment-outcome";
 import { qrisDrawing, qrisMerchant } from "../src/domain/qris";
@@ -117,18 +117,18 @@ describe("T-033 billing rules", () => {
     expect(billFor(usage, {}, prices)).toEqual({
       lines: [
         { code: "invitation", quantity: 1, unitAmount: 35_000 },
-        { code: "photo", quantity: 12, unitAmount: 1_000 },
+        { code: "photo", quantity: 7, unitAmount: 1_000 },
         { code: "music", quantity: 1, unitAmount: 10_000 },
         { code: "checkin", quantity: 1, unitAmount: 30_000 },
       ],
-      totalAmount: 87_000,
+      totalAmount: 82_000,
       currency: "IDR",
     });
     expect(billFor(usage, usage, prices).totalAmount).toBe(0);
     expect(billFor(usageOf({ ...wedding, photos: 15 }), usage, prices)).toEqual({ lines: [{ code: "photo", quantity: 3, unitAmount: 1_000 }], totalAmount: 3_000, currency: "IDR" });
     // Taking things away never turns into a negative bill.
     expect(billFor(usageOf({ ...wedding, photos: 0, hasMusic: false, extras: [] }), usage, prices).totalAmount).toBe(0);
-    expect(billFor(usage, {}, { ...prices, checkin: 0 }).totalAmount).toBe(57_000);
+    expect(billFor(usage, {}, { ...prices, checkin: 0 }).totalAmount).toBe(52_000);
   });
 
   test("a card costs less, has no check-in, and the larger list counts from recipient 301", () => {
@@ -141,9 +141,12 @@ describe("T-033 billing rules", () => {
   test("a switched-off gallery costs nothing, and unpaid photos stay hidden behind the cover", () => {
     const photos = [{ id: 1, kind: "gallery" }, { id: 2, kind: "cover" }, { id: 3, kind: "gallery" }] as const;
     expect(billablePhotos(photos, ["gallery"]).map(({ id }) => id)).toEqual([2]);
-    expect(paidPhotos(photos, [], { photo: 2 }, prices).map(({ id }) => id)).toEqual([2, 1]);
-    expect(paidPhotos(photos, [], {}, prices)).toEqual([]);
-    expect(paidPhotos(photos, [], {}, { ...prices, photo: 0 }).length).toBe(3);
+    expect(paidPhotos(photos, [], 2).map(({ id }) => id)).toEqual([2, 1]);
+    expect(paidPhotos(photos, [], 0)).toEqual([]);
+    expect(paidPhotos(photos, [], Infinity).length).toBe(3);
+    // T-109: five come with every page, on top of what was paid.
+    expect([photosAllowed({}, prices), photosAllowed({ photo: 2 }, prices), photosAllowed({}, { ...prices, photo: 0 })]).toEqual([5, 7, Infinity]);
+    expect([0, 5, 6].map(chargedPhotos)).toEqual([0, 0, 1]);
   });
 });
 
@@ -180,6 +183,8 @@ describe("F-20 checkout", () => {
   test("the owner never pays another total than the one on screen, nor for a page that is not ready", async () => {
     mockInvoices();
     const { cookie, editor } = await readyWedding("total-berubah");
+    for (let added = 0; added < 5; added += 1) await addPhoto(cookie, editor, "gallery");
+    expect((await billOf(cookie, editor)).totalAmount).toBe(READY_TOTAL);
     await addPhoto(cookie, editor, "cover");
     expect(await outcome(checkout(cookie, editor, READY_TOTAL))).toBe("bill_changed");
     const empty = await h.createPage(cookie, "wedding", "belum-lengkap", { isPaid: false });
@@ -284,14 +289,13 @@ describe("F-20 / F-21 webhook", () => {
   test("what is added after publishing is billed on its own, and guests see it once it is paid", async () => {
     const { cookie, editor, paid } = await pendingOrder("tambah-foto");
     await deliver(paid, "evt-tambah-1");
-    await addPhoto(cookie, editor, "gallery");
-    await addPhoto(cookie, editor, "gallery");
+    for (let added = 0; added < 7; added += 1) await addPhoto(cookie, editor, "gallery");
     const guests = async () => (await (await h.request("/u/tambah-foto")).text()).match(/src="\/media\//g)?.length ?? 0;
-    expect(await guests()).toBe(0);
+    expect(await guests()).toBe(5);
     expect(await billOf(cookie, editor)).toMatchObject({ lines: [{ code: "photo", quantity: 2, unitAmount: 1_000 }], totalAmount: 2_000 });
     const more = await openOrder(cookie, editor, "tambah-foto", 2_000);
     await deliver(more.paid, "evt-tambah-2");
-    expect(await guests()).toBe(2);
+    expect(await guests()).toBe(7);
     const { totalAmount, orders } = await billOf(cookie, editor);
     expect(totalAmount).toBe(0);
     expect(orders.map(({ receipt }) => receipt)).toEqual(orders.map(({ publicId }) => publicId.replace("WRL-", "INV-")));
@@ -306,7 +310,7 @@ describe("F-20 / F-21 webhook", () => {
 
   test("something added while the payment is under way keeps the page a draft until it is paid too", async () => {
     const { cookie, editor, paid } = await pendingOrder("sambil-bayar");
-    await addPhoto(cookie, editor, "cover");
+    for (let added = 0; added < 6; added += 1) await addPhoto(cookie, editor, "gallery");
     await deliver(paid, "evt-sambil");
     expect(await statusOf("sambil-bayar")).toBe("draft");
     expect(await billOf(cookie, editor)).toMatchObject({ totalAmount: 1_000 });

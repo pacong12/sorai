@@ -76,7 +76,7 @@ describe("T-022 multilingual invitation pages", () => {
       for (const text of [m.deleteTitle("Rina"), m.accountHolder("Rina"), m.suspendedBecause("Rina"), m.guestDataPurged("Rina"), m.guestDataPurgeOn("Rina"), m.continueWith("Rina")]) {
         expect(text).toContain("Rina");
       }
-      for (const text of [m.musicPrice("41"), m.checkinIntro("41"), m.recipientsHint(41), site.perPhoto("41"), site.recipientsIncluded(41)]) expect(text).toContain("41");
+      for (const text of [m.musicPrice("41"), m.checkinIntro("41"), m.recipientsHint(41), site.perPhoto("41"), site.photosIncluded(41), site.recipientsIncluded(41)]) expect(text).toContain("41");
     }
   });
 

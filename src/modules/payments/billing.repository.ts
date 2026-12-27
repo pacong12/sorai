@@ -1,7 +1,7 @@
 import { and, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { media, orders, pageMembers, pages, plans, prices, recipients, templates, user } from "../../db/schema";
-import { addItems, type Bill, type BillItem, billablePhotos, billFor, BILL_ITEMS, EVERYTHING, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, photosIn, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, usageOf } from "../../domain/billing";
+import { addItems, type Bill, type BillItem, billablePhotos, billFor, BILL_ITEMS, EVERYTHING, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, photosAllowed, photosIn, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, usageOf } from "../../domain/billing";
 import type { Discount } from "../../domain/discounts";
 import { parsePlatformRole, publishesFree } from "../../domain/platform-roles";
 import { BASE_REGION, type Region } from "../../domain/regions";
@@ -83,12 +83,11 @@ export type PaidContent = { media: PageMedia; hasCheckin: boolean; hasAlbum: boo
 /** What guests may see of the page's photos, music and check-in code. */
 export async function paidContent(db: Db, page: BilledPage, all: PageMedia): Promise<PaidContent> {
   const [{ covered, prices: now }, drawn] = await Promise.all([loadCoverage(db, page, BASE_REGION), page.format === "canvas" ? assetsOnCard(db, page.id) : []]);
-  const paid = covered.photo ?? 0;
-  // What lies on the card comes before the gallery below it.
-  const left = { ...covered, photo: Math.max(0, paid - drawn.length) };
+  const allowed = photosAllowed(covered, now);
   return {
-    assets: new Set(now.photo === 0 ? drawn : drawn.slice(0, paid)),
-    media: { ...all, photos: paidPhotos(photosIn(page.format, all.photos), page.hiddenParts, left, now), music: isPaidFor("music", covered, now) ? all.music : null },
+    assets: new Set(drawn.slice(0, allowed)),
+    // What lies on the card comes before the gallery below it.
+    media: { ...all, photos: paidPhotos(photosIn(page.format, all.photos), page.hiddenParts, Math.max(0, allowed - drawn.length)), music: isPaidFor("music", covered, now) ? all.music : null },
     hasCheckin: page.extras.includes("checkin") && isPaidFor("checkin", covered, now),
     hasAlbum: page.extras.includes("album") && isPaidFor("album", covered, now),
   };

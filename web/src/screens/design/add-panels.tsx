@@ -16,7 +16,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { api } from "@/lib/api"
-import { m, messageText } from "@/lib/i18n"
+import { m, messageText, site } from "@/lib/i18n"
+import { INCLUDED_PHOTOS } from "@domain/billing"
 import { Drawing } from "./drawing"
 import { ChoiceField, ColorField, type Colors, PaintField, Part, RangeField } from "./fields"
 import { ASSET_DRAG } from "./stage"
@@ -175,7 +176,7 @@ export function PhotosPanel({ editor, add, price, assets, onFrame, onReplace, up
         {uploading ? m.processing : t.upload}
       </Button>
       <Hint>{t.uploadHint}</Hint>
-      {price && <Hint>{t.photoPrice(photosOn(editor.card).length, price)}</Hint>}
+      {price && <Hint>{`${site.photosIncluded(INCLUDED_PHOTOS)}. ${t.photoPrice(photosOn(editor.card).length, price)}`}</Hint>}
       {assets.length === 0 ? (
         <Hint>{t.noPhotos}</Hint>
       ) : (

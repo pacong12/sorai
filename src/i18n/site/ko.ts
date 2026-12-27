@@ -57,6 +57,7 @@ export const ko: SiteMessages = {
   exampleTitle: "결혼식 초대장 예시",
   total: "합계",
   recipientsIncluded: (count) => `받는 사람 ${count}명 포함.`,
+  photosIncluded: (count) => `처음 ${count}장 무료`,
   perPhoto: (price) => `사진당 ${price}`,
   currency: "통화",
   minimumCharge: "최소 결제 금액 보충",

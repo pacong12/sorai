@@ -37,6 +37,10 @@ export const INVITATION_EXTRAS: readonly Extra[] = ["checkin", "album"];
 export type Extra = (typeof EXTRAS)[number];
 
 export const INCLUDED_RECIPIENTS = 300;
+/** T-109: the first photos of every page come with it. */
+export const INCLUDED_PHOTOS = 5;
+/** Of this many photos on a page, the ones on the bill. */
+export const chargedPhotos = (photos: number): number => Math.max(0, photos - INCLUDED_PHOTOS);
 /** Not a plan limit: it keeps one page from filling the storage. */
 export const MAX_PHOTOS = 200;
 
@@ -58,7 +62,7 @@ export type PageUse = { kind: PageKind; photos: number; hasMusic: boolean; tier:
 export function usageOf(page: PageUse): Items {
   return {
     [page.kind]: 1,
-    photo: page.photos,
+    photo: chargedPhotos(page.photos),
     music: page.hasMusic ? 1 : 0,
     theme: page.tier === "free" ? 0 : 1,
     recipients: page.recipients > INCLUDED_RECIPIENTS || page.extras.includes("recipients") ? 1 : 0,
@@ -104,10 +108,12 @@ export const itemsOf = (lines: readonly BillLine[]): Items => addItems(...lines.
 /** Paid for, or free of charge right now. */
 export const isPaidFor = (code: BillItem, covered: Items, prices: Prices): boolean => prices[code] === 0 || (covered[code] ?? 0) > 0;
 
+/** How many photos guests may see: those that come with the page, and those paid for. */
+export const photosAllowed = (covered: Items, prices: Prices): number => (prices.photo === 0 ? Infinity : INCLUDED_PHOTOS + (covered.photo ?? 0));
+
 /** Guests of a published page only see what was paid for; the rest appears once its bill is settled. */
-export function paidPhotos<P extends Photo>(photos: readonly P[], hiddenParts: readonly HideablePart[], covered: Items, prices: Prices): P[] {
-  const billable = billablePhotos(photos, hiddenParts);
-  return prices.photo === 0 ? billable : billable.slice(0, covered.photo ?? 0);
+export function paidPhotos<P extends Photo>(photos: readonly P[], hiddenParts: readonly HideablePart[], allowed: number): P[] {
+  return billablePhotos(photos, hiddenParts).slice(0, allowed);
 }
 
 export type LegacyPlan = { maxPhotos: number; hasMusic: boolean; hasCheckin: boolean };

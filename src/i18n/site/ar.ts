@@ -57,6 +57,7 @@ export const ar: SiteMessages = {
   exampleTitle: "مثال لدعوة زفاف",
   total: "المجموع",
   recipientsIncluded: (count) => `يشمل ${count} مدعو.`,
+  photosIncluded: (count) => `أول ${count} صور مجانًا`,
   perPhoto: (price) => `${price} لكل صورة`,
   currency: "العملة",
   minimumCharge: "تكملة الحد الأدنى للدفع",
