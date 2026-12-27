@@ -298,6 +298,15 @@ Gambar yang diunggah di editor, milik akun dan bisa dipakai di banyak kartu: `us
 ### `page_design_assets` (T-103)
 `page_id` + `asset_id`, `added_at`: gambar mana dipakai kartu mana. Setiap baris dihitung satu `photo` di tagihan. Ditulis ulang setiap desain disimpan; gambar yang masih dipakai tidak bisa dihapus.
 
+### `traffic_days` (T-105)
+Hitungan per hari WIB: `day`, `kind` (`visitors`, `views`, `guest_visitors`, `guest_views`, `page`, `source`, `country`, `device`, `bot`), `name` (kosong untuk total), `count`. Kunci utama ketiganya. Halaman undangan dan kartu hanya dihitung sebagai satu total, tanpa slug; tautan pribadi (`/sign`, `/c`, `/photos`) tidak dihitung.
+
+### `traffic_visitors` (T-105)
+`day` + `hash` (SHA-256 bergaram dari hari, IP, dan browser), hanya untuk mengenali orang yang sama pada hari itu.
+
+### `expenses` (T-106)
+Pengeluaran yang diisi super admin: `day` (WIB), `category` (`server`, `domain`, `ads`, `fees`, `refund`, `other`), `note`, `amount` dalam satuan terkecil, `currency`. Pemasukan tidak disalin ke sini; dihitung dari `orders`.
+
 ## 7. State machine
 
 **`pages.status`**
@@ -327,6 +336,9 @@ Gambar yang diunggah di editor, milik akun dan bisa dipakai di banyak kartu: `us
 | Sesi kedaluwarsa | Dihapus harian |
 | `auth_attempts` | Dihapus harian setelah lewat jendela terpanjang (1 jam) |
 | `recipients`, `recipient_events`, `rsvps`, `wishes`, `voices` milik tamu, `guest_photos` | File di R2 dihapus dulu, lalu barisnya. Dihapus cron harian 90 hari setelah `archived_at` (maks. 100 halaman per jalan), atau kapan saja oleh pemilik dengan konfirmasi; `pages.guest_data_purged_at` mencatat waktunya (T-014). Masa 90 hari masih [ASUMSI] |
+| `traffic_visitors` | Dihapus harian, begitu harinya lewat menurut WIB |
+| `traffic_days` | Disimpan; hanya berisi jumlah, tanpa data pribadi |
+| `expenses` | Sama dengan `orders`; hanya super admin yang bisa menghapus, dan tercatat di audit log |
 | Akun dihapus owner | `deleted_at` diisi; purge permanen + objek R2 dalam 30 hari |
 | `orders`, `payment_events` | 10 tahun untuk pajak/akuntansi [ASUMSI, cek dengan akuntan] |
 | `audit_logs` | 2 tahun |

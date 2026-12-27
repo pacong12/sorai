@@ -99,7 +99,7 @@ export const id: LegalTexts = {
           ],
         ],
       ],
-      ["Cookie dan penyimpanan di browser", ["Kami hanya memakai yang diperlukan: untuk tetap masuk, mengingat bahasa, mode gelap, dan tampilan menu. Tidak ada cookie iklan atau analitik."]],
+      ["Cookie dan penyimpanan di browser", ["Kami hanya memakai yang diperlukan: untuk tetap masuk, mengingat bahasa, mode gelap, dan tampilan menu. Tidak ada cookie iklan atau analitik.", "Server kami menghitung sendiri berapa kali halaman dibuka, dari situs dan negara mana, dan dengan perangkat apa. Hitungan itu tidak memuat nama, alamat IP, atau undangan yang dibuka, dan tidak dikirim ke pihak lain. Agar orang yang sama tidak terhitung dua kali, kami menyimpan kode acak dari alamat IP dan browser Anda, yang dihapus keesokan harinya."]],
       ["Hak Anda", ["Anda berhak meminta salinan data Anda, memperbaikinya, menghapusnya, membatasi pemakaiannya, atau menarik persetujuan. Tamu juga punya hak yang sama dan bisa menghubungi pemilik halaman atau kami.", `Tulis ke ${email}. Kami menanggapi paling lambat 3 x 24 jam. Untuk melindungi Anda, kami bisa meminta bukti bahwa data itu milik Anda.`]],
       ["Keamanan", ["Koneksi dienkripsi, kata sandi disimpan sebagai hash, dan data satu halaman hanya bisa dibuka oleh pengelolanya. Kalau terjadi kebocoran data pribadi, kami memberi tahu Anda dan lembaga yang berwenang paling lambat 3 x 24 jam setelah mengetahuinya."]],
       ["Anak-anak", ["Akun tidak ditujukan untuk anak di bawah 18 tahun tanpa izin orang tua. Kalau halaman memuat nama atau foto anak, misalnya undangan ulang tahun, pastikan orang tua atau walinya setuju."]],

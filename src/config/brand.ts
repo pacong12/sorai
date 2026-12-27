@@ -7,7 +7,7 @@ export const brand = {
   /** The registered business behind the site, shown on the legal pages. Public: no street address, tax number or ID number here. */
   company: { name: "PT Griya Srawung Murakabi", address: "Kabupaten Cilacap, Jawa Tengah, Indonesia" },
   /** When the legal texts in src/i18n/legal last changed. */
-  legalDate: "2026-12-26",
+  legalDate: "2026-12-27",
   /** When the words of the marketing pages last changed, for the sitemap. Search engines stop believing a date that moves without a reason. */
   siteDate: "2026-12-26",
   indexNowKey: "c7ee9306b4ede826ef719eda72d7bf17",

@@ -70,6 +70,8 @@ const router = createBrowserRouter(
           ],
         },
         { path: "admin", lazy: async () => ({ Component: (await import("@/screens/admin-screen")).AdminScreen }) },
+        { path: "admin/traffic", lazy: async () => ({ Component: (await import("@/screens/admin/admin-traffic-screen")).AdminTrafficScreen }) },
+        { path: "admin/finance", lazy: async () => ({ Component: (await import("@/screens/admin/admin-finance-screen")).AdminFinanceScreen }) },
         { path: "admin/pages", lazy: async () => ({ Component: (await import("@/screens/admin/admin-pages-screen")).AdminPagesScreen }) },
         { path: "admin/users", lazy: async () => ({ Component: (await import("@/screens/admin/admin-users-screen")).AdminUsersScreen }) },
         { path: "admin/orders", lazy: async () => ({ Component: (await import("@/screens/admin/admin-orders-screen")).AdminOrdersScreen }) },

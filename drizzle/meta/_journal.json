@@ -232,6 +232,13 @@
       "when": 1798339038814,
       "tag": "0032_canvas_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1798377321081,
+      "tag": "0033_traffic_finance",
+      "breakpoints": true
     }
   ]
 }

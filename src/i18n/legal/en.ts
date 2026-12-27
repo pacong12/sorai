@@ -99,7 +99,7 @@ export const en: LegalTexts = {
           ],
         ],
       ],
-      ["Cookies and browser storage", ["We use only what is needed: to keep you signed in and to remember your language, dark mode and menu layout. There are no advertising or analytics cookies."]],
+      ["Cookies and browser storage", ["We use only what is needed: to keep you signed in and to remember your language, dark mode and menu layout. There are no advertising or analytics cookies.", "Our own server counts how often pages are opened, which site and country visits come from, and on what kind of device. The counts contain no names, IP addresses or which invitation was opened, and are shared with no one. To avoid counting the same person twice, we keep a scrambled code made from your IP address and browser, which is deleted the next day."]],
       ["Your rights", ["You can ask for a copy of your data, have it corrected or deleted, limit how it is used, or withdraw consent. Guests have the same rights and can contact the page's owner or us.", `Write to ${email}. We respond within 72 hours. To protect you, we may ask for proof that the data is yours.`]],
       ["Security", ["Connections are encrypted, passwords are stored as hashes, and only the people who manage a page can open its data. If personal data is leaked, we will tell you and the authorities within 72 hours of finding out."]],
       ["Children", ["Accounts are not meant for people under 18 without a parent's permission. If a page shows a child's name or photo, such as a birthday invitation, make sure the parent or guardian agrees."]],

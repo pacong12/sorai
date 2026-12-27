@@ -63,6 +63,7 @@ Penerima dan pengunjung tidak punya akun.
 - Mengunduh rekap semua pembayaran (CSV, memuat nama dan email pembeli): hanya super admin, dan tercatat di riwayat.
 - Menangguhkan atau memulihkan halaman dengan alasan tertulis; pemilik melihat alasannya di editor.
 - Mengelola pustaka musik berlisensi.
+- Melihat trafik situs (T-105): hanya jumlah, tanpa data orang.
 - Membaca ulasan pelanggan dan menentukan mana yang tampil di beranda (T-099); isinya tidak bisa diubah admin.
 - Setelah masuk langsung ke Ringkasan admin. Menu Halaman saya dan Akun milik pelanggan tidak tampil; ganti kata sandi lewat menu nama di bawah sidebar. Berlaku juga untuk super admin.
 - Tidak bisa melihat kata sandi, tidak bisa mengubah harga atau role.
@@ -71,6 +72,7 @@ Penerima dan pengunjung tidak punya akun.
 ### Super admin (T-008)
 - Semua izin admin support, ditambah mengubah role pengguna lain (tidak untuk akun sendiri).
 - Ubah harga dan template dari panel (T-017); admin support hanya melihat.
+- Melihat keuangan, mencatat pengeluaran, dan mengunduh buku kas (T-106); admin support tidak melihat menunya. Setiap perubahan dan unduhan tercatat.
 - Membuat, mengubah, menghentikan, dan menghapus kode diskon atau promo (T-098); admin support hanya melihat. Kode yang sudah dipakai membayar tidak bisa dihapus.
 - Belum ada (menyusul): refund; metrik bisnis.
 

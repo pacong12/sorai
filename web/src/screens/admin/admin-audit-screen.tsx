@@ -25,6 +25,10 @@ const ACTIONS: Record<string, string> = {
   "discount.delete": "Hapus diskon",
   "review.show": "Tampilkan ulasan",
   "review.hide": "Sembunyikan ulasan",
+  "expense.create": "Tambah pengeluaran",
+  "expense.update": "Ubah pengeluaran",
+  "expense.delete": "Hapus pengeluaran",
+  "finance.export": "Unduh buku kas",
   "music.add": "Tambah lagu",
   "music.toggle": "Ubah status lagu",
 }
