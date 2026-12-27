@@ -30,6 +30,7 @@ import { accountRoutes, UNSUBSCRIBE_PREFIX } from "./modules/auth/account.routes
 import { authRoutes } from "./modules/auth/auth.routes";
 import { dashboardRoutes } from "./modules/pages/dashboard.routes";
 import { publicRoutes } from "./modules/responses/public.routes";
+import { countTraffic } from "./modules/traffic/count-traffic";
 import { NotFoundPage } from "./views/not-found";
 
 export type Clock = () => string;
@@ -91,6 +92,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
     c.set("polar", polarFromEnv(c.env, paymentFetch));
     await next();
   });
+  app.use(countTraffic);
 
   app.get("/health", (c) => c.text("ok"));
   app.on(["GET", "POST"], `${OAUTH_CALLBACK_PREFIX}:provider`, (c) => authFor(c).handler(c.req.raw));

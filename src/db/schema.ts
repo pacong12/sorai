@@ -1,3 +1,5 @@
+import { EXPENSE_CATEGORIES } from "../domain/finance";
+import { TRAFFIC_KINDS } from "../domain/traffic";
 import { NAME_FONT_CODES } from "../domain/name-fonts";
 import { VOICE_MIMES } from "../domain/voice";
 import { STICKER_NAMES } from "../domain/stickers";
@@ -518,9 +520,9 @@ export const paymentEvents = sqliteTable("payment_events", {
   receivedAt: text("received_at").notNull(),
 });
 
-export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "order.export", "contact.export", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete", "discount.create", "discount.update", "discount.delete", "review.show", "review.hide"] as const;
+export const auditActions = ["page.suspend", "page.restore", "user.role", "order.reconcile", "order.export", "contact.export", "music.add", "music.toggle", "plan.update", "price.update", "template.create", "template.update", "template.delete", "discount.create", "discount.update", "discount.delete", "review.show", "review.hide", "expense.create", "expense.update", "expense.delete", "finance.export"] as const;
 export type AuditAction = (typeof auditActions)[number];
-export const auditEntityTypes = ["page", "user", "order", "music", "plan", "price", "template", "discount", "review"] as const;
+export const auditEntityTypes = ["page", "user", "order", "music", "plan", "price", "template", "discount", "review", "expense"] as const;
 export type AuditEntityType = (typeof auditEntityTypes)[number];
 
 // Append-only: SQLite triggers in 0008_admin reject UPDATE and DELETE (DATABASE.md §6).
@@ -570,3 +572,36 @@ export const reviews = sqliteTable("reviews", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/** T-105: how often something was counted on one Jakarta day. Only totals: nothing here points at a person. */
+export const trafficDays = sqliteTable(
+  "traffic_days",
+  {
+    day: text("day").notNull(),
+    kind: text("kind", { enum: TRAFFIC_KINDS }).notNull(),
+    /** The page, source, country, device or bot; empty for a total. */
+    name: text("name").notNull().default(""),
+    count: integer("count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.kind, t.name] })],
+);
+
+/** T-105: tells a new visitor from a returning one for the rest of that day; the daily job deletes it after that. */
+export const trafficVisitors = sqliteTable("traffic_visitors", { day: text("day").notNull(), hash: text("hash").notNull() }, (t) => [primaryKey({ columns: [t.day, t.hash] })]);
+
+/** T-106: what the business spent, typed in by a super admin. Money given back to a customer is one of the categories. */
+export const expenses = sqliteTable(
+  "expenses",
+  {
+    id: integer("id").primaryKey(),
+    /** YYYY-MM-DD in Jakarta. */
+    day: text("day").notNull(),
+    category: text("category", { enum: EXPENSE_CATEGORIES }).notNull(),
+    note: text("note").notNull().default(""),
+    /** In the smallest unit of `currency`, like `orders.amount`. */
+    amount: integer("amount").notNull(),
+    currency: text("currency", { enum: ["IDR", "USD"] }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("expenses_day_idx").on(t.day)],
+);

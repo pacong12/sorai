@@ -1,5 +1,5 @@
 import { isStaff, type PlatformRole } from "@domain/platform-roles"
-import { BadgePercentIcon, BrushIcon, CalendarHeartIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MessageSquareQuoteIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, type LucideIcon } from "lucide-react"
+import { BadgePercentIcon, BrushIcon, CalendarHeartIcon, ChartColumnIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MessageSquareQuoteIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, WalletIcon, type LucideIcon } from "lucide-react"
 import { m, site } from "@/lib/i18n"
 
 export type NavItem = { title: string; to: string; icon: LucideIcon }
@@ -18,8 +18,10 @@ const CUSTOMER_NAV: NavGroup[] = [
     ],
   },
 ]
+/** The money of the business is for the owner; the API refuses support admins too. */
+const FINANCE: NavItem = { title: "Keuangan", to: "/admin/finance", icon: WalletIcon }
 const STAFF_NAV: NavGroup[] = [
-  { label: "Utama", items: [{ title: "Ringkasan", to: "/admin", icon: ShieldCheckIcon }] },
+  { label: "Utama", items: [{ title: "Ringkasan", to: "/admin", icon: ShieldCheckIcon }, { title: "Trafik", to: "/admin/traffic", icon: ChartColumnIcon }, FINANCE] },
   {
     label: "Operasional",
     items: [
@@ -45,7 +47,10 @@ const STAFF_NAV: NavGroup[] = [
 ]
 
 /** Admin accounts manage other people's pages; their own account is in the user menu (docs/ROLES.md §3). */
-export const navFor = (role: PlatformRole) => (isStaff(role) ? STAFF_NAV : CUSTOMER_NAV)
+export function navFor(role: PlatformRole): NavGroup[] {
+  if (!isStaff(role)) return CUSTOMER_NAV
+  return role === "super_admin" ? STAFF_NAV : STAFF_NAV.map((group) => ({ ...group, items: group.items.filter((item) => item !== FINANCE) }))
+}
 
 const TITLES = new Map([...CUSTOMER_NAV, ...STAFF_NAV].flatMap((group) => group.items.map((item) => [item.to, item.title] as const)))
 

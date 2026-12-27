@@ -7,6 +7,8 @@ import { Navigate } from "react-router"
 import { useSessionUser } from "@/app/session"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 
 /** Non-staff never see admin screens; the API also answers them with 404. */
@@ -57,3 +59,19 @@ export const formatPrice = (amount: number, currency: Currency) => formatMoney(a
 export function useIsSuperAdmin() {
   return useSessionUser().platformRole === "super_admin"
 }
+
+/** One number at the top of a report; empty until it arrives. */
+export function Figure({ label, value, note }: { label: string; value: string | undefined; note: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardDescription>{label}</CardDescription>
+        <CardTitle className="text-xl font-semibold sm:text-2xl tabular-nums">{value ?? <Skeleton className="h-8 w-24" />}</CardTitle>
+      </CardHeader>
+      <CardContent className="mt-auto text-sm text-muted-foreground">{note}</CardContent>
+    </Card>
+  )
+}
+
+export const FIGURES_GRID = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-4"
+export const REPORT_GRID = "grid gap-4 lg:grid-cols-2"

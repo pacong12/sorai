@@ -31,6 +31,8 @@ import { paymentRows } from "./payment-rows";
 import { listContacts } from "../contacts/contacts.repository";
 import { discountAdminRoutes } from "../discounts/discount-admin.routes";
 import { reviewAdminRoutes } from "../reviews/review.routes";
+import { financeRoutes } from "../finance/finance.routes";
+import { trafficRoutes } from "../traffic/traffic.routes";
 import { requireSuperAdmin } from "./require-super-admin";
 
 const suspendSchema = z.strictObject({ reason: z.string().trim().min(5).max(300) });
@@ -182,4 +184,6 @@ adminRoutes.post("/music/:id/active", async (c) => {
 
 adminRoutes.route("/discounts", discountAdminRoutes);
 adminRoutes.route("/reviews", reviewAdminRoutes);
+adminRoutes.route("/traffic", trafficRoutes);
+adminRoutes.route("/finance", financeRoutes);
 adminRoutes.route("/", catalogRoutes);
