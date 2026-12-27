@@ -26,7 +26,8 @@ const catalogPaths = Object.keys(OCCASIONS).map((occasion) => `/catalog/${occasi
 // Guests' pages stay crawlable on purpose: their "noindex" only works when it can be read.
 searchRoutes.get("/robots.txt", (c) => {
   c.header("Cache-Control", ONE_HOUR);
-  return c.text(["User-agent: *", "Disallow: /api/", "Disallow: /dashboard/", "", `Sitemap: ${absoluteUrl("/sitemap.xml")}`, ""].join("\n"));
+  // Behind the login there is nothing to read, but the catalog links there with every template (T-104).
+  return c.text(["User-agent: *", "Disallow: /api/", "Disallow: /dashboard/", "Disallow: /app/", "Allow: /app/login", "Allow: /app/register", "", `Sitemap: ${absoluteUrl("/sitemap.xml")}`, ""].join("\n"));
 });
 
 /** Proves to IndexNow (Bing, Yandex, Naver and others) that the list deploy/indexnow.sh sends is ours. Public by design. */
