@@ -301,6 +301,9 @@ Gambar yang diunggah di editor, milik akun dan bisa dipakai di banyak kartu: `us
 ### `traffic_days` (T-105)
 Hitungan per hari WIB: `day`, `kind` (`visitors`, `views`, `guest_visitors`, `guest_views`, `page`, `source`, `country`, `device`, `bot`), `name` (kosong untuk total), `count`. Kunci utama ketiganya. Halaman undangan dan kartu hanya dihitung sebagai satu total, tanpa slug; tautan pribadi (`/sign`, `/c`, `/photos`) tidak dihitung.
 
+### `traffic_hours` (T-107)
+Isi sama dengan `traffic_days`, tetapi per jam WIB (`hour`, "2026-12-26 13"), untuk tampilan 24 jam.
+
 ### `traffic_visitors` (T-105)
 `day` + `hash` (SHA-256 bergaram dari hari, IP, dan browser), hanya untuk mengenali orang yang sama pada hari itu.
 
@@ -337,6 +340,7 @@ Pengeluaran yang diisi super admin: `day` (WIB), `category` (`server`, `domain`,
 | `auth_attempts` | Dihapus harian setelah lewat jendela terpanjang (1 jam) |
 | `recipients`, `recipient_events`, `rsvps`, `wishes`, `voices` milik tamu, `guest_photos` | File di R2 dihapus dulu, lalu barisnya. Dihapus cron harian 90 hari setelah `archived_at` (maks. 100 halaman per jalan), atau kapan saja oleh pemilik dengan konfirmasi; `pages.guest_data_purged_at` mencatat waktunya (T-014). Masa 90 hari masih [ASUMSI] |
 | `traffic_visitors` | Dihapus harian, begitu harinya lewat menurut WIB |
+| `traffic_hours` | Dihapus harian setelah 48 jam |
 | `traffic_days` | Disimpan; hanya berisi jumlah, tanpa data pribadi |
 | `expenses` | Sama dengan `orders`; hanya super admin yang bisa menghapus, dan tercatat di audit log |
 | Akun dihapus owner | `deleted_at` diisi; purge permanen + objek R2 dalam 30 hari |

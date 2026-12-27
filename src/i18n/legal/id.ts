@@ -111,7 +111,7 @@ export const id: LegalTexts = {
     intro: "Anda bisa melihat pratinjau halaman secara gratis sebelum membayar. Kalau tetap ada masalah setelah membayar, ini ketentuannya.",
     sections: [
       ["Uang kembali penuh", [["Anda meminta dalam 14 hari setelah membayar, dan halamannya belum dibagikan kepada tamu atau penerima.", "Anda terbayar dua kali untuk tagihan yang sama.", "Halaman tidak bisa terbit atau tidak bisa dibuka karena kesalahan kami, dan tidak kami perbaiki dalam 3 hari kerja setelah Anda melapor."]]],
-      ["Yang tidak dikembalikan", [["Halaman yang sudah dibagikan dan berfungsi dengan baik.", "Isi berbayar yang Anda hapus sendiri, misalnya foto atau musik.", "Halaman yang ditangguhkan karena melanggar Syarat layanan."], "Hak Anda menurut hukum perlindungan konsumen di negara Anda tetap berlaku."]],
+      ["Yang tidak dikembalikan", [["Halaman yang sudah dibagikan dan berfungsi dengan baik.", "Isi berbayar yang Anda hapus sendiri, misalnya foto.", "Halaman yang ditangguhkan karena melanggar Syarat layanan."], "Hak Anda menurut hukum perlindungan konsumen di negara Anda tetap berlaku."]],
       ["Cara meminta", [`Tulis ke ${email} dari alamat email akun Anda. Sebutkan nomor nota dan alasannya. Kami menjawab dalam 3 hari kerja.`]],
       ["Cara dan waktu pengembalian", ["Kalau Anda membayar dalam dolar AS, Polar mengembalikan uangnya ke cara bayar yang Anda pakai.", `Untuk QRIS, uang dikirim ke rekening bank atau e-wallet Anda paling lambat 14 hari kerja setelah disetujui, karena pembayaran QRIS tidak selalu bisa dikembalikan ke asalnya. Kami hanya meminta nomor dan nama rekening. ${brand} tidak pernah meminta PIN, OTP, atau kata sandi.`, "Setelah uang dikembalikan, halaman yang bersangkutan ditarik dari publik."]],
     ],

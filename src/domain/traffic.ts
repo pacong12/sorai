@@ -1,7 +1,8 @@
 /** T-105: what is counted per day. Visitors and views are of our own site; `guest_*` of all invitations and cards together. */
 export const TRAFFIC_KINDS = ["visitors", "views", "guest_visitors", "guest_views", "page", "source", "country", "device", "bot"] as const;
 export type TrafficKind = (typeof TRAFFIC_KINDS)[number];
-export const TRAFFIC_PERIODS = [7, 30, 90] as const;
+/** In days; one day is the last 24 hours, hour by hour. */
+export const TRAFFIC_PERIODS = [1, 7, 30, 90] as const;
 
 /** Read from the request headers; an address of a person is not among them. */
 export type Hit = { path: string; query: URLSearchParams; referer: string; userAgent: string; ownHost: string; country: string; secFetchDest: string };

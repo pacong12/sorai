@@ -124,7 +124,7 @@ docs/
 | POST | `/api/v1/account/password` | Ganti kata sandi (sesi lain dicabut; ikut kunci `login_email`) |
 | POST | `/api/v1/account/verification` | Kirim ulang link verifikasi (3 per jam) |
 | GET | `/api/v1/admin/overview` | Ringkasan sistem; hanya `support_admin` dan `super_admin`, lainnya 404 |
-| GET | `/api/v1/admin/traffic?days=7\|30\|90` | Trafik (T-105); semua staf. Dihitung oleh middleware `src/modules/traffic/count-traffic.ts` sesudah jawaban dikirim; satu `GET` HTML yang berhasil = satu kali dibuka, tanpa prefetch, bingkai, dan bot |
+| GET | `/api/v1/admin/traffic?days=1\|7\|30\|90` | Trafik (T-105); semua staf. `days=1` = 24 jam terakhir per jam (T-107). Dihitung oleh middleware `src/modules/traffic/count-traffic.ts` sesudah jawaban dikirim; satu `GET` HTML yang berhasil = satu kali dibuka, tanpa prefetch, bingkai, dan bot |
 | GET, POST, PUT, DELETE | `/api/v1/admin/finance?year=`, `/finance/expenses/:id`, `/finance/book.csv` | Keuangan (T-106); hanya `super_admin` (lainnya 403). Perhitungan di `src/domain/finance.ts`; rupiah dan dolar tidak pernah dijumlahkan |
 | GET | `/api/v1/admin/pages`, `/users`, `/orders`, `/audit`, `/music` | Daftar admin (500 terbaru; filter, urutan, dan halaman di browser), `?q=` untuk halaman dan pengguna (T-008) |
 | POST | `/api/v1/admin/pages/:id/suspend` \| `/restore` | Tangguhkan (alasan 5–300 karakter) atau pulihkan ke draf; ditulis bersama audit log (BR-06) |

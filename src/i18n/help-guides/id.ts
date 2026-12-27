@@ -99,7 +99,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
         ["video", "Video", [`Unggah videonya ke YouTube dulu, sebagai *Tidak publik* bila hanya untuk tamu Anda. Lalu tempel linknya di *${d.youtubeLink}*.`, "Tamu melihat tombol putar. YouTube baru dimuat setelah tombol itu ditekan. Memasang video tidak dikenai biaya."]],
         ["voice", "Suara Anda di kartu", [`Di kartu ucapan, pilih *${d.record}* di *${d.voiceTitle}* lalu bicara paling lama 60 detik. Rekaman tersimpan saat Anda berhenti, dan bisa direkam ulang.`, "Penerima menekan tombol putar untuk mendengarnya. Pesan suara tidak dikenai biaya."]],
         ["lettering", "Gaya huruf", [`Di *${d.nameFont}* Anda memilih huruf untuk nama dan judul. Dibuat untuk huruf Latin; aksara lain tetap seperti biasa.`]],
-        ["music", "Musik", ["Pilih lagu dari koleksi kami. Musik tidak pernah berbunyi sendiri: tamu menekan tombol putar bila ingin mendengarnya."]],
+        ["music", "Musik", ["Pilih lagu dari koleksi kami. Gratis, dan tidak pernah berbunyi sendiri: tamu menekan tombol putar bila ingin mendengarnya."]],
         ["language", "Bahasa halaman", [`Di *${d.pageLanguage}* Anda memilih bahasa tombol dan label yang dilihat tamu. Ada 12 bahasa. Tulisan Anda sendiri tidak diterjemahkan.`]],
       ],
     },
@@ -178,7 +178,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
       title: "Bayar dan terbitkan",
       intro: "Anda membayar sekali untuk satu halaman, sesuai isinya. Tidak ada langganan.",
       sections: [
-        ["bill", "Isi tagihan", ["Halamannya sendiri, ditambah hanya yang Anda pakai: foto, musik, template premium, tambahan penerima, check-in, dan album foto tamu. Perkiraan biayanya tampil selama Anda mengisi.", "Harga terbaru ada di halaman harga."]],
+        ["bill", "Isi tagihan", ["Halamannya sendiri, ditambah hanya yang Anda pakai: foto, template premium, tambahan penerima, check-in, dan album foto tamu. Perkiraan biayanya tampil selama Anda mengisi.", "Harga terbaru ada di halaman harga."]],
         ["pay", "Cara membayar", [howToPay, "Biarkan halaman pembayaran terbuka sampai muncul kabar bahwa pembayaran sudah masuk. Ditutup pun tidak apa-apa: halaman Anda tetap terbit."]],
         ["discount", "Memakai kode diskon", [`Pilih *${d.discountCode}* saat checkout, ketik kodenya, lalu tekan *${d.applyCode}*. Harga normal dicoret dan total barunya terlihat sebelum Anda membayar.`, "Hanya satu diskon yang berlaku. Bila promo yang berjalan lebih besar dari kode Anda, promo itu yang dipakai."]],
         ["later", "Menambah sesuatu belakangan", [`Anda tetap bisa mengubah isi setelah terbit. Foto atau tambahan baru mendapat tagihan kecil sendiri di *${d.tabs.bill}*, dan tamu melihatnya setelah lunas. Mengubah tulisan, waktu, dan tempat tidak dipungut biaya.`, "Menghapus sesuatu tidak mengembalikan uang."]],

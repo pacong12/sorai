@@ -99,7 +99,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
         ["video", "Video", [`Put the video on YouTube first, as *Unlisted* if only your guests should see it. Then paste its link under *${d.youtubeLink}*.`, "Guests see a play button. Nothing is loaded from YouTube until they press it. A video is free."]],
         ["voice", "Your voice on a card", [`On a greeting card, choose *${d.record}* under *${d.voiceTitle}* and speak for up to 60 seconds. It is saved when you stop, and you can record it again.`, "The recipient presses play to hear it. A voice message is free."]],
         ["lettering", "Lettering", [`Under *${d.nameFont}* you choose the letters of the names and headings. They are made for Latin letters; other scripts keep their usual look.`]],
-        ["music", "Music", ["Pick a song from our library. It never starts by itself: guests press play when they want to hear it."]],
+        ["music", "Music", ["Pick a song from our library, free of charge. It never starts by itself: guests press play when they want to hear it."]],
         ["language", "Page language", [`Under *${d.pageLanguage}* you choose the language of the buttons and labels your guests see. There are 12. What you write yourself is not translated.`]],
       ],
     },
@@ -178,7 +178,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
       title: "Pay and publish",
       intro: "You pay once for a page, for what is on it. There is no subscription.",
       sections: [
-        ["bill", "What is on the bill", ["The page itself, and only the extras you use: photos, music, a premium template, more recipients, check-in and the guest photo album. The estimate is shown while you work.", "The current prices are on the pricing page."]],
+        ["bill", "What is on the bill", ["The page itself, and only the extras you use: photos, a premium template, more recipients, check-in and the guest photo album. The estimate is shown while you work.", "The current prices are on the pricing page."]],
         ["pay", "How to pay", [howToPay, `Leave the checkout open until it says that the payment has arrived. You can also close it: the page is published either way.`]],
         ["discount", "Using a discount code", [`Choose *${d.discountCode}* at checkout, type the code and press *${d.applyCode}*. The normal price is crossed out and the new total is shown before you pay.`, "Only one discount counts at a time. If a sale is larger than your code, you get the sale."]],
         ["later", "Adding something later", [`You can keep editing after publishing. A new photo or extra gets its own small bill under *${d.tabs.bill}*, and guests see it once it is paid. Changing words, times and places costs nothing.`, "Removing something does not give money back."]],
