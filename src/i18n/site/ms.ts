@@ -16,6 +16,7 @@ export const ms: SiteMessages = {
   invitations: "Jemputan",
   cards: "Kad ucapan",
   scenesTitle: "Templat dari pelbagai negara",
+  ownDesign: { title: "Atau reka kad anda sendiri", text: "Mula dari contoh atau kanvas kosong. Alihkan teks, foto dan hiasan, pilih fon dan warna, tambah gerakan, malah tandatangan dengan jari. Nama setiap penerima terisi sendiri.", action: "Reka kad sendiri" },
   howTitle: "Cara ia berfungsi",
   steps: [
     ["Pilih majlis", "Perkahwinan, hari jadi, hari raya dan banyak lagi. Isi nama, majlis, foto dan muzik."],
@@ -82,7 +83,7 @@ export const ms: SiteMessages = {
   format: "Format",
   screenSize: "Saiz skrin",
   screens: { phone: "Telefon", desktop: "Desktop" },
-  formats: { scroll: "Halaman panjang", sheet: "Sehelai", poster: "Poster", envelope: "Sampul surat", fold: "Kad lipat", story: "Story", ticket: "Tiket", book: "Buku" },
+  formats: { scroll: "Halaman panjang", sheet: "Sehelai", poster: "Poster", envelope: "Sampul surat", fold: "Kad lipat", story: "Story", ticket: "Tiket", book: "Buku", canvas: "Reka sendiri" },
   occasions: {
     wedding: "Perkahwinan",
     birthday: "Hari jadi",

@@ -1,0 +1,459 @@
+/* A card its sender drew (T-103). The guest page and the editor both use it; src/domain/design/style.ts adds what differs per element. */
+.dz {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  direction: ltr;
+}
+.dz-el {
+  position: absolute;
+}
+.dz-enter,
+.dz-loop {
+  width: 100%;
+  height: 100%;
+}
+.dz-in {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dz-in[data-type="text"] {
+  height: auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-synthesis: style;
+}
+.dz-in[data-type="photo"] {
+  overflow: hidden;
+}
+.dz-in[data-type="photo"] > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* One set of outlines, for shapes and for photos. */
+.dz-in[data-shape="rounded"] {
+  border-radius: 6cqw;
+}
+.dz-in[data-shape="circle"] {
+  border-radius: 50%;
+}
+.dz-in[data-shape="arch"] {
+  border-radius: 50cqw 50cqw 0 0;
+}
+.dz-in[data-shape="leaf"] {
+  border-radius: 0 100% 0 100%;
+}
+.dz-in[data-shape="hexagon"] {
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.dz-in[data-shape="triangle"] {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.dz-in[data-shape="star"] {
+  clip-path: polygon(50% 0, 61.8% 35.3%, 98% 35.3%, 68.8% 57.3%, 79.4% 91.2%, 50% 70.6%, 20.6% 91.2%, 31.2% 57.3%, 2% 35.3%, 38.2% 35.3%);
+}
+.dz-in[data-shape="heart"],
+.dz-in[data-shape="flower"],
+.dz-in[data-shape="blob"],
+.dz-in[data-shape="wave"],
+.dz-in[data-shape="ticket"] {
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.dz-in[data-shape="heart"] {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92' preserveAspectRatio='none'%3E%3Cpath d='M50 92C20 68 0 50 0 27 0 11 12 0 26 0c10 0 19 6 24 15C55 6 64 0 74 0c14 0 26 11 26 27 0 23-20 41-50 65z'/%3E%3C/svg%3E");
+}
+.dz-in[data-shape="flower"] {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg%3E%3Ccircle cx='50' cy='24' r='24'/%3E%3Ccircle cx='74.7' cy='42' r='24'/%3E%3Ccircle cx='65.3' cy='71' r='24'/%3E%3Ccircle cx='34.7' cy='71' r='24'/%3E%3Ccircle cx='25.3' cy='42' r='24'/%3E%3Ccircle cx='50' cy='50' r='20'/%3E%3C/g%3E%3C/svg%3E");
+}
+.dz-in[data-shape="blob"] {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 3C74-2 97 17 97 44S88 90 62 96 8 90 4 62 26 8 50 3z'/%3E%3C/svg%3E");
+}
+.dz-in[data-shape="wave"] {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 30C17 0 33 0 50 30s33 30 50 0v70H0z'/%3E%3C/svg%3E");
+}
+.dz-in[data-shape="ticket"] {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0h100v38a6 12 0 0 0 0 24v38H0V62a6 12 0 0 0 0-24z'/%3E%3C/svg%3E");
+}
+
+/* A sheet nobody has turned to yet: only its background shows, and what is hidden this way starts moving once it is not. */
+.dz[data-waiting] > * {
+  display: none;
+}
+
+/* Several sheets on a guest page. Swiping works without a script, the buttons do not. */
+.sheets-track {
+  scrollbar-width: none;
+}
+[data-sheets][data-live] .sheets-nav {
+  display: flex;
+}
+
+/* Motion. In the editor it only plays when asked to. */
+@media (prefers-reduced-motion: no-preference) {
+  .dz[data-playing] .dz-enter[data-enter] {
+    animation: 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  .dz[data-playing] .dz-enter[data-enter="fade"] {
+    animation-name: dz-fade;
+  }
+  .dz[data-playing] .dz-enter[data-enter="rise"] {
+    animation-name: dz-rise;
+  }
+  .dz[data-playing] .dz-enter[data-enter="left"] {
+    animation-name: dz-left;
+  }
+  .dz[data-playing] .dz-enter[data-enter="right"] {
+    animation-name: dz-right;
+  }
+  .dz[data-playing] .dz-enter[data-enter="zoom"] {
+    animation-name: dz-zoom;
+  }
+  .dz[data-playing] .dz-enter[data-enter="letters"] .dz-in > span {
+    animation: dz-fade 0.35s ease-out backwards;
+  }
+  .dz[data-playing] .dz-loop[data-loop="float"] {
+    animation: dz-float 5s ease-in-out infinite alternate;
+  }
+  .dz[data-playing] .dz-loop[data-loop="sway"] {
+    transform-origin: 50% 90%;
+    animation: dz-sway 3.5s ease-in-out infinite alternate;
+  }
+  .dz[data-playing] .dz-loop[data-loop="pulse"] {
+    animation: dz-pulse 1.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes dz-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8cqw);
+  }
+}
+@keyframes dz-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14cqw);
+  }
+}
+@keyframes dz-right {
+  from {
+    opacity: 0;
+    transform: translateX(14cqw);
+  }
+}
+@keyframes dz-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes dz-float {
+  from {
+    transform: translateY(1.2cqw);
+  }
+  to {
+    transform: translateY(-1.2cqw);
+  }
+}
+@keyframes dz-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes dz-pulse {
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.dz-in[data-type="curve"],
+.dz-in[data-type="draw"] {
+  height: auto;
+  overflow: visible;
+}
+
+/* What falls or bursts behind the card's elements. Still in the editor until it plays. */
+.dz-air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dz-air > i {
+  position: absolute;
+  top: -6%;
+  width: 2.4cqw;
+  height: 2.4cqw;
+  animation: dz-fall 9s linear infinite paused;
+}
+.dz[data-playing] .dz-air > i {
+  animation-play-state: running;
+}
+.dz-air[data-weather="snow"] > i {
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+}
+.dz-air[data-weather="petals"] > i {
+  width: 3.4cqw;
+  height: 2.6cqw;
+  border-radius: 80% 10% 80% 20%;
+  background: #f7a8c0;
+}
+.dz-air[data-weather="confetti"] > i {
+  height: 3.6cqw;
+  background: #f4b92f;
+}
+.dz-air[data-weather="confetti"] > i:nth-child(4n + 1) {
+  background: #e9527c;
+}
+.dz-air[data-weather="confetti"] > i:nth-child(4n + 2) {
+  background: #2f9fd6;
+}
+.dz-air[data-weather="confetti"] > i:nth-child(4n + 3) {
+  background: #3fae6a;
+}
+.dz-air[data-weather="fireworks"] > i {
+  width: 34cqw;
+  height: 34cqw;
+  margin: -17cqw;
+  background: radial-gradient(circle, #ffe9a8 0 3%, transparent 4%), repeating-conic-gradient(#ffd45e 0 3deg, transparent 3deg 22.5deg);
+  mask-image: radial-gradient(circle, transparent 20%, #000 24% 58%, transparent 66%);
+  animation-name: dz-burst;
+  animation-timing-function: ease-out;
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(3n) {
+  filter: hue-rotate(290deg);
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(3n + 1) {
+  filter: hue-rotate(150deg);
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(n + 8) {
+  display: none;
+}
+.dz-air > i:nth-child(1) {
+  left: 1%;
+  animation-duration: 7.9s;
+  animation-delay: -3.1s;
+  scale: 0.53;
+}
+.dz-air > i:nth-child(2) {
+  left: 41%;
+  animation-duration: 10.9s;
+  animation-delay: -4.0s;
+  scale: 0.54;
+}
+.dz-air > i:nth-child(3) {
+  left: 82%;
+  animation-duration: 9.0s;
+  animation-delay: -0.8s;
+  scale: 0.79;
+}
+.dz-air > i:nth-child(4) {
+  left: 27%;
+  animation-duration: 7.4s;
+  animation-delay: -3.2s;
+  scale: 1.08;
+}
+.dz-air > i:nth-child(5) {
+  left: 65%;
+  animation-duration: 6.7s;
+  animation-delay: -4.3s;
+  scale: 0.91;
+}
+.dz-air > i:nth-child(6) {
+  left: 9%;
+  animation-duration: 6.4s;
+  animation-delay: -2.5s;
+  scale: 1.18;
+}
+.dz-air > i:nth-child(7) {
+  left: 52%;
+  animation-duration: 6.3s;
+  animation-delay: -0.8s;
+  scale: 0.79;
+}
+.dz-air > i:nth-child(8) {
+  left: 91%;
+  animation-duration: 9.2s;
+  animation-delay: -2.9s;
+  scale: 1.07;
+}
+.dz-air > i:nth-child(9) {
+  left: 32%;
+  animation-duration: 7.1s;
+  animation-delay: -4.0s;
+  scale: 0.63;
+}
+.dz-air > i:nth-child(10) {
+  left: 74%;
+  animation-duration: 6.6s;
+  animation-delay: -0.4s;
+  scale: 0.54;
+}
+.dz-air > i:nth-child(11) {
+  left: 15%;
+  animation-duration: 7.2s;
+  animation-delay: -3.8s;
+  scale: 1.04;
+}
+.dz-air > i:nth-child(12) {
+  left: 54%;
+  animation-duration: 8.8s;
+  animation-delay: -3.2s;
+  scale: 0.67;
+}
+.dz-air > i:nth-child(13) {
+  left: 98%;
+  animation-duration: 7.1s;
+  animation-delay: -1.7s;
+  scale: 0.90;
+}
+.dz-air > i:nth-child(14) {
+  left: 35%;
+  animation-duration: 9.2s;
+  animation-delay: -6.7s;
+  scale: 0.70;
+}
+.dz-air > i:nth-child(15) {
+  left: 74%;
+  animation-duration: 11.9s;
+  animation-delay: -6.1s;
+  scale: 0.62;
+}
+.dz-air > i:nth-child(16) {
+  left: 18%;
+  animation-duration: 8.1s;
+  animation-delay: -3.4s;
+  scale: 1.17;
+}
+.dz-air > i:nth-child(17) {
+  left: 60%;
+  animation-duration: 6.5s;
+  animation-delay: -3.7s;
+  scale: 1.11;
+}
+.dz-air > i:nth-child(18) {
+  left: 2%;
+  animation-duration: 7.9s;
+  animation-delay: -2.8s;
+  scale: 0.85;
+}
+.dz-air > i:nth-child(19) {
+  left: 38%;
+  animation-duration: 10.8s;
+  animation-delay: -9.1s;
+  scale: 1.16;
+}
+.dz-air > i:nth-child(20) {
+  left: 84%;
+  animation-duration: 8.8s;
+  animation-delay: -0.6s;
+  scale: 1.01;
+}
+.dz-air > i:nth-child(21) {
+  left: 24%;
+  animation-duration: 7.9s;
+  animation-delay: -7.8s;
+  scale: 1.08;
+}
+.dz-air > i:nth-child(22) {
+  left: 64%;
+  animation-duration: 7.7s;
+  animation-delay: -6.8s;
+  scale: 0.74;
+}
+.dz-air > i:nth-child(23) {
+  left: 4%;
+  animation-duration: 11.6s;
+  animation-delay: -2.0s;
+  scale: 0.58;
+}
+.dz-air > i:nth-child(24) {
+  left: 49%;
+  animation-duration: 6.4s;
+  animation-delay: -1.8s;
+  scale: 1.02;
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(1) {
+  top: 18%;
+  left: 20%;
+  animation-duration: 3.5s;
+  animation-delay: -0.0s;
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(2) {
+  top: 14%;
+  left: 78%;
+  animation-duration: 3.5s;
+  animation-delay: -0.9s;
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(3) {
+  top: 34%;
+  left: 50%;
+  animation-duration: 3.5s;
+  animation-delay: -1.8s;
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(4) {
+  top: 56%;
+  left: 12%;
+  animation-duration: 3.5s;
+  animation-delay: -2.7s;
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(5) {
+  top: 50%;
+  left: 88%;
+  animation-duration: 3.5s;
+  animation-delay: -0.1s;
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(6) {
+  top: 84%;
+  left: 30%;
+  animation-duration: 3.5s;
+  animation-delay: -1.0s;
+}
+.dz-air[data-weather="fireworks"] > i:nth-child(7) {
+  top: 86%;
+  left: 76%;
+  animation-duration: 3.5s;
+  animation-delay: -1.9s;
+}
+@keyframes dz-fall {
+  50% {
+    transform: translate(5cqw, 100cqw) rotate(200deg);
+  }
+  100% {
+    transform: translate(-3cqw, 200cqw) rotate(400deg);
+  }
+}
+@keyframes dz-burst {
+  0% {
+    transform: scale(0.05);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dz-air {
+    display: none;
+  }
+}

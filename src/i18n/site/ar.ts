@@ -16,6 +16,7 @@ export const ar: SiteMessages = {
   invitations: "الدعوات",
   cards: "بطاقات التهنئة",
   scenesTitle: "قوالب من بلدان مختلفة",
+  ownDesign: { title: "أو صمّم بطاقتك بنفسك", text: "ابدأ من نموذج أو من لوحة فارغة. حرّك النصوص والصور والزخارف، واختر الخطوط والألوان، وأضف الحركة، بل ووقّع بإصبعك. يظهر اسم كل مستلم تلقائيًا.", action: "صمّم بطاقتك" },
   howTitle: "كيف يعمل",
   steps: [
     ["اختر المناسبة", "أعراس وأعياد ميلاد وأعياد وغيرها. أضف الأسماء والفعاليات والصور والموسيقى."],
@@ -82,7 +83,7 @@ export const ar: SiteMessages = {
   format: "الشكل",
   screenSize: "حجم الشاشة",
   screens: { phone: "الهاتف", desktop: "الكمبيوتر" },
-  formats: { scroll: "صفحة طويلة", sheet: "ورقة واحدة", poster: "ملصق", envelope: "ظرف", fold: "بطاقة مطوية", story: "قصة", ticket: "تذكرة", book: "كتاب" },
+  formats: { scroll: "صفحة طويلة", sheet: "ورقة واحدة", poster: "ملصق", envelope: "ظرف", fold: "بطاقة مطوية", story: "قصة", ticket: "تذكرة", book: "كتاب", canvas: "تصميمك الخاص" },
   occasions: {
     wedding: "زفاف",
     birthday: "عيد ميلاد",

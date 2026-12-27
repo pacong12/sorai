@@ -16,6 +16,7 @@ export const de: SiteMessages = {
   invitations: "Einladungen",
   cards: "Grußkarten",
   scenesTitle: "Vorlagen aus aller Welt",
+  ownDesign: { title: "Oder gestalte deine eigene Karte", text: "Beginne mit einem Beispiel oder einer leeren Karte. Verschiebe Texte, Fotos und Verzierungen, wähle Schriften und Farben, füge Bewegung hinzu und unterschreibe sogar mit dem Finger. Der Name jedes Empfängers erscheint von selbst.", action: "Eigene Karte gestalten" },
   howTitle: "So funktioniert's",
   steps: [
     ["Anlass wählen", "Hochzeiten, Geburtstage, Feiertage und mehr. Namen, Termine, Fotos und Musik eintragen."],
@@ -82,7 +83,7 @@ export const de: SiteMessages = {
   format: "Format",
   screenSize: "Bildschirmgröße",
   screens: { phone: "Handy", desktop: "Computer" },
-  formats: { scroll: "Lange Seite", sheet: "Ein Blatt", poster: "Poster", envelope: "Umschlag", fold: "Klappkarte", story: "Story", ticket: "Ticket", book: "Buch" },
+  formats: { scroll: "Lange Seite", sheet: "Ein Blatt", poster: "Poster", envelope: "Umschlag", fold: "Klappkarte", story: "Story", ticket: "Ticket", book: "Buch", canvas: "Eigenes Design" },
   occasions: {
     wedding: "Hochzeit",
     birthday: "Geburtstag",

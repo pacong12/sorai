@@ -61,6 +61,26 @@ export const en: HelpWriter = (d, { howToPay }) => ({
       intro: "Formats, templates, photos, video, music and the language your guests read.",
       sections: [
         ["format", "Format", ["The format decides how the page opens: as a long page, an envelope, a book, a poster, a ticket and so on. Each occasion offers the formats that suit it.", "You can switch at any time. The content stays the same."]],
+        [
+          "own-design",
+          "Design your own card",
+          [
+            "For greeting cards only. Open *Designs* in the menu and press *New design*, or choose *Your own design* under the format of your card. There you arrange text, photos, decorations, colors and motion on a canvas.",
+            {
+              points: [
+                "Start from *Samples*. *Change the style* swaps the fonts and colors of the whole card and leaves its content alone.",
+                "Drag to move, double-tap to write. Right-click, or hold your finger still, to copy, lock or delete.",
+                "To swap a photo, pick it and choose *Replace photo*, or drag a new one onto it. Its size and frame stay.",
+                "Under *Photos*, lay down one of the *Empty frames* and tap it to fill it. Double-tap a photo to move it inside its frame.",
+                "If part of a photo is still cut off, choose *Whole photo* or *Match the frame to the photo*.",
+                "A card can have up to 10 pages. Press *Add a page* below the last one, and use the arrows above each page to put them in order. Recipients swipe the card to turn the page.",
+                "*Guest name* on the card changes with the link each recipient opens.",
+                "On a computer: hold Alt while dragging to duplicate, hold Space to move around when zoomed in.",
+              ],
+            },
+            "Only photos used on the canvas are billed, not the ones you upload. Photos that are on no card at all are deleted automatically after 30 days.",
+          ],
+        ],
         ["template", "Template", [`The template is the drawing and its animation. The ones marked *${d.suits}* were made for your occasion, but you can use any of them.`, `Some templates are premium and add to the bill. To change a published page to a premium template, choose *${d.unpublish}* first, pick the template, then pay.`]],
         [
           "photos",

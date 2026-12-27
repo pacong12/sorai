@@ -16,6 +16,7 @@ export const pt: SiteMessages = {
   invitations: "Convites",
   cards: "Cartões de felicitações",
   scenesTitle: "Modelos de vários países",
+  ownDesign: { title: "Ou crie seu próprio cartão", text: "Comece com um exemplo ou com uma tela em branco. Mova textos, fotos e enfeites, escolha fontes e cores, adicione movimento e até assine com o dedo. O nome de cada destinatário aparece sozinho.", action: "Criar meu cartão" },
   howTitle: "Como funciona",
   steps: [
     ["Escolha o momento", "Casamentos, aniversários, festas e muito mais. Adicione nomes, eventos, fotos e música."],
@@ -82,7 +83,7 @@ export const pt: SiteMessages = {
   format: "Formato",
   screenSize: "Tamanho da tela",
   screens: { phone: "Celular", desktop: "Computador" },
-  formats: { scroll: "Página longa", sheet: "Folha única", poster: "Pôster", envelope: "Envelope", fold: "Cartão dobrado", story: "Story", ticket: "Ingresso", book: "Livro" },
+  formats: { scroll: "Página longa", sheet: "Folha única", poster: "Pôster", envelope: "Envelope", fold: "Cartão dobrado", story: "Story", ticket: "Ingresso", book: "Livro", canvas: "Seu próprio design" },
   occasions: {
     wedding: "Casamento",
     birthday: "Aniversário",

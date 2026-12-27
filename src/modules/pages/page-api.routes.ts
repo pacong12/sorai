@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { isLocalDate } from "../../domain/datetime";
 import { parseHiddenParts, parseOccasionDetails } from "../../domain/occasion-content";
-import { formatChoices, PAGE_FORMATS } from "../../domain/page-formats";
+import { ownFormats, PAGE_FORMATS } from "../../domain/page-formats";
 import { nextStatus } from "../../domain/page-rules";
 import { validateSlug } from "../../domain/slug";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../i18n/locales";
@@ -24,6 +24,7 @@ import { responsesDashboardRoutes } from "../responses/responses.routes";
 import { GALLERY_LAYOUTS } from "../../domain/gallery";
 import { NAME_FONT_CODES } from "../../domain/name-fonts";
 import { parseYoutubeId } from "../../domain/youtube";
+import { designRoutes } from "../design/design.routes";
 import { contentRoutes } from "./content.routes";
 import { duplicatePage } from "./duplicate-page.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
@@ -162,7 +163,7 @@ pageApiRoutes.put("/video", async (c) => {
 pageApiRoutes.put("/format", async (c) => {
   const page = c.get("page");
   const body = await parseJson(c, z.strictObject({ format: z.enum(PAGE_FORMATS) }));
-  if (!body || !formatChoices(page.occasion, page.format).includes(body.format)) return apiError(c, "invalid_input");
+  if (!body || !ownFormats(page.occasion, page.format).includes(body.format)) return apiError(c, "invalid_input");
   await setFormat(c.get("db"), page.id, body.format, c.get("now")());
   return apiOk(c);
 });
@@ -200,6 +201,7 @@ pageApiRoutes.post("/duplicate", async (c) => {
 
 pageApiRoutes.route("/", contentRoutes);
 pageApiRoutes.route("/", mediaRoutes);
+pageApiRoutes.route("/", designRoutes);
 pageApiRoutes.route("/", cardRoutes);
 pageApiRoutes.route("/", voiceRoutes);
 pageApiRoutes.route("/", albumRoutes);

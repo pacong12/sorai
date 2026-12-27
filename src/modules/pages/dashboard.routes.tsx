@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
 import { Hono } from "hono";
 import { requireUser } from "../../auth/middleware";
 import { isStaff } from "../../domain/platform-roles";
-import { formatChoices, isPageFormat } from "../../domain/page-formats";
+import { isPageFormat, ownFormats } from "../../domain/page-formats";
 import { isPageTheme } from "../../domain/themes";
 import { isImageShape } from "../../domain/card-image";
 import { isPubliclyVisible } from "../../domain/page-rules";
@@ -12,6 +12,8 @@ import { PublicPageView } from "../../views/public/page-view";
 import { ThemePreview } from "../../views/public/theme-preview";
 import { loadPageMedia } from "../media/media.repository";
 import { BASE_REGION } from "../../domain/regions";
+import { sheetsShown } from "../../domain/design/sheets";
+import { loadDesign } from "../design/design.repository";
 import { listNotes } from "../responses/responses.repository";
 import { senderVoice } from "../voices/voices.repository";
 import { loadBill } from "../payments/billing.repository";
@@ -38,9 +40,9 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
   const page = c.get("page");
   const db = c.get("db");
   const tried = await findOfferedTheme(db, Number(c.req.query("template")), page.occasion);
-  const [content, media, bill, theme, notes, voiceKey] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page, BASE_REGION), tried ?? findTemplateTheme(db, page.templateId), listNotes(db, page.id, { includeHidden: false }), senderVoice(db, page.id)]);
+  const [content, media, bill, theme, notes, voiceKey, drawing] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page, BASE_REGION), tried ?? findTemplateTheme(db, page.templateId), listNotes(db, page.id, { includeHidden: false }), senderVoice(db, page.id), page.kind === "card" ? loadDesign(db, page.id) : null]);
   const format = c.req.query("format");
-  const shown = isPageFormat(format) && formatChoices(page.occasion, page.format).includes(format) ? { ...page, format } : page;
+  const shown = isPageFormat(format) && ownFormats(page.occasion, page.format).includes(format) ? { ...page, format } : page;
   return c.html(
     <PublicPageView
       page={shown}
@@ -50,6 +52,7 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
       wishes={[]}
       notes={notes}
       voiceKey={voiceKey}
+      drawn={drawing && { design: sheetsShown(drawing.design), nonce: c.get("secureHeadersNonce") }}
       viewer={{ recipientName: publicMessages(isLocale(page.locale) ? page.locale : DEFAULT_LOCALE).sampleRecipient, recipientCode: null, paxQuota: 2 }}
       acceptsResponses={false}
       rsvpOpen={false}

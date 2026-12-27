@@ -47,7 +47,7 @@ describe("T-031 formats and the two products", () => {
         expect(asksGifts(occasion)).toBe(true);
       }
     }
-    expect(new Set(Object.values(OCCASION_FORMATS).flat())).toEqual(new Set(PAGE_FORMATS));
+    expect(new Set(Object.values(OCCASION_FORMATS).flat())).toEqual(new Set(PAGE_FORMATS.filter((format) => format !== "canvas")));
     expect(occasions.filter((occasion) => OCCASIONS[occasion].kind === "card" && asksGifts(occasion))).toEqual(["eid_fitr", "lunar_new_year", "birthday_card"]);
     // A page from before formats existed can stay as it is.
     expect(formatChoices("christmas", "scroll")).toEqual([...OCCASION_FORMATS.christmas, "scroll"]);

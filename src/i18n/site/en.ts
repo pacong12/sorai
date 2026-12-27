@@ -16,6 +16,7 @@ export const en: SiteMessages = {
   invitations: "Invitations",
   cards: "Greeting cards",
   scenesTitle: "Templates from around the world",
+  ownDesign: { title: "Or design your own card", text: "Start from a sample or a blank canvas. Move text, photos and decorations around, choose fonts and colors, add motion, even sign it with your finger. Each recipient’s name fills itself in.", action: "Design your own card" },
   howTitle: "How it works",
   steps: [
     ["Pick a moment", "Weddings, birthdays, holidays and more. Add names, events, photos and music."],
@@ -82,7 +83,7 @@ export const en: SiteMessages = {
   format: "Format",
   screenSize: "Screen size",
   screens: { phone: "Phone", desktop: "Desktop" },
-  formats: { scroll: "Long page", sheet: "Single sheet", poster: "Poster", envelope: "Envelope", fold: "Folded card", story: "Story", ticket: "Ticket", book: "Book" },
+  formats: { scroll: "Long page", sheet: "Single sheet", poster: "Poster", envelope: "Envelope", fold: "Folded card", story: "Story", ticket: "Ticket", book: "Book", canvas: "Your own design" },
   occasions: {
     wedding: "Wedding",
     birthday: "Birthday",

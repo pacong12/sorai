@@ -8,6 +8,8 @@ import { parseJson } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { adminRoutes } from "../admin/admin.routes";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
+import { listDesigns } from "../design/design.repository";
+import { assetRoutes } from "../design/design.routes";
 import { contactRoutes } from "../contacts/contact.routes";
 import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
@@ -36,6 +38,9 @@ apiRoutes.get("/session", async (c) => {
 });
 
 apiRoutes.get("/pages", async (c) => c.json({ pages: await listPagesForUser(c.get("db"), c.get("user").id) }));
+
+/** T-103: the cards this user drew. */
+apiRoutes.get("/designs", async (c) => c.json({ designs: await listDesigns(c.get("db"), c.get("user").id) }));
 
 /** Every payment of the signed-in user, over all their pages. */
 apiRoutes.get("/payments", async (c) => {
@@ -68,6 +73,7 @@ apiRoutes.post("/pages", async (c) => {
 
 apiRoutes.route("/pages/:id{[0-9]+}", pageApiRoutes);
 
+apiRoutes.route("/assets", assetRoutes);
 apiRoutes.route("/account/contact", contactRoutes);
 apiRoutes.route("/account/review", reviewRoutes);
 

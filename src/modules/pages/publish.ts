@@ -4,13 +4,14 @@ import { pages } from "../../db/schema";
 import { interactiveUntil, nextStatus, publishBlockers, type PublishBlocker } from "../../domain/page-rules";
 import { BASE_REGION } from "../../domain/regions";
 import { err, ok, type Result } from "../../lib/result";
+import { countDesigned } from "../design/design.repository";
 import { cardUntil } from "../cards/cards.repository";
 import { grantFreeItems, loadBill } from "../payments/billing.repository";
 import { loadPageContent, publishCounts, setStatus, type PageRow } from "./pages.repository";
 
 export async function blockersOf(db: Db, page: PageRow): Promise<PublishBlocker[]> {
-  const counts = await publishCounts(db, page.id);
-  return publishBlockers({ kind: page.kind, peopleCount: counts.people, eventCount: counts.events, senderName: page.senderName, message: page.message });
+  const [counts, designed] = await Promise.all([publishCounts(db, page.id), page.format === "canvas" ? countDesigned(db, page.id) : null]);
+  return publishBlockers({ kind: page.kind, peopleCount: counts.people, eventCount: counts.events, senderName: page.senderName, message: page.message, designed });
 }
 
 /** T-033: a page goes out complete and paid, whether the owner presses the button or their payment arrives. */

@@ -289,6 +289,15 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 ### `reviews` (T-099)
 Satu ulasan per pelanggan (`user_id` UNIQUE, ikut terhapus bersama akun): `name`, `text`, `locale`, `occasion`, `is_shown` (default 0; kembali 0 setiap kali tulisannya diubah).
 
+### `page_designs` (T-103)
+`page_id` (PK, FK → pages ON DELETE CASCADE), `design` (JSON berisi 1 sampai 10 lembar, diperiksa `cardSchema` di `src/domain/design/model.ts`), `lock_version` (simpan dari jendela lama ditolak), `updated_at`, `picture_key` (gambar pratinjau link di penyimpanan, `design/<key>`; salinan kartu memakai berkas yang sama sampai salah satunya diperbarui). Hanya dipakai kartu berformat `canvas`.
+
+### `design_assets` (T-103)
+Gambar yang diunggah di editor, milik akun dan bisa dipakai di banyak kartu: `user_id`, `storage_key` UNIQUE, `mime`, `bytes`, `width`, `height`, `created_at`, `last_used_at`. Maksimal 200 per akun. Yang tidak dipakai kartu mana pun dihapus 30 hari setelah `last_used_at`.
+
+### `page_design_assets` (T-103)
+`page_id` + `asset_id`, `added_at`: gambar mana dipakai kartu mana. Setiap baris dihitung satu `photo` di tagihan. Ditulis ulang setiap desain disimpan; gambar yang masih dipakai tidak bisa dihapus.
+
 ## 7. State machine
 
 **`pages.status`**

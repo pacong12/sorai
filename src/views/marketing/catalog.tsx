@@ -16,6 +16,7 @@ import { NormalPrice, SaleNote } from "./sale";
 import { SCENE_LOOKS } from "../scenes";
 import { CardMotion } from "../scenes/motion";
 import { Faq } from "./faq";
+import { OwnDesign } from "./own-design";
 import { BAND, ClosingBand, LANDING_SCRIPT, pageTitle, SiteShell } from "./site-shell";
 import { breadcrumbs, faqPage, templateList } from "./structured-data";
 
@@ -153,6 +154,7 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
           ))}
         </ul>
       </section>
+      {kind === "card" && <OwnDesign locale={locale} m={m} />}
       <OccasionTips guide={guide} />
       {guide.faq.length > 0 && <Faq title={guide.labels.questions} questions={guide.faq} />}
       <ClosingBand m={m} locale={locale} />

@@ -29,9 +29,10 @@ import { VideoSection } from "./video-section"
 
 function PhotosStep() {
   const { gallery, video } = usePageParts()
+  const isDrawn = usePage().data.page.format === "canvas"
   return (
     <>
-      <CoverPhotoSection />
+      {!isDrawn && <CoverPhotoSection />}
       {gallery && <GallerySection />}
       {video && <VideoSection />}
       <MusicSection />
@@ -52,7 +53,7 @@ function PublishStep() {
         <>
           <ShareSection withView />
           <QrSection />
-          <ImageSection />
+          {page.format !== "canvas" && <ImageSection />}
         </>
       )}
       <div className={cn("grid items-start gap-6", !isWide && "xl:grid-cols-2")}>

@@ -16,6 +16,7 @@ export const zh: SiteMessages = {
   invitations: "请柬",
   cards: "贺卡",
   scenesTitle: "来自世界各地的模板",
+  ownDesign: { title: "或者自己设计贺卡", text: "从示例或空白画布开始。移动文字、照片和装饰，选择字体和颜色，添加动画，甚至可以用手指签名。每位收件人的名字会自动填入。", action: "设计我的贺卡" },
   howTitle: "使用方式",
   steps: [
     ["选择场合", "婚礼、生日、节日等。填写姓名、活动、照片和音乐。"],
@@ -82,7 +83,7 @@ export const zh: SiteMessages = {
   format: "形式",
   screenSize: "屏幕尺寸",
   screens: { phone: "手机", desktop: "电脑" },
-  formats: { scroll: "长页面", sheet: "单张", poster: "海报", envelope: "信封", fold: "折叠卡", story: "快拍", ticket: "门票", book: "书册" },
+  formats: { scroll: "长页面", sheet: "单张", poster: "海报", envelope: "信封", fold: "折叠卡", story: "快拍", ticket: "门票", book: "书册", canvas: "自己设计" },
   occasions: {
     wedding: "婚礼",
     birthday: "生日",

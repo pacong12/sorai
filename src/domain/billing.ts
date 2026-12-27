@@ -1,5 +1,6 @@
 import type { HideablePart } from "./occasion-content";
 import type { PageKind } from "./occasions";
+import type { PageFormat } from "./page-formats";
 import { type Currency, currencyOf, type Region } from "./regions";
 import type { TemplateTier } from "./themes";
 
@@ -43,6 +44,9 @@ export const isBillItem = (value: string): value is BillItem => (BILL_ITEMS as r
 
 type Photo = { id: number; kind: "cover" | "person" | "gallery" };
 const PHOTO_ORDER = { cover: 0, person: 1, gallery: 2 } as const;
+
+/** A drawn card (T-103) has no cover: its pictures lie on the canvas, and are counted there. */
+export const photosIn = <P extends Photo>(format: PageFormat, photos: readonly P[]): readonly P[] => (format === "canvas" ? photos.filter(({ kind }) => kind === "gallery") : photos);
 
 /** The photos guests can see, the most important first; a switched-off gallery costs nothing. */
 export function billablePhotos<P extends Photo>(photos: readonly P[], hiddenParts: readonly HideablePart[]): P[] {

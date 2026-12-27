@@ -1,14 +1,15 @@
 import { and, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { media, orders, pageMembers, pages, plans, prices, recipients, templates, user } from "../../db/schema";
-import { addItems, type Bill, type BillItem, billablePhotos, billFor, BILL_ITEMS, EVERYTHING, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, usageOf } from "../../domain/billing";
+import { addItems, type Bill, type BillItem, billablePhotos, billFor, BILL_ITEMS, EVERYTHING, type Extra, type Items, itemsOf, itemsOfPlan, paidPhotos, photosIn, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, usageOf } from "../../domain/billing";
 import type { Discount } from "../../domain/discounts";
 import { parsePlatformRole, publishesFree } from "../../domain/platform-roles";
 import { BASE_REGION, type Region } from "../../domain/regions";
+import { assetsOnCard } from "../design/design.repository";
 import type { PageMedia } from "../media/media.repository";
 import type { PageRow } from "../pages/pages.repository";
 
-type BilledPage = Pick<PageRow, "id" | "kind" | "templateId" | "musicTrackId" | "hiddenParts" | "extras" | "grantedItems">;
+type BilledPage = Pick<PageRow, "id" | "kind" | "format" | "templateId" | "musicTrackId" | "hiddenParts" | "extras" | "grantedItems">;
 
 const priceColumns = { code: prices.code, amountIdr: prices.amountIdr, usdMid: prices.usdMid, usdHigh: prices.usdHigh };
 
@@ -57,8 +58,9 @@ export type PageBill = Bill & { prices: Prices; covered: Items; usage: Items };
 
 /** What the page still has to pay for, from what is on it right now. Whether there is anything to pay does not depend on the discount. */
 export async function loadBill(db: Db, page: BilledPage, region: Region, discount: Discount | null = null): Promise<PageBill> {
-  const [coverage, [photos, template, guests]] = await Promise.all([
+  const [coverage, drawn, [photos, template, guests]] = await Promise.all([
     loadCoverage(db, page, region),
+    page.format === "canvas" ? assetsOnCard(db, page.id) : [],
     db.batch([
       db.select({ id: media.id, kind: media.kind }).from(media).where(eq(media.pageId, page.id)),
       db.select({ tier: templates.tier }).from(templates).where(eq(templates.id, page.templateId)),
@@ -67,7 +69,7 @@ export async function loadBill(db: Db, page: BilledPage, region: Region, discoun
   ]);
   const usage = usageOf({
     kind: page.kind,
-    photos: billablePhotos(photos, page.hiddenParts).length,
+    photos: drawn.length + billablePhotos(photosIn(page.format, photos), page.hiddenParts).length,
     hasMusic: page.musicTrackId !== null,
     tier: template[0]?.tier ?? "free",
     recipients: guests[0]?.n ?? 0,
@@ -76,13 +78,17 @@ export async function loadBill(db: Db, page: BilledPage, region: Region, discoun
   return { ...coverage, usage, ...billFor(usage, coverage.covered, coverage.prices, discount?.percent) };
 }
 
-export type PaidContent = { media: PageMedia; hasCheckin: boolean; hasAlbum: boolean };
+export type PaidContent = { media: PageMedia; hasCheckin: boolean; hasAlbum: boolean; /** Which pictures of a drawn card. */ assets: ReadonlySet<string> };
 
 /** What guests may see of the page's photos, music and check-in code. */
 export async function paidContent(db: Db, page: BilledPage, all: PageMedia): Promise<PaidContent> {
-  const { covered, prices: now } = await loadCoverage(db, page, BASE_REGION);
+  const [{ covered, prices: now }, drawn] = await Promise.all([loadCoverage(db, page, BASE_REGION), page.format === "canvas" ? assetsOnCard(db, page.id) : []]);
+  const paid = covered.photo ?? 0;
+  // What lies on the card comes before the gallery below it.
+  const left = { ...covered, photo: Math.max(0, paid - drawn.length) };
   return {
-    media: { ...all, photos: paidPhotos(all.photos, page.hiddenParts, covered, now), music: isPaidFor("music", covered, now) ? all.music : null },
+    assets: new Set(now.photo === 0 ? drawn : drawn.slice(0, paid)),
+    media: { ...all, photos: paidPhotos(photosIn(page.format, all.photos), page.hiddenParts, left, now), music: isPaidFor("music", covered, now) ? all.music : null },
     hasCheckin: page.extras.includes("checkin") && isPaidFor("checkin", covered, now),
     hasAlbum: page.extras.includes("album") && isPaidFor("album", covered, now),
   };

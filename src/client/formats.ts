@@ -129,6 +129,47 @@ function setupStory(calm: boolean): void {
   if (start > 0) go(start, "auto");
 }
 
+/** A drawn card of several sheets: buttons beside the swiping, and each sheet moves when it comes up. */
+function setupSheets(calm: boolean): void {
+  const root = document.querySelector<HTMLElement>("[data-sheets]");
+  const track = root?.querySelector<HTMLElement>(".sheets-track");
+  const count = root?.querySelector<HTMLElement>("[data-sheet-count]");
+  if (!root || !track) return;
+  const sheets = [...track.querySelectorAll<HTMLElement>("[data-sheet]")];
+  let current = 0;
+  const setEnds = setupSteps(root, track, (by) => sheets[current + by]?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest", inline: "center" }));
+  const show = (index: number) => {
+    current = index;
+    if (count) count.textContent = `${index + 1} / ${sheets.length}`;
+    setEnds(index, sheets.length);
+  };
+  const drawingOf = (sheet: Element) => sheet.querySelector<HTMLElement>(".dz");
+  // Its elements wait for the guest, or they would have moved before anybody saw it.
+  if (!calm) for (const sheet of sheets.slice(1)) drawingOf(sheet)?.toggleAttribute("data-waiting", true);
+  const starts = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        drawingOf(target)?.removeAttribute("data-waiting");
+        starts.unobserve(target);
+      }
+    },
+    { root: track, threshold: 0.4 },
+  );
+  const turns = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) if (isIntersecting && target instanceof HTMLElement) show(sheets.indexOf(target));
+    },
+    { root: track, threshold: 0.6 },
+  );
+  for (const sheet of sheets) {
+    starts.observe(sheet);
+    turns.observe(sheet);
+  }
+  root.dataset.live = "";
+  show(0);
+}
+
 function setupBook(): void {
   const book = document.querySelector<HTMLElement>("[data-book]");
   if (!book) return;
@@ -155,5 +196,6 @@ export function setupFormats(calm: boolean): void {
   setupCover(calm);
   setupOpening(calm);
   setupStory(calm);
+  setupSheets(calm);
   setupBook();
 }

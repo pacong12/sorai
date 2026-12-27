@@ -25,9 +25,11 @@ export type PublishInput = {
   eventCount: number;
   senderName: string;
   message: string;
+  /** T-103: how many things lie on a card drawn by its owner; left out or null = not such a card. */
+  designed?: number | null;
 };
 
-export type PublishBlocker = "needs_person" | "needs_event" | "needs_sender" | "needs_message";
+export type PublishBlocker = "needs_person" | "needs_event" | "needs_sender" | "needs_message" | "needs_design";
 
 /** AC-02.1: what is still missing before a page may be published. */
 export function publishBlockers(input: PublishInput): PublishBlocker[] {
@@ -39,7 +41,10 @@ export function publishBlockers(input: PublishInput): PublishBlocker[] {
   }
   const blockers: PublishBlocker[] = [];
   if (!input.senderName.trim()) blockers.push("needs_sender");
-  if (!input.message.trim()) blockers.push("needs_message");
+  // The words are on the drawing itself.
+  if (typeof input.designed === "number") {
+    if (input.designed === 0) blockers.push("needs_design");
+  } else if (!input.message.trim()) blockers.push("needs_message");
   return blockers;
 }
 

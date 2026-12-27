@@ -14,6 +14,7 @@ export const id = {
   invitations: "Undangan",
   cards: "Kartu ucapan",
   scenesTitle: "Template dari berbagai negara",
+  ownDesign: { title: "Atau desain kartu Anda sendiri", text: "Mulai dari contoh atau kanvas kosong. Geser teks, foto, dan hiasan, pilih font dan warna, beri gerakan, bahkan tanda tangani dengan jari. Nama setiap penerima terisi sendiri.", action: "Desain kartu sendiri" },
   howTitle: "Cara kerja",
   steps: [
     ["Pilih momen", "Pernikahan, ulang tahun, hari raya, dan momen lain. Isi nama, acara, foto, dan musik."],
@@ -81,7 +82,7 @@ export const id = {
   format: "Format",
   screenSize: "Ukuran layar",
   screens: { phone: "HP", desktop: "Desktop" },
-  formats: { scroll: "Halaman panjang", sheet: "Satu lembar", poster: "Poster", envelope: "Amplop", fold: "Kartu lipat", story: "Story", ticket: "Tiket", book: "Buku" },
+  formats: { scroll: "Halaman panjang", sheet: "Satu lembar", poster: "Poster", envelope: "Amplop", fold: "Kartu lipat", story: "Story", ticket: "Tiket", book: "Buku", canvas: "Desain sendiri" },
   occasions: {
     wedding: "Pernikahan",
     birthday: "Ulang tahun",

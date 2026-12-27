@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react"
-import { formatChoices } from "@domain/page-formats"
+import { ownFormats } from "@domain/page-formats"
 import { themeSpec, type PageTheme } from "@domain/themes"
 import { formValues } from "@/components/form-fields"
 import { FormatChoices } from "@/components/format-choices"
@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { formatPrice, locale, m, site } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
 import { useStepForm, useStepSave } from "@/lib/use-step-save"
+import { DesignSection } from "../design/design-section"
 import { CoverPhotoSection, MusicSection } from "./content-media"
 import { NameFontSection } from "./name-font-section"
 import { Section, usePage } from "./page-kit"
@@ -33,7 +34,7 @@ function FormatSection() {
   return (
     <Section title={m.format} description={m.formatIntro}>
       <FormatChoices
-        formats={formatChoices(occasion, format)}
+        formats={ownFormats(occasion, format)}
         value={picked}
         onChange={setPicked}
         action={(choice) => (
@@ -103,21 +104,24 @@ function TemplateSection() {
 }
 
 export function LookSections() {
+  // A drawn card has its own letters and colors.
+  const isDrawn = usePage().data.page.format === "canvas"
   return (
     <>
       <FormatSection />
-      <TemplateSection />
-      <NameFontSection />
+      {isDrawn ? <DesignSection /> : <TemplateSection />}
+      {!isDrawn && <NameFontSection />}
     </>
   )
 }
 
 /** How the page looks and sounds; what it says is on the content tab. */
 export function LookTab() {
+  const isDrawn = usePage().data.page.format === "canvas"
   return (
     <>
       <LookSections />
-      <CoverPhotoSection />
+      {!isDrawn && <CoverPhotoSection />}
       <MusicSection />
     </>
   )

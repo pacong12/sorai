@@ -225,6 +225,13 @@
       "when": 1798270789742,
       "tag": "0031_discounts_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1798339038814,
+      "tag": "0032_canvas_cards",
+      "breakpoints": true
     }
   ]
 }

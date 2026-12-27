@@ -1,6 +1,7 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { brand } from "../../config/brand";
+import { sheetsShown } from "../../domain/design/sheets";
 import { paidContent } from "../payments/billing.repository";
 import type { AppEnv } from "../../env";
 import { eventInstant } from "../../domain/datetime";
@@ -19,6 +20,7 @@ import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
 import { type EventRow, findEvent, listEventTimes, visibleEvents } from "../pages/page-content.repository";
 import { findPageBySlug, loadPageContent, type PageRow } from "../pages/pages.repository";
+import { findPictureKey, loadDesign, pictureObjectKey } from "../design/design.repository";
 import { loadPageMedia } from "../media/media.repository";
 import { findTemplateTheme } from "../pages/template.repository";
 import { findRecipientByCode, invitedEventIds, markOpened, type RecipientRow } from "../recipients/recipients.repository";
@@ -85,7 +87,7 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
   const opens = page.kind === "card" ? waitsUntil(page, c.get("now")()) : null;
   if (opens) return c.html(<WaitingCardView page={page} theme={await findTemplateTheme(db, page.templateId)} recipientName={recipient?.name ?? null} opens={opens} />);
   if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
-  const [allContent, allMedia, wishes, theme, invitedIds, notes, voiceKey] = await Promise.all([
+  const [allContent, allMedia, wishes, theme, invitedIds, notes, voiceKey, drawing] = await Promise.all([
     loadPageContent(db, page.id),
     loadPageMedia(db, page),
     page.allowWishes && page.kind === "invitation" ? listWishes(db, page.id, { includeHidden: false }) : Promise.resolve([]),
@@ -93,8 +95,9 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
     recipient ? invitedEventIds(db, recipient.id) : [],
     page.kind === "card" ? listNotes(db, page.id, { includeHidden: false }) : [],
     page.kind === "card" ? senderVoice(db, page.id) : null,
+    page.format === "canvas" ? loadDesign(db, page.id) : null,
   ]);
-  const { media, hasCheckin, hasAlbum } = await paidContent(db, page, allMedia);
+  const { media, hasCheckin, hasAlbum, assets } = await paidContent(db, page, allMedia);
   const content = { ...allContent, events: visibleEvents(allContent.events, invitedIds) };
   const now = c.get("now")();
   const card = shareCard(page, theme, allContent.events);
@@ -112,6 +115,7 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
       wishes={wishes}
       notes={notes}
       voiceKey={voiceKey}
+      drawn={drawing && { design: sheetsShown(drawing.design, assets), nonce: c.get("secureHeadersNonce") }}
       albumHref={hasAlbum ? albumPath(page.slug) : undefined}
       viewer={viewer}
       acceptsResponses={acceptsResponses(page.status)}
@@ -122,7 +126,7 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
       now={now}
       calendarBase={`/u/${page.slug}/calendar`}
       flash={c.req.query("msg")}
-      share={{ image: `/share/${page.slug}/card.png?v=${(await saltedHash(JSON.stringify(card), page.slug)).slice(0, SHARE_VERSION_LENGTH)}`, line: card.line }}
+      share={{ image: `/share/${page.slug}/card.png?v=${(await saltedHash(JSON.stringify([card, drawing?.pictureKey]), page.slug)).slice(0, SHARE_VERSION_LENGTH)}`, line: card.line }}
     />,
   );
 }
@@ -144,6 +148,10 @@ publicRoutes.get("/share/:slug/card.png", async (c) => {
   if (!page) return c.notFound();
   const db = c.get("db");
   const [content, theme] = await Promise.all([loadPageContent(db, page.id), findTemplateTheme(db, page.templateId)]);
+  // Before a card opens its picture would give it away.
+  const drawn = page.format === "canvas" && !waitsUntil(page, c.get("now")()) ? await findPictureKey(db, page.id) : null;
+  const picture = drawn && (await c.env.MEDIA.get(pictureObjectKey(drawn)));
+  if (picture) return c.body(await picture.arrayBuffer(), 200, { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" });
   const png = await c.env.SHARE_PICTURE?.(shareCard(page, theme, content.events)).catch((error: unknown) => console.error("Link preview failed", error));
   if (!png) return c.redirect("/brand/share.png", 302);
   return c.body(new Uint8Array(png), 200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" });

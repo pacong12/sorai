@@ -28,6 +28,16 @@ const router = createBrowserRouter(
     { path: "login", element: <AuthLayout><LoginForm /></AuthLayout> },
     { path: "register", element: <AuthLayout><SignupForm /></AuthLayout> },
     { path: "pages/:id/checkout", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/checkout-screen")).CheckoutScreen }) },
+    {
+      path: "pages/:id/design",
+      errorElement: <ScreenError />,
+      HydrateFallback: ShellSkeleton,
+      lazy: async () => {
+        const [{ DesignScreen }, { initDesignTexts }] = await Promise.all([import("@/screens/design/design-screen"), import("@/screens/design/texts")])
+        await initDesignTexts()
+        return { Component: DesignScreen }
+      },
+    },
     { path: "receipts/:publicId", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/receipt-screen")).ReceiptScreen }) },
     { path: "pages/:id/receipts/:publicId", errorElement: <ScreenError />, HydrateFallback: ShellSkeleton, lazy: async () => ({ Component: (await import("@/screens/page/receipt-screen")).ReceiptScreen }) },
     {
@@ -37,6 +47,7 @@ const router = createBrowserRouter(
       children: [
         { index: true, element: <HomeScreen /> },
         { path: "account", element: <AccountScreen /> },
+        { path: "designs", lazy: async () => ({ Component: (await import("@/screens/designs-screen")).DesignsScreen }) },
         { path: "payments", lazy: async () => ({ Component: (await import("@/screens/payments-screen")).PaymentsScreen }) },
         { path: "help", lazy: async () => ({ Component: (await import("@/screens/help-screen")).HelpScreen }) },
         { path: "catalog", lazy: async () => ({ Component: (await import("@/screens/catalog-screen")).CatalogScreen }) },
