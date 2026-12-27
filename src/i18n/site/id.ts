@@ -55,6 +55,7 @@ export const id = {
   exampleTitle: "Contoh undangan pernikahan",
   total: "Total",
   recipientsIncluded: (count: number) => `Sudah termasuk ${count} penerima.`,
+  photosIncluded: (count: number) => `${count} foto pertama gratis`,
   perPhoto: (price: string) => `${price} per foto`,
   currency: "Mata uang",
   minimumCharge: "Tambahan pembayaran minimum",

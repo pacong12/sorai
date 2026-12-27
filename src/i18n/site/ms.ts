@@ -57,6 +57,7 @@ export const ms: SiteMessages = {
   exampleTitle: "Contoh jemputan perkahwinan",
   total: "Jumlah",
   recipientsIncluded: (count) => `Termasuk ${count} penerima.`,
+  photosIncluded: (count) => `${count} foto pertama percuma`,
   perPhoto: (price) => `${price} setiap foto`,
   currency: "Mata wang",
   minimumCharge: "Tambahan bayaran minimum",

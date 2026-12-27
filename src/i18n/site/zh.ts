@@ -57,6 +57,7 @@ export const zh: SiteMessages = {
   exampleTitle: "婚礼请柬示例",
   total: "合计",
   recipientsIncluded: (count) => `包含 ${count} 位收件人。`,
+  photosIncluded: (count) => `前 ${count} 张照片免费`,
   perPhoto: (price) => `每张 ${price}`,
   currency: "货币",
   minimumCharge: "最低付款补足",

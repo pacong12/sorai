@@ -110,6 +110,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 97 | T-106 | Keuangan di admin | — | Selesai: pemasukan, pengeluaran, laba, dan diskon per bulan untuk rupiah dan dolar secara terpisah, isi pemasukan per item, pengeluaran diisi sendiri, dan buku kas CSV; hanya super admin. Pengembalian uang dan potongan Nyecan/Polar dicatat dengan tangan |
 | 98 | T-107 | Trafik 24 jam | — | Selesai: pilihan 24 jam di Admin → Trafik dengan grafik per jam (WIB); hitungan per jam dihapus setelah dua hari |
 | 99 | T-108 | Musik gratis | — | Selesai: harga musik diatur ke nol di admin; panduan dan kebijakan refund tidak lagi menyebutnya sebagai isi berbayar |
+| 100 | T-109 | 5 foto pertama gratis | — | Selesai: setiap halaman (undangan, kartu, dan kartu kanvas) memuat 5 foto tanpa biaya; foto berikutnya ditagih per foto. Disebut di halaman harga dan dashboard dalam 12 bahasa. Belum: diperiksa penutur asli |
 
 ## Definisi selesai (setiap sprint)
 

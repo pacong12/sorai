@@ -466,8 +466,10 @@ describe("T-103 a card drawn by its owner", () => {
     expect(count(html)).toBe(2);
     expect(html).toContain("1 / 2");
     expect(html.replace(/<\/?span>/g, "")).toMatch(/Sampul[^]*Isi/);
-    // The same photo on two sheets is one photo on the bill.
-    expect(await outcome(save(cookie, editor, cardOf(sheetWith("a", [photo()]), sheetWith("b", [photo()])), 1))).toBe("ok");
+    // The same photo on two sheets is one photo on the bill, after the five that come with the card.
+    const included: ReturnType<typeof photo>[] = [];
+    for (let added = 0; added < 5; added += 1) included.push(newPhoto({ x: 0, y: 0, w: 90, h: 90, asset: await uploadedKey(cookie) }));
+    expect(await outcome(save(cookie, editor, cardOf(sheetWith("a", [photo(), ...included]), sheetWith("b", [photo()])), 1))).toBe("ok");
     const { lines } = await (await h.request(`${editor}/bill`, { cookie })).json<{ lines: { code: string; quantity: number }[] }>();
     expect(lines.filter(({ code }) => code === "photo").map(({ quantity }) => quantity)).toEqual([1]);
     // One sheet needs nothing to turn.
@@ -534,10 +536,13 @@ describe("T-103 a card drawn by its owner", () => {
     const [first, second, unused] = [await uploadedKey(cookie), await uploadedKey(cookie), await uploadedKey(cookie)] as const;
     const photo = (asset: string) => newPhoto({ x: 0, y: 300, w: 400, h: 300, asset });
     const lines = async () => (await (await h.request(`${editor}/bill`, { cookie })).json<{ lines: { code: string; quantity: number }[] }>()).lines.filter(({ code }) => code === "photo").map(({ quantity }) => quantity);
-    await save(cookie, editor, withText("x"));
+    // Five photos come with the card.
+    const included: ReturnType<typeof photo>[] = [];
+    for (let added = 0; added < 5; added += 1) included.push(photo(await uploadedKey(cookie)));
+    await save(cookie, editor, withText("x", included));
     expect(await lines()).toEqual([]);
     // The second one goes on first, and twice, which is still one photo.
-    await save(cookie, editor, withText("x", [photo(second), photo(second)]), 1);
+    await save(cookie, editor, withText("x", [...included, photo(second), photo(second)]), 1);
     expect(await lines()).toEqual([1]);
     expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("needs_payment");
 
@@ -546,13 +551,13 @@ describe("T-103 a card drawn by its owner", () => {
     expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
     // Added to a card that is out: guests see it once it is paid for, whatever lies on top.
     h.setNow("2027-01-10T04:00:00.000Z");
-    await save(cookie, editor, withText("x", [photo(first), photo(second)]), 2);
+    await save(cookie, editor, withText("x", [photo(first), photo(second), ...included]), 2);
     expect(await lines()).toEqual([1]);
     const seen = async () => (await h.request("/u/kanvas-biaya", { cookie })).text();
     expect(await seen()).toContain(second);
     expect(await seen()).not.toContain(first);
     // Taking one off makes room for another.
-    await save(cookie, editor, withText("x", [photo(first)]), 3);
+    await save(cookie, editor, withText("x", [photo(first), ...included]), 3);
     expect(await lines()).toEqual([]);
     expect(await seen()).toContain(first);
     expect(await seen()).not.toContain(unused);

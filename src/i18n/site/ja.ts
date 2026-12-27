@@ -57,6 +57,7 @@ export const ja: SiteMessages = {
   exampleTitle: "結婚式の招待状の例",
   total: "合計",
   recipientsIncluded: (count) => `宛先 ${count} 件まで含まれます。`,
+  photosIncluded: (count) => `最初の ${count} 枚は無料`,
   perPhoto: (price) => `1 枚 ${price}`,
   currency: "通貨",
   minimumCharge: "最低お支払い額への追加分",

@@ -1,7 +1,7 @@
 import { useEffect, useId } from "react"
 import { Link } from "react-router"
 import { z } from "zod"
-import { type Extra, EXTRAS, INVITATION_EXTRAS, INCLUDED_RECIPIENTS, normalTotal } from "@domain/billing"
+import { type Extra, EXTRAS, INVITATION_EXTRAS, INCLUDED_PHOTOS, INCLUDED_RECIPIENTS, normalTotal } from "@domain/billing"
 import type { Currency } from "@domain/regions"
 import { BillLines, billLineSchema, currencySchema } from "@/components/bill-lines"
 import { NormalPrice } from "@/components/normal-price"
@@ -58,6 +58,7 @@ export function BillSection() {
           <>
             {data.page.status === "published" && <Hint>{m.billAdded}</Hint>}
             <BillLines lines={lines} totalAmount={totalAmount} currency={currency} />
+            {lines.some(({ code }) => code === "photo") && <Hint>{site.photosIncluded(INCLUDED_PHOTOS)}</Hint>}
             {data.page.status === "draft" && data.blockers.length > 0 ? (
               <MissingParts />
             ) : (

@@ -155,8 +155,8 @@ Sejak T-033 tidak ada paket. Membuat dan melihat pratinjau gratis; pemilik memba
 | --- | --- |
 | Halaman undangan | Rp35.000 |
 | Halaman kartu ucapan | Rp15.000 |
-| Foto (tanpa batas; pengaman 200 per halaman) | Rp1.000 per foto |
-| Musik | Rp10.000 |
+| Foto (tanpa batas; pengaman 200 per halaman) | 5 pertama gratis, lalu Rp1.000 per foto (T-109) |
+| Musik | Gratis (T-108) |
 | Tema premium | Rp10.000 |
 | Penerima di atas 300 | Rp15.000 |
 | QR check-in | Rp30.000 |

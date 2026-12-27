@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { z } from "zod"
-import { BILL_ITEMS, type BillItem } from "@domain/billing"
+import { BILL_ITEMS, INCLUDED_PHOTOS, type BillItem } from "@domain/billing"
 import { type Region, REGIONS, currencyOf } from "@domain/regions"
 import { ListCard, type Column } from "@/components/data-list"
 import { FormDialog } from "@/components/form-dialog"
@@ -15,7 +15,7 @@ const listSchema = z.object({ prices: z.record(z.enum(BILL_ITEMS), z.object({ am
 const WHEN: Record<BillItem, string> = {
   invitation: "Setiap undangan yang terbit",
   card: "Setiap kartu ucapan yang terbit",
-  photo: "Per foto yang tampil: sampul, orang, dan galeri",
+  photo: `Per foto yang tampil (sampul, orang, galeri) setelah ${INCLUDED_PHOTOS} foto pertama`,
   music: "Jika halaman memakai lagu",
   theme: "Jika template bertingkat Premium",
   recipients: "Jika penerima lebih dari 300",

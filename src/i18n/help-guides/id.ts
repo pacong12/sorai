@@ -1,4 +1,4 @@
-import { INCLUDED_RECIPIENTS, MAX_PHOTOS } from "../../domain/billing";
+import { INCLUDED_RECIPIENTS, INCLUDED_PHOTOS, MAX_PHOTOS } from "../../domain/billing";
 import type { HelpWriter } from "../help-guides";
 
 export const id: HelpWriter = (d, { howToPay }) => ({
@@ -89,7 +89,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
             {
               points: [
                 "JPG, PNG, WebP, atau HEIC dari iPhone. Setelah memilih foto, Anda bisa memotong, memperbesar, dan memutarnya. Foto di atas 5 MB diperkecil di situ.",
-                `Satu halaman memuat sampai ${MAX_PHOTOS} foto, dan setiap foto menambah tagihan.`,
+                `Satu halaman memuat sampai ${MAX_PHOTOS} foto. ${INCLUDED_PHOTOS} foto pertama gratis; setiap foto setelahnya menambah tagihan.`,
                 "Tanpa foto sampul, bagian depan memakai gambar dari template.",
                 `Susunan galeri diatur di *${d.galleryLayout}*.`,
               ],

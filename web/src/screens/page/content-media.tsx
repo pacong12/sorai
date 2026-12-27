@@ -2,7 +2,7 @@ import { GalleryLayoutChoices } from "./gallery-layout-choices"
 import { lazy, Suspense, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
-import { MAX_PHOTOS } from "@domain/billing"
+import { INCLUDED_PHOTOS, MAX_PHOTOS } from "@domain/billing"
 import { MAX_IMAGE_BYTES } from "@domain/image-sniff"
 import { contentOf, partBeforeGallery } from "@domain/occasion-content"
 import { formValues, SelectField, type Option } from "@/components/form-fields"
@@ -95,7 +95,7 @@ function PhotoSlot({ title, photo, slot, canAdd }: { title: string; photo: Photo
 function PhotoSection({ title, position, children }: { title: string; position?: string; children: ReactNode }) {
   const { photos, prices } = usePage().data
   return (
-    <Section title={title} description={`${position ? `${position} ` : ""}${m.photosNow(photos.length, prices.photo === 0 ? site.free : formatPrice(prices.photo, prices.currency))}`}>
+    <Section title={title} description={`${position ? `${position} ` : ""}${m.photosNow(photos.length, prices.photo === 0 ? site.free : formatPrice(prices.photo, prices.currency))}${prices.photo === 0 ? "" : ` ${site.photosIncluded(INCLUDED_PHOTOS)}.`}`}>
       {children}
     </Section>
   )

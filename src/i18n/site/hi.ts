@@ -57,6 +57,7 @@ export const hi: SiteMessages = {
   exampleTitle: "शादी के निमंत्रण का उदाहरण",
   total: "कुल",
   recipientsIncluded: (count) => `${count} प्राप्तकर्ता शामिल।`,
+  photosIncluded: (count) => `पहली ${count} फ़ोटो मुफ़्त`,
   perPhoto: (price) => `${price} प्रति फ़ोटो`,
   currency: "मुद्रा",
   minimumCharge: "न्यूनतम भुगतान की पूर्ति",

@@ -57,6 +57,7 @@ export const es: SiteMessages = {
   exampleTitle: "Ejemplo de invitación de boda",
   total: "Total",
   recipientsIncluded: (count) => `Incluye ${count} destinatarios.`,
+  photosIncluded: (count) => `Las primeras ${count} fotos son gratis`,
   perPhoto: (price) => `${price} por foto`,
   currency: "Moneda",
   minimumCharge: "Suplemento por pago mínimo",

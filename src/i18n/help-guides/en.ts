@@ -1,4 +1,4 @@
-import { INCLUDED_RECIPIENTS, MAX_PHOTOS } from "../../domain/billing";
+import { INCLUDED_RECIPIENTS, INCLUDED_PHOTOS, MAX_PHOTOS } from "../../domain/billing";
 import type { HelpWriter } from "../help-guides";
 
 export const en: HelpWriter = (d, { howToPay }) => ({
@@ -89,7 +89,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
             {
               points: [
                 "JPG, PNG, WebP, or HEIC from an iPhone. After you choose a photo you can crop, zoom and turn it. Photos over 5 MB are made smaller there.",
-                `One page holds up to ${MAX_PHOTOS} photos, and each photo adds to the bill.`,
+                `One page holds up to ${MAX_PHOTOS} photos. The first ${INCLUDED_PHOTOS} are free; each one after that adds to the bill.`,
                 "Without a cover photo, the cover uses the drawing of the template.",
                 `Under *${d.galleryLayout}* you choose how the gallery is arranged.`,
               ],

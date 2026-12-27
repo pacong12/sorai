@@ -23,7 +23,7 @@ describe("T-016 landing and pricing pages", () => {
     expect(html).not.toContain("noindex");
     for (const name of Object.values(siteMessages("id").billItems).slice(2)) expect(html).toContain(name);
     // ICU puts a no-break space after "Rp" on Linux but not on macOS.
-    expect(html.replace(/\s/g, "")).toMatch(/Rp35\.000.*Rp87\.000/s);
+    expect(html.replace(/\s/g, "")).toMatch(/Rp35\.000.*Rp82\.000/s);
     expect(html).toContain('src="/assets/landing.js"');
     expect(html).toContain("data-phone");
   });
