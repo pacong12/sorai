@@ -348,7 +348,7 @@ export function RecipientsTab() {
   return (
     <>
       <ListSection data={data} reload={reload} />
-      {(pageData.page.status === "published" || pageData.page.status === "archived") && <ImageSection />}
+      {pageData.page.format !== "canvas" && (pageData.page.status === "published" || pageData.page.status === "archived") && <ImageSection />}
       <GuestDataSection guestData={data.guestData} reload={reload} />
     </>
   )

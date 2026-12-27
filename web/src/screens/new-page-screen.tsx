@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { z } from "zod"
 import { isOccasion, OCCASIONS, type Occasion, type PageKind } from "@domain/occasions"
-import { formatChoices, type PageFormat } from "@domain/page-formats"
+import { formatChoices, ownFormats, type PageFormat } from "@domain/page-formats"
 import { usePageTitle } from "@/app/dashboard-layout"
 import { DemoDialog } from "@/components/demo-dialog"
 import { FormatChoices } from "@/components/format-choices"
@@ -109,7 +109,7 @@ export function NewPageScreen() {
   const [saving, setSaving] = useState(false)
   const [step, setStep] = useState<"kind" | "look">(chosen.has("template") ? "look" : "kind")
   const { kind } = OCCASIONS[occasion]
-  const formats = formatChoices(occasion)
+  const formats = ownFormats(occasion)
   const pickOccasion = (next: Occasion) => {
     setOccasion(next)
     setFormat(formatChoices(next)[0] ?? "scroll")
@@ -125,7 +125,7 @@ export function NewPageScreen() {
     setSaving(true)
     const result = await api("/pages", createdSchema, { method: "POST", body: { occasion, slug, format, ...(templateId === undefined ? {} : { templateId }) } })
     setSaving(false)
-    if (result.ok) navigate(`/pages/${result.data.id}/setup/parts`)
+    if (result.ok) navigate(format === "canvas" ? `/pages/${result.data.id}/design` : `/pages/${result.data.id}/setup/parts`)
     else setError(messageText(result.code))
   }
   const steps = stepTitles(kind).map(([id, title]) => ({
@@ -159,9 +159,11 @@ export function NewPageScreen() {
       <Section title={m.format} description={m.formatIntro}>
         <FormatChoices formats={formats} value={format} onChange={setFormat} />
       </Section>
-      <Section title={m.template} description={m.lookHint}>
-        <TemplateChoice key={occasion} occasion={occasion} format={format} value={templateId} onChange={setTemplateId} />
-      </Section>
+      {format !== "canvas" && (
+        <Section title={m.template} description={m.lookHint}>
+          <TemplateChoice key={occasion} occasion={occasion} format={format} value={templateId} onChange={setTemplateId} />
+        </Section>
+      )}
       <Section title={m.pageAddress} description={<bdi dir="ltr">{`${window.location.host}/u/…`}</bdi>}>
         <TextField label={m.pageAddress} name="slug" required maxLength={40} placeholder="budi-ani" aria-invalid={error ? true : undefined} />
         {error && <FieldError>{error}</FieldError>}

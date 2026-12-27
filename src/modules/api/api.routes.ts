@@ -8,6 +8,7 @@ import { parseJson } from "../../lib/http";
 import { saltedHash } from "../../lib/salted-hash";
 import { adminRoutes } from "../admin/admin.routes";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
+import { assetRoutes } from "../design/design.routes";
 import { contactRoutes } from "../contacts/contact.routes";
 import { createPageForUser } from "../pages/create-page";
 import { pageApiRoutes } from "../pages/page-api.routes";
@@ -68,6 +69,7 @@ apiRoutes.post("/pages", async (c) => {
 
 apiRoutes.route("/pages/:id{[0-9]+}", pageApiRoutes);
 
+apiRoutes.route("/assets", assetRoutes);
 apiRoutes.route("/account/contact", contactRoutes);
 apiRoutes.route("/account/review", reviewRoutes);
 

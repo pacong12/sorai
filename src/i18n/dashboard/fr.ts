@@ -166,6 +166,7 @@ export const fr: DashboardMessages = {
     story: "Plein écran, à faire glisser une par une",
     ticket: "Un billet d'entrée au nom de l'invité",
     book: "Des pages qui se tournent comme un album",
+    canvas: "Une toile vierge : placez textes, photos, dessins et mouvements à votre goût",
   },
   galleryAfter: (part) => `Les photos de la galerie s'affichent après « ${part} ».`,
   galleryLayout: "Disposition des photos",
@@ -491,6 +492,9 @@ export const fr: DashboardMessages = {
   orderStatus: { pending: "En attente de paiement", paid: "Payée", expired: "Expirée", failed: "Échouée", refunded: "Remboursée" },
 
   codes: {
+    needs_design: "Créez d’abord le design de votre carte.",
+    asset_in_use: "Cette image est encore sur une carte. Retirez-la d’abord de cette carte.",
+    asset_limit: "Un compte peut contenir 200 images. Supprimez celles qui ne servent plus.",
     ok_saved: "Enregistré.",
     ok_deleted: "Supprimé.",
     ok_published: "La page est publiée.",

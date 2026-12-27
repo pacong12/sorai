@@ -166,6 +166,7 @@ export const ja: DashboardMessages = {
     story: "全画面を一枚ずつスワイプします",
     ticket: "ゲストの名前入り入場チケット",
     book: "アルバムのようにページをめくります",
+    canvas: "白いキャンバスに文字・写真・飾り・動きを自由に配置",
   },
   galleryAfter: (part) => `ギャラリーの写真は「${part}」の後に表示されます。`,
   galleryLayout: "写真の並べ方",
@@ -491,6 +492,9 @@ export const ja: DashboardMessages = {
   orderStatus: { pending: "支払い待ち", paid: "支払い済み", expired: "期限切れ", failed: "失敗", refunded: "返金済み" },
 
   codes: {
+    needs_design: "先にカードをデザインしてください。",
+    asset_in_use: "この画像はまだカードで使われています。先にそのカードから外してください。",
+    asset_limit: "1アカウントにつき画像は200枚までです。使わないものを削除してください。",
     ok_saved: "保存しました。",
     ok_deleted: "削除しました。",
     ok_published: "ページを公開しました。",

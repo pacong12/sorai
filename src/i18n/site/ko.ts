@@ -16,6 +16,7 @@ export const ko: SiteMessages = {
   invitations: "초대장",
   cards: "축하 카드",
   scenesTitle: "세계 여러 나라의 템플릿",
+  ownDesign: { title: "나만의 카드를 직접 디자인하세요", text: "예시나 빈 캔버스에서 시작하세요. 글, 사진, 장식을 옮기고 글꼴과 색을 고르고 움직임을 더하고, 손가락으로 서명도 할 수 있습니다. 받는 분의 이름은 자동으로 들어갑니다.", action: "내 카드 디자인하기" },
   howTitle: "이용 방법",
   steps: [
     ["행사 선택", "결혼식, 생일, 명절 등. 이름, 일정, 사진, 음악을 입력하세요."],
@@ -82,7 +83,7 @@ export const ko: SiteMessages = {
   format: "형식",
   screenSize: "화면 크기",
   screens: { phone: "휴대폰", desktop: "컴퓨터" },
-  formats: { scroll: "긴 페이지", sheet: "한 장 카드", poster: "포스터", envelope: "봉투", fold: "접이식 카드", story: "스토리", ticket: "티켓", book: "책" },
+  formats: { scroll: "긴 페이지", sheet: "한 장 카드", poster: "포스터", envelope: "봉투", fold: "접이식 카드", story: "스토리", ticket: "티켓", book: "책", canvas: "직접 디자인" },
   occasions: {
     wedding: "결혼식",
     birthday: "생일",

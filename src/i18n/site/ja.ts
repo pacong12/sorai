@@ -16,6 +16,7 @@ export const ja: SiteMessages = {
   invitations: "招待状",
   cards: "グリーティングカード",
   scenesTitle: "世界各地のテンプレート",
+  ownDesign: { title: "自分でカードをデザイン", text: "サンプルでも白紙からでも始められます。文字、写真、飾りを動かし、フォントと色を選び、動きを付けて、指でサインすることもできます。受け取る人の名前は自動で入ります。", action: "カードをデザインする" },
   howTitle: "使い方",
   steps: [
     ["場面を選ぶ", "結婚式、誕生日、祝日など。名前、日程、写真、音楽を入力します。"],
@@ -82,7 +83,7 @@ export const ja: SiteMessages = {
   format: "形式",
   screenSize: "画面サイズ",
   screens: { phone: "スマホ", desktop: "パソコン" },
-  formats: { scroll: "ロングページ", sheet: "一枚カード", poster: "ポスター", envelope: "封筒", fold: "二つ折りカード", story: "ストーリー", ticket: "チケット", book: "ブック" },
+  formats: { scroll: "ロングページ", sheet: "一枚カード", poster: "ポスター", envelope: "封筒", fold: "二つ折りカード", story: "ストーリー", ticket: "チケット", book: "ブック", canvas: "自分でデザイン" },
   occasions: {
     wedding: "結婚式",
     birthday: "誕生日",

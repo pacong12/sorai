@@ -5,7 +5,7 @@ import { m, messageText } from "@/lib/i18n"
 import { type Page, usePage } from "./page-kit"
 
 /** The step where each missing thing is filled in. */
-export const STEP_OF_BLOCKER: Record<string, string> = { needs_person: "people", needs_event: "events", needs_sender: "content", needs_message: "content" }
+export const STEP_OF_BLOCKER: Record<string, string> = { needs_person: "people", needs_event: "events", needs_sender: "content", needs_message: "content", needs_design: "look" }
 
 /** Until a page goes out for the first time it lives in the steps; the tabs to manage it only exist after that. */
 export const isInSteps = ({ status, publishedAt }: Pick<Page, "status" | "publishedAt">) => status === "draft" && publishedAt === null

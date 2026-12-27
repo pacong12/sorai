@@ -32,7 +32,7 @@ const SPECIAL_PARTS: Partial<Record<PagePart, string>> = {
 
 /** The one line a card sets large. */
 const CARD_LINE: Record<string, readonly string[]> = { lunar_new_year: ["shio"], congratulations: ["pencapaian"], birthday_card: ["usia"] }
-const FORMAT_LABEL: Record<PageFormat, string> = { scroll: "halaman panjang", sheet: "satu lembar", poster: "poster", envelope: "amplop", fold: "kartu lipat", story: "story", ticket: "tiket", book: "buku" }
+const FORMAT_LABEL: Record<PageFormat, string> = { scroll: "halaman panjang", sheet: "satu lembar", poster: "poster", envelope: "amplop", fold: "kartu lipat", story: "story", ticket: "tiket", book: "buku", canvas: "desain sendiri" }
 
 const ROWS = Object.entries(OCCASIONS).map(([occasion, { kind, label, personRoles }]) => {
   const { cover, parts } = contentOf(occasion)
@@ -45,7 +45,7 @@ const ROWS = Object.entries(OCCASIONS).map(([occasion, { kind, label, personRole
     people: isCard ? "Pengirim" : personRoles.map((role) => PERSON_ROLE_LABELS[role]).join(", "),
     special: (isCard ? ["pesan ucapan", ...(CARD_LINE[occasion] ?? []), ...special] : special).join(", "),
     formats: formatChoices(occasion).map((format) => FORMAT_LABEL[format]).join(", "),
-    photos: `Sampul ${FRAME[cover.frame]} di ${cover.place === "above" ? "atas" : "bawah"} judul${isCard ? "" : `, galeri setelah ${BEFORE_GALLERY[partBeforeGallery(occasion)]}`}`,
+    photos: `Sampul ${FRAME[cover.frame]} di ${cover.place === "above" ? "atas" : "bawah"} judul${isCard ? "" : `, galeri setelah ${BEFORE_GALLERY[partBeforeGallery(occasion) ?? "people"]}`}`,
   }
 })
 type OccasionRow = (typeof ROWS)[number]

@@ -20,6 +20,6 @@ export default defineConfig({
   build: { outDir: "../public/app", emptyOutDir: true },
   server: {
     port: 5173,
-    proxy: Object.fromEntries(["/api", "/login", "/logout", "/register", "/dashboard", "/u", "/assets", "/media", "/music", "/voice", "/album", "/sign", "/photos"].map((path) => [path, API_ORIGIN])),
+    proxy: Object.fromEntries(["/api", "/login", "/logout", "/register", "/dashboard", "/u", "/assets", "/media", "/asset", "/music", "/voice", "/album", "/sign", "/photos"].map((path) => [path, API_ORIGIN])),
   },
 });

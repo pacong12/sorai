@@ -92,10 +92,10 @@ function PhotoSlot({ title, photo, slot, canAdd }: { title: string; photo: Photo
 }
 
 /** The heading, where the photos go, and what they cost. */
-function PhotoSection({ title, position, children }: { title: string; position: string; children: ReactNode }) {
+function PhotoSection({ title, position, children }: { title: string; position?: string; children: ReactNode }) {
   const { photos, prices } = usePage().data
   return (
-    <Section title={title} description={`${position} ${m.photosNow(photos.length, prices.photo === 0 ? site.free : formatPrice(prices.photo, prices.currency))}`}>
+    <Section title={title} description={`${position ? `${position} ` : ""}${m.photosNow(photos.length, prices.photo === 0 ? site.free : formatPrice(prices.photo, prices.currency))}`}>
       {children}
     </Section>
   )
@@ -129,9 +129,10 @@ const MIN_TO_ARRANGE = 2
 
 export function GallerySection() {
   const { data } = usePage()
+  const before = partBeforeGallery(data.page.occasion)
   const gallery = data.photos.filter(({ kind }) => kind === "gallery")
   return (
-    <PhotoSection title={m.gallery} position={m.galleryAfter(partName()[partBeforeGallery(data.page.occasion)])}>
+    <PhotoSection title={m.gallery} position={before ? m.galleryAfter(partName()[before]) : undefined}>
       {gallery.length > 0 && (
         <div className="flex flex-wrap gap-3">
           {gallery.map((photo, index) => (

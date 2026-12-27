@@ -7,6 +7,7 @@ import { findMemberPage } from "../pages/pages.repository";
 import { waitsUntil } from "../../domain/schedule";
 import { albumObjectKey, findGuestPhotoForServing } from "../album/album.repository";
 import { findVoiceForServing, voiceObjectKey } from "../voices/voices.repository";
+import { assetObjectKey, findAssetForServing } from "../design/design.repository";
 import { mediaObjectKey } from "./media.routes";
 import { findActiveTrackByKey, findMediaForServing } from "./media.repository";
 
@@ -49,6 +50,19 @@ serveRoutes.get(`/media/:key${STORAGE_KEY}`, async (c) => {
   if (isPubliclyVisible(row.status)) return serveObject(c, mediaObjectKey(key), row.mime, PUBLIC_CACHE);
   if (!(await isMember(c, row.pageId))) return c.notFound();
   return serveObject(c, mediaObjectKey(key), row.mime, PRIVATE_CACHE);
+});
+
+/** T-103: public once a card that shows it is out; before that for its owner and the members of that card. */
+serveRoutes.get(`/asset/:key${STORAGE_KEY}`, async (c) => {
+  const key = c.req.param("key");
+  const db = c.get("db");
+  const asset = await findAssetForServing(db, key);
+  if (!asset) return c.notFound();
+  if (asset.shownOn.some(({ status }) => isPubliclyVisible(status))) return serveObject(c, assetObjectKey(key), asset.mime, PUBLIC_CACHE);
+  const session = await authFor(c).api.getSession({ headers: c.req.raw.headers });
+  if (!session) return c.notFound();
+  const isShown = asset.userId === session.user.id || (await Promise.all(asset.shownOn.map(({ id }) => findMemberPage(db, session.user.id, id)))).some(Boolean);
+  return isShown ? serveObject(c, assetObjectKey(key), asset.mime, PRIVATE_CACHE) : c.notFound();
 });
 
 serveRoutes.get(`/music/:key${STORAGE_KEY}`, async (c) => {

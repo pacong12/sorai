@@ -1,5 +1,9 @@
 import type { FC } from "hono/jsx";
 import { brand } from "../../config/brand";
+import { fontSheet } from "../../domain/design/fonts";
+import { type CardDesign, fillText } from "../../domain/design/model";
+import { elementsOn } from "../../domain/design/sheets";
+import { designCss } from "../../domain/design/style";
 import type { HideablePart } from "../../domain/occasion-content";
 import { occasionSpec } from "../../domain/occasions";
 import type { PageFormat } from "../../domain/page-formats";
@@ -14,6 +18,7 @@ import { Document } from "../layout";
 import { bodyOf } from "../scenes/body";
 import { Flash } from "../ui";
 import { calendarLink, ReplyBlock, RsvpBlock, TextBlock, ThemeContext, WishesBlock } from "./blocks";
+import { CanvasFormat } from "./formats/canvas";
 import { PosterFormat, SheetFormat, TicketFormat } from "./formats/flat";
 import type { FormatProps } from "./formats/kit";
 import { EnvelopeFormat, FoldFormat } from "./formats/opening";
@@ -25,6 +30,9 @@ import { SceneCover } from "./scene-cover";
 
 export type Viewer = { recipientName: string | null; recipientCode: string | null; paxQuota: number };
 
+/** T-103: a drawn card, and what its style sheet needs to pass the Content-Security-Policy. */
+export type Drawn = { design: CardDesign; nonce: string | undefined };
+
 type PublicPageProps = {
   page: PageRow;
   theme: PageTheme;
@@ -34,6 +42,7 @@ type PublicPageProps = {
   /** Cards only: what others wrote on it, and the sender's voice. */
   notes?: WishRow[];
   voiceKey?: string | null;
+  drawn?: Drawn | null;
   /** Where guests share photos of the event; only when that was paid for. */
   albumHref?: string | undefined;
   viewer: Viewer;
@@ -100,10 +109,11 @@ const FORMATS: Record<PageFormat, FC<FormatProps>> = {
   story: StoryFormat,
   ticket: TicketFormat,
   book: BookFormat,
+  canvas: CanvasFormat,
 };
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, theme, content, media, wishes, notes = [], voiceKey = null, albumHref, viewer, acceptsResponses, rsvpOpen, showWatermark, formAction, now, calendarBase, checkinQr, flash, sample, share } = props;
+  const { page, theme, content, media, wishes, notes = [], voiceKey = null, drawn = null, albumHref, viewer, acceptsResponses, rsvpOpen, showWatermark, formAction, now, calendarBase, checkinQr, flash, sample, share } = props;
   const locale = isLocale(page.locale) ? page.locale : DEFAULT_LOCALE;
   const m = publicMessages(locale);
   const formal = occasionSpec(page.occasion)?.register === "formal";
@@ -121,8 +131,14 @@ export function PublicPageView(props: PublicPageProps) {
   if (page.allowWishes && !isInvitation && acceptsResponses) replies.push({ id: "wishes", node: <ReplyBlock action={`${formAction}/wishes`} viewer={viewer} m={m} /> });
   if (page.closingText.trim() && isShown("closing")) replies.push({ id: "closing", node: <TextBlock text={page.closingText} /> });
   const Format = FORMATS[page.format];
+  const drawing = page.format === "canvas" ? drawn?.design : undefined;
+  const names = { guest: viewer.recipientName, sender: page.senderName };
+  const drawingStyles = drawing && {
+    styles: ["/assets/design.css", ...new Set(elementsOn(drawing).flatMap((element) => (element.type === "text" ? [fontSheet(element.font)] : [])))],
+    inlineCss: { css: designCss(drawing, names), nonce: drawn?.nonce },
+  };
   return (
-    <Document title={sample ? `${sample.label}: ${page.title}` : page.title || brand.name} theme={theme} lang={locale} noindex {...(share ? { shareImage: share.image, description: share.line } : {})}>
+    <Document title={sample ? `${sample.label}: ${page.title}` : page.title || brand.name} theme={theme} lang={locale} noindex {...drawingStyles} {...(share ? { shareImage: share.image, description: share.line } : {})}>
       <ThemeContext.Provider value={theme}>
         {sample && (
           <a href={sample.href} target="_top" class={`sample-label fixed start-1/2 z-30 max-w-[calc(100vw-1rem)] -translate-x-1/2 truncate rounded-full bg-neutral px-2.5 text-[0.6875rem] leading-5 font-medium text-neutral-content rtl:translate-x-1/2 ${page.format === "story" ? "top-6" : "top-0.5"}`}>
@@ -145,6 +161,7 @@ export function PublicPageView(props: PublicPageProps) {
             calendarHref={calendarBase ? (event) => calendarLink(calendarBase, event, viewer) : undefined}
             checkinQr={qr}
             replies={replies}
+            drawing={drawing}
             flash={flash ? <Flash code={flash} text={!isInvitation && flash === "ok_wish" ? m.replySent : publicFlash(m, flash)} /> : null}
             music={media.music ? <MusicBlock track={media.music} m={m} /> : null}
             watermark={showWatermark ? <footer class="pb-8 text-center text-xs opacity-60">{m.watermark}</footer> : null}

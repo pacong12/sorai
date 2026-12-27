@@ -166,6 +166,7 @@ export const ms: DashboardMessages = {
     story: "Skrin penuh, dileret satu demi satu",
     ticket: "Tiket masuk dengan nama tetamu",
     book: "Halaman diselak seperti album",
+    canvas: "Kanvas kosong: susun teks, foto, hiasan dan gerakan sesuka hati",
   },
   galleryAfter: (part) => `Foto galeri dipaparkan selepas bahagian “${part}”.`,
   galleryLayout: "Susunan foto",
@@ -491,6 +492,9 @@ export const ms: DashboardMessages = {
   orderStatus: { pending: "Menunggu bayaran", paid: "Dibayar", expired: "Tamat tempoh", failed: "Gagal", refunded: "Dipulangkan" },
 
   codes: {
+    needs_design: "Reka kad anda dahulu.",
+    asset_in_use: "Gambar ini masih digunakan pada kad. Tanggalkan dahulu daripada kad itu.",
+    asset_limit: "Maksimum 200 gambar setiap akaun. Padam yang tidak digunakan.",
     ok_saved: "Disimpan.",
     ok_deleted: "Dipadam.",
     ok_published: "Halaman telah diterbitkan.",

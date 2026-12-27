@@ -1,5 +1,6 @@
 import type { Child } from "hono/jsx";
 import { dayParts, formatEventTime } from "../../../domain/datetime";
+import type { CardDesign } from "../../../domain/design/model";
 import type { PagePart } from "../../../domain/occasion-content";
 import type { PageTheme } from "../../../domain/themes";
 import type { PublicMessages } from "../../../i18n/public-messages";
@@ -32,6 +33,8 @@ export type FormatProps = {
   flash: Child | null;
   music: Child | null;
   watermark: Child | null;
+  /** T-103: only for a card its owner drew. */
+  drawing: CardDesign | undefined;
 };
 
 export function Greeting({ viewer, greeting, class: extra = "" }: Pick<CoverProps, "viewer" | "greeting"> & { class?: string }) {

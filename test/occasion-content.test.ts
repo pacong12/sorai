@@ -32,6 +32,7 @@ describe("T-030 content per occasion", () => {
     expect(partBeforeGallery("birthday")).toBe("people");
     expect(partBeforeGallery("gathering")).toBe("people");
     expect(partBeforeGallery("syukuran")).toBe("events");
+    expect(partBeforeGallery("birthday_card")).toBeUndefined();
   });
 
   test("details are cleaned, and wrong or foreign ones are refused", () => {

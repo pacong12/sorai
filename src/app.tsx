@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
-import { secureHeaders } from "hono/secure-headers";
+import { NONCE, secureHeaders } from "hono/secure-headers";
 import { trimTrailingSlash } from "hono/trailing-slash";
 import { MAP_TILES } from "./domain/map-point";
 import { YOUTUBE_PLAYER } from "./domain/youtube";
@@ -35,7 +35,7 @@ import { NotFoundPage } from "./views/not-found";
 export type Clock = () => string;
 const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
 const SIGNED_POST_PREFIXES = [OAUTH_CALLBACK_PREFIX, `${PAYMENT_WEBHOOK_PREFIX}/`, UNSUBSCRIBE_PREFIX];
-const STORED_FILE_PATH = /^\/(media|music|voice|album)\//;
+const STORED_FILE_PATH = /^\/(media|music|voice|album|asset)\//;
 /** Shown inside our own screens: the owner's preview, the picture to save and the demo pages. */
 const FRAMED_PATH = /^\/(dashboard\/p\/\d+\/(preview|image)$|demo\/)/;
 const systemClock: Clock = () => new Date().toISOString();
@@ -45,11 +45,11 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
   // Registered before the server-page middleware: the SPA carries its own security headers.
   app.route("/", spaRoutes);
 
-  const headersFramedBy = (frameAncestors: "'none'" | "'self'") => secureHeaders({
+  const headersFramedBy = (frameAncestors: "'none'" | "'self'", styles: (typeof NONCE)[] = []) => secureHeaders({
     contentSecurityPolicy: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
-      styleSrc: ["'self'"],
+      styleSrc: ["'self'", ...styles],
       imgSrc: ["'self'", "data:", MAP_TILES],
       // blob: lets a guest hear their recording before sending it.
       mediaSrc: ["'self'", "blob:"],
@@ -65,9 +65,11 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
     referrerPolicy: "strict-origin-when-cross-origin",
   });
   const pageHeaders = headersFramedBy("'none'");
-  const previewHeaders = headersFramedBy("'self'");
+  const previewHeaders = headersFramedBy("'self'", [NONCE]);
+  // A drawn card brings its own style sheet (T-103).
+  const cardHeaders = headersFramedBy("'none'", [NONCE]);
   // Stored photos and music carry their own stricter headers (CSP sandbox) from serve.routes.
-  const headersFor = (path: string) => (FRAMED_PATH.test(path) ? previewHeaders : pageHeaders);
+  const headersFor = (path: string) => (FRAMED_PATH.test(path) ? previewHeaders : path.startsWith("/u/") ? cardHeaders : pageHeaders);
   app.use((c, next) => (STORED_FILE_PATH.test(c.req.path) ? next() : headersFor(c.req.path)(c, next)));
   app.use(rememberDeploy);
   // "/pricing/" leads to "/pricing" instead of nowhere.

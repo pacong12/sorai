@@ -15,9 +15,9 @@ const jsonLd = (items: readonly StructuredData[]) => raw(JSON.stringify({ "@cont
 /** Palettes of our own pages; customers' pages use a PageTheme. */
 export type ThemeName = PageTheme | "site" | "brand";
 
-type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean | /** Not listed, but the pages it links to may be. */ "follow"; description?: string; scripts?: string[]; headScript?: string; shareImage?: string; lang?: Locale; /** The one address of this page, and the same page in other languages. */ links?: ReturnType<typeof languageLinks>; structuredData?: readonly StructuredData[] };
+type DocumentProps = { title: string; children: Child; theme?: ThemeName; noindex?: boolean | /** Not listed, but the pages it links to may be. */ "follow"; description?: string; scripts?: string[]; /** Only for pages that need more than app.css. */ styles?: string[]; /** Made by us, never from free text. */ inlineCss?: { css: string; nonce: string | undefined }; headScript?: string; shareImage?: string; lang?: Locale; /** The one address of this page, and the same page in other languages. */ links?: ReturnType<typeof languageLinks>; structuredData?: readonly StructuredData[] };
 
-export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [], headScript, shareImage, lang = DEFAULT_LOCALE, links, structuredData = [] }: DocumentProps) {
+export function Document({ title, children, theme = "brand", noindex = false, description, scripts = [], styles = [], inlineCss, headScript, shareImage, lang = DEFAULT_LOCALE, links, structuredData = [] }: DocumentProps) {
   return (
     <>
       {DOCTYPE}
@@ -54,6 +54,10 @@ export function Document({ title, children, theme = "brand", noindex = false, de
           {/* Blocking on purpose: it picks the theme before the first paint. */}
           {headScript && <script src={assetUrl(headScript)}></script>}
           <link rel="stylesheet" href={assetUrl("/assets/app.css")} />
+          {styles.map((href) => (
+            <link rel="stylesheet" href={assetUrl(href)} />
+          ))}
+          {inlineCss && <style nonce={inlineCss.nonce}>{raw(inlineCss.css)}</style>}
           <script type="module" src={assetUrl("/assets/app.js")}></script>
           {scripts.map((src) => (
             <script type="module" src={assetUrl(src)}></script>

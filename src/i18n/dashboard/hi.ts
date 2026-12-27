@@ -166,6 +166,7 @@ export const hi: DashboardMessages = {
     story: "पूरी स्क्रीन, एक-एक करके स्वाइप करें",
     ticket: "मेहमान के नाम वाला प्रवेश टिकट",
     book: "एल्बम की तरह पलटने वाले पन्ने",
+    canvas: "खाली कैनवास: टेक्स्ट, फ़ोटो, चित्र और एनिमेशन अपनी पसंद से लगाएँ",
   },
   galleryAfter: (part) => `गैलरी की फ़ोटो “${part}” के बाद दिखती हैं।`,
   galleryLayout: "फ़ोटो का लेआउट",
@@ -491,6 +492,9 @@ export const hi: DashboardMessages = {
   orderStatus: { pending: "भुगतान बाकी", paid: "भुगतान हुआ", expired: "समय समाप्त", failed: "विफल", refunded: "वापस किया गया" },
 
   codes: {
+    needs_design: "पहले अपना कार्ड डिज़ाइन करें।",
+    asset_in_use: "यह चित्र अभी एक कार्ड पर है। पहले उसे वहाँ से हटाएँ।",
+    asset_limit: "एक खाते में 200 चित्र रखे जा सकते हैं। जो काम के न हों उन्हें हटाएँ।",
     ok_saved: "सहेजा गया।",
     ok_deleted: "हटाया गया।",
     ok_published: "पेज प्रकाशित हो गया।",

@@ -166,6 +166,7 @@ export const zh: DashboardMessages = {
     story: "全屏显示，逐页滑动",
     ticket: "印有宾客姓名的入场券",
     book: "像相册一样翻页",
+    canvas: "空白画布：文字、照片、装饰和动画随意摆放",
   },
   galleryAfter: (part) => `相册照片显示在“${part}”之后。`,
   galleryLayout: "照片排列",
@@ -491,6 +492,9 @@ export const zh: DashboardMessages = {
   orderStatus: { pending: "等待付款", paid: "已付款", expired: "已过期", failed: "失败", refunded: "已退款" },
 
   codes: {
+    needs_design: "请先设计您的贺卡。",
+    asset_in_use: "这张图片还在某张贺卡上，请先从那张贺卡中移除。",
+    asset_limit: "每个账户最多 200 张图片，请删除不再使用的图片。",
     ok_saved: "已保存。",
     ok_deleted: "已删除。",
     ok_published: "页面已发布。",

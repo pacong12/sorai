@@ -1,10 +1,10 @@
-import type { Occasion } from "./occasions";
+import { type Occasion, occasionSpec } from "./occasions";
 
 /**
  * The shape a page takes for its guests. The occasion decides what a page says and which formats it can take;
  * the theme only decides how it is drawn.
  */
-export const PAGE_FORMATS = ["scroll", "sheet", "poster", "envelope", "fold", "story", "ticket", "book"] as const;
+export const PAGE_FORMATS = ["scroll", "sheet", "poster", "envelope", "fold", "story", "ticket", "book", "canvas"] as const;
 export type PageFormat = (typeof PAGE_FORMATS)[number];
 
 /** Formats per occasion, the one a new page starts with first. Only cards fold; only invitations are a poster or a ticket. */
@@ -37,4 +37,10 @@ export const isPageFormat = (value: string | undefined): value is PageFormat => 
 export function formatChoices(occasion: string, current?: PageFormat): readonly PageFormat[] {
   const offered: readonly PageFormat[] = Object.hasOwn(OCCASION_FORMATS, occasion) ? OCCASION_FORMATS[occasion as Occasion] : ["scroll"];
   return current && !offered.includes(current) ? [...offered, current] : offered;
+}
+
+/** What an owner can pick for their own page: every card can also be drawn from scratch (T-103). There is nothing to show of that in the catalog, so formatChoices leaves it out. */
+export function ownFormats(occasion: string, current?: PageFormat): readonly PageFormat[] {
+  const offered = formatChoices(occasion, current);
+  return occasionSpec(occasion)?.kind === "card" && !offered.includes("canvas") ? [...offered, "canvas"] : offered;
 }

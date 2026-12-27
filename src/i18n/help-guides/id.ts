@@ -61,6 +61,26 @@ export const id: HelpWriter = (d, { howToPay }) => ({
       intro: "Format, template, foto, video, musik, dan bahasa yang dibaca tamu.",
       sections: [
         ["format", "Format", ["Format menentukan cara halaman dibuka: halaman panjang, amplop, buku, poster, tiket, dan lainnya. Setiap momen menawarkan format yang cocok untuknya.", "Anda bisa menggantinya kapan saja. Isinya tetap sama."]],
+        [
+          "own-design",
+          "Desain kartu sendiri",
+          [
+            "Khusus kartu ucapan. Di pilihan format, pilih *Desain sendiri*, lalu buka editornya. Di sana Anda mengatur teks, foto, hiasan, warna, dan gerakan di kanvas.",
+            {
+              points: [
+                "Mulai dari *Contoh*. *Ganti gaya* menukar font dan warna seluruh kartu tanpa mengubah isinya.",
+                "Seret untuk memindahkan, ketuk dua kali untuk menulis. Klik kanan, atau tahan jari, untuk menyalin, mengunci, dan menghapus.",
+                "Untuk menukar foto, pilih fotonya lalu *Ganti foto*, atau seret foto baru ke atasnya. Ukuran dan bingkainya tetap.",
+                "Di *Foto*, pasang *Bingkai kosong* lalu ketuk untuk mengisinya. Ketuk dua kali sebuah foto untuk menggesernya di dalam bingkai.",
+                "Kalau foto masih terpotong, pilih *Foto utuh* atau *Samakan bingkai dengan foto*.",
+                "Satu kartu bisa berisi sampai 10 lembar. Tekan *Tambah lembar* di bawah lembar terakhir, dan atur urutannya dengan panah di atas tiap lembar. Penerima menggeser kartu untuk pindah lembar.",
+                "*Nama tamu* di kartu berubah sesuai link yang dibuka tiap penerima.",
+                "Di komputer: tahan Alt sambil menyeret untuk menggandakan, tahan Spasi untuk menggeser tampilan yang diperbesar.",
+              ],
+            },
+            "Yang dihitung di tagihan hanya foto yang dipakai di kanvas, bukan yang diunggah. Foto yang tidak dipakai di kartu mana pun dihapus otomatis setelah 30 hari.",
+          ],
+        ],
         ["template", "Template", [`Template adalah gambar beserta animasinya. Yang bertanda *${d.suits}* dibuat untuk momen Anda, tetapi semuanya boleh dipakai.`, `Sebagian template bersifat premium dan menambah tagihan. Untuk mengganti halaman yang sudah terbit ke template premium, pilih *${d.unpublish}* dulu, pilih templatenya, lalu bayar.`]],
         [
           "photos",

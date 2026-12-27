@@ -40,5 +40,7 @@ export type AppEnv = {
     /** null when Polar keys are not set: every bill is then in rupiah. */
     polar: Polar | null;
     user: CurrentUser;
+    /** Set on the pages whose own style sheet the Content-Security-Policy lets through. */
+    secureHeadersNonce?: string;
   };
 };

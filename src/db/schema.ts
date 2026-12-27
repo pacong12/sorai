@@ -4,6 +4,7 @@ import { STICKER_NAMES } from "../domain/stickers";
 import { GALLERY_LAYOUTS } from "../domain/gallery";
 import type { BillItem, BillLine, Extra, Items } from "../domain/billing";
 import type { HideablePart, OccasionDetails } from "../domain/occasion-content";
+import type { CardDesign } from "../domain/design/model";
 import { PAGE_FORMATS } from "../domain/page-formats";
 import { sql } from "drizzle-orm";
 import { type AnySQLiteColumn, index, integer, real, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
@@ -152,6 +153,55 @@ export const pageMembers = sqliteTable(
 );
 
 export const personRoles = ["groom", "bride", "celebrant", "child", "host", "sender", "partner", "graduate"] as const;
+
+/** T-103: a card its owner drew. Kept apart from pages, whose rows are read in lists. */
+export const pageDesigns = sqliteTable("page_designs", {
+  pageId: integer("page_id")
+    .primaryKey()
+    .references(() => pages.id, { onDelete: "cascade" }),
+  design: text("design", { mode: "json" }).$type<CardDesign>().notNull(),
+  lockVersion: integer("lock_version").notNull().default(1),
+  /** The drawing as a picture, for link previews. A copy of the card shares it until it is drawn again. */
+  pictureKey: text("picture_key"),
+  updatedAt: updatedAt(),
+});
+
+/** T-103: pictures a user uploaded for their designs, for use on any of their cards. */
+export const designAssets = sqliteTable(
+  "design_assets",
+  {
+    id: integer("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull().unique(),
+    mime: text("mime", { enum: ["image/jpeg", "image/png", "image/webp"] }).notNull(),
+    bytes: integer("bytes").notNull(),
+    /** As measured by the owner's browser; only used to warn them about blurry photos. */
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    createdAt: createdAt(),
+    /** When it was last put on a card or taken off one; unused pictures go a month later. */
+    lastUsedAt: text("last_used_at").notNull(),
+  },
+  (t) => [index("design_assets_user_idx").on(t.userId)],
+);
+
+/** Which card shows which picture: guests may fetch a picture only through a page that is out. */
+export const pageDesignAssets = sqliteTable(
+  "page_design_assets",
+  {
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    assetId: integer("asset_id")
+      .notNull()
+      .references(() => designAssets.id, { onDelete: "cascade" }),
+    /** The first ones on the card are the first ones paid for. */
+    addedAt: text("added_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.assetId] }), index("page_design_assets_asset_idx").on(t.assetId)],
+);
 
 export const pagePeople = sqliteTable("page_people", {
   id: integer("id").primaryKey(),

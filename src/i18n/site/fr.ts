@@ -16,6 +16,7 @@ export const fr: SiteMessages = {
   invitations: "Invitations",
   cards: "Cartes de vœux",
   scenesTitle: "Des modèles du monde entier",
+  ownDesign: { title: "Ou dessinez votre propre carte", text: "Partez d’un exemple ou d’une toile vide. Déplacez textes, photos et décorations, choisissez polices et couleurs, ajoutez du mouvement et signez même au doigt. Le nom de chaque destinataire s’inscrit tout seul.", action: "Dessiner ma carte" },
   howTitle: "Comment ça marche",
   steps: [
     ["Choisissez l'occasion", "Mariages, anniversaires, fêtes et plus encore. Ajoutez noms, événements, photos et musique."],
@@ -82,7 +83,7 @@ export const fr: SiteMessages = {
   format: "Format",
   screenSize: "Taille d’écran",
   screens: { phone: "Téléphone", desktop: "Ordinateur" },
-  formats: { scroll: "Page longue", sheet: "Feuille unique", poster: "Affiche", envelope: "Enveloppe", fold: "Carte pliée", story: "Story", ticket: "Billet", book: "Livre" },
+  formats: { scroll: "Page longue", sheet: "Feuille unique", poster: "Affiche", envelope: "Enveloppe", fold: "Carte pliée", story: "Story", ticket: "Billet", book: "Livre", canvas: "Votre propre design" },
   occasions: {
     wedding: "Mariage",
     birthday: "Anniversaire",

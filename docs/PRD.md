@@ -180,4 +180,4 @@ Kartu dijual murah karena musiman dan dikirim ke banyak orang; undangan adalah t
 
 ## 9. Di luar cakupan
 
-Kartu duka cita dan belasungkawa (tidak cocok dengan merek), aplikasi mobile native, editor drag-and-drop bebas, undangan video, siaran langsung, pengiriman WhatsApp otomatis lewat API resmi (dipertimbangkan setelah P2).
+Kartu duka cita dan belasungkawa (tidak cocok dengan merek), aplikasi mobile native, editor drag-and-drop bebas untuk undangan (kartu ucapan sudah punya, T-103), undangan video, siaran langsung, pengiriman WhatsApp otomatis lewat API resmi (dipertimbangkan setelah P2).

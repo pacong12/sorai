@@ -8,6 +8,7 @@ import { CardFan, OccasionGallery, SceneGallery, Steps } from "./landing-showcas
 import type { Offer } from "../../modules/discounts/discounts.repository";
 import type { SiteReview } from "../../modules/reviews/reviews.repository";
 import { Reviews } from "./reviews";
+import { OwnDesign } from "./own-design";
 import { SaleNote } from "./sale";
 import { PricingTable, StartButtons } from "./pricing-table";
 import { FeatureScene } from "./feature-scenes";
@@ -52,6 +53,8 @@ export function LandingPage({ templates, prices, sale, locale, m, reviews }: Lan
           {m.seeAll}
         </a>
       </section>
+
+      <OwnDesign locale={locale} m={m} />
 
       <section id={SECTIONS.how} class={container}>
         <h2 class={heading}>{m.howTitle}</h2>

@@ -166,6 +166,7 @@ export const en: DashboardMessages = {
     story: "Full screen, swiped one by one",
     ticket: "An entry ticket with the guest's name",
     book: "Pages that turn like an album",
+    canvas: "A blank canvas: place text, photos, pictures and motion as you like",
   },
   galleryAfter: (part) => `Gallery photos are shown after “${part}”.`,
   galleryLayout: "Photo layout",
@@ -491,6 +492,9 @@ export const en: DashboardMessages = {
   orderStatus: { pending: "Awaiting payment", paid: "Paid", expired: "Expired", failed: "Failed", refunded: "Refunded" },
 
   codes: {
+    needs_design: "Design your card first.",
+    asset_in_use: "This picture is still on a card. Take it off that card first.",
+    asset_limit: "An account can hold 200 pictures. Delete some you no longer use.",
     ok_saved: "Saved.",
     ok_deleted: "Deleted.",
     ok_published: "The page is published.",

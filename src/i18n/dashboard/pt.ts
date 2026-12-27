@@ -166,6 +166,7 @@ export const pt: DashboardMessages = {
     story: "Tela cheia, deslizada uma a uma",
     ticket: "Um ingresso com o nome do convidado",
     book: "Páginas que viram como um álbum",
+    canvas: "Uma tela em branco: posicione textos, fotos, desenhos e movimento como quiser",
   },
   galleryAfter: (part) => `As fotos da galeria aparecem depois de “${part}”.`,
   galleryLayout: "Disposição das fotos",
@@ -491,6 +492,9 @@ export const pt: DashboardMessages = {
   orderStatus: { pending: "Aguardando pagamento", paid: "Pago", expired: "Expirado", failed: "Falhou", refunded: "Reembolsado" },
 
   codes: {
+    needs_design: "Primeiro crie o design do cartão.",
+    asset_in_use: "Esta imagem ainda está em um cartão. Tire-a de lá primeiro.",
+    asset_limit: "Cada conta guarda até 200 imagens. Exclua as que não usa mais.",
     ok_saved: "Salvo.",
     ok_deleted: "Excluído.",
     ok_published: "A página foi publicada.",

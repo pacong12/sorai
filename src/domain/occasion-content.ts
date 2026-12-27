@@ -134,11 +134,12 @@ export const OCCASION_CONTENT: Record<Occasion, OccasionContent> = {
 export const contentOf = (occasion: string): OccasionContent => (Object.hasOwn(OCCASION_CONTENT, occasion) ? OCCASION_CONTENT[occasion as Occasion] : OCCASION_CONTENT.wedding);
 
 /** The part guests read just before the gallery; only parts every owner knows by name. */
-export function partBeforeGallery(occasion: string): "people" | "events" | "stories" {
+/** A card has none of these, so there is nothing to name. */
+export function partBeforeGallery(occasion: string): "people" | "events" | "stories" | undefined {
   const { parts } = contentOf(occasion);
   const before = parts.slice(0, parts.indexOf("gallery")).reverse();
   // Few parties and family events tell a story, so its place there says nothing to the owner.
-  return before.find((part) => part === "people" || part === "events" || (part === "stories" && usesStories(occasion))) as "people" | "events" | "stories";
+  return before.find((part) => part === "people" || part === "events" || (part === "stories" && usesStories(occasion))) as "people" | "events" | "stories" | undefined;
 }
 
 const STORY_OCCASIONS: readonly string[] = ["wedding", "engagement", "anniversary", "birthday", "graduation"];

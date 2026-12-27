@@ -35,8 +35,8 @@ export async function api<S extends z.ZodType>(path: string, schema: S, init: Ap
 }
 
 /** Multipart upload to /api/v1 (files); same session and error handling as api(). */
-export async function apiUpload<S extends z.ZodType>(path: string, schema: S, form: FormData): Promise<ApiResult<z.infer<S>>> {
-  const response = await fetch(`/api/v1${path}`, { method: "POST", credentials: "same-origin", body: form }).catch(() => null)
+export async function apiUpload<S extends z.ZodType>(path: string, schema: S, form: FormData, method: "POST" | "PUT" = "POST"): Promise<ApiResult<z.infer<S>>> {
+  const response = await fetch(`/api/v1${path}`, { method, credentials: "same-origin", body: form }).catch(() => null)
   if (!response) return OFFLINE
   if (response.status === 401) window.location.assign("/app/login")
   const json: unknown = await response.json().catch(() => null)

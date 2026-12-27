@@ -172,6 +172,7 @@ export const id = {
     story: "Layar penuh, digeser satu per satu",
     ticket: "Tiket masuk dengan nama tamu",
     book: "Halaman dibalik seperti album",
+    canvas: "Kanvas kosong: atur teks, foto, hiasan dan gerakan sesukamu",
   },
   galleryAfter: (part: string) => `Foto galeri tampil setelah bagian “${part}”.`,
   galleryLayout: "Susunan foto",
@@ -502,6 +503,9 @@ export const id = {
 
   /** Result and error codes from the API and from ?msg= redirects. */
   codes: {
+    needs_design: "Isi dulu desain kartunya.",
+    asset_in_use: "Gambar ini masih dipakai di kartu. Lepas dulu dari kartunya.",
+    asset_limit: "Maksimal 200 gambar per akun. Hapus yang tidak dipakai.",
     ok_saved: "Tersimpan.",
     ok_deleted: "Terhapus.",
     ok_published: "Halaman sudah terbit.",

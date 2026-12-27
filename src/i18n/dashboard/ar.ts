@@ -166,6 +166,7 @@ export const ar: DashboardMessages = {
     story: "ملء الشاشة، واحدة تلو الأخرى",
     ticket: "تذكرة دخول باسم الضيف",
     book: "صفحات تُقلب مثل الألبوم",
+    canvas: "لوحة فارغة: رتّب النصوص والصور والزخارف والحركة كما تشاء",
   },
   galleryAfter: (part) => `تظهر صور المعرض بعد قسم «${part}».`,
   galleryLayout: "ترتيب الصور",
@@ -491,6 +492,9 @@ export const ar: DashboardMessages = {
   orderStatus: { pending: "بانتظار الدفع", paid: "مدفوع", expired: "منتهٍ", failed: "فشل", refunded: "مسترد" },
 
   codes: {
+    needs_design: "صمّم بطاقتك أولًا.",
+    asset_in_use: "ما زالت هذه الصورة على بطاقة. أزلها من البطاقة أولًا.",
+    asset_limit: "يتسع الحساب لـ 200 صورة. احذف ما لم تعد تستخدمه.",
     ok_saved: "تم الحفظ.",
     ok_deleted: "تم الحذف.",
     ok_published: "تم نشر الصفحة.",
