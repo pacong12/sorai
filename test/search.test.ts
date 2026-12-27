@@ -191,6 +191,8 @@ describe("T-058 search engines and AI assistants", () => {
     expect(robots).toContain("User-agent: *");
     expect(robots).toContain(`Sitemap: ${BASE_URL}/sitemap.xml`);
     expect(robots).not.toMatch(/Disallow: \/(u\/)?$/m);
+    // The dashboard is closed, except where an account starts (T-104).
+    for (const line of ["Disallow: /app/", "Allow: /app/login", "Allow: /app/register"]) expect(robots.split("\n")).toContain(line);
     expect(await text("/demo/wedding/jawa/scroll")).toContain('content="noindex, nofollow"');
   });
 
