@@ -1,12 +1,19 @@
 import type { Child } from "hono/jsx";
 import { decorPicture } from "../../../domain/design/decor";
+import { COUNTDOWN_UNITS, timeLeft } from "../../../domain/design/event";
 import { type CardDesign, type DesignElement, fillText, type Names, type Sheet } from "../../../domain/design/model";
 import { elementsOn } from "../../../domain/design/sheets";
 import { curveOf, drawingOf, elementDomId, entranceOf, isLetters, letterPieces, sheetDomId, WEATHER_PIECES } from "../../../domain/design/style";
-import type { FormatProps } from "./kit";
+import type { ButtonLinks, FormatProps } from "./kit";
 import { Replies } from "./kit";
 
-function Inside({ element, names }: { element: DesignElement; names: Names }): Child {
+type Shown = { names: Names; links: ButtonLinks; now: string };
+
+/** A button nobody can use and a countdown that is over are not on the card at all. */
+const isShown = (element: DesignElement, { names, links, now }: Shown) => (element.type === "button" ? links[element.does] !== undefined : element.type !== "countdown" || timeLeft(names.event, Date.parse(now)) !== null);
+
+function Inside({ element, ...shown }: { element: DesignElement } & Shown): Child {
+  const { names, links, now } = shown;
   switch (element.type) {
     case "text": {
       if (element.curve !== 0) {
@@ -49,19 +56,42 @@ function Inside({ element, names }: { element: DesignElement; names: Names }): C
     }
     case "decor":
       return <img class="dz-in" data-type="decor" src={decorPicture(element.name)} alt="" />;
+    case "button": {
+      const href = links[element.does];
+      return (
+        <a class="dz-in" data-type="button" dir="auto" href={href} {...(href?.startsWith("https:") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+          {element.text}
+        </a>
+      );
+    }
+    case "countdown": {
+      const left = timeLeft(names.event, Date.parse(now));
+      return (
+        <div class="dz-in" data-type="countdown" role="timer" data-countdown={names.event?.startsAt ?? ""}>
+          {COUNTDOWN_UNITS.map((unit, index) => (
+            <span>
+              <b data-unit={unit}>{left?.[unit] ?? 0}</b>
+              <small dir="auto">{names.event?.units[index]}</small>
+            </span>
+          ))}
+        </div>
+      );
+    }
   }
 }
 
 /** A drawing, as src/domain/design/style.ts describes it in the style sheet of the page. */
-export function Drawing({ sheet, names }: { sheet: Sheet; names: Names }) {
+export function Drawing({ sheet, ...shown }: { sheet: Sheet } & Shown) {
+  // What lies over a button must not catch the tap.
+  const hasButton = sheet.elements.some(({ type }) => type === "button");
   return (
     <div class="dz mx-auto shrink-0 shadow-xl" id={sheetDomId(sheet.id)} data-playing>
       {sheet.weather !== "none" && <div class="dz-air" data-weather={sheet.weather} aria-hidden="true">{Array.from({ length: WEATHER_PIECES }, () => <i />)}</div>}
-      {sheet.elements.map((element) => (
-        <div class="dz-el" id={elementDomId(element.id)}>
+      {sheet.elements.filter((element) => isShown(element, shown)).map((element) => (
+        <div class="dz-el" id={elementDomId(element.id)} data-through={element.type !== "button" && hasButton ? true : undefined}>
           <div class="dz-enter" data-enter={entranceOf(element)}>
             <div class="dz-loop" data-loop={element.loop}>
-              <Inside element={element} names={names} />
+              <Inside element={element} {...shown} />
             </div>
           </div>
         </div>
@@ -71,14 +101,14 @@ export function Drawing({ sheet, names }: { sheet: Sheet; names: Names }) {
 }
 
 /** Several sheets in a row to swipe. src/client/formats.ts adds the buttons and starts the motion of a sheet when it comes up. */
-function Sheets({ card, names, m }: { card: CardDesign; names: Names; m: FormatProps["m"] }) {
+function Sheets({ card, m, ...shown }: { card: CardDesign; m: FormatProps["m"] } & Shown) {
   const count = card.sheets.length;
   return (
     <div class="w-full" data-sheets>
       <div class="sheets-track flex snap-x snap-mandatory overflow-x-auto" tabindex={0} role="group">
         {card.sheets.map((sheet, index) => (
           <section class="flex w-full shrink-0 snap-center snap-always justify-center" aria-label={`${index + 1} / ${count}`} data-sheet>
-            <Drawing sheet={sheet} names={names} />
+            <Drawing sheet={sheet} {...shown} />
           </section>
         ))}
       </div>
@@ -100,24 +130,27 @@ const Arrow = ({ d }: { d: string }) => (
   </svg>
 );
 
-/** T-103: a card its owner drew. What else they filled in, and the reply form, follow below it. */
+/** T-103, T-112: a page its owner drew. What else they filled in, and the forms, follow below it. */
 export function CanvasFormat(props: FormatProps) {
-  const { page, flash, viewer, drawing } = props;
+  const { page, flash, drawing, names, links, now } = props;
   // The samples start with the message on the card, and a guest should not read it twice.
   const message = page.message.trim();
   const isDrawn = message !== "" && drawing && elementsOn(drawing).some((element) => element.type === "text" && element.text.includes(message));
-  const names = { guest: viewer.recipientName, sender: page.senderName };
+  const shown = { names, links, now };
+  const counts = drawing && elementsOn(drawing).some(({ type }) => type === "countdown");
   const [first] = drawing?.sheets ?? [];
-  const parts = props.parts.filter(({ name }) => !(isDrawn && name === "message"));
+  const parts = props.parts.filter(({ name }) => !(isDrawn && name === "message") && !(counts && name === "countdown"));
   return (
     <>
+      {/* Above the drawing: that is where the page opens again after an answer. */}
+      {flash && <div class="mx-auto w-full max-w-xl px-5 py-4">{flash}</div>}
       {drawing && (
         <article class="flex min-h-svh items-center bg-base-300">
           <h1 class="sr-only">{page.title || page.senderName}</h1>
-          {first && drawing.sheets.length === 1 ? <Drawing sheet={first} names={names} /> : <Sheets card={drawing} names={names} m={props.m} />}
+          {first && drawing.sheets.length === 1 ? <Drawing sheet={first} {...shown} /> : <Sheets card={drawing} m={props.m} {...shown} />}
         </article>
       )}
-      <Replies {...props} before={flash || parts.length > 0 ? <>{flash}{parts.map(({ node }) => node)}</> : undefined} />
+      <Replies {...props} isPlain={drawing !== undefined} before={parts.length > 0 ? parts.map(({ node }) => node) : undefined} />
     </>
   );
 }

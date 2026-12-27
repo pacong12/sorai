@@ -18,7 +18,7 @@ export function GuestShell({ page, theme, heading, flash, scripts = [], children
   const { cover, title } = SCENE_LOOKS[theme];
   const name = page.title || page.senderName;
   return (
-    <Document title={name ? `${heading(m)} · ${name}` : heading(m)} theme={theme} lang={locale} noindex scripts={scripts}>
+    <Document title={name ? `${heading(m)} · ${name}` : heading(m)} theme={theme} tint={page.tint} lang={locale} noindex scripts={scripts}>
       <ThemeContext.Provider value={theme}>
         <main class="min-h-svh overflow-x-clip bg-base-100" data-body={theme} data-occasion={page.occasion} data-name-font={page.nameFont}>
           <header class={`relative flex flex-col items-center overflow-hidden px-6 pt-10 text-center ${cover}`}>

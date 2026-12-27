@@ -1,8 +1,10 @@
 import type { FC } from "hono/jsx";
 import { brand } from "../../config/brand";
 import { fontSheet } from "../../domain/design/fonts";
-import { type CardDesign, fillText } from "../../domain/design/model";
+import { factsOf, firstEvent, peopleOf } from "../../domain/design/event";
+import { type CardDesign, fontsIn, type Names } from "../../domain/design/model";
 import { elementsOn } from "../../domain/design/sheets";
+import { pageCss } from "../../domain/design/palette";
 import { designCss } from "../../domain/design/style";
 import type { HideablePart } from "../../domain/occasion-content";
 import { occasionSpec } from "../../domain/occasions";
@@ -17,10 +19,11 @@ import type { WishRow } from "../../modules/responses/responses.repository";
 import { Document } from "../layout";
 import { bodyOf } from "../scenes/body";
 import { Flash } from "../ui";
-import { calendarLink, ReplyBlock, RsvpBlock, TextBlock, ThemeContext, WishesBlock } from "./blocks";
+import { calendarLink, mapLink, ReplyBlock, RsvpBlock, TextBlock, ThemeContext, WishesBlock } from "./blocks";
+import { CakeFormat } from "./formats/cake";
 import { CanvasFormat } from "./formats/canvas";
 import { PosterFormat, SheetFormat, TicketFormat } from "./formats/flat";
-import type { FormatProps } from "./formats/kit";
+import type { ButtonLinks, FormatProps } from "./formats/kit";
 import { EnvelopeFormat, FoldFormat } from "./formats/opening";
 import { BookFormat, StoryFormat } from "./formats/paged";
 import { AlbumBlock } from "./guest-album";
@@ -30,7 +33,7 @@ import { SceneCover } from "./scene-cover";
 
 export type Viewer = { recipientName: string | null; recipientCode: string | null; paxQuota: number };
 
-/** T-103: a drawn card, and what its style sheet needs to pass the Content-Security-Policy. */
+/** T-103: a drawn page, and what its style sheet needs to pass the Content-Security-Policy. */
 export type Drawn = { design: CardDesign; nonce: string | undefined };
 
 type PublicPageProps = {
@@ -109,6 +112,9 @@ const FORMATS: Record<PageFormat, FC<FormatProps>> = {
   story: StoryFormat,
   ticket: TicketFormat,
   book: BookFormat,
+  cake: CakeFormat,
+  // A story with a screen for every number.
+  wrapped: StoryFormat,
   canvas: CanvasFormat,
 };
 
@@ -132,22 +138,35 @@ export function PublicPageView(props: PublicPageProps) {
   if (page.closingText.trim() && isShown("closing")) replies.push({ id: "closing", node: <TextBlock text={page.closingText} /> });
   const Format = FORMATS[page.format];
   const drawing = page.format === "canvas" ? drawn?.design : undefined;
-  const names = { guest: viewer.recipientName, sender: page.senderName };
-  const drawingStyles = drawing && {
-    styles: ["/assets/design.css", ...new Set(elementsOn(drawing).flatMap((element) => (element.type === "text" ? [fontSheet(element.font)] : [])))],
-    inlineCss: { css: designCss(drawing, names), nonce: drawn?.nonce },
+  const first = firstEvent(content.events);
+  const names: Names = { guest: viewer.recipientName, sender: page.senderName, people: peopleOf(content.people, page.occasion), event: first && factsOf(first, locale) };
+  const parts = shownParts({ page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide: page.format === "scroll" || page.format === "envelope" || page.format === "poster" });
+  // In the owner's preview there are no forms, but the buttons for them are there to be looked at.
+  const isPreview = formAction === "#";
+  const hasReply = (id: string) => replies.some((reply) => reply.id === id);
+  const links: ButtonLinks = {
+    ...((hasReply("rsvp") || (isPreview && isInvitation && isShown("rsvp"))) && { rsvp: "#rsvp" }),
+    ...((hasReply("wishes") || (isPreview && page.allowWishes)) && { wishes: "#wishes" }),
+    ...(parts.some(({ name }) => name === "gifts") && { gifts: "#gifts" }),
+    ...(first && { map: mapLink(first) }),
+    ...(first && (calendarBase || isPreview) && { calendar: calendarBase ? calendarLink(calendarBase, first, viewer) : "#events" }),
   };
+  const drawingStyles = drawing && {
+    styles: ["/assets/design.css", ...fontsIn(elementsOn(drawing)).map(fontSheet)],
+    inlineCss: { css: designCss(drawing, names) + pageCss(drawing), nonce: drawn?.nonce },
+  };
+  const dress = drawing ? "plain" : theme;
   return (
-    <Document title={sample ? `${sample.label}: ${page.title}` : page.title || brand.name} theme={theme} lang={locale} noindex {...drawingStyles} {...(share ? { shareImage: share.image, description: share.line } : {})}>
-      <ThemeContext.Provider value={theme}>
+    <Document title={sample ? `${sample.label}: ${page.title}` : page.title || brand.name} theme={theme} tint={page.tint} lang={locale} noindex {...drawingStyles} {...(share ? { shareImage: share.image, description: share.line } : {})}>
+      <ThemeContext.Provider value={dress}>
         {sample && (
-          <a href={sample.href} target="_top" class={`sample-label fixed start-1/2 z-30 max-w-[calc(100vw-1rem)] -translate-x-1/2 truncate rounded-full bg-neutral px-2.5 text-[0.6875rem] leading-5 font-medium text-neutral-content rtl:translate-x-1/2 ${page.format === "story" ? "top-6" : "top-0.5"}`}>
+          <a href={sample.href} target="_top" class={`sample-label fixed start-1/2 z-30 max-w-[calc(100vw-1rem)] -translate-x-1/2 truncate rounded-full bg-neutral px-2.5 text-[0.6875rem] leading-5 font-medium text-neutral-content rtl:translate-x-1/2 ${page.format === "story" || page.format === "wrapped" ? "top-6" : "top-0.5"}`}>
             {sample.label}
           </a>
         )}
-        <main class="overflow-x-clip bg-base-100" data-body={theme} data-occasion={page.occasion} data-format={page.format} data-name-font={page.nameFont} data-answered={flash ? true : undefined}>
+        <main class="overflow-x-clip bg-base-100" data-body={dress} data-occasion={page.occasion} data-format={page.format} data-name-font={page.nameFont} data-answered={flash ? true : undefined}>
           {/* Ahead of the page: src/client/formats.ts hides what follows a cover until it is opened. */}
-          {bodyOf(theme)?.burst}
+          {bodyOf(dress)?.burst}
           <Format
             theme={theme}
             page={page}
@@ -156,12 +175,16 @@ export function PublicPageView(props: PublicPageProps) {
             m={m}
             locale={locale}
             events={content.events}
-            parts={shownParts({ page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide: page.format === "scroll" || page.format === "envelope" || page.format === "poster" })}
+            numbers={page.format === "wrapped" ? content.numbers : []}
+            parts={parts}
             galleryKeys={media.photos.flatMap((photo) => (photo.kind === "gallery" ? [photo.storageKey] : []))}
             calendarHref={calendarBase ? (event) => calendarLink(calendarBase, event, viewer) : undefined}
             checkinQr={qr}
             replies={replies}
             drawing={drawing}
+            names={names}
+            links={links}
+            now={now}
             flash={flash ? <Flash code={flash} text={!isInvitation && flash === "ok_wish" ? m.replySent : publicFlash(m, flash)} /> : null}
             music={media.music ? <MusicBlock track={media.music} m={m} /> : null}
             watermark={showWatermark ? <footer class="pb-8 text-center text-xs opacity-60">{m.watermark}</footer> : null}

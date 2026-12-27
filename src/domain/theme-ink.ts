@@ -2,6 +2,14 @@ import type { PageTheme } from "./themes";
 
 /** T-081: the darkest strong color of each template, for a QR code on white that phones can still read. */
 export const THEME_INK: Record<PageTheme, string> = {
+  velvet: "#3d0512",
+  letter: "#4d5a2f",
+  mihrab: "#12234a",
+  bouquet: "#9c3d55",
+  pixel: "#1f5c94",
+  vinyl: "#7a3412",
+  minang: "#9c1c26",
+  batak: "#9a1b1f",
   roses: "#a83a55",
   party: "#b51f46",
   campus: "#27457f",

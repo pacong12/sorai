@@ -7,6 +7,15 @@ export type Sheet = {
   art: Child;
 };
 
+/** A color of the theme that the owner can change (src/domain/theme-tints.ts). */
+export const tone = (name: string) => `var(--d-${name})`;
+
+/** A line that draws itself; src/tinted.css moves it. */
+export const Drawn = ({ d, color, width = 3, step = 0 }: { d: string; color: string; width?: number; step?: number }) => <path class={`drawn step-${step % 8}`} pathLength="1" d={d} fill="none" stroke={color} stroke-width={width} stroke-linecap="round" stroke-linejoin="round" />;
+
+/** Opens from its own middle, in its turn. */
+export const Pop = ({ x, y, s = 1, r = 0, step = 0, children }: { x: number; y: number; s?: number; r?: number; step?: number; children: Child }) => <At x={x} y={y} s={s} r={r}><g class={`pop step-${step % 8}`}>{children}</g></At>;
+
 export const range = (count: number) => Array.from({ length: count }, (_, index) => index);
 
 export function At({ x, y, s = 1, r = 0, children }: { x: number; y: number; s?: number; r?: number; children: Child }) {

@@ -10,6 +10,11 @@ import { starterText } from "../../i18n/starter-texts";
 import { apiError, apiOk, parseJson } from "../../lib/http";
 import { albumRoutes } from "../album/album.routes";
 import { cardRoutes } from "../cards/card.routes";
+import { shareUrl } from "../../domain/guest-link";
+import { domainRoutes } from "../domains/domain.routes";
+import { liveHostname } from "../domains/domains.repository";
+import { memberRoutes } from "../members/member.routes";
+import { videoRoutes } from "../videos/video.routes";
 import { voiceRoutes } from "../voices/voice.routes";
 import { senderVoice } from "../voices/voices.repository";
 import { checkinRoutes } from "../checkin/checkin.routes";
@@ -27,7 +32,7 @@ import { parseYoutubeId } from "../../domain/youtube";
 import { designRoutes } from "../design/design.routes";
 import { contentRoutes } from "./content.routes";
 import { duplicatePage } from "./duplicate-page.repository";
-import { loadMemberPage, type PageEnv } from "./page-access";
+import { loadMemberPage, ownerOnly, type PageEnv } from "./page-access";
 import { loadPageContent, setFormat, setGalleryLayout, setOccasionDetails, setParts, setStatus, setNameFont, setYoutubeId, updateDetails, type PageRow } from "./pages.repository";
 import { reducedPrices } from "../../domain/discounts";
 import { discountFor } from "../discounts/discounts.repository";
@@ -59,35 +64,40 @@ const detailsSchema = z.strictObject({
 });
 
 /** What the editor shows; internal columns such as the check-in PIN hash stay on the server. */
-function pageView(page: PageRow, baseUrl: string) {
-  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, extras, format, lockVersion, templateId, suspendedReason, publishedAt, opensAt, opensZone, sendTo, mailedAt, signToken } = page;
-  const publicUrl = new URL(`/u/${slug}`, baseUrl).toString();
-  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl, opensAt, opensZone, sendTo, mailedAt, signUrl: signToken && new URL(`/sign/${signToken}`, baseUrl).toString() };
+function pageView(page: PageRow, baseUrl: string, hostname: string | null) {
+  const { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, tint, extras, format, lockVersion, templateId, suspendedReason, publishedAt, opensAt, opensZone, sendTo, mailedAt, signToken, lockHash, lockQuestion } = page;
+  const publicUrl = shareUrl(`/u/${slug}`, slug, baseUrl, hostname);
+  return { id, slug, kind, occasion, status, title, senderName, message, openingText, closingText, allowWishes, locale, rsvpDeadline, askFoodNote, details, hiddenParts, galleryLayout, youtubeId, nameFont, tint, extras, format, lockVersion, templateId, suspendedReason, publishedAt, publicUrl, opensAt, opensZone, sendTo, mailedAt, isLocked: lockHash !== null, lockQuestion, signUrl: signToken && new URL(`/sign/${signToken}`, baseUrl).toString() };
 }
 
 /** Everything about one page under /api/v1/pages/:id; non-members get 404 on every path. */
 export const pageApiRoutes = new Hono<PageEnv>();
 pageApiRoutes.use("*", loadMemberPage);
+for (const path of ["/publish", "/unpublish", "/checkout", "/discount", "/receipts/*", "/guest-data/*"]) pageApiRoutes.use(path, ownerOnly);
 
 pageApiRoutes.get("/", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
   const discount = await discountFor(db, page, c.get("now")());
-  const [content, blockers, media, bill, tracks, templates, voiceKey, mailState] = await Promise.all([
+  const [content, blockers, media, bill, tracks, templates, voiceKey, mailState, hostname] = await Promise.all([
     loadPageContent(db, page.id),
     blockersOf(db, page),
     loadPageMedia(db, page),
     loadBill(db, page, visitorRegion(c), discount),
-    listActiveTracks(db),
+    listActiveTracks(db, page.id),
     listTemplateChoices(db, page.occasion),
     senderVoice(db, page.id),
     cardMailState(db, page),
+    liveHostname(db, page.id),
   ]);
   return c.json({
-    page: pageView(page, c.env.BASE_URL),
+    page: pageView(page, c.env.BASE_URL, hostname),
+    isOwner: c.get("role") === "owner",
     content,
     blockers,
     photos: media.photos,
+    video: media.video,
+    canUploadVideo: c.get("videos") !== null,
     voiceKey,
     mailState,
     musicTrackId: media.music?.id ?? null,
@@ -97,7 +107,7 @@ pageApiRoutes.get("/", async (c) => {
     normalPrices: bill.prices,
     discount: discount && { code: discount.code, percent: discount.percent, lastDay: discount.lastDay, isPublic: discount.isPublic },
     paid: bill.covered,
-    tracks: tracks.map(({ id, title, artist }) => ({ id, title, artist })),
+    tracks,
     starter: starterText(page.locale, page.occasion),
     templates,
   });
@@ -203,7 +213,10 @@ pageApiRoutes.route("/", contentRoutes);
 pageApiRoutes.route("/", mediaRoutes);
 pageApiRoutes.route("/", designRoutes);
 pageApiRoutes.route("/", cardRoutes);
+pageApiRoutes.route("/", memberRoutes);
+pageApiRoutes.route("/", domainRoutes);
 pageApiRoutes.route("/", voiceRoutes);
+pageApiRoutes.route("/", videoRoutes);
 pageApiRoutes.route("/", albumRoutes);
 pageApiRoutes.route("/", recipientsRoutes);
 pageApiRoutes.route("/", paymentsRoutes);

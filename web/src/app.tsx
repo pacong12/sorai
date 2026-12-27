@@ -1,4 +1,4 @@
-import { StrictMode } from "react"
+import { type ComponentType, StrictMode } from "react"
 import { ThemeProvider } from "next-themes"
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router"
 import { textDirection } from "@i18n/locales"
@@ -21,6 +21,12 @@ import { PagesScreen } from "@/screens/pages-screen"
 /** Admin accounts start at the admin overview; everyone else at their own pages. */
 function HomeScreen() {
   return isStaff(useSessionUser().platformRole) ? <Navigate to="/admin" replace /> : <PagesScreen />
+}
+
+/** A screen of the wedding planner, with its texts loaded first. */
+const planner = (load: () => Promise<ComponentType>) => async () => {
+  const [Component] = await Promise.all([load(), import("@/screens/planner/planner-kit").then(({ initPlannerTexts }) => initPlannerTexts())])
+  return { Component }
 }
 
 const router = createBrowserRouter(
@@ -47,7 +53,22 @@ const router = createBrowserRouter(
       children: [
         { index: true, element: <HomeScreen /> },
         { path: "account", element: <AccountScreen /> },
+        { path: "join/:token", lazy: async () => ({ Component: (await import("@/screens/join-screen")).JoinScreen }) },
         { path: "designs", lazy: async () => ({ Component: (await import("@/screens/designs-screen")).DesignsScreen }) },
+        { path: "planner", lazy: planner(async () => (await import("@/screens/planner/planners-screen")).PlannersScreen) },
+        { path: "planner/join/:token", lazy: planner(async () => (await import("@/screens/planner/join-plan-screen")).JoinPlanScreen) },
+        {
+          path: "planner/:id",
+          lazy: planner(async () => (await import("@/screens/planner/planner-layout")).PlannerLayout),
+          children: [
+            { index: true, lazy: planner(async () => (await import("@/screens/planner/overview-tab")).OverviewTab) },
+            { path: "tasks", lazy: planner(async () => (await import("@/screens/planner/tasks-tab")).TasksTab) },
+            { path: "budget", lazy: planner(async () => (await import("@/screens/planner/budget-tab")).BudgetTab) },
+            { path: "vendors", lazy: planner(async () => (await import("@/screens/planner/vendors-tab")).VendorsTab) },
+            { path: "people", lazy: planner(async () => (await import("@/screens/planner/people-tab")).PeopleTab) },
+            { path: "settings", lazy: planner(async () => (await import("@/screens/planner/people-tab")).SettingsTab) },
+          ],
+        },
         { path: "payments", lazy: async () => ({ Component: (await import("@/screens/payments-screen")).PaymentsScreen }) },
         { path: "help", lazy: async () => ({ Component: (await import("@/screens/help-screen")).HelpScreen }) },
         { path: "catalog", lazy: async () => ({ Component: (await import("@/screens/catalog-screen")).CatalogScreen }) },

@@ -59,7 +59,9 @@ export function BillSection() {
             {data.page.status === "published" && <Hint>{m.billAdded}</Hint>}
             <BillLines lines={lines} totalAmount={totalAmount} currency={currency} />
             {lines.some(({ code }) => code === "photo") && <Hint>{site.photosIncluded(INCLUDED_PHOTOS)}</Hint>}
-            {data.page.status === "draft" && data.blockers.length > 0 ? (
+            {!data.isOwner ? (
+              <Hint>{m.ownerPays}</Hint>
+            ) : data.page.status === "draft" && data.blockers.length > 0 ? (
               <MissingParts />
             ) : (
               <Button size="lg" className="self-start" render={<Link to={`${base}/checkout`} />}>

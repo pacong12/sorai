@@ -132,6 +132,14 @@ export function formatEventTime(startsAt: string, timezone: string, endsAt?: str
   return `${date.format(start)} · ${range} ${zoneLabel(timezone, locale, eventInstant(startsAt, timezone))}`.trim();
 }
 
+/** "09.00–11.00 WIB", without the day. */
+export function formatEventHours(startsAt: string, timezone: string, endsAt: string | null, locale: string): string {
+  const [start, end] = [parseLocal(startsAt), endsAt ? parseLocal(endsAt) : null];
+  if (!start) return startsAt;
+  const { time } = formattersFor(locale);
+  return `${time.format(start)}${end ? `–${time.format(end)}` : ""} ${zoneLabel(timezone, locale, eventInstant(startsAt, timezone))}`.trim();
+}
+
 /** "Sabtu, 14 Februari 2027 · 00.00 WIB": one moment, for a card that opens then. */
 export function formatMoment(local: string, timezone: string, locale: string): string {
   const day = parseLocal(local);

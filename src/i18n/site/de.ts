@@ -16,7 +16,7 @@ export const de: SiteMessages = {
   invitations: "Einladungen",
   cards: "Grußkarten",
   scenesTitle: "Vorlagen aus aller Welt",
-  ownDesign: { title: "Oder gestalte deine eigene Karte", text: "Beginne mit einem Beispiel oder einer leeren Karte. Verschiebe Texte, Fotos und Verzierungen, wähle Schriften und Farben, füge Bewegung hinzu und unterschreibe sogar mit dem Finger. Der Name jedes Empfängers erscheint von selbst.", action: "Eigene Karte gestalten" },
+  ownDesign: { title: "Oder gestalte selbst", text: "Karten genauso wie Einladungen. Beginne mit einem Beispiel oder einer leeren Leinwand. Verschiebe Texte, Fotos, Verzierungen und den Button für Zusagen, wähle Schriften und Farben, füge Bewegung hinzu und unterschreibe sogar mit dem Finger. Der Name jedes Empfängers erscheint von selbst.", action: "Selbst gestalten" },
   howTitle: "So funktioniert's",
   steps: [
     ["Anlass wählen", "Hochzeiten, Geburtstage, Feiertage und mehr. Namen, Termine, Fotos und Musik eintragen."],
@@ -69,7 +69,7 @@ export const de: SiteMessages = {
   payAnywhere: "In Indonesien per QRIS über eine Banking- oder Wallet-App. In anderen Ländern per Karte oder mit einer anderen Zahlungsart von Polar, in US-Dollar. Die Seite geht online, sobald die Zahlung eingeht.",
   dollarsSoon: "Kartenzahlungen in US-Dollar über Polar sind bald möglich.",
   runBy: "Betrieben von",
-  billItems: { invitation: "Einladungsseite", card: "Kartenseite", photo: "Fotos", music: "Hintergrundmusik", theme: "Premium-Design", recipients: "Mehr als 300 Empfänger", checkin: "QR-Check-in für Gäste", album: "Fotoalbum der Gäste" },
+  billItems: { invitation: "Einladungsseite", card: "Kartenseite", photo: "Fotos", music: "Hintergrundmusik", theme: "Premium-Design", recipients: "Mehr als 300 Empfänger", checkin: "QR-Check-in für Gäste", album: "Fotoalbum der Gäste", video: "Hochgeladenes Video", domain: "Eigene Domain" },
   navCatalog: "Katalog",
   catalogTitle: "Vorlagenkatalog",
   catalogIntro: "Wählen Sie einen Anlass und öffnen Sie die Demo einer Vorlage.",
@@ -84,7 +84,7 @@ export const de: SiteMessages = {
   format: "Format",
   screenSize: "Bildschirmgröße",
   screens: { phone: "Handy", desktop: "Computer" },
-  formats: { scroll: "Lange Seite", sheet: "Ein Blatt", poster: "Poster", envelope: "Umschlag", fold: "Klappkarte", story: "Story", ticket: "Ticket", book: "Buch", canvas: "Eigenes Design" },
+  formats: { scroll: "Lange Seite", sheet: "Ein Blatt", poster: "Poster", envelope: "Umschlag", fold: "Klappkarte", story: "Story", ticket: "Ticket", book: "Buch", cake: "Geburtstagstorte", canvas: "Eigenes Design", wrapped: "Jahresrückblick" },
   occasions: {
     wedding: "Hochzeit",
     birthday: "Geburtstag",

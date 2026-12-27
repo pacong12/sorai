@@ -98,10 +98,12 @@ Wrenletters memberi:
 
 | ID | Fitur | Role |
 | --- | --- | --- |
-| F-40 | Undang kolaborator untuk mengelola penerima | Pemilik, Kolaborator |
-| F-41 | Akun partner (WO/reseller) mengelola halaman klien, harga grosir | Partner |
-| F-42 | Domain kustom | Pemilik |
+| F-40 | Undang kolaborator untuk mengisi halaman dan mengelola penerima (T-114, selesai) | Pemilik, Kolaborator |
+| F-41 | Kode mitra (WO/vendor) dengan komisi (T-115, selesai); harga grosir belum | Partner |
+| F-42 | Domain sendiri (T-119, selesai; menunggu kunci Cloudflare) | Pemilik |
 | F-43 | Bahasa halaman ID/EN/Jawa | Pemilik |
+| F-44 | Pilihan warna untuk tema (T-121, selesai) | Pemilik |
+| F-45 | Perencana pernikahan: tugas, anggaran, vendor, pengingat pembayaran (T-122, selesai) | Pemilik, yang membantu |
 
 ## 5. User story dan acceptance criteria (P0)
 
@@ -156,7 +158,10 @@ Sejak T-033 tidak ada paket. Membuat dan melihat pratinjau gratis; pemilik memba
 | Halaman undangan | Rp35.000 |
 | Halaman kartu ucapan | Rp15.000 |
 | Foto (tanpa batas; pengaman 200 per halaman) | 5 pertama gratis, lalu Rp1.000 per foto (T-109) |
-| Musik | Gratis (T-108) |
+| Unggah video (1 per halaman, 2 menit, 100 MB) | Rp10.000; link YouTube gratis (T-113) |
+| Musik | Gratis (T-108), juga lagu sendiri (T-120) |
+| Domain sendiri | Rp50.000; domainnya dibeli pemilik di tempat lain (T-119) |
+| Perencana pernikahan | Gratis (T-122) |
 | Tema premium | Rp10.000 |
 | Penerima di atas 300 | Rp15.000 |
 | QR check-in | Rp30.000 |
@@ -180,4 +185,4 @@ Kartu dijual murah karena musiman dan dikirim ke banyak orang; undangan adalah t
 
 ## 9. Di luar cakupan
 
-Kartu duka cita dan belasungkawa (tidak cocok dengan merek), aplikasi mobile native, editor drag-and-drop bebas untuk undangan (kartu ucapan sudah punya, T-103), undangan video, siaran langsung, pengiriman WhatsApp otomatis lewat API resmi (dipertimbangkan setelah P2).
+Kartu duka cita dan belasungkawa (tidak cocok dengan merek), aplikasi mobile native, undangan video, siaran langsung, pengiriman WhatsApp otomatis lewat API resmi (dipertimbangkan setelah P2).

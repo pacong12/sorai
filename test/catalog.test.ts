@@ -76,7 +76,7 @@ describe("T-017 price and template admin", () => {
     expect((await h.request("/api/v1/admin/templates/33", { method: "PUT", cookie, json: templateBody({ isActive: false }) })).status).toBe(200);
     await h.createPage(await h.signUp("katalog-pemilik@example.com"), "wedding", "katalog-nikah");
     const row = await h.db.prepare("SELECT t.code, t.tier FROM pages p JOIN templates t ON t.id = p.template_id WHERE p.slug = 'katalog-nikah'").first();
-    expect(row).toEqual({ code: "invitation-wayang", tier: "free" });
+    expect(row).toEqual({ code: "invitation-sealed-letter", tier: "free" });
     const list = await (await h.request("/api/v1/admin/templates", { cookie })).json<{ templates: { id: number; isActive: boolean }[] }>();
     expect(list.templates.find((template) => template.id === 33)?.isActive).toBe(false);
     const counts = await (await h.request("/api/v1/admin/occasions", { cookie })).json<{ occasions: { occasion: string; pages: number }[] }>();

@@ -1,5 +1,6 @@
 import { type Context, Hono } from "hono";
 import { drawable } from "../../domain/share-card";
+import { tintOf } from "../../domain/theme-tints";
 import { scenePicture } from "../../domain/themes";
 import { brand } from "../../config/brand";
 import { isOccasion, type Occasion } from "../../domain/occasions";
@@ -49,7 +50,7 @@ catalogRoutes.get("/:occasion/:code", languageAddress, async (c) => {
   const format = isPageFormat(asked) && formats.includes(asked) ? asked : (formats[0] ?? "scroll");
   const locale = resolveSiteLocale(c);
   c.header("Vary", "Accept-Language, Cookie");
-  return c.html(<TemplatePage occasion={occasion} templates={templates} template={template} format={format} view={c.req.query("view") === "phone" ? "phone" : "desktop"} {...offer} locale={locale} m={siteMessages(locale)} />);
+  return c.html(<TemplatePage occasion={occasion} templates={templates} template={template} format={format} tint={tintOf(template.theme, c.req.query("tint"))} view={c.req.query("view") === "phone" ? "phone" : "desktop"} {...offer} locale={locale} m={siteMessages(locale)} />);
 });
 
 /** The picture beside a shared link to a template: the design itself, with its name. */

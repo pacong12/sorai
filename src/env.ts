@@ -5,10 +5,16 @@ import type { ShareCard } from "./domain/share-card";
 import type { Mailer } from "./email/mailer";
 import type { Nyecan, NyecanEnv } from "./modules/payments/nyecan";
 import type { Polar, PolarEnv } from "./modules/payments/polar";
+import type { DomainEnv, Domains } from "./modules/domains/cloudflare-domains";
+import type { Stock, StockEnv } from "./modules/stock/pexels";
+import type { VideoEnv, VideoStore } from "./modules/videos/video-store";
 
 export type Bindings = SocialEnv &
   NyecanEnv &
-  PolarEnv & {
+  PolarEnv &
+  VideoEnv &
+  StockEnv &
+  DomainEnv & {
   DB: D1Database;
   /** Photos (pages) and the licensed music library. */
   MEDIA: R2Bucket;
@@ -39,6 +45,12 @@ export type AppEnv = {
     payments: Nyecan | null;
     /** null when Polar keys are not set: every bill is then in rupiah. */
     polar: Polar | null;
+    /** null when the video storage is not set: only YouTube links then. */
+    videos: VideoStore | null;
+    /** null without a Pexels key: only their own photos then. */
+    stock: Stock | null;
+    /** null when Cloudflare is not set up for the domains of customers. */
+    domains: Domains | null;
     user: CurrentUser;
     /** Set on the pages whose own style sheet the Content-Security-Policy lets through. */
     secureHeadersNonce?: string;

@@ -32,7 +32,7 @@ dashboardRoutes.get("/", (c) => c.redirect("/app/", 302));
 dashboardRoutes.get("/themes/:theme", (c) => {
   const theme = c.req.param("theme");
   if (!isStaff(c.get("user").platformRole) || !isPageTheme(theme)) return c.notFound();
-  return c.html(<ThemePreview theme={theme} />);
+  return c.html(<ThemePreview theme={theme} tint={c.req.query("tint")} />);
 });
 
 /** `?template=` and `?format=` show another look before it is chosen; nothing is saved. */
@@ -40,12 +40,13 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
   const page = c.get("page");
   const db = c.get("db");
   const tried = await findOfferedTheme(db, Number(c.req.query("template")), page.occasion);
-  const [content, media, bill, theme, notes, voiceKey, drawing] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page, BASE_REGION), tried ?? findTemplateTheme(db, page.templateId), listNotes(db, page.id, { includeHidden: false }), senderVoice(db, page.id), page.kind === "card" ? loadDesign(db, page.id) : null]);
+  const [content, media, bill, theme, notes, voiceKey, drawing] = await Promise.all([loadPageContent(db, page.id), loadPageMedia(db, page), loadBill(db, page, BASE_REGION), tried ?? findTemplateTheme(db, page.templateId), listNotes(db, page.id, { includeHidden: false }), senderVoice(db, page.id), loadDesign(db, page.id)]);
   const format = c.req.query("format");
   const shown = isPageFormat(format) && ownFormats(page.occasion, page.format).includes(format) ? { ...page, format } : page;
+  const tint = c.req.query("tint") ?? page.tint;
   return c.html(
     <PublicPageView
-      page={shown}
+      page={{ ...shown, tint }}
       theme={theme}
       content={content}
       media={media}

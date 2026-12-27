@@ -26,6 +26,14 @@ const en: TemplateTexts = {
     mexico: "Scissors cut papel picado into lace, a piñata swings, and paper confetti fills the sky. Every colour is allowed at once. Choose it when you want guests to hear the music before they arrive.",
     france: "The Eiffel Tower builds itself against the evening sky, a hot-air balloon floats past, and lavender petals blow through the picture. Soft purples and greys make it elegant and romantic without trying too hard.",
     alpine: "Someone shakes a snow globe. Flakes swirl, settle on the roofs, and the windows of a mountain village light up one after another. At Christmas a decorated tree stands in the square. A warm page for the coldest months.",
+    velvet: "Heavy velvet curtains part on a stage of warm light, and the names appear under a chandelier while gold leaf drifts down. Everything about it says evening dress. Choose it for a formal dinner, a ballroom, or a night that starts late.",
+    letter: "An envelope with a wax seal lies on the page. The seal breaks, the flap folds back, and the card slides out among flowers and butterflies. For anyone who still loves the feeling of finding a real letter at the door.",
+    mihrab: "A pointed arch of star tiles opens onto a quiet courtyard. Pierced lamps swing gently and throw stars of light on the wall. Calm, dignified and full of detail: made for vows, prayers and days that begin with a blessing.",
+    bouquet: "Wet paint spreads over the paper and turns into anemones, one brushstroke at a time, until two swans meet in the middle. The softest of our pages, for spring dates, garden tables and people who press flowers in books.",
+    pixel: "A little village drawn in big square pixels, like the games of the nineties. Two characters walk up to each other, a heart pops up, the cat looks on. Pure fun for guests who grew up with a controller in their hands.",
+    vinyl: "The needle drops, the record turns, and stripes of colour roll across the page like the cover of an old album. Notes float up past the speakers. A warm seventies look for people whose story has a soundtrack.",
+    minang: "A great house with a roof like buffalo horns stands among green hills, with ceremonial banners and golden umbrellas in the yard. Bride and groom wear the tall golden headdress and black velvet of West Sumatra. For Minang families, wherever in the world they live now.",
+    batak: "Morning on Lake Toba: carved houses on the shore, a long boat crossing, and the drums already playing. Woven ulos cloth frames every part of the page in red, black and white. A proud page for families who carry the name of their clan.",
   },
 };
 
@@ -51,6 +59,14 @@ const id: TemplateTexts = {
     mexico: "Gunting memotong kertas picado menjadi renda, piñata berayun, dan konfeti kertas memenuhi langit. Semua warna boleh hadir bersamaan. Pilih desain ini kalau Anda ingin tamu seolah mendengar musiknya sebelum tiba.",
     france: "Menara Eiffel tersusun di langit senja, balon udara melintas, dan kelopak lavender tertiup angin. Ungu lembut dan abu-abu membuatnya anggun dan romantis tanpa berlebihan.",
     alpine: "Sebuah bola kaca digoyang. Salju berputar lalu turun di atap, dan jendela desa di pegunungan menyala satu demi satu. Saat Natal, pohon berhias berdiri di alun-alunnya. Halaman yang hangat untuk musim yang dingin.",
+    velvet: "Tirai beludru tebal terbuka di panggung bercahaya hangat, lalu nama muncul di bawah lampu kristal sementara serpihan emas melayang turun. Semuanya terasa seperti malam bergaun panjang. Cocok untuk makan malam resmi, gedung pertemuan, atau pesta yang baru mulai larut.",
+    letter: "Sebuah amplop bersegel lilin tergeletak di halaman. Segelnya patah, tutupnya terlipat ke belakang, lalu kartunya keluar di antara bunga dan kupu-kupu. Untuk siapa pun yang masih suka rasanya menemukan surat sungguhan di depan pintu.",
+    mihrab: "Lengkung dari ubin bintang terbuka ke pelataran yang tenang. Lampu berukir berayun pelan dan memantulkan cahaya berbentuk bintang di dinding. Teduh, anggun, dan kaya detail: dibuat untuk akad, doa, dan hari yang dibuka dengan harapan baik.",
+    bouquet: "Cat basah meresap di atas kertas dan menjadi bunga anemon, sapuan demi sapuan, sampai dua angsa bertemu di tengahnya. Halaman kami yang paling lembut, untuk acara di kebun dan orang yang suka menyimpan bunga di dalam buku.",
+    pixel: "Desa kecil dari kotak-kotak piksel besar, seperti gim tahun sembilan puluhan. Dua tokoh berjalan saling mendekat, sebuah hati muncul, dan si kucing menonton. Seru untuk tamu yang tumbuh besar sambil memegang stik gim.",
+    vinyl: "Jarum turun, piringan berputar, dan garis-garis warna bergulung di halaman seperti sampul album lama. Not musik melayang melewati pengeras suara. Gaya tujuh puluhan yang hangat untuk orang yang kisahnya punya lagu sendiri.",
+    minang: "Rumah gadang beratap gonjong berdiri di antara bukit hijau, dengan marawa dan payung keemasan di halamannya. Anak daro bersuntiang tinggi bersanding dengan marapulai. Untuk keluarga Minang, di ranah maupun di rantau.",
+    batak: "Pagi di Danau Toba: rumah berukir gorga di tepi air, solu bolon melintas, dan taganing sudah berbunyi. Kain ulos membingkai setiap bagian halaman dengan merah, hitam, dan putih. Halaman yang membanggakan bagi keluarga yang membawa nama marganya.",
   },
 };
 

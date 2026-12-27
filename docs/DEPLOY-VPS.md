@@ -32,11 +32,31 @@ Jalankan **satu** container saja: jadwal dan SQLite tidak dirancang untuk dua pr
    BACKUP_URL=
    BACKUP_TOKEN=
    BACKUP_KEY=
+   VIDEO_R2_ACCESS_KEY_ID=
+   VIDEO_R2_SECRET_ACCESS_KEY=
+   VIDEO_R2_ENDPOINT=    # https://<account id>.r2.cloudflarestorage.com
+   VIDEO_R2_BUCKET=
+   PEXELS_API_KEY=       # opsional, https://www.pexels.com/api
+   CUSTOM_DOMAIN_TOKEN=  # opsional, lihat Domain sendiri
+   CUSTOM_DOMAIN_ZONE=
+   CUSTOM_DOMAIN_TARGET=
    ```
    Jangan mengganti `BETTER_AUTH_SECRET` dan `IP_HASH_SALT` setelah ada pengguna. Login Google/Apple: lihat README.
    Akun Nyecan dipakai bersama aplikasi lain milik perusahaan: API key dan webhook secret-nya sama, dan setiap tagihan membawa `callback_url` sendiri. Bila kunci diganti di dashboard Nyecan, ganti di semua aplikasi itu.
 3. `deploy/release.sh v0.1.0`
 4. Salin `deploy/nginx.conf` ke `/etc/nginx/sites-available/wrenletters.online`, aktifkan, `nginx -t`, muat ulang, lalu `certbot --nginx`. Hanya alamat Cloudflare yang boleh masuk (`cloudflare-only.conf`), karena batas percobaan login memercayai header `CF-Connecting-IP`.
+
+## Video
+
+Unggah video (T-113) memakai bucket R2 privat dan token R2 dengan izin Object Read & Write **hanya untuk bucket itu**. Pasang CORS supaya browser boleh mengirim file: `bunx wrangler r2 bucket cors set <bucket> --file cors.json`, dengan `{"rules":[{"allowed":{"origins":["https://wrenletters.online"],"methods":["PUT"],"headers":["content-type"]},"maxAgeSeconds":3600}]}`. Video tidak ikut cadangan harian.
+
+## Domain sendiri
+
+Fitur ini (T-119) tersembunyi sampai ketiga `CUSTOM_DOMAIN_*` terisi. **Belum pernah diuji dengan domain sungguhan**; uji satu domain dulu sebelum membukanya untuk pelanggan.
+
+1. Cloudflare → zona `wrenletters.online` → SSL/TLS → Custom Hostnames: aktifkan Cloudflare for SaaS (periksa kuota gratis dan biayanya di sana), dan buat record proxied, misalnya `pages.wrenletters.online`, sebagai *fallback origin*.
+2. Buat token API dengan izin **Zone → SSL and Certificates → Edit** hanya untuk zona ini. Isi `CUSTOM_DOMAIN_TOKEN`, id zona di `CUSTOM_DOMAIN_ZONE`, dan `pages.wrenletters.online` di `CUSTOM_DOMAIN_TARGET`.
+3. nginx: domain pelanggan datang dengan `Host` miliknya sendiri, jadi perlu blok `server` dengan `default_server` di port 443 yang memakai sertifikat yang sudah ada, `cloudflare-only.conf`, dan `location /` yang sama. Periksa dulu dengan `nginx -T | grep default_server` bahwa aplikasi lain di server ini tidak memakainya.
 
 ## Rilis berikutnya
 

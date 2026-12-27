@@ -1,10 +1,10 @@
 import type { Child } from "hono/jsx";
 import { dayParts, formatEventTime } from "../../../domain/datetime";
-import type { CardDesign } from "../../../domain/design/model";
+import type { ButtonAction, CardDesign, Names } from "../../../domain/design/model";
 import type { PagePart } from "../../../domain/occasion-content";
 import type { PageTheme } from "../../../domain/themes";
 import type { PublicMessages } from "../../../i18n/public-messages";
-import type { EventRow } from "../../../modules/pages/page-content.repository";
+import type { EventRow, NumberRow } from "../../../modules/pages/page-content.repository";
 import type { PageRow } from "../../../modules/pages/pages.repository";
 import { bodyOf } from "../../scenes/body";
 import { LinkButton } from "../../ui";
@@ -22,6 +22,8 @@ export type FormatProps = {
   m: PublicMessages;
   locale: string;
   events: EventRow[];
+  /** T-118: only for a year in review. */
+  numbers: NumberRow[];
   /** Shown parts in the occasion's order. */
   parts: ShownPart[];
   galleryKeys: string[];
@@ -33,9 +35,14 @@ export type FormatProps = {
   flash: Child | null;
   music: Child | null;
   watermark: Child | null;
+  now: string;
   /** T-103: only for a card its owner drew. */
   drawing: CardDesign | undefined;
+  /** What the drawing says to this guest, and where its buttons lead. A button without a place to go is left out. */
+  names: Names;
+  links: ButtonLinks;
 };
+export type ButtonLinks = Partial<Record<ButtonAction, string>>;
 
 export function Greeting({ viewer, greeting, class: extra = "" }: Pick<CoverProps, "viewer" | "greeting"> & { class?: string }) {
   if (!viewer.recipientName) return null;
@@ -112,8 +119,8 @@ export function EventLines({ events, m, locale, calendarHref }: Pick<FormatProps
 export const without = (parts: ShownPart[], ...names: PagePart[]) => parts.filter(({ name }) => !names.includes(name));
 
 /** What comes after the sheet, poster or ticket itself. */
-export function Replies({ replies, music, watermark, theme, before }: Pick<FormatProps, "replies" | "music" | "watermark" | "theme"> & { before?: Child }) {
-  const ending = bodyOf(theme)?.ending;
+export function Replies({ replies, music, watermark, theme, before, isPlain = false }: Pick<FormatProps, "replies" | "music" | "watermark" | "theme"> & { before?: Child; /** Without the drawing the theme ends with. */ isPlain?: boolean }) {
+  const ending = isPlain ? undefined : bodyOf(theme)?.ending;
   return (
     <>
       <div class="page-body mx-auto flex w-full max-w-xl flex-col gap-12 px-5 py-12">

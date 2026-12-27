@@ -10,7 +10,7 @@ type CardProps = { photo: string; class?: string; /** A copy that only keeps a m
 /** A gallery photo of any shape in the theme's own mount, with an ornament on two corners. The mounts are in src/gallery.css. */
 export function PhotoCard({ photo, class: extra = "", isCopy = false }: CardProps) {
   const theme = useContext(ThemeContext);
-  const corner = <svg viewBox="-50 -50 100 100" aria-hidden="true">{cornerOf(theme)}</svg>;
+  const corner = theme !== "plain" && <svg viewBox="-50 -50 100 100" aria-hidden="true">{cornerOf(theme)}</svg>;
   return (
     <figure class={`photo-card ${extra}`} aria-hidden={isCopy ? "true" : undefined}>
       <span>

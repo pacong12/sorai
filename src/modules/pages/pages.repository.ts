@@ -22,6 +22,7 @@ export type NewPage = {
   kind: PageKind;
   occasion: string;
   templateId: number;
+  tint: string;
   format: PageFormat;
   locale: Locale;
   title: string;
@@ -40,6 +41,7 @@ export async function createPage(db: Db, input: NewPage): Promise<Result<number,
           kind: input.kind,
           occasion: input.occasion,
           templateId: input.templateId,
+          tint: input.tint,
           format: input.format,
           locale: input.locale,
           allowWishes: wishesByDefault(input.occasion),
@@ -90,13 +92,18 @@ export async function listPagesForUser(db: Db, userId: string): Promise<PageSumm
 
 /** Returns the page only when the user is a member; callers answer 404 otherwise. */
 export async function findMemberPage(db: Db, userId: string, pageId: number): Promise<PageRow | undefined> {
-  const row = await db
-    .select({ page: pages })
+  return (await findMembership(db, userId, pageId))?.page;
+}
+
+export type MemberRole = (typeof pageMembers.$inferSelect)["role"];
+
+export async function findMembership(db: Db, userId: string, pageId: number): Promise<{ page: PageRow; role: MemberRole } | undefined> {
+  return db
+    .select({ page: pages, role: pageMembers.role })
     .from(pages)
     .innerJoin(pageMembers, and(eq(pageMembers.pageId, pages.id), eq(pageMembers.userId, userId)))
     .where(eq(pages.id, pageId))
     .get();
-  return row?.page;
 }
 
 export async function findPageBySlug(db: Db, slug: string): Promise<PageRow | undefined> {

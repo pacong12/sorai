@@ -1,0 +1,213 @@
+/* The watercolor bouquet: wet paint on rough paper (drawings in src/views/scenes/bouquet.tsx). */
+[data-body="bouquet"] {
+  --stage: var(--color-base-200);
+  --mat: 0.75rem;
+  --mat-color: #fff;
+  --mat-edge: var(--d-petal);
+  --mat-line: #0000;
+  --mat-radius: 0.8rem 1.4rem 0.9rem 1.6rem;
+  --pane: 0.5rem;
+  --blots:
+    radial-gradient(ellipse 60% 55% at 12% 10%, var(--d-wash), #0000 70%),
+    radial-gradient(ellipse 50% 60% at 92% 90%, var(--d-second), #0000 70%),
+    radial-gradient(ellipse 40% 30% at 88% 6%, var(--d-second), #0000 70%);
+}
+[data-body="bouquet"] .page-stage::before {
+  background: var(--blots);
+  opacity: 0.9;
+}
+/* The edge of a wash is never straight */
+[data-body="bouquet"] .card {
+  border: 1.5px solid var(--d-petal);
+  border-radius: 2.2rem 1.2rem 2.6rem 1rem / 1.2rem 2.4rem 1.1rem 2.2rem;
+  background: var(--blots), #fff;
+}
+[data-body="bouquet"] .card ~ .card {
+  border-radius: 1.1rem 2.6rem 1.3rem 2.2rem / 2.4rem 1.1rem 2.2rem 1.3rem;
+}
+[data-body="bouquet"] .card > .card-body {
+  padding: 2rem 1.6rem;
+}
+[data-body="bouquet"] .page-tile {
+  border: 0;
+  border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%;
+  aspect-ratio: 1;
+  justify-content: center;
+  background: var(--d-wash);
+  box-shadow: inset 0 0 0 1.5px var(--d-petal), inset 0 0 1.1rem var(--d-petal);
+}
+[data-body="bouquet"] .page-tile:nth-child(even) {
+  border-radius: 44% 56% 48% 52% / 56% 44% 58% 42%;
+}
+[data-body="bouquet"] .page-lines {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+[data-body="bouquet"] .page-lines > li {
+  border: 0;
+  border-bottom: 1.5px solid var(--d-petal);
+}
+[data-body="bouquet"] .page-open {
+  border: 0;
+  border-radius: 1.6rem 2.2rem 1.4rem 2.4rem / 2rem 1.4rem 2.4rem 1.6rem;
+  padding-inline: 2rem;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+[data-body="bouquet"] .page-menu {
+  border-color: var(--d-petal);
+}
+[data-body="bouquet"] .envelope {
+  --paper: var(--d-wash);
+}
+[data-body="bouquet"] .envelope-back {
+  background: var(--d-petal);
+}
+[data-body="bouquet"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  background-image: var(--blots);
+}
+.valance > svg.bouquet-top {
+  height: clamp(4rem, 11svh, 6.5rem);
+  overflow: visible;
+}
+.framed-photo[data-frame="bouquet-arch"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="bouquet-arch"] > img {
+  inset: 9% 12% 5%;
+  width: 76%;
+  height: 86%;
+  border-radius: 50vmax 50vmax 0 0;
+}
+.framed-photo[data-frame="bouquet-wreath"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="bouquet-wreath"] > img {
+  inset: 17%;
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="bouquet-sheet"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="bouquet-sheet"] > img {
+  inset: 7.5% 9.5%;
+  width: 81%;
+  height: 85%;
+}
+.framed-photo[data-frame="bouquet-wide"] {
+  aspect-ratio: 300 / 210;
+}
+.framed-photo[data-frame="bouquet-wide"] > img {
+  inset: 13% 9%;
+  width: 82%;
+  height: 74%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="bouquet"][data-format="scroll"] {
+    --cover-wait: 1;
+  }
+  [data-body="bouquet"] {
+    --open-at: 300ms;
+    --pop: 1.8s;
+  }
+  [data-body="bouquet"][data-occasion="wedding"] {
+    --open-at: 500ms;
+  }
+  /* Paint spreads: it grows, wet and faint, and does not spring */
+  [data-body="bouquet"] :is(.scene, .valance, [data-cover], [data-seen]) .pop {
+    animation-name: bouquet-spread;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    animation-delay: calc(var(--open-at) + var(--step, 0ms) * 2);
+    animation-duration: 1.8s;
+    animation-fill-mode: backwards;
+  }
+  [data-body="bouquet"] [data-seen] .pop {
+    --open-at: 200ms;
+  }
+  [data-body="bouquet"][data-occasion="wedding"] :is(.scene, .valance) .pop {
+    animation-duration: 2.8s;
+  }
+  .bouquet-stroke {
+    stroke-dasharray: 1.1;
+  }
+  [data-seen] .bouquet-stroke {
+    animation: bouquet-brush 1.4s ease-in-out backwards;
+  }
+  .bouquet-swan {
+    animation: bouquet-swim 3.4s cubic-bezier(0.2, 0.6, 0.3, 1) 900ms backwards, bouquet-float 4s ease-in-out 4.4s infinite alternate;
+  }
+  .bouquet-swan-left {
+    --from: -190px;
+  }
+  .bouquet-ripple {
+    animation: bouquet-ripple 3s ease-in-out calc(var(--step, 0ms) * -4) infinite alternate;
+  }
+  .bouquet-sing {
+    animation: bouquet-sing 2.4s ease-in-out infinite;
+  }
+  /* Cards appear as a wash that soaks outwards */
+  [data-body="bouquet"] [data-seen] > .card,
+  [data-body="bouquet"] [data-seen] > .page-gallery > .photo-card {
+    animation: bouquet-soak 1.5s ease-out 150ms backwards;
+  }
+  [data-body="bouquet"] [data-seen] > .card ~ .card,
+  [data-body="bouquet"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 450ms;
+  }
+}
+@keyframes bouquet-spread {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+@keyframes bouquet-brush {
+  from {
+    stroke-dashoffset: 1.1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bouquet-swim {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 190px));
+  }
+}
+@keyframes bouquet-float {
+  to {
+    transform: translateY(3px);
+  }
+}
+@keyframes bouquet-ripple {
+  from {
+    transform: translateX(-10px);
+    opacity: 0.25;
+  }
+}
+@keyframes bouquet-sing {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+  90% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+@keyframes bouquet-soak {
+  from {
+    clip-path: circle(0% at 30% 20%);
+  }
+  to {
+    clip-path: circle(150% at 30% 20%);
+  }
+}

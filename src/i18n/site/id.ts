@@ -14,7 +14,7 @@ export const id = {
   invitations: "Undangan",
   cards: "Kartu ucapan",
   scenesTitle: "Template dari berbagai negara",
-  ownDesign: { title: "Atau desain kartu Anda sendiri", text: "Mulai dari contoh atau kanvas kosong. Geser teks, foto, dan hiasan, pilih font dan warna, beri gerakan, bahkan tanda tangani dengan jari. Nama setiap penerima terisi sendiri.", action: "Desain kartu sendiri" },
+  ownDesign: { title: "Atau desain sendiri", text: "Kartu maupun undangan. Mulai dari contoh atau kanvas kosong. Geser teks, foto, hiasan, dan tombol konfirmasi hadir, pilih font dan warna, beri gerakan, bahkan tanda tangani dengan jari. Nama setiap penerima terisi sendiri.", action: "Desain sendiri" },
   howTitle: "Cara kerja",
   steps: [
     ["Pilih momen", "Pernikahan, ulang tahun, hari raya, dan momen lain. Isi nama, acara, foto, dan musik."],
@@ -68,7 +68,7 @@ export const id = {
   /** Added to that answer, and shown next to dollar prices, until dollars can be paid. */
   dollarsSoon: "Pembayaran dengan kartu dalam dolar AS, melalui Polar, segera dibuka.",
   runBy: "Dikelola oleh",
-  billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu", album: "Album foto dari tamu" },
+  billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu", album: "Album foto dari tamu", video: "Unggah video", domain: "Domain sendiri" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog template",
   catalogIntro: "Pilih momennya, lalu buka demo setiap template.",
@@ -83,7 +83,7 @@ export const id = {
   format: "Format",
   screenSize: "Ukuran layar",
   screens: { phone: "HP", desktop: "Desktop" },
-  formats: { scroll: "Halaman panjang", sheet: "Satu lembar", poster: "Poster", envelope: "Amplop", fold: "Kartu lipat", story: "Story", ticket: "Tiket", book: "Buku", canvas: "Desain sendiri" },
+  formats: { scroll: "Halaman panjang", sheet: "Satu lembar", poster: "Poster", envelope: "Amplop", fold: "Kartu lipat", story: "Story", ticket: "Tiket", book: "Buku", cake: "Kue ulang tahun", canvas: "Desain sendiri", wrapped: "Rangkuman" },
   occasions: {
     wedding: "Pernikahan",
     birthday: "Ulang tahun",

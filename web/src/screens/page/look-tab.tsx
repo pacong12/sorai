@@ -1,17 +1,18 @@
-import { useRef, useState, type FormEvent } from "react"
+import { useState } from "react"
 import { ownFormats } from "@domain/page-formats"
+import { tintsOf } from "@domain/theme-tints"
 import { themeSpec, type PageTheme } from "@domain/themes"
-import { formValues } from "@/components/form-fields"
 import { FormatChoices } from "@/components/format-choices"
 import { ThemePicture } from "@/components/theme-picture"
+import { TintDots } from "@/components/tint-dots"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { formatPrice, locale, m, site } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
-import { useStepForm, useStepSave } from "@/lib/use-step-save"
+import { useStepSave } from "@/lib/use-step-save"
 import { DesignSection } from "../design/design-section"
 import { CoverPhotoSection, MusicSection } from "./content-media"
 import { NameFontSection } from "./name-font-section"
@@ -55,24 +56,23 @@ function FormatSection() {
 function TemplateSection() {
   const { data, reload, base } = usePage()
   const { busy, send } = useChange(reload)
-  const form = useRef<HTMLFormElement>(null)
-  const save = (element: HTMLFormElement) => send(`${base}/template`, { method: "PUT", body: { templateId: Number(formValues(element).templateId) } })
-  const inSteps = useStepForm(form, save)
+  const { id, occasion, templateId, tint } = data.page
+  const [picked, setPicked] = useState({ templateId, tint })
+  const isSaved = picked.templateId === templateId && picked.tint === tint
+  const save = () => send(`${base}/template`, { method: "PUT", body: picked })
+  const inSteps = useStepSave(async () => isSaved || save())
   if (data.templates.length < 2) return null
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    void save(event.currentTarget)
-  }
   return (
     <Section title={m.template} description={m.templateIntro}>
-      <form ref={form} onSubmit={submit} className="flex flex-col gap-4">
-        <RadioGroup name="templateId" defaultValue={String(data.page.templateId)} required aria-label={m.template} className="sm:grid-cols-2 2xl:grid-cols-3">
-          {data.templates.map((template) => (
-            <Item key={template.id} variant="outline" className="flex-nowrap p-0 pe-2 has-data-checked:border-primary">
+      <RadioGroup value={String(picked.templateId)} onValueChange={(next) => setPicked({ templateId: Number(next), tint: "" })} aria-label={m.template} className="sm:grid-cols-2 2xl:grid-cols-3">
+        {data.templates.map((template) => {
+          const color = template.id === picked.templateId ? picked.tint : ""
+          return (
+            <Item key={template.id} variant="outline" className="p-0 pe-2 has-data-checked:border-primary">
               <Label className="min-h-14 min-w-0 flex-1 cursor-pointer gap-3 px-3 py-2 leading-normal">
                 <RadioGroupItem value={String(template.id)} />
                 <ItemMedia>
-                  <ThemePicture theme={template.theme} occasion={data.page.occasion} className="h-20 w-16" />
+                  <ThemePicture theme={template.theme} occasion={occasion} tint={color} className="h-20 w-16" />
                 </ItemMedia>
                 <ItemContent className="min-w-0 gap-0">
                   <ItemTitle>{template.name}</ItemTitle>
@@ -85,20 +85,25 @@ function TemplateSection() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  render={<a href={`/dashboard/p/${data.page.id}/preview?template=${template.id}`} target="_blank" rel="noopener noreferrer" aria-label={`${m.preview}: ${template.name}`} />}
+                  render={<a href={`/dashboard/p/${id}/preview?${new URLSearchParams({ template: String(template.id), tint: color })}`} target="_blank" rel="noopener noreferrer" aria-label={`${m.preview}: ${template.name}`} />}
                 >
                   {m.preview}
                 </Button>
               </ItemActions>
+              {tintsOf(template.theme).length > 1 && (
+                <ItemFooter className="justify-start ps-10 pb-2">
+                  <TintDots theme={template.theme} value={color} onChange={(next) => setPicked({ templateId: template.id, tint: next })} />
+                </ItemFooter>
+              )}
             </Item>
-          ))}
-        </RadioGroup>
-        {!inSteps && (
-          <Button type="submit" disabled={busy} className="self-start">
-            {m.save}
-          </Button>
-        )}
-      </form>
+          )
+        })}
+      </RadioGroup>
+      {!inSteps && (
+        <Button disabled={busy || isSaved} className="self-start" onClick={() => void save()}>
+          {m.save}
+        </Button>
+      )}
     </Section>
   )
 }

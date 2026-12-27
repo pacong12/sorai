@@ -2,7 +2,10 @@ import type { Child } from "hono/jsx";
 import { hasSign, type PageTheme } from "../../domain/themes";
 import { Frangipani } from "./bali";
 import { MortarBoard } from "./campus";
-import { At, Flower, Leaf, Marigold, range } from "./kit";
+import { At, Flower, Leaf, Marigold, range, tone as shade } from "./kit";
+import { PixelBloom, PixelCoin, PixelHeart } from "./pixel";
+import { coin, fleck, paint, papilio, spark8, swallow } from "./tinted-pieces";
+import { NoteOne, NoteTwo } from "./vinyl";
 import { Balloon, tone } from "./party";
 
 /** How the pieces move; the paths, places and delays are in styles.css because the page's CSP forbids style attributes. */
@@ -53,6 +56,14 @@ const spark = (fill: string, tip: string) => (
 
 /** Every theme has its own; the name staff see is `motion` in src/domain/themes.ts. */
 export const MOTION_LOOKS: Record<PageTheme, MotionLook> = {
+  velvet: { move: "fall", pieces: [fleck("gold", 0), fleck("shine", 30), fleck("gold", 60)] },
+  letter: { move: "fly", pieces: [papilio("bloom", "lace"), papilio("wax", "lace")] },
+  mihrab: { move: "glow", pieces: [spark8("gold")] },
+  bouquet: { move: "fall", pieces: [paint("petal", "heart"), paint("second", "secondwash"), paint("wash", "petal")] },
+  pixel: { move: "rise", pieces: [<At x={0} y={0} s={0.34}><PixelHeart /></At>, <At x={0} y={0} s={0.34}><PixelCoin /></At>, <At x={0} y={0} s={0.1}><PixelBloom /></At>] },
+  vinyl: { move: "rise", pieces: [<NoteOne fill={shade("one")} />, <NoteTwo fill={shade("three")} />, <NoteTwo fill={shade("main")} />] },
+  minang: { move: "fall", pieces: [coin(), fleck("gold", 20)] },
+  batak: { move: "fly", pieces: [swallow()] },
   roses: { move: "fall", pieces: [petal("#f3a6b4", "#e08496"), petal("#fbe3df", "#efc3bf"), petal("#d9627b", "#b94560")] },
   party: { move: "rise", pieces: range(4).map((i) => balloon(tone(i))) },
   campus: { move: "fall", pieces: [paper("#f3b83f"), paper("#c8443f"), paper("#5a86c4")], sign: <At x={0} y={0} s={0.45}><MortarBoard /></At> },

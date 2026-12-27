@@ -83,7 +83,7 @@ export function AlbumTab() {
   if (!data.hasAlbum) {
     return (
       <>
-        <Section title={m.tabs.album} description={m.albumIntro(formatPrice(prices.album, prices.currency))}>
+        <Section title={m.tabs.album} description={`${m.albumIntro(formatPrice(prices.album, prices.currency))} ${m.photoboxHint}`}>
           <Button className="self-start" disabled={busy} onClick={() => void send(`${base}/extras`, { method: "PUT", body: { extras: [...page.extras, "album"] } })}>
             {m.turnOnAlbum}
           </Button>

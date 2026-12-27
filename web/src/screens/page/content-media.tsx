@@ -1,11 +1,14 @@
 import { GalleryLayoutChoices } from "./gallery-layout-choices"
-import { lazy, Suspense, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react"
+import { UploadIcon } from "lucide-react"
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { INCLUDED_PHOTOS, MAX_PHOTOS } from "@domain/billing"
 import { MAX_IMAGE_BYTES } from "@domain/image-sniff"
 import { contentOf, partBeforeGallery } from "@domain/occasion-content"
-import { formValues, SelectField, type Option } from "@/components/form-fields"
+import { AudioPlayer } from "@/components/audio-player"
+import { FormDialog } from "@/components/form-dialog"
+import { CheckboxField, FileField, SelectField, TextField, type Option } from "@/components/form-fields"
 import { deletion, useConfirm } from "@/components/confirm"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,7 +16,6 @@ import { apiUpload } from "@/lib/api"
 import { formatPrice, m, messageText, site } from "@/lib/i18n"
 import { isHeicFile, readHeic } from "@/lib/read-heic"
 import { useChange } from "@/lib/use-api"
-import { useStepForm } from "@/lib/use-step-save"
 import { Hint, Section, usePage, type PageData } from "./page-kit"
 
 type Photo = PageData["photos"][number]
@@ -146,35 +148,63 @@ export function GallerySection() {
   )
 }
 
-/** F-23: background music from the licensed library. */
-export function MusicSection() {
+/** T-120: a song of the owner's own. */
+function OwnSong() {
   const { data, reload, base } = usePage()
   const { busy, send } = useChange(reload)
-  const form = useRef<HTMLFormElement>(null)
-  const save = (element: HTMLFormElement) => {
-    const { trackId } = formValues(element)
-    return send(`${base}/music`, { method: "PUT", body: { trackId: trackId ? Number(trackId) : null } })
+  const confirm = useConfirm()
+  const own = data.tracks.find(({ isOwn }) => isOwn)
+  const upload = async (form: HTMLFormElement) => {
+    const result = await apiUpload(`${base}/music/file`, z.unknown(), new FormData(form))
+    if (!result.ok) {
+      toast.error(messageText(result.code))
+      return false
+    }
+    toast.success(messageText("ok_saved"))
+    await reload()
+    return true
   }
-  const inSteps = useStepForm(form, save)
-  const options: Option[] = [["", m.noMusic], ...data.tracks.map((track): Option => [String(track.id), `${track.title} · ${track.artist}`])]
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    void save(event.currentTarget)
+  const trigger = (
+    <Button variant="outline">
+      <UploadIcon data-icon="inline-start" />
+      {own ? m.replaceSong : m.uploadSong}
+    </Button>
+  )
+  return (
+    <div className="flex flex-wrap gap-2">
+      <FormDialog title={m.uploadSong} description={m.uploadSongIntro} submitLabel={m.save} trigger={trigger} onSave={upload}>
+        <FileField label={m.songFile} name="file" accept="audio/mpeg,.mp3" required />
+        <TextField label={m.songTitle} name="title" required maxLength={80} autoComplete="off" />
+        <CheckboxField label={m.songRights} name="hasRights" required />
+      </FormDialog>
+      {own && (
+        <Button variant="ghost" disabled={busy} onClick={() => confirm(deletion(own.title, () => send(`${base}/music/file`, { method: "DELETE", done: "ok_deleted" })))}>
+          {m.deleteSong}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/** F-23: background music from the library, or the owner's own. */
+export function MusicSection() {
+  const { data, reload, base } = usePage()
+  const { send } = useChange(reload)
+  const [track, setTrack] = useState(data.musicTrackId)
+  // An upload chooses its own song.
+  useEffect(() => setTrack(data.musicTrackId), [data.musicTrackId])
+  const chosen = data.tracks.find(({ id }) => id === track)
+  const choose = async (value: string) => {
+    const trackId = value ? Number(value) : null
+    setTrack(trackId)
+    if (!(await send(`${base}/music`, { method: "PUT", body: { trackId } }))) setTrack(data.musicTrackId)
   }
+  const options: Option[] = [["", m.noMusic], ...data.tracks.map(({ id, title, artist, isOwn }): Option => [String(id), `${title} · ${isOwn ? m.yourSong : artist}`])]
   return (
     <Section title={m.musicTitle} description={data.prices.music > 0 && m.musicPrice(formatPrice(data.prices.music, data.prices.currency))}>
-      {data.tracks.length === 0 ? (
-        <Hint>{m.musicEmpty}</Hint>
-      ) : (
-        <form ref={form} onSubmit={submit} className="flex flex-col gap-4">
-          <SelectField label={m.song} name="trackId" options={options} defaultValue={String(data.musicTrackId ?? "")} />
-          {!inSteps && (
-            <Button type="submit" disabled={busy} className="self-start">
-              {m.save}
-            </Button>
-          )}
-        </form>
-      )}
+      <SelectField label={m.song} name="trackId" options={options} value={String(track ?? "")} onValueChange={(value) => void choose(value)} />
+      {chosen && <AudioPlayer key={chosen.id} src={`/music/${chosen.storageKey}`} label={chosen.title} />}
+      <OwnSong />
     </Section>
   )
 }

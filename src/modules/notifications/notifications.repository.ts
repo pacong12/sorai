@@ -3,8 +3,10 @@ import type { Db } from "../../db/client";
 import { contacts, emails, orders, pageEvents, pageMembers, pages, recipients, rsvps, user, wishes } from "../../db/schema";
 import { receiptNumber } from "../../domain/billing";
 import type { Mail, Mailer } from "../../email/mailer";
-import { cardMail, guestDataMail, passwordChangedMail, paymentMail, publishedMail, reminderMail } from "../../email/templates";
+import { cardMail, guestDataMail, inviteMail, passwordChangedMail, paymentMail, planPaymentMail, publishedMail, reminderMail } from "../../email/templates";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../i18n/locales";
+import { findInvite } from "../members/members.repository";
+import { findDuePayment } from "../planner/planner.repository";
 import { guestDataPurgeDate, retentionCutoff } from "../privacy/guest-data.repository";
 
 const MINUTE_MS = 60_000;
@@ -39,11 +41,15 @@ export function queueEmail(db: Db, email: NewEmail, now: string) {
 const isReminder = (kind: string) => kind === "draft" || kind === "again" || kind === "birthday";
 
 /** Written when it is sent, so it says what is true then. null = no longer worth sending. */
-async function write(db: Db, email: typeof emails.$inferSelect, baseUrl: string): Promise<Mail | null> {
+async function write(db: Db, email: typeof emails.$inferSelect, baseUrl: string, now: string): Promise<Mail | null> {
   const to = await db.select().from(user).where(eq(user.id, email.userId)).get();
   if (!to) return null;
   const locale = to.locale && isLocale(to.locale) ? to.locale : DEFAULT_LOCALE;
   if (email.kind === "password") return passwordChangedMail(to, locale, `${baseUrl}/forgot-password`);
+  if (email.kind === "plan_payment") {
+    const payment = to.emailVerified ? await findDuePayment(db, email.dedupeKey) : undefined;
+    return payment ? planPaymentMail(to, locale, payment, `${baseUrl}/app/planner/${payment.plannerId}`) : null;
+  }
   // They may have changed their mind since it was queued.
   const contact = isReminder(email.kind) ? await db.select().from(contacts).where(eq(contacts.userId, to.id)).get() : undefined;
   if (isReminder(email.kind) && !(contact?.newsSince && to.emailVerified)) return null;
@@ -56,6 +62,11 @@ async function write(db: Db, email: typeof emails.$inferSelect, baseUrl: string)
     // A later time or another address has an email of its own.
     const isDue = page.status === "published" && page.sendTo && page.mailedAt === email.createdAt && to.emailVerified;
     return isDue && page.sendTo ? cardMail(page.sendTo, isLocale(page.locale) ? page.locale : DEFAULT_LOCALE, page.senderName, `${baseUrl}/u/${page.slug}`) : null;
+  }
+  if (email.kind === "invite") {
+    // Taken back, answered or run out by now.
+    const invite = await findInvite(db, { id: Number(email.dedupeKey.split(":")[1]) }, now);
+    return invite && to.emailVerified ? inviteMail(invite.email, isLocale(page.locale) ? page.locale : DEFAULT_LOCALE, to.name, `${baseUrl}/app/join/${invite.token}`) : null;
   }
   const title = page.title || page.slug;
   const dashboard = `${baseUrl}/app/pages/${page.id}`;
@@ -98,7 +109,7 @@ export async function sendQueuedEmails(db: Db, mailer: Mailer, baseUrl: string, 
     if (!claimed) continue;
     const settle = (status: "sent" | "skipped" | "failed") => db.update(emails).set({ status, settledAt: now }).where(eq(emails.id, email.id));
     try {
-      const mail = await write(db, email, baseUrl);
+      const mail = await write(db, email, baseUrl, now);
       if (mail) await mailer({ ...mail, idempotencyKey: email.dedupeKey });
       await settle(mail ? "sent" : "skipped");
       if (mail) summary.sent += 1;

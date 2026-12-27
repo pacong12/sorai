@@ -1,4 +1,5 @@
 import type { Child } from "hono/jsx";
+import type { NumberRow } from "../../../modules/pages/page-content.repository";
 import type { PublicMessages } from "../../../i18n/public-messages";
 import { SCENE_LOOKS, SceneHangings, SceneStage } from "../../scenes";
 import { bodyOf } from "../../scenes/body";
@@ -20,11 +21,36 @@ function Steps({ m }: { m: PublicMessages }) {
   );
 }
 
-type Slide = { id?: string; kind: "cover" | "paper" | "photo"; node: Child };
+/** T-118: src/client/formats.ts counts it up when its screen comes in. */
+const BigNumber = ({ number: { value, label } }: { number: NumberRow }) => (
+  <div class="wrapped-number">
+    <p class="wrapped-value" data-count={value}>
+      {value}
+    </p>
+    <p class="wrapped-label">{label}</p>
+  </div>
+);
+
+/** All of them on one screen, for a screenshot. */
+const Recap = ({ numbers, title }: { numbers: NumberRow[]; title: string }) => (
+  <div class="wrapped-recap">
+    <p class="font-card text-3xl leading-tight text-balance [overflow-wrap:anywhere]">{title}</p>
+    <dl>
+      {numbers.map(({ value, label }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+);
+
+type Slide = { id?: string; kind: "cover" | "paper" | "photo" | "number" | "recap"; node: Child };
 
 /** Full screens swiped sideways. Without scripts it is still a row a guest can swipe or reach through the bars on top. */
 export function StoryFormat(props: FormatProps) {
-  const { theme, page, cover, viewer, m, parts, galleryKeys, replies, flash, music, watermark } = props;
+  const { theme, page, cover, viewer, m, parts, galleryKeys, numbers, replies, flash, music, watermark } = props;
   const { cover: ground, title } = SCENE_LOOKS[theme];
   const canAnswer = replies.some(({ id }) => id === "rsvp");
   const photos = galleryPages({ layout: page.galleryLayout, photos: galleryKeys, m }).map((node): Slide => ({ kind: "photo", node }));
@@ -41,6 +67,8 @@ export function StoryFormat(props: FormatProps) {
         </div>
       ),
     },
+    ...numbers.map((number): Slide => ({ kind: "number", node: <BigNumber number={number} /> })),
+    ...(numbers.length > 1 ? [{ kind: "recap" as const, node: <Recap numbers={numbers} title={page.title || page.senderName} /> }] : []),
     ...withPhotoPages(parts, pagesOf(parts), (group): Slide => ({ kind: "paper", node: group.map(({ node }) => node) }), photos),
     // Only these two blocks carry their own id for the bars to point at.
     ...replies.map(({ id, node }): Slide => ({ ...(id === "rsvp" || id === "wishes" ? { id } : {}), kind: "paper", node: id === "rsvp" ? [flash, node] : node })),

@@ -19,8 +19,9 @@ import { usePageParts, WordsSections } from "./content-tab"
 import { ImageSection } from "./image-section"
 import { LookSections } from "./look-tab"
 import { isInSteps, MissingParts, STEP_OF_BLOCKER } from "./missing-parts"
+import { LockSection } from "./lock-section"
 import { OpeningSection } from "./opening-section"
-import { PageContextProvider, pageDataSchema, Section, usePage, type PageContext } from "./page-kit"
+import { Hint, PageContextProvider, pageDataSchema, Section, usePage, type PageContext } from "./page-kit"
 import { PageSteps, StepBar, stepTitles } from "./page-steps"
 import { PartsSection } from "./parts-section"
 import { QrSection } from "./qr-section"
@@ -42,7 +43,7 @@ function PhotosStep() {
 
 function PublishStep() {
   const { data, reload, base } = usePage()
-  const { page, blockers } = data
+  const { page, blockers, isOwner } = data
   const [screen, setScreen] = useScreen()
   const isWide = screen === "desktop"
   const preview = `/dashboard/p/${page.id}/preview`
@@ -67,7 +68,8 @@ function PublishStep() {
           </div>
           <ScreenPreview title={m.preview} src={preview} screen={screen} className="h-[80svh]" />
           {page.status === "draft" && data.bill.totalAmount === 0 && blockers.length > 0 && <MissingParts />}
-          {page.status === "draft" && data.bill.totalAmount === 0 && blockers.length === 0 && (
+          {page.status === "draft" && data.bill.totalAmount === 0 && !isOwner && <Hint>{m.ownerPays}</Hint>}
+          {isOwner && page.status === "draft" && data.bill.totalAmount === 0 && blockers.length === 0 && (
             <Button disabled={busy} onClick={() => void send(`${base}/publish`, { done: "ok_published" })} className="self-start">
               {busy && <Spinner data-icon="inline-start" />}
               {m.publish}
@@ -76,6 +78,7 @@ function PublishStep() {
         </Section>
         <div className={cn("grid min-w-0 items-start gap-6", isWide && "xl:grid-cols-2")}>
           {page.kind === "card" && <OpeningSection />}
+          {page.kind === "card" && <LockSection />}
           <ExtrasSection />
           <BillSection />
         </div>

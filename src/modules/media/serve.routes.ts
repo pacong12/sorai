@@ -8,7 +8,9 @@ import { waitsUntil } from "../../domain/schedule";
 import { albumObjectKey, findGuestPhotoForServing } from "../album/album.repository";
 import { findVoiceForServing, voiceObjectKey } from "../voices/voices.repository";
 import { assetObjectKey, findAssetForServing } from "../design/design.repository";
-import { mediaObjectKey } from "./media.routes";
+import { videoPaid } from "../payments/billing.repository";
+import { findVideoPage } from "../videos/videos.repository";
+import { mediaObjectKey, musicObjectKey } from "./media.routes";
 import { findActiveTrackByKey, findMediaForServing } from "./media.repository";
 
 const STORAGE_KEY = "{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}";
@@ -20,7 +22,6 @@ const VISITOR_CACHE = "private, max-age=3600";
 // Stored files are never rendered as documents, whatever their bytes contain.
 const FILE_HEADERS = { "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox" };
 
-export const musicObjectKey = (storageKey: string) => `music/${storageKey}`;
 
 async function isMember(c: Context<AppEnv>, pageId: number): Promise<boolean> {
   const session = await authFor(c).api.getSession({ headers: c.req.raw.headers });
@@ -81,6 +82,19 @@ serveRoutes.get(`/voice/:key${STORAGE_KEY}`, async (c) => {
   if (isOpen && isForVisitors) return serveObject(c, voiceObjectKey(key), row.mime, VISITOR_CACHE);
   if (!(await isMember(c, row.pageId))) return c.notFound();
   return serveObject(c, voiceObjectKey(key), row.mime, PRIVATE_CACHE);
+});
+
+/** T-113: leads to an address in the video storage that works for a few hours, so the file never passes through here. */
+serveRoutes.get(`/video/:key${STORAGE_KEY}`, async (c) => {
+  const store = c.get("videos");
+  const key = c.req.param("key");
+  const db = c.get("db");
+  const page = await findVideoPage(db, key);
+  if (!store || !page) return c.notFound();
+  const isOpen = isPubliclyVisible(page.status) && !waitsUntil(page, c.get("now")()) && (await videoPaid(db, page));
+  if (!isOpen && !(await isMember(c, page.id))) return c.notFound();
+  c.header("Cache-Control", PRIVATE_CACHE);
+  return c.redirect(await store.watchUrl(key, new Date()), 302);
 });
 
 /** T-095: a guest's photo is for everyone only after the owner let it in. */

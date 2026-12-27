@@ -1,0 +1,192 @@
+/* The sealed letter: paper, lace and wax (drawings in src/views/scenes/letter.tsx). */
+[data-body="letter"] {
+  --stage: var(--d-envelope);
+  --mat: 0.7rem;
+  --mat-foot: 1.6rem;
+  --mat-color: #fffdf8;
+  --mat-edge: var(--color-base-300);
+  --mat-line: var(--d-flap);
+  --mat-radius: 0.1rem;
+}
+/* An open flap, as wide as the screen */
+[data-body="letter"] .page-stage {
+  padding-top: 6rem;
+}
+[data-body="letter"] .page-stage::before {
+  background: var(--d-flap);
+  clip-path: polygon(50% 0, 75% 9rem, 25% 9rem);
+  clip-path: polygon(25vw 0, calc(100% - 25vw) 0, 50% 8rem);
+}
+[data-body="letter"] .page-stage .page-heading {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.3rem 1.6rem;
+  background: var(--d-lace);
+  color: var(--color-primary);
+}
+/* Letter paper, folded once */
+[data-body="letter"] .card {
+  border: 0;
+  border-radius: 0.15rem;
+  background: linear-gradient(#0000 calc(50% - 1px), rgb(0 0 0 / 0.025) 50%, #0000 calc(50% + 0.6rem)), #fffdf8;
+  box-shadow: 0 0.6rem 1.4rem -0.6rem rgb(40 30 20 / 0.45);
+}
+[data-body="letter"] .card > .card-body {
+  margin: 0.6rem;
+  padding: 1.6rem 1.4rem;
+  border: 1px solid var(--color-secondary);
+}
+[data-body="letter"] .page-tile {
+  border: 0;
+  border-radius: 0.1rem;
+  background: #fffdf8;
+  box-shadow: 0 0.4rem 0.9rem -0.4rem rgb(40 30 20 / 0.4);
+  outline: 1px solid var(--color-secondary);
+  outline-offset: -0.3rem;
+}
+[data-body="letter"] .page-lines {
+  border-radius: 0;
+  background: repeating-linear-gradient(#0000 0 2.4rem, color-mix(in oklab, var(--d-envelope) 40%, transparent) 2.4rem calc(2.4rem + 1px));
+}
+[data-body="letter"] .page-lines > li {
+  border: 0;
+}
+[data-body="letter"] .page-open {
+  border: 0;
+  border-radius: 0.2rem;
+  padding-inline: 1.9rem;
+}
+[data-body="letter"] .page-menu {
+  border-color: var(--color-secondary);
+}
+[data-body="letter"] .envelope {
+  --paper: var(--d-envelope);
+}
+[data-body="letter"] .envelope-seal {
+  background: var(--color-secondary);
+  color: var(--color-secondary-content);
+}
+[data-body="letter"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 1px solid var(--color-secondary);
+  outline-offset: -0.7rem;
+}
+.framed-photo[data-frame="letter-pocket"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="letter-pocket"] > img {
+  inset: 1% 10% auto;
+  width: 80%;
+  height: 84%;
+  border: 0.35rem solid #fffdf8;
+  border-radius: 50vmax 50vmax 0 0;
+}
+.framed-photo[data-frame="letter-cameo"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="letter-cameo"] > img {
+  inset: 13.5% 17.5%;
+  width: 65%;
+  height: 73%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="letter-stamp"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="letter-stamp"] > img {
+  inset: 9% 11%;
+  width: 78%;
+  height: 82%;
+}
+.framed-photo[data-frame="letter-postcard"] {
+  aspect-ratio: 300 / 210;
+}
+.framed-photo[data-frame="letter-postcard"] > img {
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="letter"][data-format="scroll"] {
+    --cover-wait: 1.2;
+  }
+  [data-body="letter"] {
+    --rise: 1.5s;
+    --open-at: 2.2s;
+  }
+  [data-body="letter"][data-occasion="wedding"] {
+    --rise: 2.6s;
+    --open-at: 3s;
+  }
+  /* The seal gives way, the flap folds back, the card comes up */
+  .letter-body {
+    animation: letter-arrive 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .letter-flap {
+    transform-origin: 0 332px;
+    animation: letter-unfold 900ms ease-in-out 1s backwards;
+  }
+  .letter-card {
+    animation: letter-rise var(--rise) cubic-bezier(0.25, 1.1, 0.4, 1) 1.6s backwards;
+  }
+  .letter-wax {
+    animation: letter-press 700ms cubic-bezier(0.3, 1.6, 0.5, 1) 500ms backwards;
+  }
+  .valance .lace-bow {
+    animation: letter-lace 900ms cubic-bezier(0.3, 1.3, 0.5, 1) var(--step, 0ms) backwards;
+  }
+  /* Everything inside is unfolded from its crease */
+  [data-body="letter"] [data-seen] > .card {
+    transform-origin: 50% 0;
+    animation: letter-open 1s cubic-bezier(0.3, 1.1, 0.4, 1) 150ms backwards;
+  }
+  [data-body="letter"] [data-seen] > .card ~ .card {
+    animation-delay: 420ms;
+  }
+  [data-body="letter"] [data-seen] > .page-gallery > .photo-card {
+    animation: letter-slide 1s cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
+  }
+  [data-body="letter"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    --from: 3rem;
+    animation-delay: 350ms;
+  }
+}
+@keyframes letter-arrive {
+  from {
+    transform: translateY(160px);
+    opacity: 0;
+  }
+}
+@keyframes letter-unfold {
+  from {
+    transform: scaleY(-0.72);
+  }
+}
+@keyframes letter-rise {
+  from {
+    transform: translateY(150px);
+  }
+}
+@keyframes letter-press {
+  from {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes letter-lace {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes letter-open {
+  from {
+    opacity: 0;
+    transform: perspective(50rem) rotateX(-75deg);
+  }
+}
+@keyframes letter-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, -3rem)) rotate(-4deg);
+  }
+}

@@ -2,13 +2,15 @@ import { bauble, cake, dot, flower, heart, lantern, leaf, polaroid, rays, scatte
 import { behind, contrast } from "./checks";
 import { defaultFont, DESIGN_FONTS, type DesignFont } from "./fonts";
 import { outline } from "./geometry";
-import { roomFor } from "./style";
-import { type Design, GUEST_TOKEN, MAX_TEXT, newPhoto, newText, SENDER_TOKEN, type DesignElement, type Paint, type TextElement, type Weather } from "./model";
+import { mix, readableOn } from "./palette";
+import { roomFor, usualNames } from "./style";
+import { type ButtonAction, DATE_TOKEN, type Design, GUEST_TOKEN, MAX_TEXT, newButton, newPhoto, newText, PEOPLE_TOKEN, PLACE_TOKEN, TIME_TOKEN, SENDER_TOKEN, type DesignElement, fillText, type Paint, type TextElement, type Weather } from "./model";
 
 /** Designs to start from. The words are the owner's own, or the example for their occasion. */
 export const SAMPLES = ["blossom", "party", "elegant", "sunny", "night", "love", "christmas", "eid", "lunar", "fireworks", "thanks", "congrats", "polaroid", "portrait"] as const;
 export type Sample = (typeof SAMPLES)[number];
-export type SampleWords = { title: string; message: string; dear: string; /** Instead of a name, for a link without one. */ you: string; locale: string };
+export type SampleWords = { title: string; message: string; dear: string; /** Instead of a name, for a link without one. */ you: string; locale: string; /** T-112: an invitation says who, when and where instead, and ends in a button. */ invite?: Invite | undefined };
+export type Invite = { /** Who it is about, once the page says so. */ people: string; button: { does: ButtonAction; text: string } | null };
 
 /** Where the words go; they are stacked and centered in it. */
 type Slot = { x: number; y: number; w: number; h: number; align?: "start" | "center" };
@@ -28,6 +30,8 @@ type Look = {
   /** The most a title can be, and what sets it apart. */
   headline: number;
   letters?: Partial<TextElement>;
+  /** Where the button of an invitation goes when the words leave no room for it: on the background, this far down. */
+  buttonY?: number;
   art: () => DesignElement[];
   /** Lies over the words' surroundings, never over the words. */
   over?: () => DesignElement[];
@@ -106,7 +110,7 @@ const LOOKS: Record<Sample, Look> = {
   // One heart that holds the words.
   love: {
     background: solid("#c81e45"), panel: solid("#ffe9ec"), heading: "#c01f45", ink: "#5a1c2c", soft: "#a02c48", title: "dancing", body: "literary", accents: ["#ff8fa6", "#ffd0d8", "#e8486b", "#8f0f2e"],
-    slot: { x: 240, y: 660, w: 600, h: 640 }, headline: 108, letters: { bold: true },
+    slot: { x: 240, y: 660, w: 600, h: 640 }, buttonY: 1500, headline: 108, letters: { bold: true },
     art: () => [...rays(540, 960, 12, 1050, 60, "#d63256", { enter: "fade" }), heart(540, 990, 1050, "#8f0f2e", { enter: "zoom" }), heart(540, 965, 1000, "#ffe9ec", { enter: "zoom", delay: 0.1 })],
     over: () => [heart(190, 260, 210, "#ff8fa6", { rotate: -16, enter: "zoom", delay: 0.4, loop: "float" }), heart(410, 160, 110, "#ffd0d8", { rotate: 12, enter: "zoom", delay: 0.6, loop: "float" }), heart(880, 240, 160, "#ffd0d8", { rotate: 14, enter: "zoom", delay: 0.5, loop: "float" }), heart(200, 1680, 150, "#ffd0d8", { rotate: 10, enter: "zoom", delay: 0.6, loop: "float" }), heart(860, 1680, 230, "#ff8fa6", { rotate: 14, enter: "zoom", delay: 0.7, loop: "float" }), heart(640, 1780, 100, "#e8486b", { rotate: -12, enter: "zoom", delay: 0.8, loop: "float" })],
   },
@@ -168,6 +172,17 @@ const LOOKS: Record<Sample, Look> = {
 };
 
 const SAMPLES_OF: Record<string, readonly Sample[]> = {
+  wedding: ["elegant", "blossom", "portrait", "night", "love"],
+  birthday: ["party", "polaroid", "sunny"],
+  aqiqah: ["sunny", "blossom", "night"],
+  khitanan: ["sunny", "night", "elegant"],
+  syukuran: ["thanks", "elegant"],
+  graduation: ["congrats", "portrait"],
+  gathering: ["sunny", "party"],
+  anniversary: ["love", "polaroid", "elegant"],
+  engagement: ["blossom", "elegant", "love"],
+  baby_shower: ["sunny", "polaroid", "blossom"],
+  housewarming: ["thanks", "sunny", "polaroid"],
   eid_fitr: ["eid"],
   christmas: ["christmas"],
   lunar_new_year: ["lunar"],
@@ -200,34 +215,55 @@ function largest(text: string, font: DesignFont, w: number, h: number, leading: 
   return { size, height: lines(size) * size * leading };
 }
 
-export function sampleDesign(sample: Sample, { title, message, dear, you, locale }: SampleWords): Design {
+const FACTS = [DATE_TOKEN, TIME_TOKEN, PLACE_TOKEN].join("\n");
+/** Room for the real words, which are filled in later. */
+const roomOf = (text: string) => fillText({ text, noGuest: "" }, usualNames({ guest: "", sender: "", event: { date: "", time: "", place: "", startsAt: null, units: [] } }));
+
+export function sampleDesign(sample: Sample, { title, message, dear, you, locale, invite }: SampleWords): Design {
   const look = LOOKS[sample];
   const { slot } = look;
-  const words = message.slice(0, MAX_TEXT);
+  const words = invite ? FACTS : message.slice(0, MAX_TEXT);
   const [titleFont, bodyFont] = [defaultFont(locale, look.title), defaultFont(locale, look.body)];
   const line = 1.2;
   // Joined and hand-drawn letters reach further up and down than others.
   const leading = titleFont === "brush" || titleFont === "arabic" ? 1.45 : titleFont === "tall" ? 1 : 1.12;
   const [greetingSize, senderSize] = [46, 58];
-  const gap = Math.min(54, slot.h * 0.055);
-  const headline = largest(title, titleFont, slot.w, slot.h * 0.42, leading, look.headline, 56);
-  const spare = slot.h - greetingSize * line - headline.height - senderSize * line - 3 * gap;
-  const body = largest(words, bodyFont, slot.w, spare, 1.4, bodyFont === "slender" ? 62 : slot.w > 700 ? 54 : 50, 28);
-  let y = slot.y + Math.max(0, (slot.h - (greetingSize * line + headline.height + body.height + senderSize * line + 3 * gap)) / 2);
-  const text = (height: number, at: Partial<TextElement> & { text: string }) => {
-    const element = newText({ x: slot.x, w: slot.w, y, h: Math.round(height), font: bodyFont, color: look.ink, align: slot.align ?? "center", ...at });
-    y += height + gap;
+  const isNamed = invite !== undefined && invite.people !== "" && title.includes(invite.people);
+  // An invitation has more on it, so it stands closer together.
+  const gap = invite ? Math.min(40, slot.h * 0.038) : Math.min(54, slot.h * 0.055);
+  const over = invite && !isNamed ? largest(title, bodyFont, slot.w, 66, line, 54, 30) : null;
+  const heading = invite && !isNamed ? PEOPLE_TOKEN : title;
+  const headline = largest(roomOf(heading), titleFont, slot.w, slot.h * (invite ? 0.32 : 0.42), leading, look.headline, 56);
+  const button = invite?.button ? { height: 104, width: Math.min(560, slot.w * 0.66) } : null;
+  // Without a button an invitation has nothing below the place.
+  const last = invite ? (look.buttonY ? 0 : (button?.height ?? 0)) : senderSize * line;
+  const rows = [greetingSize * line, headline.height, ...(over ? [over.height] : []), ...(last ? [last] : [])];
+  const taken = rows.reduce((sum, height) => sum + height, 0) + rows.length * gap;
+  const body = largest(roomOf(words), bodyFont, slot.w, slot.h - taken, 1.4, bodyFont === "slender" ? 62 : slot.w > 700 ? 54 : 50, 28);
+  // What is left over goes between the lines, as far as they still belong together.
+  const loose = invite ? Math.min(44, Math.max(0, slot.h - taken - body.height) / (rows.length + 1)) : 0;
+  let y = slot.y + Math.max(0, (slot.h - taken - body.height - loose * rows.length) / 2);
+  const place = <T extends DesignElement>(height: number, make: (y: number) => T): T => {
+    const element = make(y);
+    y += height + gap + loose;
     return element;
   };
+  const text = (height: number, at: Partial<TextElement> & { text: string }) => place(height, (y) => newText({ x: slot.x, w: slot.w, y, h: Math.round(height), font: bodyFont, color: look.ink, align: slot.align ?? "center", ...at }));
   const bold = (font: DesignFont, letters = look.letters) => ({ ...letters, bold: (letters?.bold ?? false) && DESIGN_FONTS[font].bold });
+  const onButton = readableOn(look.heading, [firstOf(look.panel), look.ink]);
   const elements: DesignElement[] = [
     ...look.art(),
     text(greetingSize * line, { text: `${dear} ${GUEST_TOKEN}`.trim(), noGuest: you, size: greetingSize, color: look.soft, enter: "fade", delay: 0.5 }),
-    text(headline.height, { text: title, size: headline.size, font: titleFont, color: look.heading, leading, enter: "letters", delay: 0.8, ...bold(titleFont) }),
+    ...(over ? [text(over.height, { text: title, size: over.size, enter: "fade", delay: 0.7 })] : []),
+    text(headline.height, { text: heading, size: headline.size, font: titleFont, color: look.heading, leading, enter: "letters", delay: 0.8, ...bold(titleFont) }),
     text(body.height, { text: words, size: body.size, leading: 1.4, enter: "rise", delay: 1.6 }),
-    text(senderSize * line, { text: SENDER_TOKEN, size: senderSize, font: titleFont, color: look.heading, enter: "fade", delay: 2.2, bold: bold(titleFont).bold }),
+    ...(invite ? [] : [text(senderSize * line, { text: SENDER_TOKEN, size: senderSize, font: titleFont, color: look.heading, enter: "fade", delay: 2.2, bold: bold(titleFont).bold })]),
     ...(look.over?.() ?? []),
   ];
+  // Above all else, so nothing drawn covers it.
+  const action = invite?.button;
+  if (action && button)
+    elements.push(place(button.height, (y) => newButton({ ...action, x: slot.x + (slot.w - button.width) / 2, y: look.buttonY ?? y, w: button.width, h: button.height, font: bodyFont, size: 42, bold: DESIGN_FONTS[bodyFont].bold, color: look.buttonY ? readableOn(firstOf(look.panel), [look.heading, look.ink]) : onButton, paint: solid(look.buttonY ? firstOf(look.panel) : look.heading), enter: "rise", delay: 2.2 })));
   return { version: 1, size: "tall", background: look.background, weather: look.weather ?? "none", elements };
 }
 
@@ -240,7 +276,6 @@ const READABLE = 4.5;
 /** Two colors this close, over red, green and blue together, are nearly one. */
 const QUIET = 72;
 const apart = (a: string, b: string) => [1, 3, 5].reduce((sum, at) => sum + Math.abs(Number.parseInt(a.slice(at, at + 2), 16) - Number.parseInt(b.slice(at, at + 2), 16)), 0);
-const mix = (a: string, b: string, part: number) => `#${[1, 3, 5].map((at) => Math.round(Number.parseInt(a.slice(at, at + 2), 16) * (1 - part) + Number.parseInt(b.slice(at, at + 2), 16) * part).toString(16).padStart(2, "0")).join("")}`;
 const holds = (over: DesignElement, under: DesignElement) => {
   const [a, b] = [outline(over), outline(under)];
   return a.x <= b.x && a.y <= b.y && a.x + a.w >= b.x + b.w && a.y + a.h >= b.y + b.h;
@@ -268,6 +303,13 @@ export function restyle(design: Design, sample: Sample, locale: string): Design 
     elements: design.elements.map((element) => {
       if (element.type === "shape") return { ...element, paint: element === panel ? look.panel : solid(swap(firstOf(element.paint))) };
       if (element.type === "draw") return { ...element, color: swap(element.color) };
+      if (element.type === "button" || element.type === "countdown") {
+        const font = defaultFont(locale, look.body);
+        const letters = { font, bold: element.bold && DESIGN_FONTS[font].bold };
+        if (element.type === "button") return { ...element, ...letters, paint: solid(look.heading), color: readableOn(look.heading, [firstOf(look.panel), look.ink]) };
+        const ground = firstOf(look.panel);
+        return { ...element, ...letters, paint: element.paint && solid(ground), color: element.paint ? readableOn(ground, [look.heading, look.ink]) : look.heading };
+      }
       if (element.type !== "text") return element;
       const isTitle = element.size === biggest;
       const font = defaultFont(locale, isTitle ? look.title : look.body);
@@ -276,11 +318,11 @@ export function restyle(design: Design, sample: Sample, locale: string): Design 
   };
   // Letters may now lie on a color they were not chosen for.
   const elements = painted.elements.map((element) => {
-    if (element.type !== "text") return element;
+    if (element.type !== "text" && !(element.type === "countdown" && !element.paint)) return element;
     // Lying across a drawing, letters are held against the background.
     const under = behind(painted, element) ?? (painted.background.type === "solid" ? [painted.background.color] : [painted.background.from, painted.background.to]);
     const clear = (color: string) => under.every((each) => contrast(each, color) >= READABLE);
-    if (element.effect === "gold" && !under.every((each) => contrast(each, "#b07d1c") >= 3)) return { ...element, effect: "none" as const, color: [look.heading, look.ink, "#ffffff", "#111111"].find(clear) ?? element.color };
+    if (element.type === "text" && element.effect === "gold" && !under.every((each) => contrast(each, "#b07d1c") >= 3)) return { ...element, effect: "none" as const, color: [look.heading, look.ink, "#ffffff", "#111111"].find(clear) ?? element.color };
     return { ...element, color: [element.color, look.ink, look.heading, "#ffffff", "#111111"].find(clear) ?? element.color };
   });
   return { ...painted, elements };

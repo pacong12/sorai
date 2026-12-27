@@ -2,16 +2,19 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { mediaKinds } from "../../db/schema";
 import { MAX_PHOTOS } from "../../domain/billing";
+import { isMp3, MAX_MUSIC_BYTES } from "../../domain/audio-sniff";
 import { MAX_IMAGE_BYTES, sniffImage } from "../../domain/image-sniff";
 import { apiError, apiOk, parseForm, parseId, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
 import {
   countPhotos,
+  deleteOwnTrack,
   deleteMedia,
   findTrack,
   personOnPage,
   replacedSlotKeys,
   saveMedia,
+  saveOwnTrack,
   setPageMusic,
 } from "./media.repository";
 
@@ -27,6 +30,7 @@ const uploadSchema = z.object({
 const musicSchema = z.strictObject({ trackId: z.number().int().positive().nullable() });
 
 export const mediaObjectKey = (storageKey: string) => `media/${storageKey}`;
+export const musicObjectKey = (storageKey: string) => `music/${storageKey}`;
 
 export const mediaRoutes = new Hono<PageEnv>();
 
@@ -67,13 +71,42 @@ mediaRoutes.delete("/media/:mediaId", async (c) => {
   return apiOk(c);
 });
 
-/** F-23: background music comes only from the licensed library. */
+const songSchema = z.object({ file: z.instanceof(File), title: z.string().trim().min(1).max(80), hasRights: z.literal("on") });
+
+/** T-120: a song of the owner's own, who says that they may use it. */
+mediaRoutes.post("/music/file", async (c) => {
+  if (Number(c.req.header("content-length") ?? 0) > MAX_MUSIC_BYTES + 64 * 1024) return apiError(c, "music_too_large");
+  const form = await parseForm(c, songSchema);
+  if (!form) return apiError(c, "invalid_input");
+  const bytes = new Uint8Array(await form.file.arrayBuffer());
+  if (bytes.byteLength > MAX_MUSIC_BYTES) return apiError(c, "music_too_large");
+  if (!isMp3(bytes)) return apiError(c, "music_type");
+  const storageKey = crypto.randomUUID();
+  await c.env.MEDIA.put(musicObjectKey(storageKey), bytes, { httpMetadata: { contentType: "audio/mpeg" } });
+  try {
+    const unused = await saveOwnTrack(c.get("db"), c.get("page").id, { title: form.title, storageKey, bytes: bytes.byteLength }, c.get("now")());
+    if (unused.length > 0) await c.env.MEDIA.delete(unused.map(musicObjectKey));
+  } catch (error) {
+    await c.env.MEDIA.delete(musicObjectKey(storageKey));
+    throw error;
+  }
+  return apiOk(c);
+});
+
+mediaRoutes.delete("/music/file", async (c) => {
+  const unused = await deleteOwnTrack(c.get("db"), c.get("page").id);
+  if (unused.length === 0) return c.notFound();
+  await c.env.MEDIA.delete(unused.map(musicObjectKey));
+  return apiOk(c);
+});
+
+/** F-23: background music from the library, or the page's own song. */
 mediaRoutes.put("/music", async (c) => {
   const page = c.get("page");
   const body = await parseJson(c, musicSchema);
   if (!body) return apiError(c, "invalid_input");
   const db = c.get("db");
-  if (body.trackId !== null && !(await findTrack(db, body.trackId))) return c.notFound();
+  if (body.trackId !== null && !(await findTrack(db, body.trackId, page.id))) return c.notFound();
   await setPageMusic(db, page.id, body.trackId, c.get("now")());
   return apiOk(c);
 });

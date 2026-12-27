@@ -6,16 +6,16 @@ import type { SiteMessages } from "../../i18n/site-messages";
 import type { Offer } from "../../modules/discounts/discounts.repository";
 import { NormalPrice } from "./sale";
 
-type Copy = Offer & { m: SiteMessages; locale: Locale };
+type Copy = Offer & { /** Whether pages can have a domain of their own here. */ hasDomains: boolean; m: SiteMessages; locale: Locale };
 
-const EXTRAS: readonly BillItem[] = ["photo", "music", "theme", "recipients", "checkin", "album"];
+const EXTRAS: readonly BillItem[] = ["photo", "video", "music", "theme", "recipients", "checkin", "album", "domain"];
 type Line = readonly [code: BillItem, quantity: number];
 /** A wedding most couples would recognise, added up with today's prices. */
 const EXAMPLE: readonly Line[] = [["invitation", 1], ["photo", 12], ["music", 1], ["checkin", 1]];
 const CHARGED = EXAMPLE.map(([code, quantity]): Line => [code, code === "photo" ? chargedPhotos(quantity) : quantity]);
 
 /** Prices come from the same table as the bill, so this page never disagrees with checkout. */
-export function PricingTable({ prices, sale, m, locale }: Copy) {
+export function PricingTable({ hasDomains, prices, sale, m, locale }: Copy) {
   const money = (amount: number) => formatMoney(amount, prices.currency, locale);
   const price = (code: BillItem, quantity = 1) => (prices[code] === 0 ? m.free : money(prices[code] * quantity));
   /** The normal price of the same things, while there is a sale. */
@@ -44,7 +44,7 @@ export function PricingTable({ prices, sale, m, locale }: Copy) {
       <article class="flex min-w-0 flex-col gap-4 rounded-2xl bg-base-100 p-6 ring-1 ring-base-300">
         <h3 class="font-display text-xl font-bold">{m.extrasTitle}</h3>
         <dl class="flex flex-col divide-y divide-base-300">
-          {EXTRAS.map((code) => (
+          {EXTRAS.filter((code) => code !== "domain" || hasDomains).map((code) => (
             <div data-bill-extra={code} class="flex items-baseline justify-between gap-4 py-3">
               <dt class="min-w-0">
                 {m.billItems[code]}

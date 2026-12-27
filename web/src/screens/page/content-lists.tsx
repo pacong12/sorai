@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import { ChevronDownIcon } from "lucide-react"
 import { formatEventTime } from "@domain/datetime"
 import { asksAge, asksParents } from "@domain/occasion-content"
+import { MAX_NUMBER_VALUE, MAX_NUMBERS } from "@domain/page-numbers"
 import { occasionSpec } from "@domain/occasions"
 import { DEFAULT_TIMEZONE } from "@domain/timezones"
 import { deletion, useConfirm } from "@/components/confirm"
@@ -22,11 +23,12 @@ type Values = Record<string, string>
 type RowView = { id: number; title: string; detail?: ReactNode; badges?: ReactNode; /** Below the row's text and buttons. */ extra?: ReactNode; fields: ReactNode }
 
 type ListSectionProps = {
-  path: "people" | "events" | "gifts" | "stories"
+  path: "people" | "events" | "gifts" | "stories" | "numbers"
   title: string
   /** Said while the list is empty. */
   empty?: string
-  addLabel: string
+  /** Left out when the list is full. */
+  addLabel: string | undefined
   rows: RowView[]
   newFields: ReactNode
   toBody?: (values: Values) => unknown
@@ -43,9 +45,11 @@ function ListSection({ path, title, empty, addLabel, rows, newFields, toBody = (
       title={title}
       description={rows.length === 0 && empty}
       action={
-        <FormDialog title={addLabel} trigger={<Button size="sm" variant="outline">{addLabel}</Button>} submitLabel={m.add} onSave={(form) => send(url, { body: toBody(formValues(form)) })}>
-          {newFields}
-        </FormDialog>
+        addLabel && (
+          <FormDialog title={addLabel} trigger={<Button size="sm" variant="outline">{addLabel}</Button>} submitLabel={m.add} onSave={(form) => send(url, { body: toBody(formValues(form)) })}>
+            {newFields}
+          </FormDialog>
+        )
       }
     >
       {rows.length > 0 && (
@@ -256,6 +260,30 @@ export function GiftsSection() {
         detail: gift.kind === "link" ? <bdi dir="ltr">{gift.accountNumber}</bdi> : m.accountHolder(gift.holderName),
         fields: <GiftFields value={gift} />,
       }))}
+    />
+  )
+}
+
+function NumberFields({ value }: { value?: Content["numbers"][number] }) {
+  return (
+    <>
+      <TextField label={m.numberValue} name="value" defaultValue={value?.value} required maxLength={MAX_NUMBER_VALUE} placeholder="365" autoComplete="off" />
+      <TextField label={m.numberLabel} name="label" defaultValue={value?.label} required maxLength={80} placeholder={m.numberExample} autoComplete="off" />
+    </>
+  )
+}
+
+/** T-118: what the year in review counts. */
+export function NumbersSection() {
+  const { numbers } = usePage().data.content
+  return (
+    <ListSection
+      path="numbers"
+      title={m.numbersTitle}
+      empty={m.numbersEmpty}
+      addLabel={numbers.length < MAX_NUMBERS ? m.addNumber : undefined}
+      newFields={<NumberFields />}
+      rows={numbers.map((number) => ({ id: number.id, title: number.value, detail: number.label, fields: <NumberFields value={number} /> }))}
     />
   )
 }

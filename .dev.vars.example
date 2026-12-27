@@ -18,3 +18,17 @@ IP_HASH_SALT=replace-with-random-string
 # POLAR_WEBHOOK_SECRET=whsec_xxx
 # POLAR_PRODUCT_ID=xxx
 # POLAR_SANDBOX=on
+
+# Unggah video (T-113): bucket R2 privat dan kunci yang hanya membuka bucket itu. Kosong = hanya link YouTube.
+VIDEO_R2_ACCESS_KEY_ID=
+VIDEO_R2_SECRET_ACCESS_KEY=
+VIDEO_R2_ENDPOINT=
+VIDEO_R2_BUCKET=
+
+# Foto gratis di editor desain (T-116). Kosong = pencariannya tersembunyi.
+PEXELS_API_KEY=
+
+# Domain sendiri (T-119), lewat Cloudflare for SaaS. Kosong = fiturnya tersembunyi. Lihat docs/DEPLOY-VPS.md.
+CUSTOM_DOMAIN_TOKEN=
+CUSTOM_DOMAIN_ZONE=
+CUSTOM_DOMAIN_TARGET=

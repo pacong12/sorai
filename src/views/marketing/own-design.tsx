@@ -2,14 +2,14 @@ import type { Locale } from "../../i18n/locales";
 import type { SiteMessages } from "../../i18n/site-messages";
 import { assetUrl } from "../../lib/assets";
 
-/** Real cards from the editor, each in the visitor's language: public/assets/own-design/<card>-<locale>.webp. */
+/** Two real cards and an invitation from the editor, each in the visitor's language: public/assets/own-design/<card>-<locale>.webp. */
 const CARDS = [
   ["party", "z-1 -me-6 -rotate-6"],
-  ["lunar", "z-2 -translate-y-3"],
+  ["elegant", "z-2 -translate-y-3"],
   ["eid", "z-1 -ms-6 rotate-6"],
 ] as const;
 
-/** T-103: every greeting card can also be drawn by its owner. */
+/** T-103, T-112: every card and invitation can also be drawn by its owner. */
 export function OwnDesign({ locale, m }: { locale: Locale; m: SiteMessages }) {
   const { title, text, action } = m.ownDesign;
   return (

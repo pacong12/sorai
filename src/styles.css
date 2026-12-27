@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./themes.css";
+@import "./theme-tints.css";
 @import "./bodies.css";
 @import "./formats.css";
 @import "./gallery.css";
@@ -19,7 +20,19 @@
 @import "./alpine.css";
 @import "./campus.css";
 @import "./fireworks.css";
+@import "./tinted.css";
+@import "./velvet.css";
+@import "./letter.css";
+@import "./mihrab.css";
+@import "./bouquet.css";
+@import "./pixel.css";
+@import "./vinyl.css";
+@import "./minang.css";
+@import "./batak.css";
 @import "./card-image.css";
+@import "./cake.css";
+@import "./photobox.css";
+@import "./wrapped.css";
 @import "./name-fonts.css";
 @import "./map.css";
 @import "./landing.css";

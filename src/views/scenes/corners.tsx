@@ -2,7 +2,7 @@ import type { Child } from "hono/jsx";
 import type { PageTheme } from "../../domain/themes";
 import { Frangipani, Scroll } from "./bali";
 import { Emblem } from "./campus";
-import { At, Leaf, range } from "./kit";
+import { At, Leaf, range, tone } from "./kit";
 import { Peony } from "./china";
 import { Edelweiss } from "./alpine";
 import { Khatam } from "./arab";
@@ -17,10 +17,26 @@ import { Lavender } from "./france";
 import { Dahlia } from "./mexico";
 import { Azulejo } from "./portugal";
 import { RoseCluster } from "./rose-garden";
+import { Gorga } from "./batak";
+import { Spray } from "./bouquet";
+import { Posy } from "./letter";
+import { Tile8 } from "./mihrab";
+import { MinangBloom } from "./minang";
+import { PixelBloom } from "./pixel";
+import { Bouquet } from "./velvet";
+import { Daisy } from "./vinyl";
 import { Kawung } from "./southeast-asia";
 
 /** Drawn within a radius of 50. Themes that are not here use the pieces that move over their cover. */
 const CORNERS: Partial<Record<PageTheme, Child>> = {
+  velvet: <At x={0} y={24}><Bouquet s={0.9} /></At>,
+  letter: <At x={0} y={4} s={0.86}><Posy /></At>,
+  mihrab: <Tile8 s={1.7} />,
+  bouquet: <At x={0} y={0} s={0.7}><Spray full={false} /></At>,
+  pixel: <PixelBloom />,
+  vinyl: <At x={0} y={0} s={1.7}><Daisy /></At>,
+  minang: <MinangBloom />,
+  batak: <><circle r="42" fill={tone("dark")} stroke={tone("cloth")} stroke-width="5" /><At x={3} y={-4} s={1.9}><Gorga /></At></>,
   roses: <RoseCluster s={1.05} />,
   party: <Garland at={[[-8, -6, 25], [22, 8, 18], [-2, 26, 15], [-34, 14, 13], [16, -24, 11]]} />,
   bali: <><At x={-10} y={6} r={-90} s={0.9}><Scroll fill="#f6c445" line="#b9801c" /></At><At x={-6} y={10} s={0.9}><Scroll fill="#f6c445" line="#b9801c" /></At><At x={-8} y={8} s={1.15}><Frangipani /></At></>,

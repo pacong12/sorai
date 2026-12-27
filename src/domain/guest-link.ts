@@ -24,6 +24,13 @@ export function guestPath(slug: string, name: string, code: string): string {
   return `/u/${slug}/${namePart ? `${namePart}-${codePart}` : codePart}`;
 }
 
+/** The address to share: on the owner's own domain it needs no "/u/<slug>" in front. */
+export const shareUrl = (path: string, slug: string, baseUrl: string, hostname: string | null): string => {
+  if (!hostname) return new URL(path, baseUrl).toString();
+  const own = path === `/photos/${slug}` ? "/photos" : path.slice(`/u/${slug}`.length) || "/";
+  return new URL(own, `https://${hostname}`).toString();
+};
+
 /** Returns the recipient code at the end of a guest segment, or null when there is none. */
 export function guestCode(segment: string): string | null {
   const code = TRAILING_CODE.exec(segment.toLowerCase())?.[1]?.toUpperCase();

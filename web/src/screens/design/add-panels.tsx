@@ -1,12 +1,13 @@
-import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ImageIcon, LockIcon, LockOpenIcon, PenLineIcon, ShapesIcon, SmileIcon, Trash2Icon, TypeIcon, UploadIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ImageIcon, LockIcon, LockOpenIcon, PenLineIcon, ShapesIcon, SmileIcon, SquareMousePointerIcon, TimerIcon, Trash2Icon, TypeIcon, UploadIcon } from "lucide-react"
 import { useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { cn } from "cn"
 import { DECOR, DECOR_GROUPS, type DecorName, decorPicture } from "@domain/design/decor"
-import { copiesOf, moveLayer, patchElements, reorder, resizeSheet, showTokens } from "@domain/design/edit"
-import { defaultFont } from "@domain/design/fonts"
-import { type Design, type DesignElement, GUEST_TOKEN, newDecor, newPhoto, newShape, newText, SENDER_TOKEN, type Shape, SHAPES, SHEET_SIZES, SHEET_WIDTH, sheetOf, WEATHERS } from "@domain/design/model"
+import { copiesOf, moveLayer, patchElements, reorder, resizeSheet, showTokens, withStyleOf } from "@domain/design/edit"
+import { contrast } from "@domain/design/checks"
+import { defaultFont, DESIGN_FONTS } from "@domain/design/fonts"
+import { BUTTON_ACTIONS, type ButtonAction, DATE_TOKEN, type Design, type DesignElement, fontsIn, GUEST_TOKEN, type Names, newButton, newCountdown, newDecor, newPhoto, newShape, newText, PEOPLE_TOKEN, PLACE_TOKEN, SENDER_TOKEN, type Shape, SHAPES, SHEET_SIZES, SHEET_WIDTH, sheetOf, TIME_TOKEN, WEATHERS } from "@domain/design/model"
 import type { Pen } from "@domain/design/ink"
 import { photosOn } from "@domain/design/sheets"
 import { blankDesign, restyle, sampleDesign, samplesFor, type SampleWords, styleOf } from "@domain/design/samples"
@@ -21,7 +22,8 @@ import { INCLUDED_PHOTOS } from "@domain/billing"
 import { Drawing } from "./drawing"
 import { ChoiceField, ColorField, type Colors, PaintField, Part, RangeField } from "./fields"
 import { ASSET_DRAG } from "./stage"
-import { t } from "./texts"
+import { StockPhotos } from "./stock-photos"
+import { t, tokenNames } from "./texts"
 import type { Editor } from "./use-editor"
 import { useFonts } from "./use-fonts"
 
@@ -35,10 +37,10 @@ function middle({ elements, size }: Design, w: number, h: number) {
   return { x: (SHEET_WIDTH - w) / 2 + step, y: (sheetOf({ size }).height - h) / 2 + step, w, h }
 }
 
-export function SamplesPanel({ editor, words, occasion }: { editor: Editor; words: SampleWords; occasion: string }) {
+export function SamplesPanel({ editor, words, occasion, names }: { editor: Editor; words: SampleWords; occasion: string; names: Names }) {
   const confirm = useConfirm()
   const [samples] = useState(() => samplesFor(occasion).map((sample) => [sample, sampleDesign(sample, words)] as const))
-  useFonts(samples.flatMap(([, { elements }]) => elements.flatMap((element) => (element.type === "text" ? [element.font] : []))))
+  useFonts(samples.flatMap(([, { elements }]) => fontsIn(elements)))
   const use = (design: Design) => {
     const go = async () => {
       // Ids of its own, since the same sample can be on two sheets.
@@ -53,7 +55,6 @@ export function SamplesPanel({ editor, words, occasion }: { editor: Editor; word
     if (editor.design.elements.length === 0) void go()
     else confirm({ title: t.replaceTitle, description: t.replaceIntro, action: t.replace, destructive: false, onConfirm: go })
   }
-  const names = { guest: "Rina", sender: "Dito" }
   return (
     <div className="flex flex-col gap-3">
       {editor.design.elements.length > 0 && (
@@ -89,7 +90,7 @@ export function SamplesPanel({ editor, words, occasion }: { editor: Editor; word
   )
 }
 
-export function TextPanel({ editor, add, locale }: AddProps) {
+export function TextPanel({ editor, add, locale, isInvitation }: AddProps & { isInvitation: boolean }) {
   const text = (text: string, size: number, h: number) => () => add([newText({ ...middle(editor.design, 780, h), text, size, font: defaultFont(locale, size > 80 ? "classic" : "literary") })])
   return (
     <div className="flex flex-col gap-3">
@@ -97,10 +98,57 @@ export function TextPanel({ editor, add, locale }: AddProps) {
         <Button variant="outline" className="h-12 text-base font-semibold" onClick={text(t.headingText, 110, 132)}>{t.addHeading}</Button>
         <Button variant="outline" className="h-12" onClick={text(t.bodyText, 48, 58)}>{t.addBody}</Button>
         <Button variant="outline" className="h-12" onClick={text(GUEST_TOKEN, 72, 86)}>{t.addGuest}</Button>
-        <Button variant="outline" className="h-12" onClick={text(SENDER_TOKEN, 60, 72)}>{t.addSender}</Button>
+        {!isInvitation && <Button variant="outline" className="h-12" onClick={text(SENDER_TOKEN, 60, 72)}>{t.addSender}</Button>}
       </div>
       <Hint>{t.tokenHint}</Hint>
     </div>
+  )
+}
+
+/** The color on this background that is easiest to read. */
+const readable = ({ background }: Design) => {
+  const ground = background.type === "solid" ? background.color : background.from
+  return contrast("#2b2540", ground) > contrast("#ffffff", ground) ? "#2b2540" : "#ffffff"
+}
+
+type EventProps = AddProps & { /** Buttons in the language of the page. */ words: Readonly<Record<ButtonAction, string>>; hasEvent: boolean }
+
+/** T-112, invitations only: what the page already says, and what guests can press. */
+export function EventPanel({ editor, add, locale, words, hasEvent }: EventProps) {
+  const color = readable(editor.design)
+  const fact = (text: string, size: number) => () => add([newText({ ...middle(editor.design, 820, size * 1.2), text, size, color, font: defaultFont(locale, size > 80 ? "classic" : "literary") })])
+  const font = defaultFont(locale, "clean")
+  const press = (does: ButtonAction) => () => {
+    const made = newButton({ ...middle(editor.design, 560, 112), does, text: words[does], font, bold: DESIGN_FONTS[font].bold, paint: { type: "solid", color }, color: color === "#ffffff" ? "#2b2540" : "#ffffff" })
+    // Another button looks like the one before and goes right below it.
+    const last = editor.design.elements.findLast((element) => element.type === "button")
+    if (!last) return add([made])
+    const { x, w, h, rotate } = last
+    const y = last.y + h + 24
+    const fits = rotate === 0 && y + h <= sheetOf(editor.design).height
+    add([{ ...withStyleOf(made, last), w, h, ...(fits ? { x, y } : {}) }])
+  }
+  const count = () => add([newCountdown({ ...middle(editor.design, 820, 190), font, bold: DESIGN_FONTS[font].bold, paint: { type: "solid", color }, color: color === "#ffffff" ? "#2b2540" : "#ffffff" })])
+  return (
+    <>
+      <Part>
+        <Hint>{t.eventHint}</Hint>
+        {!hasEvent && <p role="status" className="rounded-lg bg-accent p-3 text-sm">{t.noEvent}</p>}
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(PEOPLE_TOKEN, 110)}>{t.addPeople}</Button>
+          <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(DATE_TOKEN, 52)}>{t.addDate}</Button>
+          <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(TIME_TOKEN, 52)}>{t.addTime}</Button>
+          <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(PLACE_TOKEN, 52)}>{t.addPlace}</Button>
+        </div>
+        <Button variant="outline" className="h-12" onClick={count}><TimerIcon data-icon="inline-start" />{t.kinds.countdown}</Button>
+      </Part>
+      <Part title={t.buttons}>
+        <Hint>{t.buttonsHint}</Hint>
+        <div className="flex flex-col gap-2">
+          {BUTTON_ACTIONS.map((does) => <Button key={does} variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={press(does)}>{t.buttonWords[does]}</Button>)}
+        </div>
+      </Part>
+    </>
   )
 }
 
@@ -143,9 +191,9 @@ function Frames({ editor, onFrame }: { editor: Editor; onFrame: (frame: DesignEl
   )
 }
 
-type PhotosProps = AddProps & { /** Of one photo; null while photos are free. */ price: string | null; assets: readonly Asset[]; /** Lays down an empty frame. */ onFrame: (frame: DesignElement) => void; /** Takes the place of the picked photo. */ onReplace: ((asset: string) => void) | null; uploading: boolean; onUpload: (files: File[]) => void; onDeleted: (key: string) => void }
+type PhotosProps = AddProps & { /** Free photos to search in. */ hasStock: boolean; onTaken: (asset: Asset) => void; /** Of one photo; null while photos are free. */ price: string | null; assets: readonly Asset[]; /** Lays down an empty frame. */ onFrame: (frame: DesignElement) => void; /** Takes the place of the picked photo. */ onReplace: ((asset: string) => void) | null; uploading: boolean; onUpload: (files: File[]) => void; onDeleted: (key: string) => void }
 
-export function PhotosPanel({ editor, add, price, assets, onFrame, onReplace, uploading, onUpload, onDeleted }: PhotosProps) {
+export function PhotosPanel({ editor, add, hasStock, onTaken, price, assets, onFrame, onReplace, uploading, onUpload, onDeleted }: PhotosProps) {
   const input = useRef<HTMLInputElement>(null)
   const confirm = useConfirm()
   const remove = (key: string) => async () => {
@@ -176,6 +224,7 @@ export function PhotosPanel({ editor, add, price, assets, onFrame, onReplace, up
         {uploading ? m.processing : t.upload}
       </Button>
       <Hint>{t.uploadHint}</Hint>
+      {hasStock && <StockPhotos onTaken={onTaken} />}
       {price && <Hint>{`${site.photosIncluded(INCLUDED_PHOTOS)}. ${t.photoPrice(photosOn(editor.card).length, price)}`}</Hint>}
       {assets.length === 0 ? (
         <Hint>{t.noPhotos}</Hint>
@@ -260,7 +309,7 @@ export function BackgroundPanel({ editor, colors, onPhotoColors }: { editor: Edi
   )
 }
 
-const ICONS = { text: TypeIcon, photo: ImageIcon, shape: ShapesIcon, decor: SmileIcon, draw: PenLineIcon }
+const ICONS = { text: TypeIcon, photo: ImageIcon, shape: ShapesIcon, decor: SmileIcon, draw: PenLineIcon, button: SquareMousePointerIcon, countdown: TimerIcon }
 
 export function LayersPanel({ editor }: { editor: Editor }) {
   const { design, ids, change, pick } = editor
@@ -268,7 +317,7 @@ export function LayersPanel({ editor }: { editor: Editor }) {
   const [over, setOver] = useState<string | null>(null)
   const dragged = useRef<string | null>(null)
   if (design.elements.length === 0) return <Hint>{t.noLayers}</Hint>
-  const nameOf = (element: DesignElement) => element.label || (element.type === "text" ? showTokens(element.text, { guest: t.addGuest, sender: t.addSender }).trim() || t.kinds.text : element.type === "shape" ? t.shapes[element.shape] : element.type === "photo" ? element.alt || t.kinds.photo : t.kinds[element.type])
+  const nameOf = (element: DesignElement) => element.label || (element.type === "text" ? showTokens(element.text, tokenNames()).trim() || t.kinds.text : element.type === "button" ? element.text.trim() || t.kinds.button : element.type === "shape" ? t.shapes[element.shape] : element.type === "photo" ? element.alt || t.kinds.photo : t.kinds[element.type])
   const rename = (id: string, label: string) => {
     setRenaming(null)
     change((current) => patchElements(current, new Set([id]), (element) => ({ ...element, label: label.trim() || undefined })))

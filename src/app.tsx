@@ -30,20 +30,25 @@ import { accountRoutes, UNSUBSCRIBE_PREFIX } from "./modules/auth/account.routes
 import { authRoutes } from "./modules/auth/auth.routes";
 import { dashboardRoutes } from "./modules/pages/dashboard.routes";
 import { publicRoutes } from "./modules/responses/public.routes";
+import { type StorageFetch, videoOrigin, videoStoreFromEnv } from "./modules/videos/video-store";
+import { servePageDomain } from "./modules/domains/serve-domain";
+import { domainsFromEnv } from "./modules/domains/cloudflare-domains";
+import { type OutsideFetch, stockFromEnv } from "./modules/stock/pexels";
 import { countTraffic } from "./modules/traffic/count-traffic";
 import { NotFoundPage } from "./views/not-found";
 
 export type Clock = () => string;
 const OAUTH_CALLBACK_PREFIX = "/api/auth/callback/";
 const SIGNED_POST_PREFIXES = [OAUTH_CALLBACK_PREFIX, `${PAYMENT_WEBHOOK_PREFIX}/`, UNSUBSCRIBE_PREFIX];
-const STORED_FILE_PATH = /^\/(media|music|voice|album|asset)\//;
+const STORED_FILE_PATH = /^\/(media|music|voice|album|asset|video)\//;
 /** Shown inside our own screens: the owner's preview, the picture to save and the demo pages. */
 const FRAMED_PATH = /^\/(dashboard\/p\/\d+\/(preview|image)$|demo\/)/;
 const systemClock: Clock = () => new Date().toISOString();
 
-export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFetch: PaymentFetch = fetch) {
+export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFetch: PaymentFetch = fetch, storageFetch: StorageFetch = fetch, outsideFetch: OutsideFetch = fetch) {
   const app = new Hono<AppEnv>();
   // Registered before the server-page middleware: the SPA carries its own security headers.
+  app.use(servePageDomain((request, env, context) => app.fetch(request, env, context)));
   app.route("/", spaRoutes);
 
   const headersFramedBy = (frameAncestors: "'none'" | "'self'", styles: (typeof NONCE)[] = []) => secureHeaders({
@@ -53,7 +58,7 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
       styleSrc: ["'self'", ...styles],
       imgSrc: ["'self'", "data:", MAP_TILES],
       // blob: lets a guest hear their recording before sending it.
-      mediaSrc: ["'self'", "blob:"],
+      mediaSrc: ["'self'", "blob:", (c) => videoOrigin(c.env)],
       frameSrc: ["'self'", YOUTUBE_PLAYER],
       formAction: ["'self'"],
       frameAncestors: [frameAncestors],
@@ -90,6 +95,9 @@ export function createApp(clock: Clock = systemClock, mailer?: Mailer, paymentFe
     c.set("mailer", mailer ?? mailerFromEnv(c.env));
     c.set("payments", nyecanFromEnv(c.env, paymentFetch));
     c.set("polar", polarFromEnv(c.env, paymentFetch));
+    c.set("videos", videoStoreFromEnv(c.env, storageFetch));
+    c.set("stock", stockFromEnv(c.env, outsideFetch));
+    c.set("domains", domainsFromEnv(c.env, outsideFetch));
     await next();
   });
   app.use(countTraffic);

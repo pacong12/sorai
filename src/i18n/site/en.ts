@@ -16,7 +16,7 @@ export const en: SiteMessages = {
   invitations: "Invitations",
   cards: "Greeting cards",
   scenesTitle: "Templates from around the world",
-  ownDesign: { title: "Or design your own card", text: "Start from a sample or a blank canvas. Move text, photos and decorations around, choose fonts and colors, add motion, even sign it with your finger. Each recipient’s name fills itself in.", action: "Design your own card" },
+  ownDesign: { title: "Or design your own", text: "Cards and invitations alike. Start from a sample or a blank canvas. Move text, photos, decorations and the RSVP button around, choose fonts and colors, add motion, even sign it with your finger. Each recipient’s name fills itself in.", action: "Design your own" },
   howTitle: "How it works",
   steps: [
     ["Pick a moment", "Weddings, birthdays, holidays and more. Add names, events, photos and music."],
@@ -69,7 +69,7 @@ export const en: SiteMessages = {
   payAnywhere: "In Indonesia, with QRIS from a bank or e-wallet app. Elsewhere, by card or another method Polar offers, in US dollars. Your page is published as soon as the payment arrives.",
   dollarsSoon: "Card payments in US dollars, handled by Polar, are opening soon.",
   runBy: "Run by",
-  billItems: { invitation: "Invitation page", card: "Greeting card page", photo: "Photos", music: "Background music", theme: "Premium theme", recipients: "More than 300 recipients", checkin: "Guest QR check-in", album: "Guest photo album" },
+  billItems: { invitation: "Invitation page", card: "Greeting card page", photo: "Photos", music: "Background music", theme: "Premium theme", recipients: "More than 300 recipients", checkin: "Guest QR check-in", album: "Guest photo album", video: "Uploaded video", domain: "Own domain" },
   navCatalog: "Catalog",
   catalogTitle: "Template catalog",
   catalogIntro: "Pick an occasion, then open the demo of any template.",
@@ -84,7 +84,7 @@ export const en: SiteMessages = {
   format: "Format",
   screenSize: "Screen size",
   screens: { phone: "Phone", desktop: "Desktop" },
-  formats: { scroll: "Long page", sheet: "Single sheet", poster: "Poster", envelope: "Envelope", fold: "Folded card", story: "Story", ticket: "Ticket", book: "Book", canvas: "Your own design" },
+  formats: { scroll: "Long page", sheet: "Single sheet", poster: "Poster", envelope: "Envelope", fold: "Folded card", story: "Story", ticket: "Ticket", book: "Book", cake: "Birthday cake", canvas: "Your own design", wrapped: "Year in review" },
   occasions: {
     wedding: "Wedding",
     birthday: "Birthday",

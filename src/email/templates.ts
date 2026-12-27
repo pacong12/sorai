@@ -3,7 +3,9 @@ import type { Currency } from "../domain/regions";
 import { brand } from "../config/brand";
 import { emailMessages, type EmailMessages } from "../i18n/email-messages";
 import { contactTexts } from "../i18n/contact-texts";
+import { inviteMailTexts } from "../i18n/invite-mail-texts";
 import { cardMailTexts } from "../i18n/card-mail-texts";
+import { planMailTexts } from "../i18n/plan-mail-texts";
 import { type Locale, textDirection } from "../i18n/locales";
 import type { Mail } from "./mailer";
 
@@ -126,15 +128,42 @@ export function reminderMail(to: Recipient, locale: Locale, { kind, title = "", 
   return compose(to, locale, emailMessages(locale), { subject: fill(subject), paragraphs: [fill(intro)], action: { label: action, url }, stop: { why: texts.why, label: texts.stop, url: stopUrl } });
 }
 
+type DuePayment = { vendor: string; label: string; amount: number; currency: string; dueOn: string };
+
+/** T-122: only to the owner of the plan, whose own words it repeats. */
+export function planPaymentMail(to: Recipient, locale: Locale, { vendor, label, amount, currency, dueOn }: DuePayment, url: string): Mail {
+  const texts = planMailTexts(locale);
+  const day = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${dueOn}T00:00:00Z`));
+  const fill = (text: string) => text.replaceAll("{d}", () => day);
+  const total = new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+  return compose(to, locale, emailMessages(locale), { subject: fill(texts.subject), paragraphs: [fill(texts.intro)], rows: [[texts.vendor, vendor], [texts.purpose, label], [texts.amount, total]], action: { label: texts.action, url }, footer: texts.stop });
+}
+
 /** Mail programs turn an address inside a name into a link, which would make this email useful for spam. */
 const LOOKS_LIKE_LINK = /[\w-]\.[a-z]{2,}|:\/\/|@/i;
 const NAME_LENGTH = 60;
 
-/** T-097: the only email to someone without an account. Of the sender's own words it carries the name alone. */
+const safeName = (written: string): string | null => {
+  const name = written.replace(/\s+/g, " ").trim();
+  return name && name.length <= NAME_LENGTH && !LOOKS_LIKE_LINK.test(name) ? name : null;
+};
+
+/** T-114: to someone who may have no account. Of the owner's own words it carries the name alone, not the title of the page. */
+export function inviteMail(email: string, locale: Locale, ownerName: string, url: string): Mail {
+  const texts = inviteMailTexts(locale);
+  const name = safeName(ownerName);
+  return compose({ name: "", email }, locale, emailMessages(locale), {
+    subject: name ? texts.subject(name) : texts.subjectSomeone,
+    paragraphs: [texts.intro],
+    action: { label: texts.action, url },
+    about: texts.about(brand.supportEmail),
+  });
+}
+
+/** T-097: to someone without an account. Of the sender's own words it carries the name alone. */
 export function cardMail(email: string, locale: Locale, senderName: string, url: string): Mail {
   const texts = cardMailTexts(locale);
-  const name = senderName.replace(/\s+/g, " ").trim();
-  const sender = name && name.length <= NAME_LENGTH && !LOOKS_LIKE_LINK.test(name) ? name : null;
+  const sender = safeName(senderName);
   return compose({ name: "", email }, locale, emailMessages(locale), {
     subject: sender ? texts.from(sender) : texts.fromSomeone,
     paragraphs: [texts.intro],

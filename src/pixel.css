@@ -1,0 +1,226 @@
+/* The pixel village: hard edges and movements in steps (drawings in src/views/scenes/pixel.tsx). */
+[data-body="pixel"] {
+  --stage: var(--d-grass);
+  --p: 0.4rem;
+  --box: polygon(0 calc(var(--p) * 2), var(--p) calc(var(--p) * 2), var(--p) var(--p), calc(var(--p) * 2) var(--p), calc(var(--p) * 2) 0, calc(100% - var(--p) * 2) 0, calc(100% - var(--p) * 2) var(--p), calc(100% - var(--p)) var(--p), calc(100% - var(--p)) calc(var(--p) * 2), 100% calc(var(--p) * 2), 100% calc(100% - var(--p) * 2), calc(100% - var(--p)) calc(100% - var(--p) * 2), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p) * 2) calc(100% - var(--p)), calc(100% - var(--p) * 2) 100%, calc(var(--p) * 2) 100%, calc(var(--p) * 2) calc(100% - var(--p)), var(--p) calc(100% - var(--p)), var(--p) calc(100% - var(--p) * 2), 0 calc(100% - var(--p) * 2));
+  --mat: 0.8rem;
+  --mat-color: var(--d-sun);
+  --mat-edge: var(--d-ink);
+  --mat-line: var(--d-ink);
+  --mat-radius: 0;
+  --pane: 0;
+}
+[data-body="pixel"] .page-stage::before {
+  background:
+    conic-gradient(var(--d-tree) 25%, #0000 0 50%, var(--d-tree) 0 75%, #0000 0) 0 0 / 4rem 4rem;
+  opacity: 0.14;
+}
+[data-body="pixel"] .page-stage .page-heading {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.5rem 1.5rem;
+  background: var(--d-ink);
+  color: #fffdf2;
+  clip-path: var(--box);
+}
+/* A dialog box */
+[data-body="pixel"] .card {
+  border: 0;
+  border-radius: 0;
+  padding: var(--p);
+  background: var(--d-ink);
+  clip-path: var(--box);
+}
+[data-body="pixel"] .card > .card-body {
+  padding: 1.7rem 1.4rem;
+  background: linear-gradient(var(--color-base-100) 0 0) padding-box, var(--color-secondary);
+  border: var(--p) solid var(--color-secondary);
+  clip-path: var(--box);
+}
+[data-body="pixel"] .page-tile {
+  border: 0;
+  border-radius: 0;
+  background: var(--d-ink);
+  color: #fffdf2;
+  clip-path: var(--box);
+}
+[data-body="pixel"] .page-tile > * {
+  color: inherit;
+}
+[data-body="pixel"] .page-lines {
+  border: var(--p) solid var(--color-base-300);
+  border-radius: 0;
+  background: none;
+}
+[data-body="pixel"] :is(.btn, .input, .textarea, .select) {
+  border-radius: 0;
+}
+[data-body="pixel"] .page-open {
+  border: 0;
+  padding: 0.4rem 2rem;
+  height: auto;
+  min-height: 3.2rem;
+  background: var(--color-secondary);
+  color: var(--color-secondary-content);
+  box-shadow: inset 0 -0.45rem 0 rgb(0 0 0 / 0.22), inset 0 0.25rem 0 rgb(255 255 255 / 0.5);
+  clip-path: var(--box);
+}
+[data-body="pixel"] .page-open:active {
+  translate: 0 0.25rem;
+}
+[data-body="pixel"] .page-menu {
+  border: 0;
+  background: var(--d-ink);
+  color: #fffdf2;
+}
+[data-body="pixel"] .page-menu .btn-ghost {
+  color: inherit;
+}
+[data-body="pixel"] .envelope {
+  --paper: var(--d-sun);
+}
+[data-body="pixel"] .envelope-seal {
+  border-radius: 0;
+  clip-path: var(--box);
+}
+[data-body="pixel"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: var(--p) solid var(--color-base-300);
+  outline-offset: calc(var(--p) * -2);
+}
+.framed-photo[data-frame="pixel-screen"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="pixel-screen"] > img {
+  inset: 5% 7% auto;
+  width: 86%;
+  height: 79%;
+}
+.framed-photo[data-frame="pixel-tile"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="pixel-tile"] > img {
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+}
+.framed-photo[data-frame="pixel-portrait"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="pixel-portrait"] > img {
+  inset: 5% 7%;
+  width: 86%;
+  height: 90%;
+}
+.framed-photo[data-frame="pixel-wide"] {
+  aspect-ratio: 300 / 210;
+}
+.framed-photo[data-frame="pixel-wide"] > img {
+  inset: 9% 7%;
+  width: 86%;
+  height: 82%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="pixel"][data-format="scroll"] {
+    --cover-wait: 1.1;
+  }
+  /* The world is loaded piece by piece */
+  .pixel-hill {
+    animation: pixel-rise 800ms steps(6) calc(100ms + var(--step, 0ms)) backwards;
+  }
+  .pixel-drop {
+    animation: pixel-fall 600ms steps(5) calc(700ms + var(--step, 0ms)) backwards;
+  }
+  .pixel-cloud {
+    animation: pixel-drift 40s steps(80) calc(var(--step, 0ms) * -40) infinite alternate;
+  }
+  .pixel-walk {
+    animation: pixel-walk 2.4s steps(16) 1.2s backwards;
+  }
+  .pixel-walk-left {
+    --from: -272px;
+  }
+  .pixel-step {
+    animation: pixel-hop 700ms steps(2) calc(var(--step, 0ms) * -1) infinite;
+  }
+  .pixel-beat {
+    animation: pixel-beat 900ms steps(2) 2s infinite;
+  }
+  .pixel-coin {
+    animation: pixel-coin 1.2s steps(6) calc(1.6s + var(--step, 0ms)) backwards, pixel-hop 800ms steps(2) calc(3s + var(--step, 0ms)) infinite;
+  }
+  .pixel-blink {
+    animation: pixel-blink 1.6s steps(2) calc(var(--step, 0ms) * 1) infinite;
+  }
+  .valance .pixel-flag {
+    animation: pixel-fall 500ms steps(4) var(--step, 0ms) backwards;
+  }
+  [data-body="pixel"] .motion > svg {
+    animation-timing-function: steps(60), steps(4);
+  }
+  [data-body="pixel"] [data-seen] > .card,
+  [data-body="pixel"] [data-seen] > .page-gallery > .photo-card {
+    animation: pixel-open 600ms steps(8) 150ms backwards;
+  }
+  [data-body="pixel"] [data-seen] > .card ~ .card,
+  [data-body="pixel"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 450ms;
+  }
+  [data-body="pixel"][data-occasion="wedding"] .pixel-walk {
+    animation-duration: 4s;
+    animation-timing-function: steps(26);
+  }
+}
+@keyframes pixel-rise {
+  from {
+    transform: translateY(240px);
+  }
+}
+@keyframes pixel-fall {
+  from {
+    opacity: 0;
+    transform: translateY(-120px);
+  }
+}
+@keyframes pixel-drift {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(80px);
+  }
+}
+@keyframes pixel-walk {
+  from {
+    transform: translateX(var(--from, 272px));
+  }
+}
+@keyframes pixel-hop {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes pixel-beat {
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes pixel-coin {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+}
+@keyframes pixel-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes pixel-open {
+  from {
+    clip-path: inset(50% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

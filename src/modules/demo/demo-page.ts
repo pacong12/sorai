@@ -1,3 +1,4 @@
+import { sampleNumbers } from "../../i18n/number-samples";
 import type { Sticker } from "../../domain/stickers";
 import { defaultGalleryLayout } from "../../domain/gallery";
 import { contentOf, usesStories, wishesByDefault, type OccasionDetails } from "../../domain/occasion-content";
@@ -76,11 +77,14 @@ export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale,
       galleryLayout,
       youtubeId: null,
       nameFont: "classic",
+      tint: "",
       opensAt: null,
       opensZone: null,
       sendTo: null,
       mailedAt: null,
       signToken: null,
+      lockHash: null,
+      lockQuestion: null,
       discountId: null,
       extras: [],
       grantedItems: {},
@@ -116,6 +120,7 @@ export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale,
       })),
       gifts: sample.hasGifts ? [{ id: 1, pageId, kind: "bank", provider: bank, accountNumber: "1234567890", holderName: sample.people?.[0]?.name ?? senderName, sortOrder: 0 }] : [],
       stories: usesStories(occasion) ? (texts.stories ?? []).map((story, index) => ({ id: index + 1, pageId, ...story, happenedOn: sample.storyDates?.[index] ?? null, sortOrder: index })) : [],
+      numbers: format === "wrapped" ? sampleNumbers(locale).map((number, index) => ({ id: index + 1, pageId, ...number, sortOrder: index })) : [],
     },
     media: {
       photos: [
@@ -124,6 +129,7 @@ export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale,
         ...sample.gallery.map((name, index) => photo(20 + index, "gallery", name)),
       ],
       music: null,
+      video: null,
     },
     wishes: kind === "invitation" ? wishes.map((message, index) => ({ id: index + 1, name: guests[index + 1] ?? "", message, sticker: SAMPLE_STICKERS[index] ?? null, isHidden: false, createdAt: now, voiceKey: null })) : [],
     guest: guests[0] ?? "",

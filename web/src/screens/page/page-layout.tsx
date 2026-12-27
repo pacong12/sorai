@@ -80,7 +80,7 @@ function DuplicateDialog({ page, base, onClose }: { page: Page; base: string; on
 }
 
 function PageHeader({ data, reload, base }: PageContext) {
-  const { page, blockers, bill } = data
+  const { page, blockers, bill, isOwner } = data
   const { busy, send } = useChange(reload)
   const confirm = useConfirm()
   const [duplicating, setDuplicating] = useState(false)
@@ -105,8 +105,8 @@ function PageHeader({ data, reload, base }: PageContext) {
               <ExternalLinkIcon />
             </Button>
           )}
-          {page.status === "draft" && bill.totalAmount > 0 && <Button render={<Link to={`${base}/checkout`} />}>{m.payAndPublish}</Button>}
-          {page.status === "draft" && bill.totalAmount === 0 && (
+          {isOwner && page.status === "draft" && bill.totalAmount > 0 && <Button render={<Link to={`${base}/checkout`} />}>{m.payAndPublish}</Button>}
+          {isOwner && page.status === "draft" && bill.totalAmount === 0 && (
             <Button disabled={busy || blockers.length > 0} onClick={() => void send(`${base}/publish`, { done: "ok_published" })}>
               {m.publish}
             </Button>
@@ -124,7 +124,7 @@ function PageHeader({ data, reload, base }: PageContext) {
                 <CopyIcon />
                 {m.duplicateTitle}
               </DropdownMenuItem>
-              {page.status === "published" && (
+              {isOwner && page.status === "published" && (
                 <DropdownMenuItem disabled={busy} onClick={unpublish}>
                   <EyeOffIcon />
                   {m.unpublish}

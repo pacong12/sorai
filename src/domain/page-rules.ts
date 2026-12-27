@@ -25,7 +25,7 @@ export type PublishInput = {
   eventCount: number;
   senderName: string;
   message: string;
-  /** T-103: how many things lie on a card drawn by its owner; left out or null = not such a card. */
+  /** T-103: how many things lie on a page drawn by its owner; left out or null = not such a page. */
   designed?: number | null;
 };
 
@@ -37,6 +37,7 @@ export function publishBlockers(input: PublishInput): PublishBlocker[] {
     const blockers: PublishBlocker[] = [];
     if (input.peopleCount < 1) blockers.push("needs_person");
     if (input.eventCount < 1) blockers.push("needs_event");
+    if (input.designed === 0) blockers.push("needs_design");
     return blockers;
   }
   const blockers: PublishBlocker[] = [];

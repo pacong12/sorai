@@ -72,7 +72,7 @@ function PageItem() {
     <Item className="flex-nowrap p-0">
       {theme && (
         <ItemMedia>
-          <ThemePicture theme={theme} occasion={page.occasion} className="h-20 w-16" />
+          <ThemePicture theme={theme} occasion={page.occasion} tint={page.tint} className="h-20 w-16" />
         </ItemMedia>
       )}
       <ItemContent className="min-w-0">
@@ -177,6 +177,7 @@ function LoadedCheckout({ base }: { base: string }) {
   const { data, error, reload } = useApi(base, pageDataSchema)
   if (error === "not_found") return <PageMissing />
   if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <CardsSkeleton count={1} />
+  if (!data.isOwner) return <Hint>{m.ownerPays}</Hint>
   return (
     <PageContextProvider value={{ data, reload, base }}>
       <Checkout />

@@ -34,6 +34,8 @@ const pageSchema = z.object({
   galleryLayout: z.enum(GALLERY_LAYOUTS),
   youtubeId: z.string().nullable(),
   nameFont: z.enum(NAME_FONT_CODES),
+  /** One of the theme's colors; empty for its own. */
+  tint: z.string(),
   extras: z.array(z.enum(EXTRAS)),
   format: z.enum(PAGE_FORMATS),
   lockVersion: z.number(),
@@ -45,6 +47,9 @@ const pageSchema = z.object({
   opensZone: z.string().nullable(),
   sendTo: z.string().nullable(),
   mailedAt: z.string().nullable(),
+  /** The answer itself never comes back from the server. */
+  isLocked: z.boolean(),
+  lockQuestion: z.string().nullable(),
   /** Where others write on the card; null = closed. */
   signUrl: z.string().nullable(),
 })
@@ -76,9 +81,14 @@ const storySchema = z.object({ id: z.number(), title: z.string(), happenedOn: z.
 
 export const pageDataSchema = z.object({
   page: pageSchema,
-  content: z.object({ people: z.array(personSchema), events: z.array(eventSchema), gifts: z.array(giftSchema), stories: z.array(storySchema) }),
+  /** T-114: only the owner publishes and pays. */
+  isOwner: z.boolean(),
+  content: z.object({ people: z.array(personSchema), events: z.array(eventSchema), gifts: z.array(giftSchema), stories: z.array(storySchema), numbers: z.array(z.object({ id: z.number(), value: z.string(), label: z.string() })) }),
   blockers: z.array(z.string()),
   photos: z.array(z.object({ id: z.number(), kind: z.enum(["cover", "person", "gallery"]), personId: z.number().nullable(), storageKey: z.string() })),
+  /** T-113: the uploaded one. */
+  video: z.object({ storageKey: z.string(), width: z.number(), height: z.number() }).nullable(),
+  canUploadVideo: z.boolean(),
   /** The sender's own recording. */
   voiceKey: z.string().nullable(),
   mailState: z.enum(["waiting", "sent", "failed"]).nullable(),
@@ -89,7 +99,7 @@ export const pageDataSchema = z.object({
   normalPrices: pricesSchema,
   /** What is taken off now: the owner's code, or a sale. */
   discount: z.object({ code: z.string(), percent: z.number(), lastDay: z.string(), isPublic: z.boolean() }).nullable(),
-  tracks: z.array(z.object({ id: z.number(), title: z.string(), artist: z.string() })),
+  tracks: z.array(z.object({ id: z.number(), title: z.string(), artist: z.string(), storageKey: z.string(), isOwn: z.boolean() })),
   templates: z.array(z.object({ id: z.number(), name: z.string(), tier: z.enum(TEMPLATE_TIERS), theme: z.enum(PAGE_THEME_NAMES), suits: z.boolean() })),
   /** Example texts in the language of the page. */
   starter: z.object({ opening: z.string(), closing: z.string(), message: z.string(), events: z.array(z.string()) }),

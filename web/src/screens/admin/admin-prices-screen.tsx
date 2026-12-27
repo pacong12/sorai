@@ -20,6 +20,8 @@ const WHEN: Record<BillItem, string> = {
   theme: "Jika template bertingkat Premium",
   recipients: "Jika penerima lebih dari 300",
   checkin: "Jika pemilik menyalakan check-in",
+  video: "Jika pemilik mengunggah video sendiri (link YouTube tetap gratis)",
+  domain: "Jika halaman memakai domain milik pemilik",
   album: "Jika pemilik menyalakan album foto tamu",
 }
 

@@ -1,10 +1,11 @@
 import { AlignCenterHorizontalIcon, AlignCenterVerticalIcon, AlignEndHorizontalIcon, AlignEndVerticalIcon, AlignStartHorizontalIcon, AlignStartVerticalIcon, AlignHorizontalSpaceAroundIcon, AlignVerticalSpaceAroundIcon, BoldIcon, CopyIcon, GroupIcon, ImageUpIcon, MoveIcon, ItalicIcon, LockIcon, LockOpenIcon, PaintbrushIcon, PipetteIcon, ScalingIcon, TextAlignCenterIcon, TextAlignEndIcon, TextAlignStartIcon, Trash2Icon, UngroupIcon } from "lucide-react"
 import { useState } from "react"
+import { contrast } from "@domain/design/checks"
 import { frameLike, type Move, patchElements, readTokens, reorder, showTokens, toggleGroup } from "@domain/design/edit"
 import { DESIGN_FONT_CODES, DESIGN_FONTS, type DesignFont, fontsFor } from "@domain/design/fonts"
 import { alignShift, around, type Edge, outline, spreadShifts } from "@domain/design/geometry"
 import type { PhotoSize } from "@domain/design/crop"
-import { type DecorElement, type DesignElement, type DrawElement, ENTRANCES, FONT_SIZE, GUEST_TOKEN, LOOPS, MAX_TEXT, MOTION_TIME, PHOTO_FILTERS, PHOTO_FITS, type PhotoElement, SHAPES, type ShapeElement, sheetOf, TEXT_EFFECTS, type TextElement, THINNEST } from "@domain/design/model"
+import { BUTTON_ACTIONS, type ButtonElement, type CountdownElement, type DecorElement, type DesignElement, type DrawElement, ENTRANCES, FONT_SIZE, GUEST_TOKEN, LOOPS, MAX_BUTTON_TEXT, MAX_TEXT, MOTION_TIME, PHOTO_FILTERS, PHOTO_FITS, type PhotoElement, SHAPES, type ShapeElement, sheetOf, TEXT_EFFECTS, type TextElement, THINNEST } from "@domain/design/model"
 import { fontStack } from "@domain/design/style"
 import { TextAreaField, TextField } from "@/components/form-fields"
 import { Button } from "@/components/ui/button"
@@ -12,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Toggle } from "@/components/ui/toggle"
 import { locale } from "@/lib/i18n"
 import { ChoiceField, ColorField, type Colors, NumberField, PaintField, Part, RangeField } from "./fields"
-import { t } from "./texts"
+import { t, tokenNames } from "./texts"
 import type { Editor } from "./use-editor"
 import { useFonts } from "./use-fonts"
 
@@ -52,7 +53,7 @@ export function FontSelect({ value, onChange, page }: FontProps) {
 }
 
 function TextFields({ element, patch, colors, page }: KindProps<TextElement> & { page: string }) {
-  const tokens = { guest: t.addGuest, sender: t.addSender }
+  const tokens = tokenNames()
   return (
     <Part>
       <TextAreaField label={t.words} dir="auto" rows={3} maxLength={MAX_TEXT} value={showTokens(element.text, tokens)} onChange={(event) => patch({ text: readTokens(event.target.value, tokens).slice(0, MAX_TEXT) }, "text")} />
@@ -123,6 +124,39 @@ const DrawFields = ({ element, patch, colors }: KindProps<DrawElement>) => (
     <RangeField label={t.thickness} value={Math.round(element.line)} min={2} max={60} onChange={(line) => patch({ line }, "line")} />
   </Part>
 )
+
+const LetterFields = ({ element, patch, colors, page }: KindProps<ButtonElement | CountdownElement> & { page: string }) => (
+  <>
+    <FontField value={element.font} page={page} onChange={(font) => patch({ font, bold: element.bold && DESIGN_FONTS[font].bold }, "font")} />
+    <Toggle variant="outline" className="self-start" aria-label={t.bold} disabled={!DESIGN_FONTS[element.font].bold} pressed={element.bold} onPressedChange={(bold) => patch({ bold }, "bold")}><BoldIcon /></Toggle>
+    <ColorField label={t.letterColor} value={element.color} colors={colors} onChange={(color) => patch({ color }, "color")} />
+    <RangeField label={t.size} value={Math.round(element.size)} min={FONT_SIZE.min} max={200} onChange={(size) => patch({ size }, "size")} />
+    <RangeField label={t.round} value={element.round} min={0} max={100} step={5} show={(value) => `${value}%`} onChange={(round) => patch({ round }, "round")} />
+  </>
+)
+
+function ButtonFields(props: KindProps<ButtonElement> & { page: string }) {
+  const { element, patch, colors } = props
+  return (
+    <Part>
+      <TextField label={t.words} dir="auto" maxLength={MAX_BUTTON_TEXT} value={element.text} onChange={(event) => patch({ text: event.target.value }, "text")} />
+      <ChoiceField label={t.buttonDoes} options={BUTTON_ACTIONS} names={t.buttonWords} value={element.does} onChange={(does) => patch({ does }, "does")} />
+      <PaintField value={element.paint} colors={colors} onChange={(paint) => patch({ paint }, "paint")} />
+      <LetterFields {...props} patch={patch as Patch<ButtonElement | CountdownElement>} />
+    </Part>
+  )
+}
+
+function CountdownFields(props: KindProps<CountdownElement> & { page: string }) {
+  const { element, patch, colors } = props
+  return (
+    <Part>
+      <Toggle variant="outline" className="h-auto min-h-8 self-start py-1.5 text-start whitespace-normal" pressed={element.paint !== null} onPressedChange={(on) => patch({ paint: on ? { type: "solid", color: contrast(element.color, "#ffffff") >= 4.5 ? "#ffffff" : "#2b2540" } : null }, "paint")}>{t.cellGround}</Toggle>
+      {element.paint && <PaintField value={element.paint} colors={colors} onChange={(paint) => patch({ paint }, "paint")} />}
+      <LetterFields {...props} patch={patch as Patch<ButtonElement | CountdownElement>} />
+    </Part>
+  )
+}
 
 /** Exact numbers, on a sheet 1080 wide. A picture keeps its proportions, a text is as tall as its lines. */
 function PlaceFields({ element, patch }: { element: DesignElement; patch: Patch<DesignElement> }) {
@@ -239,6 +273,8 @@ export function EditPanel({ editor, colors, page, onDuplicate, onDelete, photoSi
       {only?.type === "shape" && <ShapeFields element={only} {...fields<ShapeElement>()} />}
       {only?.type === "decor" && <DecorFields element={only} {...fields<DecorElement>()} />}
       {only?.type === "draw" && <DrawFields element={only} {...fields<DrawElement>()} />}
+      {only?.type === "button" && <ButtonFields key={only.id} element={only} page={page} {...fields<ButtonElement>()} />}
+      {only?.type === "countdown" && <CountdownFields element={only} page={page} {...fields<CountdownElement>()} />}
       <Part title={t.motion}><MotionFields editor={editor} /></Part>
       <Part title={t.align}><PositionFields editor={editor} /></Part>
     </>

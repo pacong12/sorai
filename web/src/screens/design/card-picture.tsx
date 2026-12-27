@@ -2,7 +2,7 @@ import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { DESIGN_FONTS, fontSheet } from "@domain/design/fonts"
 import { withoutEmpty } from "@domain/design/edit"
-import { type Design, fillText, type Names, sheetOf, SHEET_WIDTH } from "@domain/design/model"
+import { type Design, type Names, sheetOf, SHEET_WIDTH, wordsOf } from "@domain/design/model"
 import { Drawing } from "./drawing"
 
 /** The size every app that shows links asks for. */
@@ -55,10 +55,10 @@ function isNeeded(rule: string, letters: readonly number[]): boolean {
 
 /** A picture inside a picture may not fetch anything, so the letters it needs go along. */
 async function fontRules(design: Design, names: Names): Promise<string> {
-  const texts = design.elements.filter((element) => element.type === "text")
+  const texts = design.elements.flatMap((element) => ("font" in element ? [{ font: element.font, bold: element.bold, words: wordsOf(element, names) ?? "" }] : []))
   const rules = await Promise.all([...new Set(texts.map(({ font }) => font))].map(async (font) => {
     const mine = texts.filter((text) => text.font === font)
-    const letters = [...new Set(mine.flatMap((text) => [...fillText(text, names)].map((letter) => letter.codePointAt(0) ?? 0)))]
+    const letters = [...new Set(mine.flatMap(({ words }) => [...words].map((letter) => letter.codePointAt(0) ?? 0)))]
     const weights = new Set<string>(mine.map(({ bold }) => (bold && DESIGN_FONTS[font].bold ? "700" : "400")))
     const faces = (await textOf(fontSheet(font))).match(/@font-face\s*\{[^}]*\}/g) ?? []
     const needed = faces.filter((face) => weights.has(/font-weight:\s*(\d+)/.exec(face)?.[1] ?? "400") && isNeeded(face, letters))

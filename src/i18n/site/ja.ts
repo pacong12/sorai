@@ -16,7 +16,7 @@ export const ja: SiteMessages = {
   invitations: "招待状",
   cards: "グリーティングカード",
   scenesTitle: "世界各地のテンプレート",
-  ownDesign: { title: "自分でカードをデザイン", text: "サンプルでも白紙からでも始められます。文字、写真、飾りを動かし、フォントと色を選び、動きを付けて、指でサインすることもできます。受け取る人の名前は自動で入ります。", action: "カードをデザインする" },
+  ownDesign: { title: "自分でデザインする", text: "カードも招待状も作れます。サンプルでも白紙からでも始められます。文字、写真、飾り、出欠ボタンを動かし、フォントと色を選び、動きを付けて、指でサインすることもできます。受け取る人の名前は自動で入ります。", action: "デザインを始める" },
   howTitle: "使い方",
   steps: [
     ["場面を選ぶ", "結婚式、誕生日、祝日など。名前、日程、写真、音楽を入力します。"],
@@ -69,7 +69,7 @@ export const ja: SiteMessages = {
   payAnywhere: "インドネシアでは銀行アプリまたは電子マネーアプリからの QRIS 決済です。その他の国ではカードなど Polar が提供する方法で、米ドルでお支払いいただけます。入金後すぐにページが公開されます。",
   dollarsSoon: "Polar による米ドルでのカード決済は近日対応予定です。",
   runBy: "運営：",
-  billItems: { invitation: "招待状ページ", card: "カードページ", photo: "写真", music: "BGM", theme: "プレミアムテーマ", recipients: "300 件を超える宛先", checkin: "ゲストの QR 受付", album: "ゲストの写真アルバム" },
+  billItems: { invitation: "招待状ページ", card: "カードページ", photo: "写真", music: "BGM", theme: "プレミアムテーマ", recipients: "300 件を超える宛先", checkin: "ゲストの QR 受付", album: "ゲストの写真アルバム", video: "動画のアップロード", domain: "独自ドメイン" },
   navCatalog: "カタログ",
   catalogTitle: "テンプレートカタログ",
   catalogIntro: "シーンを選んで、テンプレートのデモを開いてください。",
@@ -84,7 +84,7 @@ export const ja: SiteMessages = {
   format: "形式",
   screenSize: "画面サイズ",
   screens: { phone: "スマホ", desktop: "パソコン" },
-  formats: { scroll: "ロングページ", sheet: "一枚カード", poster: "ポスター", envelope: "封筒", fold: "二つ折りカード", story: "ストーリー", ticket: "チケット", book: "ブック", canvas: "自分でデザイン" },
+  formats: { scroll: "ロングページ", sheet: "一枚カード", poster: "ポスター", envelope: "封筒", fold: "二つ折りカード", story: "ストーリー", ticket: "チケット", book: "ブック", cake: "バースデーケーキ", canvas: "自分でデザイン", wrapped: "一年のまとめ" },
   occasions: {
     wedding: "結婚式",
     birthday: "誕生日",

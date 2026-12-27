@@ -20,7 +20,7 @@ export function WaitingCardView({ page, theme, recipientName, opens }: Props) {
   const { cover, title } = SCENE_LOOKS[theme];
   const formal = occasionSpec(page.occasion)?.register === "formal";
   return (
-    <Document title={`${m.waiting} · ${brand.name}`} theme={theme} lang={locale} noindex>
+    <Document title={`${m.waiting} · ${brand.name}`} theme={theme} tint={page.tint} lang={locale} noindex>
       <main class="overflow-x-clip bg-base-100" data-body={theme} data-occasion={page.occasion} data-name-font={page.nameFont}>
         <div class={`relative flex min-h-svh flex-col overflow-hidden ${cover}`}>
           <SceneHangings theme={theme} />

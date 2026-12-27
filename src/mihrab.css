@@ -1,0 +1,219 @@
+/* The hall of arches: stone, brass and star tiles (drawings in src/views/scenes/mihrab.tsx). */
+[data-body="mihrab"] {
+  --stage: var(--d-night);
+  --mat: 0.8rem;
+  --mat-color: var(--d-night);
+  --mat-edge: var(--d-gold);
+  --mat-line: var(--d-gold);
+  --mat-radius: 0;
+  --pane: 0;
+  --star: conic-gradient(from 45deg at 50% 50%, #0000 0);
+}
+[data-body="mihrab"] .page-stage::before {
+  background:
+    linear-gradient(45deg, #0000 46%, var(--d-gold) 46% 54%, #0000 54%) 0 0 / 3rem 3rem,
+    linear-gradient(-45deg, #0000 46%, var(--d-gold) 46% 54%, #0000 54%) 0 0 / 3rem 3rem,
+    linear-gradient(90deg, #0000 47%, var(--d-gold) 47% 53%, #0000 53%) 0 0 / 3rem 3rem,
+    linear-gradient(#0000 47%, var(--d-gold) 47% 53%, #0000 53%) 0 0 / 3rem 3rem;
+  opacity: 0.1;
+}
+[data-body="mihrab"] .page-stage .page-heading {
+  color: var(--d-gold);
+}
+/* A niche with a pointed top */
+[data-body="mihrab"] .card {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-base-200);
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -0.5rem;
+}
+[data-body="mihrab"] .card > .card-body {
+  padding: 2rem 1.7rem;
+}
+[data-body="mihrab"] [data-page-events] .card {
+  outline: 0;
+  padding: 3px;
+  background: var(--d-gold);
+  clip-path: polygon(0 5rem, 0.6rem 3.6rem, 2.4rem 2.5rem, 30% 1.5rem, 50% 0, 70% 1.5rem, calc(100% - 2.4rem) 2.5rem, calc(100% - 0.6rem) 3.6rem, 100% 5rem, 100% 100%, 0 100%);
+}
+[data-body="mihrab"] [data-page-events] .card-body {
+  padding-top: 5rem;
+  background: var(--d-stone);
+  clip-path: inherit;
+  clip-path: polygon(0 5rem, 0.6rem 3.6rem, 2.4rem 2.5rem, 30% 1.5rem, 50% 0, 70% 1.5rem, calc(100% - 2.4rem) 2.5rem, calc(100% - 0.6rem) 3.6rem, 100% 5rem, 100% 100%, 0 100%);
+}
+[data-body="mihrab"] .page-tile {
+  border: 0;
+  border-radius: 0;
+  background: var(--d-night);
+  color: var(--color-primary-content);
+  padding-block: 1.4rem;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+[data-body="mihrab"] .page-tile > * {
+  color: inherit;
+}
+[data-body="mihrab"] .page-lines {
+  border: 2px solid var(--color-secondary);
+  border-radius: 0;
+  background: none;
+}
+[data-body="mihrab"] .page-open {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 2.2rem;
+  clip-path: polygon(1rem 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 1rem 100%, 0 50%);
+}
+[data-body="mihrab"] .page-menu {
+  border: 0;
+  background: var(--d-night);
+  color: var(--color-primary-content);
+}
+[data-body="mihrab"] .page-menu .btn-ghost {
+  color: inherit;
+}
+[data-body="mihrab"] .envelope {
+  --paper: var(--d-stone);
+}
+[data-body="mihrab"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -0.7rem;
+}
+[data-body="mihrab"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+.framed-photo[data-frame="mihrab-niche"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="mihrab-niche"] > img {
+  inset: 10% 15% 1%;
+  width: 70%;
+  height: 89%;
+}
+.framed-photo[data-frame="mihrab-star"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="mihrab-star"] > img {
+  inset: 19%;
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="mihrab-page"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="mihrab-page"] > img {
+  inset: 11.4% 14.4%;
+  width: 71.2%;
+  height: 77.2%;
+}
+.framed-photo[data-frame="mihrab-wide"] {
+  aspect-ratio: 300 / 230;
+}
+.framed-photo[data-frame="mihrab-wide"] > img {
+  inset: 18.6% 14.4%;
+  width: 71.2%;
+  height: 62.8%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="mihrab"][data-format="scroll"] {
+    --cover-wait: 1.4;
+  }
+  [data-body="mihrab"] {
+    --walk: 3s;
+    --open-at: 2s;
+  }
+  [data-body="mihrab"][data-occasion="wedding"] {
+    --walk: 4.4s;
+    --open-at: 3s;
+  }
+  /* The guest walks: every arch comes closer, the near ones faster */
+  .portal {
+    transform-origin: 0 -120px;
+    animation: mihrab-walk var(--walk) cubic-bezier(0.3, 0.6, 0.2, 1) 200ms backwards;
+  }
+  .portal.step-3 {
+    --from: 0.52;
+  }
+  .mihrab-far {
+    transform-origin: 0 0;
+    animation: mihrab-walk var(--walk) cubic-bezier(0.3, 0.6, 0.2, 1) 200ms backwards;
+    --from: 0.8;
+  }
+  .mihrab-lamp {
+    transform-origin: 0 -900px;
+    animation: mihrab-sway 5s ease-in-out calc(var(--step, 0ms) * -5) infinite alternate;
+  }
+  .mihrab-light {
+    animation:
+      mihrab-lit 900ms ease-out calc(700ms + var(--step, 0ms) * 2.4) backwards,
+      tinted-flicker 1.4s ease-in-out calc(3s + var(--step, 0ms)) infinite alternate;
+  }
+  .mihrab-water {
+    stroke-dasharray: 0.3 0.2;
+    animation: mihrab-water 1.4s linear infinite;
+  }
+  .mihrab-dove {
+    animation: mihrab-nod 3.4s ease-in-out infinite alternate;
+  }
+  /* Cards grow up from the floor to the point of their arch */
+  [data-body="mihrab"] [data-seen] > .card {
+    animation: mihrab-raise 1.3s cubic-bezier(0.3, 0.8, 0.3, 1) 150ms backwards;
+  }
+  [data-body="mihrab"] [data-seen] > .card ~ .card {
+    animation-delay: 450ms;
+  }
+  [data-body="mihrab"] [data-seen] > .page-gallery > .photo-card {
+    animation: mihrab-turn 1.1s cubic-bezier(0.3, 1.1, 0.4, 1) 150ms backwards;
+  }
+  [data-body="mihrab"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 380ms;
+  }
+}
+@keyframes mihrab-walk {
+  from {
+    transform: scale(var(--from, 0.66));
+  }
+}
+@keyframes mihrab-sway {
+  from {
+    transform: rotate(-0.4deg);
+  }
+  to {
+    transform: rotate(0.4deg);
+  }
+}
+@keyframes mihrab-lit {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes mihrab-water {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes mihrab-nod {
+  0%,
+  60% {
+    transform: none;
+  }
+  to {
+    transform: translate(3px, 1px) rotate(5deg);
+  }
+}
+@keyframes mihrab-raise {
+  from {
+    opacity: 0;
+    translate: 0 4rem;
+  }
+}
+@keyframes mihrab-turn {
+  from {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.4);
+  }
+}

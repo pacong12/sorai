@@ -8,7 +8,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { m } from "@/lib/i18n"
-import { EventsSection, GiftsSection, PeopleSection, StoriesSection, storyDate } from "./content-lists"
+import { EventsSection, GiftsSection, NumbersSection, PeopleSection, StoriesSection, storyDate } from "./content-lists"
 import { GallerySection } from "./content-media"
 import { DetailsSection } from "./content-tab"
 import { OccasionSection } from "./occasion-section"
@@ -19,7 +19,7 @@ import { VideoSection } from "./video-section"
 import { VoiceSection } from "./voice-section"
 
 /** What a part holds now, in a few words. undefined: there is nothing to say about it. */
-function partSummary(part: HideablePart, { page, content, photos, voiceKey }: PageData): string | undefined {
+function partSummary(part: HideablePart, { page, content, photos, voiceKey, video }: PageData): string | undefined {
   switch (part) {
     case "opening":
       return page.openingText
@@ -40,7 +40,7 @@ function partSummary(part: HideablePart, { page, content, photos, voiceKey }: Pa
       return count > 0 ? m.photoCount(count) : ""
     }
     case "video":
-      return page.youtubeId ? youtubeLink(page.youtubeId) : ""
+      return video ? "✓" : page.youtubeId ? youtubeLink(page.youtubeId) : ""
     case "rsvp":
       return page.rsvpDeadline ? storyDate(page.rsvpDeadline) : undefined
     case "voice":
@@ -141,6 +141,7 @@ export function ContentRows() {
     <Section title={m.partsTitle} description={m.partsIntro}>
       <ItemGroup className="gap-0 divide-y">
         <ContentRow name={m.mainText} summary={[title, senderName].filter(Boolean).join(", ")} editor={<DetailsSection only="main" />} />
+        {data.page.format === "wrapped" && <ContentRow name={m.numbersTitle} summary={data.content.numbers.map(({ value }) => value).join(", ")} editor={<NumbersSection />} />}
         {parts.flatMap((part) => {
           const required = isRequiredPart(part)
           const row = (

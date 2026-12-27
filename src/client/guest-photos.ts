@@ -1,3 +1,5 @@
+import { sendPhoto } from "./guest-upload";
+
 /** T-095: makes each photo smaller before it is sent, which also drops where it was taken, and sends them one by one. */
 const LONGEST_SIDE = 2000;
 const QUALITY = 0.82;
@@ -16,15 +18,6 @@ async function smaller(photo: File): Promise<Blob> {
   pen.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("no picture"))), "image/jpeg", QUALITY));
-}
-
-async function send(action: string, photo: File, name: string): Promise<string | null> {
-  const body = new FormData();
-  body.set("name", name);
-  body.set("file", await smaller(photo), "photo.jpg");
-  const answer = await fetch(action, { method: "POST", body });
-  if (answer.ok) return null;
-  return ((await answer.json()) as { error?: string }).error ?? "failed";
 }
 
 for (const fields of document.querySelectorAll<HTMLElement>("[data-guest-photos]")) {
@@ -46,7 +39,7 @@ for (const fields of document.querySelectorAll<HTMLElement>("[data-guest-photos]
     button.disabled = true;
     for (const [index, photo] of photos.entries()) {
       progress.textContent = `${fields.dataset.sending ?? ""} ${index + 1}/${photos.length}`;
-      const problem = isFull ? "album_full" : await send(form.action, photo, name.value).catch(() => "failed");
+      const problem = isFull ? "album_full" : await smaller(photo).then((picture) => sendPhoto(form.action, picture, name.value)).catch(() => "failed");
       if (problem === "album_full") isFull = true;
       if (problem) failed.push(photo);
     }

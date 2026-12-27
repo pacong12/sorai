@@ -7,6 +7,10 @@ import { optionalText } from "../../lib/form-fields";
 import { apiError, apiOk, parseForm } from "../../lib/http";
 import { visitorHash } from "../../lib/visitor-hash";
 import { GuestAlbumView } from "../../views/public/guest-album";
+import { formatDate } from "../../domain/datetime";
+import { firstEvent } from "../../domain/design/event";
+import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
+import { loadPageContent, visibleEvents } from "../pages/page-content.repository";
 import { extraPaid } from "../payments/billing.repository";
 import { findPageBySlug, type PageRow } from "../pages/pages.repository";
 import { findTemplateTheme } from "../pages/template.repository";
@@ -34,8 +38,9 @@ guestAlbumRoutes.get("/photos/:slug", async (c) => {
   const page = await openAlbum(c);
   if (!page) return c.notFound();
   const db = c.get("db");
-  const [theme, photos] = await Promise.all([findTemplateTheme(db, page.templateId), listGuestPhotos(db, page.id, { shownOnly: true })]);
-  return c.html(<GuestAlbumView page={page} theme={theme} photos={photos.map(({ storageKey }) => `/album/${storageKey}`)} action={albumPath(page.slug)} open={acceptsResponses(page.status)} flash={c.req.query("msg")} />);
+  const [theme, photos, { events }] = await Promise.all([findTemplateTheme(db, page.templateId), listGuestPhotos(db, page.id, { shownOnly: true }), loadPageContent(db, page.id)]);
+  const party = firstEvent(visibleEvents(events, []));
+  return c.html(<GuestAlbumView page={page} theme={theme} photos={photos.map(({ storageKey }) => `/album/${storageKey}`)} action={albumPath(page.slug)} open={acceptsResponses(page.status)} day={party ? formatDate(party.startsAt.slice(0, 10), isLocale(page.locale) ? page.locale : DEFAULT_LOCALE) : ""} flash={c.req.query("msg")} />);
 });
 
 /** One photo per request, sent by src/client/guest-photos.ts: it makes them smaller first, and drops where they were taken. */

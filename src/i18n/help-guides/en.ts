@@ -1,5 +1,8 @@
 import { INCLUDED_RECIPIENTS, INCLUDED_PHOTOS, MAX_PHOTOS } from "../../domain/billing";
+import { plannerTexts } from "../planner-texts";
 import type { HelpWriter } from "../help-guides";
+
+const p = plannerTexts("en");
 
 export const en: HelpWriter = (d, { howToPay }) => ({
   title: "Guides",
@@ -63,22 +66,24 @@ export const en: HelpWriter = (d, { howToPay }) => ({
         ["format", "Format", ["The format decides how the page opens: as a long page, an envelope, a book, a poster, a ticket and so on. Each occasion offers the formats that suit it.", "You can switch at any time. The content stays the same."]],
         [
           "own-design",
-          "Design your own card",
+          "Design your own",
           [
-            "For greeting cards only. Open *Designs* in the menu and press *New design*, or choose *Your own design* under the format of your card. There you arrange text, photos, decorations, colors and motion on a canvas.",
+            "For greeting cards and every kind of invitation. Open *Designs* in the menu and press *New design*, or choose *Your own design* under the format of your page. There you arrange text, photos, decorations, colors and motion on a canvas.",
             {
               points: [
-                "Start from *Samples*. *Change the style* swaps the fonts and colors of the whole card and leaves its content alone.",
+                "Start from *Samples*. *Change the style* swaps the fonts and colors of the whole design and leaves its content alone.",
                 "Drag to move, double-tap to write. Right-click, or hold your finger still, to copy, lock or delete.",
                 "To swap a photo, pick it and choose *Replace photo*, or drag a new one onto it. Its size and frame stay.",
                 "Under *Photos*, lay down one of the *Empty frames* and tap it to fill it. Double-tap a photo to move it inside its frame.",
                 "If part of a photo is still cut off, choose *Whole photo* or *Match the frame to the photo*.",
-                "A card can have up to 10 pages. Press *Add a page* below the last one, and use the arrows above each page to put them in order. Recipients swipe the card to turn the page.",
-                "*Guest name* on the card changes with the link each recipient opens.",
+                "A design can have up to 10 pages. Press *Add a page* below the last one, and use the arrows above each page to put them in order. Recipients swipe to turn the page.",
+                "*Guest name* changes with the link each recipient opens.",
+                "Invitations have an *Event* tab. The hosts’ names, date, time and place there come from your event and change along with it.",
+                "The same tab has a countdown and buttons for the RSVP, the map, the calendar, gifts and wishes. Put them anywhere. A button takes guests to that part below your design, and the part is still there if you leave the button out.",
                 "On a computer: hold Alt while dragging to duplicate, hold Space to move around when zoomed in.",
               ],
             },
-            "Only photos used on the canvas are billed, not the ones you upload. Photos that are on no card at all are deleted automatically after 30 days.",
+            "Only photos used on the canvas are billed, not the ones you upload. Photos that are on no card or invitation are deleted automatically after 30 days.",
           ],
         ],
         ["template", "Template", [`The template is the drawing and its animation. The ones marked *${d.suits}* were made for your occasion, but you can use any of them.`, `Some templates are premium and add to the bill. To change a published page to a premium template, choose *${d.unpublish}* first, pick the template, then pay.`]],
@@ -96,10 +101,10 @@ export const en: HelpWriter = (d, { howToPay }) => ({
             },
           ],
         ],
-        ["video", "Video", [`Put the video on YouTube first, as *Unlisted* if only your guests should see it. Then paste its link under *${d.youtubeLink}*.`, "Guests see a play button. Nothing is loaded from YouTube until they press it. A video is free."]],
+        ["video", "Video", [`Choose *${d.uploadVideo}* and pick an MP4 or MOV file of up to 2 minutes and 100 MB. A page holds one video, and it is added to the bill.`, "If your phone saves videos as HEVC, save it as MP4 (H.264) first, so that every guest can play it.", `You can also use YouTube, free of charge: put the video there, as *Unlisted* if only your guests should see it, and paste its link under *${d.youtubeLink}*.`, "Guests see a play button. Nothing is loaded until they press it."]],
         ["voice", "Your voice on a card", [`On a greeting card, choose *${d.record}* under *${d.voiceTitle}* and speak for up to 60 seconds. It is saved when you stop, and you can record it again.`, "The recipient presses play to hear it. A voice message is free."]],
         ["lettering", "Lettering", [`Under *${d.nameFont}* you choose the letters of the names and headings. They are made for Latin letters; other scripts keep their usual look.`]],
-        ["music", "Music", ["Pick a song from our library, free of charge. It never starts by itself: guests press play when they want to hear it."]],
+        ["music", "Music", ["Pick a song from our library, free of charge.", `Or choose *${d.uploadSong}*: an MP3 of up to 10 MB that you have the right to use. It is only used on this page.`, "It never starts by itself: guests press play when they want to hear it."]],
         ["language", "Page language", [`Under *${d.pageLanguage}* you choose the language of the buttons and labels your guests see. There are 12. What you write yourself is not translated.`]],
       ],
     },
@@ -140,6 +145,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
           ],
         ],
         ["schedule", "Let a card open at midnight", [`Under *${d.openingTitle}* you choose a day and time, and the time zone of the recipient. You can send the link before that.`, `Until then the recipient sees a countdown, without your title, message or photos. The card opens by itself on time. To have us send the link at that moment, fill in *${d.sendCardTo}*. The card must be published by then, and your own email confirmed.`]],
+        ["lock", "Lock a card with a PIN or a question", [`Greeting cards only. Under *${d.lockTitle}*, write a question that only the recipient can answer, and fill in the answer. Without a question the recipient is asked for a PIN.`, "Until the right answer is given, the title, message and photos of the card stay hidden. Pass on a PIN some other way, not in the same message as the link."]],
         ["qr", "QR code", [`On *${d.tabs.overview}*, *${d.qrTitle}* gives you a code in the color of your template, in five shapes, such as a heart. Print it on a card or a sign; whoever scans it opens your page. Scan it yourself once before you print.`]],
         ["picture", "Send a picture or print a card", [`Once the page is published, *${d.imageTitle}* makes a picture for a status, a story or a chat, and a PDF in A5 or A6. The PDF has 3 mm extra on every side for the print shop to cut.`]],
       ],
@@ -171,6 +177,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
       sections: [
         ["start", "Before the day", [{ steps: [`Open *${d.tabs.guests}*, then *${d.tabs.album}*, and choose *${d.turnOnAlbum}*. This is a paid extra.`, "Pay for it. The album opens once the page is published and the extra is paid.", "Print the QR code for the tables, or share the link. Guests also find the album on your invitation."] }]],
         ["approve", "Choose what everyone sees", [`A new photo is only visible to you. Choose *${d.approve}* for one photo, or *${d.approveAll}*. A photo can be hidden or deleted later as well.`, "An album holds up to 500 photos. They are made smaller on the guest's phone, and the place where they were taken is removed."]],
+        ["photobox", "The photobox", ["The same page has a photobox. Guests take pictures with their own phone, choose a layout and the paper, and save the print or send it to the album.", "Nothing leaves the phone until they send it, and you approve it like any other photo."]],
         ["keep", "Keep the photos", [`*${d.downloadAll}* gives you every photo in one file. Do this in time: photos from guests are deleted together with the other guest data.`]],
       ],
     },
@@ -178,7 +185,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
       title: "Pay and publish",
       intro: "You pay once for a page, for what is on it. There is no subscription.",
       sections: [
-        ["bill", "What is on the bill", ["The page itself, and only the extras you use: photos, a premium template, more recipients, check-in and the guest photo album. The estimate is shown while you work.", "The current prices are on the pricing page."]],
+        ["bill", "What is on the bill", ["The page itself, and only the extras you use: photos, an uploaded video, a premium template, more recipients, check-in and the guest photo album. The estimate is shown while you work.", "The current prices are on the pricing page."]],
         ["pay", "How to pay", [howToPay, `Leave the checkout open until it says that the payment has arrived. You can also close it: the page is published either way.`]],
         ["discount", "Using a discount code", [`Choose *${d.discountCode}* at checkout, type the code and press *${d.applyCode}*. The normal price is crossed out and the new total is shown before you pay.`, "Only one discount counts at a time. If a sale is larger than your code, you get the sale."]],
         ["later", "Adding something later", [`You can keep editing after publishing. A new photo or extra gets its own small bill under *${d.tabs.bill}*, and guests see it once it is paid. Changing words, times and places costs nothing.`, "Removing something does not give money back."]],
@@ -192,10 +199,22 @@ export const en: HelpWriter = (d, { howToPay }) => ({
       sections: [
         ["edit", "Change something", [`Choose *${d.tabs.edit}*. Guests see the change the next time they open their link, so you do not have to send it again. If a time or place changes, tell your guests as well.`]],
         ["copy", "Use a page again", [`*${d.duplicateTitle}*, in the menu of the page, copies the content to a new address, without recipients and wishes. The copy is a new page with its own bill. This is also the way to get another address.`]],
+        ["together", "Manage a page together", [`Under *${d.membersTitle}*, on the first tab of the page, choose *${d.inviteMember}* and enter their email address. The link in the email works for 14 days.`, "They can change the content and the guest list. Only you can pay, publish or take the page offline, and you can remove them at any time."]],
         ["unpublish", "Take it offline", [`*${d.unpublish}* closes the link until you publish again. The content stays, and what you paid for stays paid.`]],
         ["reminders", "Tips and reminders", [`Under *${d.account}* you can ask for tips, offers and reminders: about a draft you have not finished, and a month before a wedding day or birthday comes round again. It is off until you turn it on, and every one of these emails has a link that stops them.`]],
         ["review", "Write a review", [`Once a page is published, you can tell others about it under *${d.account}*. We read it first. You can change or delete it there at any time.`]],
         ["data", "Your guests' data", ["Names, WhatsApp numbers, RSVPs, wishes, and the voice messages and photos of guests are deleted 90 days after a page stops taking answers. We email you a week before, so you can download the list.", `To delete them sooner, choose *${d.guestDataDelete}* under *${d.tabs.recipients}*. This cannot be undone.`]],
+      ],
+    },
+    "wedding-planner": {
+      title: "Plan a wedding",
+      intro: "Tasks, budget and vendors in one place. It is free, and you do not need an invitation for it.",
+      sections: [
+        ["start", "Start a plan", [{ steps: [`On *${p.planner}*, choose *${p.newPlan}*.`, "Enter a name, the date if you know it, and the currency you pay in.", `Choose the *${p.customs}*. Their tasks are added to the list.`] }, "Every task gets its own day, counted back from the wedding. With only a few months left, the days move closer together."]],
+        ["date", "Set or move the date", [`Change the date under *${p.settings}*. Tasks you have not done yet move along with it. Tasks that are done keep their day.`]],
+        ["money", "Budget and payments", [{ points: [`*${p.budget}* divides the total over what you need, and shows what is booked and paid.`, `*${p.vendors}* keeps the vendors you compare, their phone number and price. Mark the one you choose as *${p.isBooked}*.`, "Add the payments of a vendor with the day they are due. We email you 7, 3 and 1 days before. You can turn that off."] }, "The planner only keeps notes. It does not pay your vendors."]],
+        ["together", "Plan together", [`Under *${p.people}*, choose *${p.makeLink}* and send it to your partner, family or organizer. They need an account to join.`, `They can work on the tasks and see whom to call. Amounts stay hidden until you turn on *${p.seesMoney}* for that person. *${p.closeLink}* stops new people from joining.`]],
+        ["guests", "Count your guests", [`Under *${p.settings}*, choose your *${p.connect}*. The plan then shows how many people are coming.`]],
       ],
     },
   },

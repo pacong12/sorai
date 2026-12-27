@@ -17,6 +17,14 @@ import { FRANCE_BODY } from "./france";
 import { MEXICO_BODY } from "./mexico";
 import { PORTUGAL_BODY } from "./portugal";
 import { ROSE_BODY } from "./rose-garden";
+import { LETTER_BODY } from "./letter";
+import { MIHRAB_BODY } from "./mihrab";
+import { BOUQUET_BODY } from "./bouquet";
+import { PIXEL_BODY } from "./pixel";
+import { VINYL_BODY } from "./vinyl";
+import { MINANG_BODY } from "./minang";
+import { BATAK_BODY } from "./batak";
+import { VELVET_BODY } from "./velvet";
 import { Puppets } from "./wayang";
 import { GUNUNGAN, Gunungan, Kawung } from "./southeast-asia";
 
@@ -80,6 +88,14 @@ const jawaBand = (
 );
 
 const BODIES: Partial<Record<PageTheme, BodyLook>> = {
+  velvet: VELVET_BODY,
+  letter: LETTER_BODY,
+  mihrab: MIHRAB_BODY,
+  bouquet: BOUQUET_BODY,
+  pixel: PIXEL_BODY,
+  vinyl: VINYL_BODY,
+  minang: MINANG_BODY,
+  batak: BATAK_BODY,
   roses: ROSE_BODY,
   party: PARTY_BODY,
   bali: BALI_BODY,
@@ -128,9 +144,11 @@ const BODIES: Partial<Record<PageTheme, BodyLook>> = {
   },
 };
 
-export const bodyOf = (theme: PageTheme): BodyLook | undefined => BODIES[theme];
+/** Below a drawing (T-112) nothing of a theme is left: "plain". */
+export type Dress = PageTheme | "plain";
+export const bodyOf = (theme: Dress): BodyLook | undefined => (theme === "plain" ? undefined : BODIES[theme]);
 
-type FramedPhotoProps = { theme: PageTheme; shape: CoverPhoto["frame"]; src: string; alt: string; /** Size and, for themes without frames of their own, the plain shape. */ size: string; plain: string; lazy?: boolean };
+type FramedPhotoProps = { theme: Dress; shape: CoverPhoto["frame"]; src: string; alt: string; /** Size and, for themes without frames of their own, the plain shape. */ size: string; plain: string; lazy?: boolean };
 
 /** A photo in the theme's own frame, or in a plain one when the theme has none. */
 export function FramedPhoto({ theme, shape, src, alt, size, plain, lazy = false }: FramedPhotoProps) {
@@ -138,7 +156,7 @@ export function FramedPhoto({ theme, shape, src, alt, size, plain, lazy = false 
   const loading = lazy ? "lazy" : undefined;
   if (!frame) return <img src={src} alt={alt} class={`object-cover ${plain}`} loading={loading} />;
   return (
-    <span class={`framed-photo ${size}`} data-frame={frame.name}>
+    <span class={`framed-photo ${size}`} data-frame={frame.name} data-wide={shape === "wide" ? "" : undefined}>
       {frame.art && (
         <svg viewBox={frame.box} aria-hidden="true">
           {frame.art}

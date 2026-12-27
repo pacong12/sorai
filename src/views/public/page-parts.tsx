@@ -95,7 +95,7 @@ function Part({ name, page, content, media, notes, voiceKey, viewer, calendarBas
     case "gallery":
       return <GalleryBlock layout={page.galleryLayout} photos={media.photos.flatMap((photo) => (photo.kind === "gallery" ? [photo.storageKey] : []))} m={m} isWide={isWide} />;
     case "video":
-      return <VideoBlock youtubeId={page.youtubeId} cover={media.photos.find((photo) => photo.kind === "cover")?.storageKey} m={m} />;
+      return <VideoBlock youtubeId={page.youtubeId} file={media.video} cover={media.photos.find((photo) => photo.kind === "cover")?.storageKey} m={m} />;
     case "voice":
       return <VoiceBlock voiceKey={voiceKey} m={m} />;
     case "notes":
@@ -139,7 +139,7 @@ function hasPart(name: PagePart, { page, content, media, notes, voiceKey, now }:
     case "notes":
       return notes.length > 0;
     case "video":
-      return page.youtubeId !== null;
+      return page.youtubeId !== null || media.video !== null;
     case "countdown":
       return nextEventInstant(content.events, now) !== null;
     case "facts":

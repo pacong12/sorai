@@ -1,3 +1,6 @@
+import { countedUp } from "../domain/page-numbers";
+import { setupCake } from "./cake";
+
 /** How envelopes, folded cards, stories and books move. Without this script their content is still all there. */
 const OPENING_MS = 1300;
 const INTERACTIVE = "a, button, input, textarea, select, label, audio";
@@ -65,6 +68,21 @@ function setupOpening(calm: boolean): void {
   });
 }
 
+/** The birthday cake: the card itself comes once the cake is cut. */
+function setupBirthday(calm: boolean): void {
+  const stage = document.querySelector<HTMLElement>("[data-cake]");
+  if (!stage) return;
+  const rest = after(stage);
+  const setHidden = (hidden: boolean) => {
+    for (const part of rest) part.hidden = hidden;
+  };
+  const show = () => {
+    setHidden(false);
+    document.querySelector("#inside")?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  };
+  setupCake({ calm, celebrate, hide: () => setHidden(true), show }, isOpenAlready());
+}
+
 /** The two buttons, the arrow keys and a tap on the page all take the same step. */
 function setupSteps(root: HTMLElement, surface: HTMLElement, step: (by: number) => void) {
   const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-step]")];
@@ -88,6 +106,24 @@ function setupSteps(root: HTMLElement, surface: HTMLElement, step: (by: number) 
   };
 }
 
+const COUNT_MS = 1400;
+/** T-118: runs once, the first time the guest gets to it. */
+function countUp(number: HTMLElement | null | undefined): void {
+  const { count } = number?.dataset ?? {};
+  if (!number || !count) return;
+  delete number.dataset.count;
+  // Screen readers hear the number itself, not the way to it.
+  number.ariaLabel = count;
+  number.role = "text";
+  const start = performance.now();
+  const frame = (now: number) => {
+    const part = Math.min(1, (now - start) / COUNT_MS);
+    number.textContent = countedUp(count, 1 - (1 - part) ** 3);
+    if (part < 1) window.requestAnimationFrame(frame);
+  };
+  window.requestAnimationFrame(frame);
+}
+
 function setupStory(calm: boolean): void {
   const story = document.querySelector<HTMLElement>("[data-story]");
   const track = story?.querySelector<HTMLElement>(".story-track");
@@ -100,6 +136,7 @@ function setupStory(calm: boolean): void {
   const show = (index: number) => {
     current = index;
     slides.forEach((slide, i) => slide.toggleAttribute("data-current", i === index));
+    if (!calm) countUp(slides[index]?.querySelector<HTMLElement>("[data-count]"));
     // The browser would start on these only once they slide in, and show an empty frame.
     for (const photo of slides[index + 1]?.querySelectorAll("img") ?? []) photo.loading = "eager";
     bars.forEach((bar, i) => {
@@ -195,6 +232,7 @@ function setupBook(): void {
 export function setupFormats(calm: boolean): void {
   setupCover(calm);
   setupOpening(calm);
+  setupBirthday(calm);
   setupStory(calm);
   setupSheets(calm);
   setupBook();
