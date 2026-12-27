@@ -5,7 +5,7 @@ import type { PageTheme } from "./themes";
 /** T-083: the picture a chat app shows beside the link of a page. */
 export const SHARE_SIZE = { width: 1200, height: 630 };
 
-export type ShareCard = { theme: PageTheme; /** File name of the drawing, from scenePicture(). */ picture: string; nameFont: NameFont; title: string; line: string };
+export type ShareCard = { theme: PageTheme; tint?: string | undefined; /** File name of the drawing, from scenePicture(). */ picture: string; nameFont: NameFont; title: string; line: string };
 
 const MAX_TITLE = 60;
 /** Our letters cover Western European languages. Other scripts would come out as empty boxes. */

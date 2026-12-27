@@ -16,7 +16,7 @@ export const es: SiteMessages = {
   invitations: "Invitaciones",
   cards: "Tarjetas de felicitación",
   scenesTitle: "Plantillas de distintos países",
-  ownDesign: { title: "O diseña tu propia tarjeta", text: "Empieza con un ejemplo o con un lienzo en blanco. Mueve textos, fotos y adornos, elige fuentes y colores, añade movimiento e incluso firma con el dedo. El nombre de cada destinatario aparece solo.", action: "Diseñar mi tarjeta" },
+  ownDesign: { title: "O crea tu propio diseño", text: "Tanto tarjetas como invitaciones. Empieza con un ejemplo o con un lienzo en blanco. Mueve textos, fotos, adornos y el botón para confirmar asistencia, elige fuentes y colores, añade movimiento e incluso firma con el dedo. El nombre de cada destinatario aparece solo.", action: "Crear mi diseño" },
   howTitle: "Cómo funciona",
   steps: [
     ["Elige el momento", "Bodas, cumpleaños, fiestas y más. Añade nombres, eventos, fotos y música."],
@@ -69,7 +69,7 @@ export const es: SiteMessages = {
   payAnywhere: "En Indonesia, con QRIS desde una app bancaria o billetera. En otros países, con tarjeta u otro método que ofrezca Polar, en dólares estadounidenses. La página se publica en cuanto llega el pago.",
   dollarsSoon: "Los pagos con tarjeta en dólares estadounidenses, a través de Polar, estarán disponibles pronto.",
   runBy: "Operado por",
-  billItems: { invitation: "Página de invitación", card: "Página de tarjeta", photo: "Fotos", music: "Música de fondo", theme: "Tema premium", recipients: "Más de 300 destinatarios", checkin: "Registro de invitados con QR", album: "Álbum de fotos de los invitados" },
+  billItems: { invitation: "Página de invitación", card: "Página de tarjeta", photo: "Fotos", music: "Música de fondo", theme: "Tema premium", recipients: "Más de 300 destinatarios", checkin: "Registro de invitados con QR", album: "Álbum de fotos de los invitados", video: "Vídeo subido", domain: "Dominio propio" },
   navCatalog: "Catálogo",
   catalogTitle: "Catálogo de plantillas",
   catalogIntro: "Elige una ocasión y abre la demo de cualquier plantilla.",
@@ -84,7 +84,7 @@ export const es: SiteMessages = {
   format: "Formato",
   screenSize: "Tamaño de pantalla",
   screens: { phone: "Móvil", desktop: "Ordenador" },
-  formats: { scroll: "Página larga", sheet: "Una hoja", poster: "Póster", envelope: "Sobre", fold: "Tarjeta plegada", story: "Historia", ticket: "Entrada", book: "Libro", canvas: "Tu propio diseño" },
+  formats: { scroll: "Página larga", sheet: "Una hoja", poster: "Póster", envelope: "Sobre", fold: "Tarjeta plegada", story: "Historia", ticket: "Entrada", book: "Libro", cake: "Pastel de cumpleaños", canvas: "Tu propio diseño", wrapped: "Resumen del año" },
   occasions: {
     wedding: "Boda",
     birthday: "Cumpleaños",

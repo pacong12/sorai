@@ -19,7 +19,9 @@ const expenseSchema = z.strictObject({
   note: z.string().trim().max(200),
   amount: z.number().int().min(1).max(LARGEST_AMOUNT),
   currency: z.enum(["IDR", "USD"]),
-});
+  /** T-115: whose commission this pays. */
+  partnerDiscountId: z.number().int().positive().nullable().default(null),
+}).refine(({ category, partnerDiscountId }) => partnerDiscountId === null || category === "commission");
 const YEAR = /^20\d\d$/;
 
 /** T-106: the money of the business; only a super admin sees it. */
@@ -67,7 +69,7 @@ financeRoutes.delete("/expenses/:id", async (c) => {
   return apiOk(c);
 });
 
-const CATEGORY_NAMES: Record<ExpenseCategory, string> = { server: "Server", domain: "Domain", ads: "Iklan", fees: "Biaya pembayaran", refund: "Pengembalian uang", other: "Lainnya" };
+const CATEGORY_NAMES: Record<ExpenseCategory, string> = { server: "Server", domain: "Domain", ads: "Iklan", fees: "Biaya pembayaran", commission: "Komisi mitra", refund: "Pengembalian uang", other: "Lainnya" };
 const GATEWAY_NAMES: Record<PaidSale["provider"], string> = { nyecan: "Nyecan (QRIS)", polar: "Polar" };
 
 const saleRow = (sale: PaidSale): CsvValue[] => [sale.day, "Pemasukan", GATEWAY_NAMES[sale.provider], `${sale.publicId}: ${itemsText(sale.items)}`, sale.currency, moneyValue(sale.totalAmount, sale.currency), 0];

@@ -1,11 +1,13 @@
 import { demoPath } from "../../domain/demo-path";
 import type { Prices } from "../../domain/billing";
 import { OCCASIONS, isOccasion, type Occasion, type PageKind } from "../../domain/occasions";
-import { scenePicture } from "../../domain/themes";
+import { type PageTheme, scenePicture } from "../../domain/themes";
+import { type TintName, tintSpec, tintsOf } from "../../domain/theme-tints";
 import { formatMoney } from "../../domain/money";
 import { occasionGuide } from "../../i18n/occasion-guides";
 import type { Locale } from "../../i18n/locales";
 import { searchTexts } from "../../i18n/search-texts";
+import { tintTexts } from "../../i18n/tint-names";
 import type { SiteMessages } from "../../i18n/site-messages";
 import { assetUrl } from "../../lib/assets";
 import { sitePath } from "../../lib/languages";
@@ -17,6 +19,7 @@ import { SCENE_LOOKS } from "../scenes";
 import { CardMotion } from "../scenes/motion";
 import { Faq } from "./faq";
 import { OwnDesign } from "./own-design";
+import { PlannerNote } from "./planner-page";
 import { BAND, ClosingBand, LANDING_SCRIPT, pageTitle, SiteShell } from "./site-shell";
 import { breadcrumbs, faqPage, templateList } from "./structured-data";
 
@@ -66,14 +69,34 @@ function OccasionLinks({ label, kind, current, m, locale }: { locale: Locale; la
 }
 
 /** A still cover with the occasion's own sample title, so each picture reads as a finished page. */
-export function TemplateCover({ occasion, template, locale }: { occasion: Occasion; template: TemplateChoice; locale: Locale }) {
+export function TemplateCover({ occasion, template, tint, locale }: { occasion: Occasion; template: TemplateChoice; tint?: string | undefined; locale: Locale }) {
   const { cover, title } = SCENE_LOOKS[template.theme];
   return (
-    <div data-demo-box data-theme={template.theme} aria-hidden="true" class={`relative aspect-4/5 overflow-hidden rounded-2xl ${cover}`}>
-      <img src={assetUrl(`/assets/scenes/${scenePicture(template.theme, occasion)}.svg`)} alt="" loading="lazy" width="520" height="650" class="lively-picture absolute inset-x-0 bottom-0 size-full translate-y-[12%] object-cover" />
+    <div data-demo-box data-theme={template.theme} data-tint={tint} aria-hidden="true" class={`relative aspect-4/5 overflow-hidden rounded-2xl ${cover}`}>
+      <img src={assetUrl(`/assets/scenes/${scenePicture(template.theme, occasion, tint)}.svg`)} alt="" loading="lazy" width="520" height="650" class="lively-picture absolute inset-x-0 bottom-0 size-full translate-y-[12%] object-cover" />
       <CardMotion theme={template.theme} />
       <p class={`absolute inset-x-0 top-[7%] z-1 px-4 text-center font-card text-2xl leading-tight text-balance ${title}`}>{demoTitle(occasion, locale)}</p>
     </div>
+  );
+}
+
+export const TintDot = ({ theme, tint, class: size }: { theme: PageTheme; tint: string; class: string }) => (
+  <svg viewBox="0 0 20 20" class={size} aria-hidden="true">
+    <circle cx="10" cy="10" r="9.5" fill={tintSpec(theme, tint)?.dot} stroke="currentColor" stroke-opacity=".3" />
+  </svg>
+);
+
+/** The colors a design comes in, when there is more than one. */
+function TintRow({ theme, locale }: { theme: PageTheme; locale: Locale }) {
+  const tints = tintsOf(theme);
+  if (tints.length < 2) return null;
+  const { label, names } = tintTexts(locale);
+  return (
+    <span role="img" aria-label={`${label}: ${tints.map((tint) => names[tint as TintName]).join(", ")}`} class="flex flex-wrap gap-1.5 py-1">
+      {tints.map((tint) => (
+        <TintDot theme={theme} tint={tint} class="size-4" />
+      ))}
+    </span>
   );
 }
 
@@ -147,6 +170,7 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
                     <StartingNormalPrice template={template} kind={kind} sale={sale} locale={locale} m={m} />
                     {startingPrice(template, kind, prices, m, locale)}
                   </span>
+                  <TintRow theme={template.theme} locale={locale} />
                   <span class="font-medium text-primary underline-offset-4 group-hover:underline">{m.seeDemo}</span>
                 </span>
               </a>
@@ -154,7 +178,8 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
           ))}
         </ul>
       </section>
-      {kind === "card" && <OwnDesign locale={locale} m={m} />}
+      {occasion === "wedding" && <PlannerNote locale={locale} />}
+      <OwnDesign locale={locale} m={m} />
       <OccasionTips guide={guide} />
       {guide.faq.length > 0 && <Faq title={guide.labels.questions} questions={guide.faq} />}
       <ClosingBand m={m} locale={locale} />

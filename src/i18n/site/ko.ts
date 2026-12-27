@@ -16,7 +16,7 @@ export const ko: SiteMessages = {
   invitations: "초대장",
   cards: "축하 카드",
   scenesTitle: "세계 여러 나라의 템플릿",
-  ownDesign: { title: "나만의 카드를 직접 디자인하세요", text: "예시나 빈 캔버스에서 시작하세요. 글, 사진, 장식을 옮기고 글꼴과 색을 고르고 움직임을 더하고, 손가락으로 서명도 할 수 있습니다. 받는 분의 이름은 자동으로 들어갑니다.", action: "내 카드 디자인하기" },
+  ownDesign: { title: "직접 디자인하세요", text: "카드도 초대장도 만들 수 있습니다. 예시나 빈 캔버스에서 시작하세요. 글, 사진, 장식, 참석 여부 버튼을 옮기고 글꼴과 색을 고르고 움직임을 더하고, 손가락으로 서명도 할 수 있습니다. 받는 분의 이름은 자동으로 들어갑니다.", action: "직접 디자인하기" },
   howTitle: "이용 방법",
   steps: [
     ["행사 선택", "결혼식, 생일, 명절 등. 이름, 일정, 사진, 음악을 입력하세요."],
@@ -69,7 +69,7 @@ export const ko: SiteMessages = {
   payAnywhere: "인도네시아에서는 은행 또는 전자지갑 앱의 QRIS로 결제합니다. 다른 나라에서는 카드 등 Polar가 제공하는 방법으로 미국 달러로 결제합니다. 결제가 확인되면 페이지가 바로 게시됩니다.",
   dollarsSoon: "Polar를 통한 미국 달러 카드 결제가 곧 시작됩니다.",
   runBy: "운영:",
-  billItems: { invitation: "초대장 페이지", card: "카드 페이지", photo: "사진", music: "배경 음악", theme: "프리미엄 테마", recipients: "받는 사람 300명 초과", checkin: "손님 QR 체크인", album: "하객 사진 앨범" },
+  billItems: { invitation: "초대장 페이지", card: "카드 페이지", photo: "사진", music: "배경 음악", theme: "프리미엄 테마", recipients: "받는 사람 300명 초과", checkin: "손님 QR 체크인", album: "하객 사진 앨범", video: "동영상 업로드", domain: "내 도메인" },
   navCatalog: "카탈로그",
   catalogTitle: "템플릿 카탈로그",
   catalogIntro: "행사를 고른 다음 원하는 템플릿의 데모를 열어 보세요.",
@@ -84,7 +84,7 @@ export const ko: SiteMessages = {
   format: "형식",
   screenSize: "화면 크기",
   screens: { phone: "휴대폰", desktop: "컴퓨터" },
-  formats: { scroll: "긴 페이지", sheet: "한 장 카드", poster: "포스터", envelope: "봉투", fold: "접이식 카드", story: "스토리", ticket: "티켓", book: "책", canvas: "직접 디자인" },
+  formats: { scroll: "긴 페이지", sheet: "한 장 카드", poster: "포스터", envelope: "봉투", fold: "접이식 카드", story: "스토리", ticket: "티켓", book: "책", cake: "생일 케이크", canvas: "직접 디자인", wrapped: "한 해 돌아보기" },
   occasions: {
     wedding: "결혼식",
     birthday: "생일",

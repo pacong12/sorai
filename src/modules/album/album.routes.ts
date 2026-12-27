@@ -3,6 +3,8 @@ import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 import { zipStream } from "../../lib/zip";
 import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
+import { shareUrl } from "../../domain/guest-link";
+import { liveHostname } from "../domains/domains.repository";
 import type { PageEnv } from "../pages/page-access";
 import { extraPaid } from "../payments/billing.repository";
 import { albumObjectKey, deleteGuestPhoto, listForDownload, listGuestPhotos, setGuestPhotoShown, showGuestPhotosUpTo } from "./album.repository";
@@ -24,11 +26,11 @@ const invitationsOnly = createMiddleware<PageEnv>(async (c, next) => {
 albumRoutes.get("/album", invitationsOnly, async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [isPaid, photos] = await Promise.all([extraPaid(db, page, "album"), listGuestPhotos(db, page.id)]);
+  const [isPaid, photos, hostname] = await Promise.all([extraPaid(db, page, "album"), listGuestPhotos(db, page.id), liveHostname(db, page.id)]);
   return c.json({
     hasAlbum: page.extras.includes("album"),
     isPaid,
-    url: new URL(albumPath(page.slug), c.env.BASE_URL).toString(),
+    url: shareUrl(albumPath(page.slug), page.slug, c.env.BASE_URL, hostname),
     photos: photos.map(({ id, name, storageKey, isShown }) => ({ id, name, storageKey, isShown })),
   });
 });

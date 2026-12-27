@@ -3,6 +3,7 @@ import { isOccasion } from "../../domain/occasions";
 import { formatChoices, isPageFormat } from "../../domain/page-formats";
 import { isGalleryLayout } from "../../domain/gallery";
 import { isPageTheme } from "../../domain/themes";
+import { tintOf } from "../../domain/theme-tints";
 import type { AppEnv } from "../../env";
 import { sitePath } from "../../lib/languages";
 import { edgeCachedHtml } from "../../lib/page-cache";
@@ -29,6 +30,7 @@ demoRoutes.get("/:occasion/:theme/:format", async (c) => {
   const locale = resolveSiteLocale(c);
   const flash = c.req.query("msg");
   const gallery = c.req.query("gallery");
+  const tint = tintOf(demo.theme, c.req.query("tint"));
   const layout = isGalleryLayout(gallery) ? gallery : undefined;
   const render = async () => {
     const now = c.get("now")();
@@ -36,7 +38,7 @@ demoRoutes.get("/:occasion/:theme/:format", async (c) => {
     return String(
       await (
         <PublicPageView
-          page={page}
+          page={{ ...page, tint: tint ?? "" }}
           theme={demo.theme}
           content={content}
           media={media}
@@ -55,7 +57,7 @@ demoRoutes.get("/:occasion/:theme/:format", async (c) => {
   };
   c.header("Vary", "Accept-Language, Cookie");
   // The answer to a form is shown once, so only the plain page is worth keeping.
-  return c.html(flash === undefined ? await edgeCachedHtml(c, `${locale}-${layout ?? ""}`, render) : await render());
+  return c.html(flash === undefined ? await edgeCachedHtml(c, `${locale}-${layout ?? ""}-${tint ?? ""}`, render) : await render());
 });
 
 /** The forms work like the real ones, but nothing is kept and the visitor is told so. */

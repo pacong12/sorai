@@ -32,7 +32,7 @@ const SPECIAL_PARTS: Partial<Record<PagePart, string>> = {
 
 /** The one line a card sets large. */
 const CARD_LINE: Record<string, readonly string[]> = { lunar_new_year: ["shio"], congratulations: ["pencapaian"], birthday_card: ["usia"] }
-const FORMAT_LABEL: Record<PageFormat, string> = { scroll: "halaman panjang", sheet: "satu lembar", poster: "poster", envelope: "amplop", fold: "kartu lipat", story: "story", ticket: "tiket", book: "buku", canvas: "desain sendiri" }
+const FORMAT_LABEL: Record<PageFormat, string> = { wrapped: "rangkuman angka", scroll: "halaman panjang", sheet: "satu lembar", poster: "poster", envelope: "amplop", fold: "kartu lipat", story: "story", ticket: "tiket", book: "buku", cake: "kue ulang tahun", canvas: "desain sendiri" }
 
 const ROWS = Object.entries(OCCASIONS).map(([occasion, { kind, label, personRoles }]) => {
   const { cover, parts } = contentOf(occasion)

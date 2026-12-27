@@ -1,11 +1,11 @@
-import { Hono } from "hono";
-import { createMiddleware } from "hono/factory";
+import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { cardSchema } from "../../domain/design/model";
 import { MAX_IMAGE_BYTES, sniffImage } from "../../domain/image-sniff";
 import type { AppEnv } from "../../env";
 import { apiError, apiOk, parseForm, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
+import type { StockFile } from "../stock/pexels";
 import { addAsset, assetObjectKey, countAssets, listAssets, loadDesign, pictureObjectKey, removeAsset, saveDesign, setPicture } from "./design.repository";
 
 /** Ten sheets full of text and drawings stay well below this, and it below what one row can hold. */
@@ -19,22 +19,17 @@ const saveSchema = z.strictObject({ lockVersion: z.number().int().min(0), design
 const side = z.coerce.number().int().min(1).max(MAX_PIXELS);
 const uploadSchema = z.object({ file: z.instanceof(File), width: side, height: side });
 
-/** T-103: the drawing of one card. */
+/** T-103, T-112: the drawing of one page. */
 export const designRoutes = new Hono<PageEnv>();
 
-const cardsOnly = createMiddleware<PageEnv>(async (c, next) => {
-  if (c.get("page").kind !== "card") return c.notFound();
-  await next();
-});
-
-designRoutes.get("/design", cardsOnly, async (c) => {
+designRoutes.get("/design", async (c) => {
   const db = c.get("db");
   const { id } = c.get("page");
   const [saved, assets] = await Promise.all([loadDesign(db, id), listAssets(db, c.get("user").id, id)]);
-  return c.json({ design: saved?.design ?? null, lockVersion: saved?.lockVersion ?? 0, assets });
+  return c.json({ hasStock: c.get("stock") !== null, design: saved?.design ?? null, lockVersion: saved?.lockVersion ?? 0, assets });
 });
 
-designRoutes.put("/design", cardsOnly, async (c) => {
+designRoutes.put("/design", async (c) => {
   if (Number(c.req.header("content-length") ?? 0) > MAX_DESIGN_BODY) return apiError(c, "invalid_input");
   const body = await parseJson(c, saveSchema);
   if (!body) return apiError(c, "invalid_input");
@@ -43,7 +38,7 @@ designRoutes.put("/design", cardsOnly, async (c) => {
 });
 
 /** What the editor drew of the card, for link previews. */
-designRoutes.put("/design/picture", cardsOnly, async (c) => {
+designRoutes.put("/design/picture", async (c) => {
   if (Number(c.req.header("content-length") ?? 0) > MAX_UPLOAD_BODY) return apiError(c, "photo_too_large");
   const form = await parseForm(c, z.object({ file: z.instanceof(File) }));
   const bytes = form && new Uint8Array(await form.file.arrayBuffer());
@@ -58,14 +53,8 @@ designRoutes.put("/design/picture", cardsOnly, async (c) => {
   return apiOk(c);
 });
 
-/** T-103: "my pictures", the same on every card of an account. */
-export const assetRoutes = new Hono<AppEnv>();
-
-assetRoutes.post("/", async (c) => {
-  if (Number(c.req.header("content-length") ?? 0) > MAX_UPLOAD_BODY) return apiError(c, "photo_too_large");
-  const form = await parseForm(c, uploadSchema);
-  if (!form) return apiError(c, "invalid_input");
-  const bytes = new Uint8Array(await form.file.arrayBuffer());
+/** Keeps a picture for this account, however it came in. */
+export async function storeAsset(c: Context<AppEnv>, { bytes, width, height }: StockFile) {
   if (bytes.byteLength > MAX_IMAGE_BYTES) return apiError(c, "photo_too_large");
   // An SVG can carry scripts, so it is not among the types this knows.
   const mime = sniffImage(bytes);
@@ -74,7 +63,6 @@ assetRoutes.post("/", async (c) => {
   const userId = c.get("user").id;
   if ((await countAssets(db, userId)) >= MAX_ASSETS) return apiError(c, "asset_limit");
   const storageKey = crypto.randomUUID();
-  const { width, height } = form;
   await c.env.MEDIA.put(assetObjectKey(storageKey), bytes, { httpMetadata: { contentType: mime } });
   try {
     await addAsset(db, { userId, storageKey, mime, bytes: bytes.byteLength, width, height, createdAt: c.get("now")() });
@@ -83,6 +71,17 @@ assetRoutes.post("/", async (c) => {
     throw error;
   }
   return c.json({ storageKey, width, height, isMine: true }, 201);
+}
+
+/** T-103: "my pictures", the same on every card of an account. */
+export const assetRoutes = new Hono<AppEnv>();
+
+assetRoutes.post("/", async (c) => {
+  if (Number(c.req.header("content-length") ?? 0) > MAX_UPLOAD_BODY) return apiError(c, "photo_too_large");
+  const form = await parseForm(c, uploadSchema);
+  if (!form) return apiError(c, "invalid_input");
+  const bytes = new Uint8Array(await form.file.arrayBuffer());
+  return storeAsset(c, { bytes, width: form.width, height: form.height });
 });
 
 assetRoutes.delete("/:key{[0-9a-f-]{36}}", async (c) => {

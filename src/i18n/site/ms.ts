@@ -16,7 +16,7 @@ export const ms: SiteMessages = {
   invitations: "Jemputan",
   cards: "Kad ucapan",
   scenesTitle: "Templat dari pelbagai negara",
-  ownDesign: { title: "Atau reka kad anda sendiri", text: "Mula dari contoh atau kanvas kosong. Alihkan teks, foto dan hiasan, pilih fon dan warna, tambah gerakan, malah tandatangan dengan jari. Nama setiap penerima terisi sendiri.", action: "Reka kad sendiri" },
+  ownDesign: { title: "Atau reka sendiri", text: "Kad mahupun jemputan. Mula dari contoh atau kanvas kosong. Alihkan teks, foto, hiasan dan butang pengesahan kehadiran, pilih fon dan warna, tambah gerakan, malah tandatangan dengan jari. Nama setiap penerima terisi sendiri.", action: "Reka sendiri" },
   howTitle: "Cara ia berfungsi",
   steps: [
     ["Pilih majlis", "Perkahwinan, hari jadi, hari raya dan banyak lagi. Isi nama, majlis, foto dan muzik."],
@@ -69,7 +69,7 @@ export const ms: SiteMessages = {
   payAnywhere: "Di Indonesia melalui QRIS daripada aplikasi bank atau e-dompet. Di negara lain dengan kad atau kaedah lain yang ditawarkan Polar, dalam dolar AS. Halaman diterbitkan sebaik sahaja bayaran diterima.",
   dollarsSoon: "Pembayaran kad dalam dolar AS, melalui Polar, akan dibuka tidak lama lagi.",
   runBy: "Dikendalikan oleh",
-  billItems: { invitation: "Halaman jemputan", card: "Halaman kad ucapan", photo: "Foto", music: "Muzik latar", theme: "Tema premium", recipients: "Lebih 300 penerima", checkin: "Daftar masuk QR tetamu", album: "Album foto tetamu" },
+  billItems: { invitation: "Halaman jemputan", card: "Halaman kad ucapan", photo: "Foto", music: "Muzik latar", theme: "Tema premium", recipients: "Lebih 300 penerima", checkin: "Daftar masuk QR tetamu", album: "Album foto tetamu", video: "Video dimuat naik", domain: "Domain sendiri" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog templat",
   catalogIntro: "Pilih majlis atau perayaan, kemudian buka demo mana-mana templat.",
@@ -84,7 +84,7 @@ export const ms: SiteMessages = {
   format: "Format",
   screenSize: "Saiz skrin",
   screens: { phone: "Telefon", desktop: "Desktop" },
-  formats: { scroll: "Halaman panjang", sheet: "Sehelai", poster: "Poster", envelope: "Sampul surat", fold: "Kad lipat", story: "Story", ticket: "Tiket", book: "Buku", canvas: "Reka sendiri" },
+  formats: { scroll: "Halaman panjang", sheet: "Sehelai", poster: "Poster", envelope: "Sampul surat", fold: "Kad lipat", story: "Story", ticket: "Tiket", book: "Buku", cake: "Kek hari jadi", canvas: "Reka sendiri", wrapped: "Imbasan tahun" },
   occasions: {
     wedding: "Perkahwinan",
     birthday: "Hari jadi",

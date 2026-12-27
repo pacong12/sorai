@@ -1,0 +1,114 @@
+/* T-121: what the themes with several colors share. Their own shapes and movements are in a file each. */
+:is([data-body="velvet"], [data-body="letter"], [data-body="mihrab"], [data-body="bouquet"], [data-body="pixel"], [data-body="vinyl"], [data-body="minang"], [data-body="batak"]) {
+  .page-heading {
+    font-family: var(--font-card);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .page-quote {
+    border: 0;
+  }
+  [data-page-events] .card-body {
+    align-items: center;
+    text-align: center;
+  }
+  [data-page-events] .card-body h3 {
+    font-family: var(--font-card);
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--color-primary);
+  }
+  .page-stage {
+    position: relative;
+    isolation: isolate;
+    margin-top: -1rem;
+    padding-block: 4rem;
+    background: var(--stage);
+    box-shadow: 0 0 0 100vmax var(--stage);
+    clip-path: inset(0 -100vmax);
+  }
+  .page-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0 -50vw;
+    z-index: -1;
+  }
+  .envelope-back {
+    background: var(--color-neutral);
+  }
+  .envelope-back > svg {
+    display: none;
+  }
+  /* Gold on paper is too faint for letters */
+  .btn-outline.btn-secondary {
+    --btn-color: var(--color-primary);
+    --btn-fg: var(--color-primary);
+  }
+  .ticket-seal {
+    color: var(--color-primary);
+  }
+  .framed-photo {
+    width: var(--photo, 10rem);
+  }
+  .framed-photo[data-wide] {
+    width: min(100%, var(--photo, 19rem));
+  }
+  .framed-photo > svg {
+    overflow: visible;
+  }
+}
+:is([data-body="velvet"], [data-body="letter"], [data-body="mihrab"], [data-body="bouquet"], [data-body="pixel"], [data-body="vinyl"], [data-body="minang"], [data-body="batak"]) :is(.pop, .flicker) {
+  transform-box: view-box;
+}
+@media (width < 56rem) {
+  :is([data-body="velvet"], [data-body="letter"], [data-body="mihrab"], [data-body="bouquet"], [data-body="pixel"], [data-body="vinyl"], [data-body="minang"], [data-body="batak"])[data-format="scroll"] [data-cover] .framed-photo {
+    --photo: clamp(6rem, 17svh, 11rem);
+  }
+  :is([data-body="velvet"], [data-body="letter"], [data-body="mihrab"], [data-body="bouquet"], [data-body="pixel"], [data-body="vinyl"], [data-body="minang"], [data-body="batak"])[data-format="scroll"] [data-cover] .framed-photo[data-wide] {
+    --photo: clamp(10rem, 26svh, 18rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene .pop,
+  [data-cover] .framed-photo .pop {
+    animation: tinted-pop var(--pop, 1s) cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--open-at, 1.2s) + var(--step, 0ms)) backwards;
+  }
+  .scene .drawn {
+    stroke-dasharray: 1;
+    animation: tinted-draw 2s ease-in-out calc(var(--open-at, 1.2s) + var(--step, 0ms)) backwards;
+  }
+  [data-seen] .drawn {
+    stroke-dasharray: 1;
+    animation: tinted-draw 1.7s ease-in-out calc(150ms + var(--step, 0ms)) backwards;
+  }
+  [data-seen] .pop {
+    animation: tinted-pop 900ms cubic-bezier(0.3, 1.4, 0.5, 1) calc(450ms + var(--step, 0ms)) backwards;
+  }
+  .flicker {
+    animation: tinted-flicker 900ms ease-in-out calc(var(--step, 0ms) * -3) infinite alternate;
+  }
+  /* A wedding takes its time */
+  [data-occasion="wedding"] :is(.scene, [data-seen]) .pop {
+    animation-duration: 1.9s;
+    animation-timing-function: ease-out;
+  }
+}
+@keyframes tinted-pop {
+  from {
+    transform: scale(0) rotate(-50deg);
+  }
+}
+@keyframes tinted-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tinted-flicker {
+  from {
+    opacity: 0.72;
+  }
+}

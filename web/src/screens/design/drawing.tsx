@@ -1,6 +1,7 @@
 import { ImagePlusIcon } from "lucide-react"
 import { memo, type CSSProperties, type ReactNode } from "react"
 import { decorPicture } from "@domain/design/decor"
+import { COUNTDOWN_UNITS, timeLeft } from "@domain/design/event"
 import { type Design, type DesignElement, fillText, type Names, type Sheet } from "@domain/design/model"
 import { boxStyle, curveOf, drawingOf, enterStyle, entranceOf, innerStyle, isLetters, letterDelay, letterPieces, photoStyle, sheetStyle, WEATHER_PIECES } from "@domain/design/style"
 import "../../../../src/design.css"
@@ -64,6 +65,21 @@ function Inside({ element, names }: { element: DesignElement; names: Names }) {
     }
     case "decor":
       return <img className="dz-in" data-type="decor" src={decorPicture(element.name)} alt="" draggable={false} style={style} />
+    case "button":
+      return <span className="dz-in" data-type="button" dir="auto" style={style}>{element.text}</span>
+    case "countdown": {
+      const left = timeLeft(names.event, Date.now())
+      return (
+        <div className="dz-in" data-type="countdown" style={style}>
+          {COUNTDOWN_UNITS.map((unit, index) => (
+            <span key={unit}>
+              <b>{left?.[unit] ?? 0}</b>
+              <small dir="auto">{names.event?.units[index]}</small>
+            </span>
+          ))}
+        </div>
+      )
+    }
   }
 }
 

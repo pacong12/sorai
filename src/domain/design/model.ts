@@ -43,6 +43,16 @@ export const MAX_INK = 2400;
 /** Written inside a text; the guest reads the real name. */
 export const GUEST_TOKEN = "{{guest}}";
 export const SENDER_TOKEN = "{{sender}}";
+/** T-112, invitations only: filled from what the page already says, so the drawing is never behind. */
+export const PEOPLE_TOKEN = "{{people}}";
+export const DATE_TOKEN = "{{date}}";
+export const TIME_TOKEN = "{{time}}";
+export const PLACE_TOKEN = "{{place}}";
+
+/** Where a button takes the guest. */
+export const BUTTON_ACTIONS = ["rsvp", "map", "calendar", "gifts", "wishes"] as const;
+export type ButtonAction = (typeof BUTTON_ACTIONS)[number];
+export const MAX_BUTTON_TEXT = 40;
 
 const COLOR = /^#[0-9a-f]{6}$/;
 export const isColor = (value: string) => COLOR.test(value);
@@ -134,13 +144,36 @@ const drawSchema = z.strictObject({
   line: measure(1, 80),
 });
 
-export const elementSchema = z.discriminatedUnion("type", [textSchema, photoSchema, shapeSchema, decorSchema, drawSchema]);
+const lettered = { font: z.enum(DESIGN_FONT_CODES), size: measure(FONT_SIZE.min, FONT_SIZE.max), color, bold: z.boolean() };
+const buttonSchema = z.strictObject({
+  ...base,
+  ...lettered,
+  type: z.literal("button"),
+  does: z.enum(BUTTON_ACTIONS),
+  text: z.string().max(MAX_BUTTON_TEXT),
+  paint: paintSchema,
+  /** From square corners to a pill, in percent. */
+  round: z.number().int().min(0).max(100),
+});
+/** Counts down to the first event of the page. */
+const countdownSchema = z.strictObject({
+  ...base,
+  ...lettered,
+  type: z.literal("countdown"),
+  /** Behind each number; null = nothing. */
+  paint: paintSchema.nullable(),
+  round: z.number().int().min(0).max(100),
+});
+
+export const elementSchema = z.discriminatedUnion("type", [textSchema, photoSchema, shapeSchema, decorSchema, drawSchema, buttonSchema, countdownSchema]);
 export type DesignElement = z.infer<typeof elementSchema>;
 export type TextElement = z.infer<typeof textSchema>;
 export type PhotoElement = z.infer<typeof photoSchema>;
 export type ShapeElement = z.infer<typeof shapeSchema>;
 export type DecorElement = z.infer<typeof decorSchema>;
 export type DrawElement = z.infer<typeof drawSchema>;
+export type ButtonElement = z.infer<typeof buttonSchema>;
+export type CountdownElement = z.infer<typeof countdownSchema>;
 
 const areUnique = (all: readonly { id: string }[]) => new Set(all.map(({ id }) => id)).size === all.length;
 const onSheet = {
@@ -183,11 +216,43 @@ export const newShape = (at: Placed<ShapeElement> & { shape: Shape }): ShapeElem
 export const newDecor = (at: Placed<DecorElement> & Pick<DecorElement, "name">): DecorElement => ({ ...STILL, id: newId(), type: "decor", flip: false, ...at });
 export const newDraw = (at: Placed<DrawElement> & Pick<DrawElement, "strokes" | "vw" | "vh">): DrawElement => ({ ...STILL, id: newId(), type: "draw", color: "#2b2540", line: 10, ...at });
 
+export const newButton = (at: Placed<ButtonElement> & Pick<ButtonElement, "does" | "text">): ButtonElement => ({ ...STILL, id: newId(), type: "button", font: "clean", size: 40, color: "#ffffff", bold: true, paint: { type: "solid", color: "#2b2540" }, round: 100, ...at });
+export const newCountdown = (at: Placed<CountdownElement>): CountdownElement => ({ ...STILL, id: newId(), type: "countdown", font: "clean", size: 88, color: "#2b2540", bold: true, paint: { type: "solid", color: "#ffffff" }, round: 40, ...at });
+
+/** The fonts these need. */
+export const fontsIn = (elements: readonly DesignElement[]) => [...new Set(elements.flatMap((element) => ("font" in element ? [element.font] : [])))];
+
 export const assetsIn = (design: Pick<Design, "elements">): string[] => [...new Set(design.elements.flatMap((element) => (element.type === "photo" && element.asset ? [element.asset] : [])))];
 
-export type Names = { guest: string | null; sender: string };
+/** What the page says about its first event, in its own language. */
+export type EventFacts = {
+  date: string;
+  time: string;
+  place: string;
+  /** null = the time cannot be read. */
+  startsAt: string | null;
+  /** Days, hours, minutes and seconds. */
+  units: readonly string[];
+};
+export type Names = {
+  guest: string | null;
+  sender: string;
+  /** Who the invitation is about. */
+  people?: string;
+  /** null = there is no event yet, or none this guest may see. */
+  event?: EventFacts | null | undefined;
+};
 
 /** The text as this guest reads it. */
-export function fillText({ text, noGuest }: Pick<TextElement, "text" | "noGuest">, { guest, sender }: Names): string {
-  return text.replaceAll(GUEST_TOKEN, () => guest ?? noGuest).replaceAll(SENDER_TOKEN, () => sender);
+export function fillText({ text, noGuest }: Pick<TextElement, "text" | "noGuest">, { guest, sender, people = "", event }: Names): string {
+  const filled: Record<string, string> = { [GUEST_TOKEN]: guest ?? noGuest, [SENDER_TOKEN]: sender, [PEOPLE_TOKEN]: people, [DATE_TOKEN]: event?.date ?? "", [TIME_TOKEN]: event?.time ?? "", [PLACE_TOKEN]: event?.place ?? "" };
+  // In one go, so a name that looks like a token stays what it is.
+  return text.replace(/\{\{(?:guest|sender|people|date|time|place)\}\}/g, (token) => filled[token] ?? token);
+}
+
+/** The letters a guest reads there, whatever it is; null = it has none. */
+export function wordsOf(element: DesignElement, names: Names): string | null {
+  if (element.type === "text") return fillText(element, names);
+  if (element.type === "button") return element.text;
+  return element.type === "countdown" ? `0123456789${names.event?.units.join("") ?? ""}` : null;
 }

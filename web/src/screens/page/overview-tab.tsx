@@ -5,6 +5,9 @@ import { ReviewCard } from "@/components/review-card"
 import { m } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
 import { Section, Stats, TabState, usePage } from "./page-kit"
+import { DomainSection } from "./domain-section"
+import { MembersSection } from "./members-section"
+import { LockSection } from "./lock-section"
 import { OpeningSection } from "./opening-section"
 import { recipientListSchema } from "./recipients-tab"
 import { responsesSchema } from "./responses-tab"
@@ -66,7 +69,10 @@ export function OverviewTab() {
         </Section>
       )}
       {kind === "card" && <OpeningSection />}
+      {kind === "card" && <LockSection />}
       <Reach />
+      <DomainSection />
+      <MembersSection />
       {data.page.publishedAt && status !== "draft" && <ReviewCard onlyNew />}
     </>
   )

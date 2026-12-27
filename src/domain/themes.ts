@@ -1,3 +1,5 @@
+import { tintOf, tintsOf } from "./theme-tints";
+
 type ThemeSpec = {
   /** Shown to staff; customers see the template's own name. */
   label: string;
@@ -14,6 +16,14 @@ type ThemeSpec = {
  * and a daisyUI palette of the same name in src/themes.css. New ones are added in code; templates that use them are managed by admins.
  */
 export const PAGE_THEMES = {
+  velvet: { label: "Tirai Beludru", depth: "2d", motion: "Tirai beludru dibuka, lampu gantung menyala, dan serbuk emas" },
+  letter: { label: "Surat Bersegel", depth: "2d", motion: "Amplop dibuka, kartu naik, dan kupu-kupu" },
+  mihrab: { label: "Lorong Mihrab", depth: "2d", motion: "Berjalan melewati lengkung demi lengkung, lampu kuningan menyala" },
+  bouquet: { label: "Bunga Cat Air", depth: "2d", motion: "Sapuan cat air merekah menjadi bunga" },
+  pixel: { label: "Desa Piksel", depth: "2d", motion: "Desa permainan tersusun kotak demi kotak" },
+  vinyl: { label: "Piringan Hitam", depth: "2d", motion: "Piringan keluar dari sampulnya lalu berputar" },
+  minang: { label: "Rumah Gadang", country: "ID", depth: "2d", motion: "Atap gonjong naik susun demi susun" },
+  batak: { label: "Ruma Bolon", country: "ID", depth: "2d", motion: "Kain ulos terurai, perahu melintasi danau" },
   roses: { label: "Gerbang Mawar", depth: "3d", motion: "Mawar mekar, merpati atau kupu-kupu" },
   party: { label: "Pesta Balon", depth: "3d", motion: "Balon ditiup, kue bersusun, dan konfeti" },
   campus: { label: "Wisuda", depth: "2d", motion: "Buku raksasa terbuka, gedung kampus berdiri, dan toga dilempar" },
@@ -43,7 +53,12 @@ const SIGN_OCCASIONS: Partial<Record<PageTheme, readonly string[]>> = {
 export const hasSign = (theme: PageTheme, occasion: string): boolean => SIGN_OCCASIONS[theme]?.includes(occasion) ?? false;
 
 /** File name, without extension, of the still picture that scripts/render-art.ts writes. */
-export const scenePicture = (theme: PageTheme, occasion: string): string => (hasSign(theme, occasion) ? `${theme}-sign` : theme);
+export function scenePicture(theme: PageTheme, occasion: string, tint?: string | null): string {
+  if (hasSign(theme, occasion)) return `${theme}-sign`;
+  const color = tintOf(theme, tint);
+  // A theme's own color goes without a name.
+  return color && color !== tintsOf(theme)[0] ? `${theme}-${color}` : theme;
+}
 /** An occasion that shows the sign, for themes that have one. */
 export const signOccasion = (theme: PageTheme): string | undefined => SIGN_OCCASIONS[theme]?.[0];
 export const PAGE_THEME_NAMES = Object.keys(PAGE_THEMES) as [PageTheme, ...PageTheme[]];

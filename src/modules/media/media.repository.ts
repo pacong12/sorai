@@ -1,7 +1,8 @@
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { media, musicTracks, pagePeople, pages, type MediaKind } from "../../db/schema";
 import type { ImageMime } from "../../domain/image-sniff";
+import { pageVideo, type VideoRow } from "../videos/videos.repository";
 
 export type MediaRow = Pick<typeof media.$inferSelect, "id" | "kind" | "personId" | "storageKey">;
 export type TrackRow = Pick<typeof musicTracks.$inferSelect, "id" | "title" | "artist" | "storageKey">;
@@ -76,19 +77,20 @@ export async function findMediaForServing(db: Db, storageKey: string) {
     .get();
 }
 
-export async function listActiveTracks(db: Db): Promise<TrackRow[]> {
+/** The library, with the page's own song first. */
+export async function listActiveTracks(db: Db, pageId: number): Promise<(TrackRow & { isOwn: boolean })[]> {
   return db
-    .select({ id: musicTracks.id, title: musicTracks.title, artist: musicTracks.artist, storageKey: musicTracks.storageKey })
+    .select({ id: musicTracks.id, title: musicTracks.title, artist: musicTracks.artist, storageKey: musicTracks.storageKey, isOwn: sql<boolean>`${musicTracks.pageId} is not null`.mapWith(Boolean) })
     .from(musicTracks)
-    .where(eq(musicTracks.isActive, true))
-    .orderBy(asc(musicTracks.title));
+    .where(and(eq(musicTracks.isActive, true), or(isNull(musicTracks.pageId), eq(musicTracks.pageId, pageId))))
+    .orderBy(asc(isNull(musicTracks.pageId)), asc(musicTracks.title));
 }
 
-export async function findTrack(db: Db, trackId: number): Promise<TrackRow | undefined> {
+export async function findTrack(db: Db, trackId: number, pageId: number): Promise<TrackRow | undefined> {
   return db
     .select({ id: musicTracks.id, title: musicTracks.title, artist: musicTracks.artist, storageKey: musicTracks.storageKey })
     .from(musicTracks)
-    .where(and(eq(musicTracks.id, trackId), eq(musicTracks.isActive, true)))
+    .where(and(eq(musicTracks.id, trackId), eq(musicTracks.isActive, true), or(isNull(musicTracks.pageId), eq(musicTracks.pageId, pageId))))
     .get();
 }
 
@@ -104,12 +106,32 @@ export async function setPageMusic(db: Db, pageId: number, trackId: number | nul
   await db.update(pages).set({ musicTrackId: trackId, updatedAt: now }).where(eq(pages.id, pageId));
 }
 
-export type PageMedia = { photos: MediaRow[]; music: TrackRow | null };
+/** T-120: the owner's own song takes the place of the one before and plays right away. Gives back the file that is no longer needed. */
+export async function saveOwnTrack(db: Db, pageId: number, track: { title: string; storageKey: string; bytes: number }, now: string): Promise<string[]> {
+  const before = await ownTrackKeys(db, pageId);
+  const [, added] = await db.batch([
+    db.delete(musicTracks).where(eq(musicTracks.pageId, pageId)),
+    db.insert(musicTracks).values({ ...track, artist: "", license: "owner", pageId, createdAt: now }).returning({ id: musicTracks.id }),
+  ]);
+  await setPageMusic(db, pageId, added[0]?.id ?? null, now);
+  return before;
+}
+
+const ownTrackKeys = async (db: Db, pageId: number): Promise<string[]> => (await db.select({ storageKey: musicTracks.storageKey }).from(musicTracks).where(eq(musicTracks.pageId, pageId))).map(({ storageKey }) => storageKey);
+
+export async function deleteOwnTrack(db: Db, pageId: number): Promise<string[]> {
+  const keys = await ownTrackKeys(db, pageId);
+  await db.delete(musicTracks).where(eq(musicTracks.pageId, pageId));
+  return keys;
+}
+
+export type PageMedia = { photos: MediaRow[]; music: TrackRow | null; /** T-113: the uploaded one, not the link to YouTube. */ video: VideoRow | null };
 
 export async function loadPageMedia(db: Db, page: { id: number; musicTrackId: number | null }): Promise<PageMedia> {
-  const [photos, music] = await Promise.all([
+  const [photos, music, video] = await Promise.all([
     listPageMedia(db, page.id),
-    page.musicTrackId === null ? Promise.resolve(undefined) : findTrack(db, page.musicTrackId),
+    page.musicTrackId === null ? Promise.resolve(undefined) : findTrack(db, page.musicTrackId, page.id),
+    pageVideo(db, page.id),
   ]);
-  return { photos, music: music ?? null };
+  return { photos, music: music ?? null, video };
 }

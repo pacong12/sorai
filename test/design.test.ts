@@ -171,7 +171,7 @@ describe("T-103 changing a design", () => {
     const empty = designSchema.parse({ ...blankDesign(), elements: [frame] });
     expect(assetsIn(empty)).toEqual([]);
     expect(withoutEmpty(empty).elements).toEqual([]);
-    expect(designIssues(empty, new Map())).toEqual([{ code: "empty_frame", id: frame.id }]);
+    expect(designIssues(empty, { photoWidths: new Map() })).toEqual([{ code: "empty_frame", id: frame.id }]);
   });
 
   test("lines drawn one after another are one drawing, until the pen changes", () => {
@@ -190,7 +190,7 @@ describe("T-103 changing a design", () => {
   });
 
   test("the owner reads a name where the design holds a token", () => {
-    const names = { guest: "Nama tamu", sender: "Nama pengirim" };
+    const names = { guest: "Nama tamu", sender: "Nama pengirim", people: "Pemilik acara", date: "Tanggal", time: "Jam", place: "Tempat" };
     expect(showTokens(`Untuk ${GUEST_TOKEN}`, names)).toBe("Untuk [Nama tamu]");
     expect(readTokens("Untuk [Nama tamu]", names)).toBe(`Untuk ${GUEST_TOKEN}`);
   });
@@ -268,8 +268,8 @@ describe("T-103 a card of several sheets", () => {
     expect(sheetsShown(mixed).sheets).toHaveLength(2);
     expect(textsOf(sheetsShown(mixed, new Set()))).toEqual(["a"]);
     expect(sheetsShown(cardOf(blankDesign())).sheets).toHaveLength(1);
-    expect(cardIssues(mixed, new Map()).map(({ code, sheet }) => [code, sheet])).toEqual([["empty_sheet", 2]]);
-    expect(cardIssues(cardOf(blankDesign()), new Map())).toEqual([]);
+    expect(cardIssues(mixed, { photoWidths: new Map() }).map(({ code, sheet }) => [code, sheet])).toEqual([["empty_sheet", 2]]);
+    expect(cardIssues(cardOf(blankDesign()), { photoWidths: new Map() })).toEqual([]);
   });
 });
 
@@ -280,7 +280,7 @@ describe("T-103 what a design may hold", () => {
     for (const locale of LOCALE_CODES)
       for (const sample of SAMPLES) {
         const design = designSchema.parse(sampleDesign(sample, { ...words, locale }));
-        expect(designIssues(design, new Map()).filter(({ code }) => code !== "empty_frame")).toEqual([]);
+        expect(designIssues(design, { photoWidths: new Map() }).filter(({ code }) => code !== "empty_frame")).toEqual([]);
         const lines = design.elements.filter((element) => element.type === "text");
         for (const [index, line] of lines.entries()) expect(line.y + line.h).toBeLessThanOrEqual(lines[index + 1]?.y ?? 1920);
       }
@@ -301,7 +301,7 @@ describe("T-103 what a design may hold", () => {
         for (const to of SAMPLES) {
           const before = designSchema.parse(sampleDesign(from, { ...words, locale }));
           const after = designSchema.parse(restyle(before, to, locale));
-          expect(designIssues(after, new Map()).filter(({ code }) => code !== "empty_frame")).toEqual([]);
+          expect(designIssues(after, { photoWidths: new Map() }).filter(({ code }) => code !== "empty_frame")).toEqual([]);
           expect(after.elements.map(({ id, x, y, w }) => [id, x, y, w])).toEqual(before.elements.map(({ id, x, y, w }) => [id, x, y, w]));
         }
   });
@@ -362,7 +362,7 @@ describe("T-103 what a design may hold", () => {
   test("warnings about what a guest would not see well", () => {
     const at = { x: 100, y: 100, w: 400, h: 100 };
     const photo = newPhoto({ x: 100, y: 600, w: 800, h: 600, asset: crypto.randomUUID() });
-    const codes = (...elements: Design["elements"]) => designIssues({ ...blankDesign(), elements }, new Map([[photo.asset ?? "", 300]])).map(({ code }) => code);
+    const codes = (...elements: Design["elements"]) => designIssues({ ...blankDesign(), elements }, { photoWidths: new Map([[photo.asset ?? "", 300]]) }).map(({ code }) => code);
     expect(codes(newText({ ...at, text: "Hai", color: "#fafafa" }))).toEqual(["low_contrast"]);
     expect(codes(newShape({ x: 0, y: 0, w: 1080, h: 1920, shape: "rect", paint: { type: "solid", color: "#111111" } }), newText({ ...at, text: "Hai", color: "#fafafa" }))).toEqual([]);
     expect(codes(newText({ ...at, text: "Hai", size: 20 }))).toEqual(["small_text"]);
@@ -374,9 +374,9 @@ describe("T-103 what a design may hold", () => {
     expect(Math.round(contrast("#000000", "#ffffff"))).toBe(21);
   });
 
-  test("only cards can be drawn, and the catalog does not offer it", () => {
-    for (const [occasion, { kind }] of Object.entries(OCCASIONS)) {
-      expect(ownFormats(occasion).includes("canvas")).toBe(kind === "card");
+  test("every page can be drawn, and the catalog does not offer it", () => {
+    for (const occasion of Object.keys(OCCASIONS)) {
+      expect(ownFormats(occasion)).toContain("canvas");
       expect(formatChoices(occasion)).not.toContain("canvas");
     }
   });
@@ -487,15 +487,12 @@ describe("T-103 a card drawn by its owner", () => {
     expect(elementsOn(design)[0]).toMatchObject({ text: "dua" });
   });
 
-  test("only members of a card reach its drawing, and an invitation has none", async () => {
+  test("only members of a card reach its drawing", async () => {
     const { cookie, editor } = await drawnCard("kanvas-tamu");
     const stranger = await h.signUp("orang-lain@example.com");
     expect((await h.request(`${editor}/design`, { cookie: stranger })).status).toBe(404);
     expect((await save(stranger, editor, withText("x"))).status).toBe(404);
     expect((await h.request(`${editor}/design`)).status).toBe(401);
-    const wedding = await h.createPage(cookie, "wedding", "kanvas-nikah");
-    expect((await h.request(`${wedding}/design`, { cookie })).status).toBe(404);
-    expect(await outcome(h.request(`${wedding}/format`, { method: "PUT", cookie, json: { format: "canvas" } }))).toBe("invalid_input");
   });
 
   test("a picture is private until a card that shows it is out", async () => {

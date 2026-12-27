@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { z } from "zod"
-import { endsAt, isRunning, MAX_PERCENT, MIN_PERCENT, startsAt } from "@domain/discounts"
+import { endsAt, isRunning, MAX_COMMISSION, MAX_PERCENT, MIN_PERCENT, startsAt } from "@domain/discounts"
 import { useConfirm } from "@/components/confirm"
 import { DateField } from "@/components/date-field"
 import { ListCard, type Column } from "@/components/data-list"
@@ -9,11 +9,12 @@ import { CheckboxField, formValues, TextField } from "@/components/form-fields"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
+import { PartnersTable } from "./partners-table"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { CatalogButton, EmptyList, StaffOnly, useIsSuperAdmin } from "./admin-kit"
 
-const discountSchema = z.object({ id: z.number(), code: z.string(), percent: z.number(), firstDay: z.string(), lastDay: z.string(), maxUses: z.number().nullable(), isPublic: z.boolean(), isActive: z.boolean(), uses: z.number() })
+const discountSchema = z.object({ id: z.number(), code: z.string(), percent: z.number(), firstDay: z.string(), lastDay: z.string(), maxUses: z.number().nullable(), isPublic: z.boolean(), isActive: z.boolean(), partner: z.string().nullable(), commissionPercent: z.number(), uses: z.number() })
 const listSchema = z.object({ discounts: z.array(discountSchema) })
 type Discount = z.infer<typeof discountSchema>
 
@@ -36,9 +37,9 @@ function statusOf(discount: Discount): string {
 }
 
 const bodyOf = (form: HTMLFormElement) => {
-  const { percent, firstDay, lastDay, maxUses } = formValues(form)
+  const { percent, firstDay, lastDay, maxUses, partner = "", commissionPercent } = formValues(form)
   const chosen = new FormData(form)
-  return { percent: Number(percent), firstDay, lastDay, maxUses: maxUses ? Number(maxUses) : null, isPublic: chosen.has("isPublic"), isActive: chosen.has("isActive") }
+  return { percent: Number(percent), firstDay, lastDay, maxUses: maxUses ? Number(maxUses) : null, isPublic: chosen.has("isPublic"), isActive: chosen.has("isActive"), partner, commissionPercent: Number(commissionPercent || 0) }
 }
 
 function DiscountFields({ discount, disabled = false }: { discount?: Discount; disabled?: boolean }) {
@@ -48,6 +49,8 @@ function DiscountFields({ discount, disabled = false }: { discount?: Discount; d
       <DateField label="Hari pertama" name="firstDay" required defaultValue={discount?.firstDay} disabled={disabled} />
       <DateField label="Hari terakhir" name="lastDay" required defaultValue={discount?.lastDay} disabled={disabled} />
       <TextField label="Batas pemakaian (kosongkan bila tanpa batas)" name="maxUses" type="number" inputMode="numeric" min={1} step={1} defaultValue={discount?.maxUses ?? ""} disabled={disabled} />
+      <TextField label="Mitra, misalnya nama WO atau vendor (kosongkan bila kode kita sendiri)" name="partner" maxLength={80} autoComplete="off" defaultValue={discount?.partner ?? ""} disabled={disabled} />
+      <TextField label="Komisi mitra (% dari yang dibayar pelanggan)" name="commissionPercent" type="number" inputMode="numeric" min={0} max={MAX_COMMISSION} step={1} defaultValue={discount?.commissionPercent ?? 0} disabled={disabled} />
       <CheckboxField label="Promo untuk semua orang: tanpa kode, harga normal dicoret di situs (paling lama 60 hari)" name="isPublic" defaultChecked={discount?.isPublic ?? false} disabled={disabled} />
       <CheckboxField label="Aktif" name="isActive" defaultChecked={discount?.isActive ?? true} disabled={disabled} />
     </>
@@ -90,7 +93,7 @@ function DiscountsTable() {
   const { data, error, reload } = useApi("/admin/discounts", listSchema)
   const canEdit = useIsSuperAdmin()
   const [open, setOpen] = useState<Discount | null>(null)
-  const list = useList(data?.discounts ?? [], { match: ({ code }, query) => code.toLowerCase().includes(query), sorts: SORTS })
+  const list = useList(data?.discounts ?? [], { match: ({ code, partner }, query) => `${code} ${partner ?? ""}`.toLowerCase().includes(query), sorts: SORTS })
   return (
     <>
       <ListCard
@@ -112,6 +115,7 @@ function DiscountsTable() {
               </span>
               <span className="mt-1 flex flex-wrap gap-1">
                 <Badge variant={statusOf(discount) === "Berjalan" ? "default" : "outline"}>{statusOf(discount)}</Badge>
+                {discount.partner && <Badge variant="secondary">Mitra: {discount.partner}</Badge>}
                 {discount.isPublic && <Badge variant="secondary">Untuk semua orang</Badge>}
               </span>
               <span className="block text-sm text-muted-foreground sm:hidden">{periodOf(discount)}</span>
@@ -135,7 +139,10 @@ function DiscountsTable() {
 export function AdminDiscountsScreen() {
   return (
     <StaffOnly>
-      <DiscountsTable />
+      <div className="flex flex-col gap-6">
+        <DiscountsTable />
+        <PartnersTable />
+      </div>
     </StaffOnly>
   )
 }

@@ -32,7 +32,7 @@ const bookSchema = z.object({
   parts: z.array(z.object({ code: z.enum([...BILL_ITEMS, "minimum", "discount", "unique", "plan"]), quantity: z.number(), amount: z.number() })),
   categories: z.array(z.object({ category: z.enum(EXPENSE_CATEGORIES), amount: z.number() })),
 })
-const expenseSchema = z.object({ id: z.number(), day: z.string(), category: z.enum(EXPENSE_CATEGORIES), note: z.string(), amount: z.number(), currency: currencySchema })
+const expenseSchema = z.object({ id: z.number(), day: z.string(), category: z.enum(EXPENSE_CATEGORIES), note: z.string(), amount: z.number(), currency: currencySchema, partnerDiscountId: z.number().nullable() })
 const financeSchema = z.object({ year: z.string(), years: z.array(z.string()), books: z.array(bookSchema), expenses: z.array(expenseSchema) })
 type Book = z.infer<typeof bookSchema>
 type Month = z.infer<typeof monthSchema>
@@ -42,7 +42,7 @@ const CURRENCIES: readonly (readonly [Currency, string])[] = [
   ["IDR", "Rupiah"],
   ["USD", "Dolar"],
 ]
-const CATEGORY_LABEL: Record<ExpenseCategory, string> = { server: "Server", domain: "Domain", ads: "Iklan", fees: "Biaya pembayaran (Nyecan, Polar)", refund: "Pengembalian uang ke pelanggan", other: "Lainnya" }
+const CATEGORY_LABEL: Record<ExpenseCategory, string> = { server: "Server", domain: "Domain", ads: "Iklan", fees: "Biaya pembayaran (Nyecan, Polar)", commission: "Komisi mitra", refund: "Pengembalian uang ke pelanggan", other: "Lainnya" }
 const PART_LABEL: Record<IncomePart, string> = { ...BILL_ITEM_LABEL, unique: "Kode unik QRIS", plan: "Paket lama" }
 
 /** Both pairs were checked for colour blindness against the card behind them. */
@@ -209,7 +209,7 @@ function EditExpense({ expense, reload, onClose }: { expense: Expense; onClose: 
       return done
     } })
   return (
-    <FormDialog title="Ubah pengeluaran" submitLabel="Simpan" onSave={(form) => send(`/admin/finance/expenses/${expense.id}`, { method: "PUT", body: bodyOf(form) })} onClose={onClose}>
+    <FormDialog title="Ubah pengeluaran" submitLabel="Simpan" onSave={(form) => send(`/admin/finance/expenses/${expense.id}`, { method: "PUT", body: { ...bodyOf(form), partnerDiscountId: formValues(form).category === "commission" ? expense.partnerDiscountId : null } })} onClose={onClose}>
       <ExpenseFields expense={expense} currency={expense.currency} />
       <Button type="button" variant="outline" className="self-start" onClick={remove}>
         Hapus pengeluaran

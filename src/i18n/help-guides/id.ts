@@ -1,5 +1,8 @@
 import { INCLUDED_RECIPIENTS, INCLUDED_PHOTOS, MAX_PHOTOS } from "../../domain/billing";
+import { plannerTexts } from "../planner-texts";
 import type { HelpWriter } from "../help-guides";
+
+const p = plannerTexts("id");
 
 export const id: HelpWriter = (d, { howToPay }) => ({
   title: "Panduan",
@@ -63,22 +66,24 @@ export const id: HelpWriter = (d, { howToPay }) => ({
         ["format", "Format", ["Format menentukan cara halaman dibuka: halaman panjang, amplop, buku, poster, tiket, dan lainnya. Setiap momen menawarkan format yang cocok untuknya.", "Anda bisa menggantinya kapan saja. Isinya tetap sama."]],
         [
           "own-design",
-          "Desain kartu sendiri",
+          "Desain sendiri",
           [
-            "Khusus kartu ucapan. Buka menu *Desain* lalu tekan *Buat desain baru*, atau pilih *Desain sendiri* di pilihan format kartu Anda. Di sana Anda mengatur teks, foto, hiasan, warna, dan gerakan di kanvas.",
+            "Untuk kartu ucapan dan semua jenis undangan. Buka menu *Desain* lalu tekan *Buat desain baru*, atau pilih *Desain sendiri* di pilihan format halaman Anda. Di sana Anda mengatur teks, foto, hiasan, warna, dan gerakan di kanvas.",
             {
               points: [
-                "Mulai dari *Contoh*. *Ganti gaya* menukar font dan warna seluruh kartu tanpa mengubah isinya.",
+                "Mulai dari *Contoh*. *Ganti gaya* menukar font dan warna seluruh desain tanpa mengubah isinya.",
                 "Seret untuk memindahkan, ketuk dua kali untuk menulis. Klik kanan, atau tahan jari, untuk menyalin, mengunci, dan menghapus.",
                 "Untuk menukar foto, pilih fotonya lalu *Ganti foto*, atau seret foto baru ke atasnya. Ukuran dan bingkainya tetap.",
                 "Di *Foto*, pasang *Bingkai kosong* lalu ketuk untuk mengisinya. Ketuk dua kali sebuah foto untuk menggesernya di dalam bingkai.",
                 "Kalau foto masih terpotong, pilih *Foto utuh* atau *Samakan bingkai dengan foto*.",
-                "Satu kartu bisa berisi sampai 10 lembar. Tekan *Tambah lembar* di bawah lembar terakhir, dan atur urutannya dengan panah di atas tiap lembar. Penerima menggeser kartu untuk pindah lembar.",
-                "*Nama tamu* di kartu berubah sesuai link yang dibuka tiap penerima.",
+                "Satu desain bisa berisi sampai 10 lembar. Tekan *Tambah lembar* di bawah lembar terakhir, dan atur urutannya dengan panah di atas tiap lembar. Penerima menggeser untuk pindah lembar.",
+                "*Nama tamu* berubah sesuai link yang dibuka tiap penerima.",
+                "Pada undangan ada tab *Acara*. Nama pemilik acara, tanggal, jam, dan tempat di sana terisi dari data acara Anda dan ikut berubah kalau datanya Anda ubah.",
+                "Di tab yang sama ada hitung mundur dan tombol konfirmasi hadir, peta, kalender, hadiah, dan ucapan. Taruh di mana saja. Tombolnya membuka bagian itu di bawah desain, dan bagian itu tetap ada walaupun tombolnya tidak Anda pasang.",
                 "Di komputer: tahan Alt sambil menyeret untuk menggandakan, tahan Spasi untuk menggeser tampilan yang diperbesar.",
               ],
             },
-            "Yang dihitung di tagihan hanya foto yang dipakai di kanvas, bukan yang diunggah. Foto yang tidak dipakai di kartu mana pun dihapus otomatis setelah 30 hari.",
+            "Yang dihitung di tagihan hanya foto yang dipakai di kanvas, bukan yang diunggah. Foto yang tidak dipakai di kartu atau undangan mana pun dihapus otomatis setelah 30 hari.",
           ],
         ],
         ["template", "Template", [`Template adalah gambar beserta animasinya. Yang bertanda *${d.suits}* dibuat untuk momen Anda, tetapi semuanya boleh dipakai.`, `Sebagian template bersifat premium dan menambah tagihan. Untuk mengganti halaman yang sudah terbit ke template premium, pilih *${d.unpublish}* dulu, pilih templatenya, lalu bayar.`]],
@@ -96,10 +101,10 @@ export const id: HelpWriter = (d, { howToPay }) => ({
             },
           ],
         ],
-        ["video", "Video", [`Unggah videonya ke YouTube dulu, sebagai *Tidak publik* bila hanya untuk tamu Anda. Lalu tempel linknya di *${d.youtubeLink}*.`, "Tamu melihat tombol putar. YouTube baru dimuat setelah tombol itu ditekan. Memasang video tidak dikenai biaya."]],
+        ["video", "Video", [`Pilih *${d.uploadVideo}*, lalu pilih file MP4 atau MOV, maksimal 2 menit dan 100 MB. Satu halaman memuat satu video, dan biayanya masuk ke tagihan.`, "Bila HP Anda menyimpan video sebagai HEVC, simpan dulu sebagai MP4 (H.264) supaya semua tamu bisa memutarnya.", `Bisa juga lewat YouTube, gratis: unggah videonya ke sana, sebagai *Tidak publik* bila hanya untuk tamu Anda, lalu tempel linknya di *${d.youtubeLink}*.`, "Tamu melihat tombol putar. Video baru dimuat setelah tombol itu ditekan."]],
         ["voice", "Suara Anda di kartu", [`Di kartu ucapan, pilih *${d.record}* di *${d.voiceTitle}* lalu bicara paling lama 60 detik. Rekaman tersimpan saat Anda berhenti, dan bisa direkam ulang.`, "Penerima menekan tombol putar untuk mendengarnya. Pesan suara tidak dikenai biaya."]],
         ["lettering", "Gaya huruf", [`Di *${d.nameFont}* Anda memilih huruf untuk nama dan judul. Dibuat untuk huruf Latin; aksara lain tetap seperti biasa.`]],
-        ["music", "Musik", ["Pilih lagu dari koleksi kami. Gratis, dan tidak pernah berbunyi sendiri: tamu menekan tombol putar bila ingin mendengarnya."]],
+        ["music", "Musik", ["Pilih lagu dari koleksi kami, gratis.", `Atau pilih *${d.uploadSong}*: MP3 maksimal 10 MB yang berhak Anda pakai. Lagu itu hanya dipakai di halaman ini.`, "Musik tidak pernah berbunyi sendiri: tamu menekan tombol putar bila ingin mendengarnya."]],
         ["language", "Bahasa halaman", [`Di *${d.pageLanguage}* Anda memilih bahasa tombol dan label yang dilihat tamu. Ada 12 bahasa. Tulisan Anda sendiri tidak diterjemahkan.`]],
       ],
     },
@@ -140,6 +145,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
           ],
         ],
         ["schedule", "Kartu terbuka tepat tengah malam", [`Di *${d.openingTitle}* Anda memilih tanggal, jam, dan zona waktu penerima. Linknya boleh dikirim sebelum itu.`, `Sebelum waktunya, penerima melihat hitung mundur tanpa judul, pesan, atau foto Anda. Kartu terbuka sendiri tepat waktu. Supaya linknya kami kirimkan saat itu juga, isi *${d.sendCardTo}*. Kartunya harus sudah terbit, dan email Anda sendiri sudah dikonfirmasi.`]],
+        ["lock", "Kunci kartu dengan PIN atau pertanyaan", [`Khusus kartu ucapan. Di *${d.lockTitle}*, tulis pertanyaan yang hanya bisa dijawab penerima, lalu isi jawabannya. Kalau pertanyaannya kosong, penerima diminta memasukkan PIN.`, "Sebelum dijawab dengan benar, judul, pesan, dan foto di kartu tidak tampil. Beri tahu PIN-nya lewat jalur lain, jangan di pesan yang sama dengan link."]],
         ["qr", "Kode QR", [`Di *${d.tabs.overview}*, *${d.qrTitle}* memberi Anda kode dengan warna template, dalam lima bentuk, misalnya hati. Cetak di kartu atau papan; yang memindainya membuka halaman Anda. Coba pindai sendiri dulu sebelum dicetak.`]],
         ["picture", "Kirim gambar atau cetak kartu", [`Setelah halaman terbit, *${d.imageTitle}* membuat gambar untuk status, story, atau chat, dan PDF ukuran A5 atau A6. PDF-nya diberi lebih 3 mm di setiap sisi untuk dipotong percetakan.`]],
       ],
@@ -171,6 +177,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
       sections: [
         ["start", "Sebelum hari acara", [{ steps: [`Buka *${d.tabs.guests}*, lalu *${d.tabs.album}*, dan pilih *${d.turnOnAlbum}*. Ini tambahan berbayar.`, "Bayar tambahannya. Album terbuka setelah halaman terbit dan tambahan ini lunas.", "Cetak kode QR-nya untuk meja tamu, atau bagikan linknya. Tamu juga menemukan album ini di undangan Anda."] }]],
         ["approve", "Pilih yang dilihat semua orang", [`Foto baru hanya terlihat oleh Anda. Pilih *${d.approve}* untuk satu foto, atau *${d.approveAll}*. Foto juga bisa disembunyikan atau dihapus belakangan.`, "Satu album memuat sampai 500 foto. Foto diperkecil di HP tamu, dan lokasi pengambilannya dihapus."]],
+        ["photobox", "Photobox", ["Di halaman yang sama ada photobox. Tamu berfoto dengan HP sendiri, memilih bentuk dan kertasnya, lalu menyimpan hasilnya atau mengirimnya ke album.", "Tidak ada foto yang keluar dari HP sebelum tamu mengirimnya, dan Anda menyetujuinya seperti foto lain."]],
         ["keep", "Simpan fotonya", [`*${d.downloadAll}* memberi Anda semua foto dalam satu file. Lakukan tepat waktu: foto dari tamu ikut terhapus bersama data tamu lainnya.`]],
       ],
     },
@@ -178,7 +185,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
       title: "Bayar dan terbitkan",
       intro: "Anda membayar sekali untuk satu halaman, sesuai isinya. Tidak ada langganan.",
       sections: [
-        ["bill", "Isi tagihan", ["Halamannya sendiri, ditambah hanya yang Anda pakai: foto, template premium, tambahan penerima, check-in, dan album foto tamu. Perkiraan biayanya tampil selama Anda mengisi.", "Harga terbaru ada di halaman harga."]],
+        ["bill", "Isi tagihan", ["Halamannya sendiri, ditambah hanya yang Anda pakai: foto, video yang diunggah, template premium, tambahan penerima, check-in, dan album foto tamu. Perkiraan biayanya tampil selama Anda mengisi.", "Harga terbaru ada di halaman harga."]],
         ["pay", "Cara membayar", [howToPay, "Biarkan halaman pembayaran terbuka sampai muncul kabar bahwa pembayaran sudah masuk. Ditutup pun tidak apa-apa: halaman Anda tetap terbit."]],
         ["discount", "Memakai kode diskon", [`Pilih *${d.discountCode}* saat checkout, ketik kodenya, lalu tekan *${d.applyCode}*. Harga normal dicoret dan total barunya terlihat sebelum Anda membayar.`, "Hanya satu diskon yang berlaku. Bila promo yang berjalan lebih besar dari kode Anda, promo itu yang dipakai."]],
         ["later", "Menambah sesuatu belakangan", [`Anda tetap bisa mengubah isi setelah terbit. Foto atau tambahan baru mendapat tagihan kecil sendiri di *${d.tabs.bill}*, dan tamu melihatnya setelah lunas. Mengubah tulisan, waktu, dan tempat tidak dipungut biaya.`, "Menghapus sesuatu tidak mengembalikan uang."]],
@@ -192,10 +199,22 @@ export const id: HelpWriter = (d, { howToPay }) => ({
       sections: [
         ["edit", "Mengubah sesuatu", [`Pilih *${d.tabs.edit}*. Tamu melihat perubahannya saat membuka linknya lagi, jadi link tidak perlu dikirim ulang. Bila waktu atau tempat berubah, kabari juga tamu Anda.`]],
         ["copy", "Memakai halaman lagi", [`*${d.duplicateTitle}*, di menu halaman, menyalin isinya ke alamat baru, tanpa penerima dan ucapan. Salinannya adalah halaman baru dengan tagihan sendiri. Ini juga cara untuk mendapatkan alamat lain.`]],
+        ["together", "Mengelola halaman bersama", [`Di *${d.membersTitle}*, pada tab pertama halaman, pilih *${d.inviteMember}* dan isi alamat emailnya. Link di email itu berlaku 14 hari.`, "Mereka bisa mengubah isi dan daftar tamu. Hanya Anda yang bisa membayar, menerbitkan, atau menurunkan halaman, dan Anda bisa mengeluarkan mereka kapan saja."]],
         ["unpublish", "Menurunkan halaman", [`*${d.unpublish}* menutup link sampai Anda menerbitkannya lagi. Isinya tetap ada, dan yang sudah dibayar tetap lunas.`]],
         ["reminders", "Tips dan pengingat", [`Di *${d.account}* Anda bisa meminta tips, promo, dan pengingat: tentang draf yang belum selesai, dan sebulan sebelum hari pernikahan atau ulang tahun tiba lagi. Fitur ini mati sampai Anda menyalakannya, dan setiap email itu punya link untuk berhenti.`]],
         ["review", "Menulis ulasan", [`Setelah ada halaman yang terbit, Anda bisa bercerita di *${d.account}*. Ulasannya kami baca dulu. Anda bisa mengubah atau menghapusnya di sana kapan saja.`]],
         ["data", "Data tamu Anda", ["Nama, nomor WhatsApp, RSVP, ucapan, serta pesan suara dan foto dari tamu dihapus 90 hari setelah halaman berhenti menerima jawaban. Kami mengirim email seminggu sebelumnya, supaya Anda sempat mengunduh daftarnya.", `Untuk menghapusnya lebih cepat, pilih *${d.guestDataDelete}* di *${d.tabs.recipients}*. Ini tidak bisa dibatalkan.`]],
+      ],
+    },
+    "wedding-planner": {
+      title: "Merencanakan pernikahan",
+      intro: "Tugas, anggaran, dan vendor di satu tempat. Gratis, dan tidak perlu punya undangan.",
+      sections: [
+        ["start", "Memulai rencana", [{ steps: [`Di *${p.planner}*, pilih *${p.newPlan}*.`, "Isi nama, tanggal kalau sudah ada, dan mata uang yang dipakai.", `Pilih *${p.customs}*. Tugasnya ikut masuk ke daftar.`] }, "Setiap tugas mendapat harinya sendiri, dihitung mundur dari hari pernikahan. Kalau waktunya tinggal beberapa bulan, jaraknya dirapatkan."]],
+        ["date", "Mengisi atau memindahkan tanggal", [`Ubah tanggalnya di *${p.settings}*. Tugas yang belum selesai ikut bergeser. Tugas yang sudah selesai tetap di harinya.`]],
+        ["money", "Anggaran dan pembayaran", [{ points: [`*${p.budget}* membagi total sesuai kebutuhan, dan menunjukkan yang sudah dipesan dan dibayar.`, `*${p.vendors}* menyimpan vendor yang Anda bandingkan, nomor telepon, dan harganya. Tandai yang jadi sebagai *${p.isBooked}*.`, "Tambahkan pembayaran vendor beserta tanggal jatuh temponya. Kami kirim email 7, 3, dan 1 hari sebelumnya. Ini bisa dimatikan."] }, "Perencana ini hanya mencatat. Pembayaran ke vendor tetap Anda lakukan sendiri."]],
+        ["together", "Merencanakan bersama", [`Di *${p.people}*, pilih *${p.makeLink}* lalu kirim ke pasangan, keluarga, atau WO. Mereka perlu akun untuk bergabung.`, `Mereka bisa mengerjakan tugas dan melihat siapa yang harus dihubungi. Nominal tersembunyi sampai Anda menyalakan *${p.seesMoney}* untuk orang itu. *${p.closeLink}* membuat orang baru tidak bisa bergabung.`]],
+        ["guests", "Menghitung tamu", [`Di *${p.settings}*, pilih *${p.connect}*. Rencana Anda lalu menampilkan berapa orang yang akan hadir.`]],
       ],
     },
   },

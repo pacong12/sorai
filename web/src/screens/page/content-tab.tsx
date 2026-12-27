@@ -10,7 +10,7 @@ import { FieldGroup } from "@/components/ui/field"
 import { locale, m } from "@/lib/i18n"
 import { useChange } from "@/lib/use-api"
 import { useStepForm } from "@/lib/use-step-save"
-import { GiftsSection, StoriesSection } from "./content-lists"
+import { GiftsSection, NumbersSection, StoriesSection } from "./content-lists"
 import { ContentRows } from "./content-rows"
 import { OccasionSection } from "./occasion-section"
 import { Section, usePage } from "./page-kit"
@@ -97,6 +97,7 @@ export function usePageParts() {
   const isCard = page.kind === "card"
   return {
     isCard,
+    numbers: page.format === "wrapped",
     stories: !isCard && isUsed("stories") && (usesStories(page.occasion) || content.stories.length > 0),
     voice: isCard && isUsed("voice"),
     notes: isCard && isUsed("notes"),
@@ -108,10 +109,11 @@ export function usePageParts() {
 
 /** What the page says. A greeting card starts with its message; an invitation's own facts come first. */
 export function WordsSections() {
-  const { isCard, stories, gifts, voice, notes } = usePageParts()
+  const { isCard, stories, gifts, voice, notes, numbers } = usePageParts()
   return (
     <>
       {isCard && <DetailsSection />}
+      {numbers && <NumbersSection />}
       {voice && <VoiceSection />}
       <OccasionSection />
       {notes && <SigningSection />}

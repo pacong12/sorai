@@ -11,7 +11,7 @@ export const id: LegalTexts = {
     intro: `Syarat ini mengatur pemakaian ${brand}, aplikasi online berbayar untuk membuat undangan digital dan kartu ucapan. Dengan membuat akun atau membayar, Anda menyetujuinya.`,
     sections: [
       ["Siapa kami", [`${brand} dikelola oleh ${company}, beralamat di ${address}. Anda bisa menghubungi kami di ${email}.`]],
-      ["Akun", ["Anda harus berusia minimal 18 tahun, atau memakai layanan ini dengan izin orang tua atau wali.", "Isi data yang benar dan jaga kata sandi Anda. Beri tahu kami kalau akun Anda dipakai orang lain."]],
+      ["Akun", ["Anda bisa mengundang orang lain untuk mengisi halaman bersama. Mereka melihat isi dan daftar tamunya, jadi undang hanya orang yang Anda percaya. Pembayaran dan penerbitan tetap pada pemilik halaman.", "Anda harus berusia minimal 18 tahun, atau memakai layanan ini dengan izin orang tua atau wali.", "Isi data yang benar dan jaga kata sandi Anda. Beri tahu kami kalau akun Anda dipakai orang lain."]],
       [
         "Harga dan pembayaran",
         [
@@ -34,6 +34,7 @@ export const id: LegalTexts = {
         [
           "Foto, teks, dan data yang Anda masukkan tetap milik Anda. Anda mengizinkan kami menyimpan dan menampilkannya hanya untuk menjalankan layanan ini.",
           "Pastikan Anda berhak memakai isi tersebut, termasuk izin dari orang yang ada di foto dan dasar yang sah untuk memasukkan nama serta nomor tamu.",
+          "Lagu yang Anda unggah sendiri hanya boleh lagu yang berhak Anda pakai di halaman yang bisa dibuka orang lain. Pemegang hak bisa menulis kepada kami, dan lagunya kami hapus bila keberatannya benar.",
           "Desain dan musik yang kami sediakan boleh dipakai di halaman Anda, tetapi tidak boleh diambil untuk dijual atau dipakai di luar layanan ini.",
         ],
       ],
@@ -56,8 +57,10 @@ export const id: LegalTexts = {
             "Nama, alamat email, kata sandi dalam bentuk acak (hash), dan bahasa yang Anda pakai.",
             "Kalau Anda masuk dengan Google atau Apple: nama, email, foto profil bila diberikan, dan tanda pengenal dari layanan itu.",
             "Alamat IP dan jenis browser saat masuk, untuk keamanan akun.",
-            "Isi halaman: nama, tanggal dan tempat acara, foto, cerita, serta nomor rekening hadiah kalau Anda mengisinya.",
+            "Isi halaman: nama, tanggal dan tempat acara, foto, video, cerita, serta nomor rekening hadiah kalau Anda mengisinya.",
             "Hanya kalau Anda mengisinya sendiri di Akun: izin menerima tips dan promo, nomor WhatsApp, serta tanggal dan bulan ulang tahun Anda, tanpa tahun.",
+            "Alamat email orang yang Anda undang untuk mengelola halaman bersama, dan domain sendiri kalau Anda memakainya.",
+            "Kalau Anda memakai perencana pernikahan: tugas, anggaran, pembayaran, dan catatan Anda, nama dan nomor telepon vendor, serta siapa yang membantu rencana itu.",
             "Riwayat pesanan dan nota. Kami tidak menerima data rekening atau kartu yang Anda pakai untuk membayar.",
           ],
         ],
@@ -70,7 +73,7 @@ export const id: LegalTexts = {
             "Waktu link pribadi dibuka pertama kali, jawaban RSVP, jumlah orang, dan waktu check-in di acara.",
             "Catatan makanan, kalau ditanyakan. Catatan ini bisa menyangkut kesehatan, jadi hanya terlihat oleh pengelola halaman.",
             "Ucapan, tulisan di kartu yang diisi bersama, dan pesan suara yang direkam tamu atas pilihannya sendiri. Semuanya tampil di halaman kecuali disembunyikan pemiliknya. Balasan untuk kartu ucapan hanya untuk pengirim kartunya.",
-            "Foto yang dikirim tamu ke album acara, beserta namanya kalau diisi. Sebelum disetujui, foto hanya terlihat oleh pemilik halaman. Lokasi di dalam foto kami hapus sebelum foto dikirim.",
+            "Foto yang dikirim tamu ke album acara, beserta namanya kalau diisi. Sebelum disetujui, foto hanya terlihat oleh pemilik halaman. Lokasi di dalam foto kami hapus sebelum foto dikirim. Foto dari photobox tetap di HP tamu sampai tamu sendiri mengirimnya.",
             "Kode acak dari alamat IP pengirim ucapan atau foto, untuk mencegah spam.",
           ],
           "Halaman bisa dibuka siapa saja yang punya link-nya. Kami meminta mesin pencari untuk tidak menampilkannya, dan daftar tamu tidak pernah ditampilkan ke publik.",
@@ -80,7 +83,7 @@ export const id: LegalTexts = {
       [
         "Siapa saja yang membantu kami",
         [
-          ["Hostinger: penyedia server tempat aplikasi, database, foto, dan pesan suara disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu, serta menyimpan cadangan kami. Cadangan dikunci sebelum dikirim, dan Cloudflare tidak memegang kuncinya.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Polar: pembayaran dolar AS. Kami mengirim nominal, nomor pesanan, dan bahasa Anda; email, negara, dan data pembayaran Anda isi sendiri di Polar, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka.", "YouTube (Google): hanya saat tamu memutar video yang dipasang pemilik halaman. YouTube lalu menerima data seperti alamat IP tamu, sesuai kebijakan privasi Google.", "OpenStreetMap Foundation: hanya saat tamu membuka peta lokasi, atau pemilik memasang pin. OpenStreetMap lalu menerima data seperti alamat IP, dan tempat yang dicari pemilik."],
+          ["Hostinger: penyedia server tempat aplikasi, database, foto, dan pesan suara disimpan.", "Cloudflare: meneruskan dan melindungi lalu lintas antara pengunjung dan server itu, menyimpan video yang diunggah pemilik halaman dan memutarnya untuk pengunjung, serta menyimpan cadangan kami. Kalau Anda memakai domain sendiri, nama domainnya juga didaftarkan di sana. Cadangan dikunci sebelum dikirim, dan Cloudflare tidak memegang kuncinya.", "Nyecan: pembayaran QRIS. Yang dikirim hanya nominal, nomor pesanan, dan jenis halaman, tanpa nama atau email.", "Polar: pembayaran dolar AS. Kami mengirim nominal, nomor pesanan, dan bahasa Anda; email, negara, dan data pembayaran Anda isi sendiri di Polar, sesuai kebijakan privasinya.", "Resend: pengiriman email.", "Pexels: hanya saat Anda mencari foto gratis di editor desain. Pexels menerima kata yang Anda cari dari server kami, dan browser Anda memuat gambar kecilnya langsung dari Pexels, sehingga alamat IP Anda terlihat oleh mereka.", "Google dan Apple: hanya kalau Anda memilih masuk lewat akun mereka.", "YouTube (Google): hanya saat tamu memutar video yang dipasang pemilik halaman. YouTube lalu menerima data seperti alamat IP tamu, sesuai kebijakan privasi Google.", "OpenStreetMap Foundation: hanya saat tamu membuka peta lokasi, atau pemilik memasang pin. OpenStreetMap lalu menerima data seperti alamat IP, dan tempat yang dicari pemilik."],
           "Sebagian penyedia ini bisa memproses data di luar Indonesia. Selain kepada mereka, data hanya kami berikan kalau diwajibkan hukum.",
         ],
       ],
@@ -93,6 +96,8 @@ export const id: LegalTexts = {
             "Izin promosi, nomor WhatsApp, dan ulang tahun: sampai Anda menghapusnya di Akun. Nomor WhatsApp langsung dihapus saat izinnya dicabut.",
             "Sesi masuk: dihapus otomatis setelah berakhir, paling lama sekitar 30 hari tanpa dipakai.",
             "Ulasan Anda tentang kami: sampai Anda menghapusnya di Akun atau menghapus akun. Nama dan tulisan Anda tampil di situs hanya kalau Anda setuju, dan setelah kami baca.",
+            "Alamat email orang yang Anda undang mengelola halaman: sampai undangannya diterima atau dibatalkan, paling lama 14 hari.",
+            "Rencana pernikahan: sampai Anda menghapusnya atau menghapus akun. Siapa pun yang punya linknya bisa bergabung setelah masuk, sampai link itu Anda matikan.",
             "Alamat email penerima kartu yang Anda berikan: 30 hari setelah kartunya dikirim.",
             "Cadangan: data yang sudah dihapus dari aplikasi masih bisa ada di cadangan kami paling lama 30 hari, lalu hilang otomatis.",
             "Pesanan dan nota: 10 tahun, untuk kewajiban pajak dan pembukuan.",

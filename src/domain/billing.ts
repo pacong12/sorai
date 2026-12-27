@@ -5,7 +5,7 @@ import { type Currency, currencyOf, type Region } from "./regions";
 import type { TemplateTier } from "./themes";
 
 /** Everything a page can be charged for (T-033). The first two are the page itself. */
-export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "recipients", "checkin", "album"] as const;
+export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "recipients", "checkin", "album", "video", "domain"] as const;
 export type BillItem = (typeof BILL_ITEMS)[number];
 export type Items = Partial<Record<BillItem, number>>;
 /** In the smallest unit of their currency: rupiah, or US cents. */
@@ -57,7 +57,7 @@ export function billablePhotos<P extends Photo>(photos: readonly P[], hiddenPart
   return photos.filter(({ kind }) => kind !== "gallery" || !hiddenParts.includes("gallery")).toSorted((a, b) => PHOTO_ORDER[a.kind] - PHOTO_ORDER[b.kind] || a.id - b.id);
 }
 
-export type PageUse = { kind: PageKind; photos: number; hasMusic: boolean; tier: TemplateTier; recipients: number; extras: readonly Extra[] };
+export type PageUse = { kind: PageKind; photos: number; hasMusic: boolean; hasVideo: boolean; hasDomain: boolean; tier: TemplateTier; recipients: number; extras: readonly Extra[] };
 
 export function usageOf(page: PageUse): Items {
   return {
@@ -68,6 +68,8 @@ export function usageOf(page: PageUse): Items {
     recipients: page.recipients > INCLUDED_RECIPIENTS || page.extras.includes("recipients") ? 1 : 0,
     checkin: page.kind === "invitation" && page.extras.includes("checkin") ? 1 : 0,
     album: page.kind === "invitation" && page.extras.includes("album") ? 1 : 0,
+    video: page.hasVideo ? 1 : 0,
+    domain: page.hasDomain ? 1 : 0,
   };
 }
 

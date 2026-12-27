@@ -1,5 +1,5 @@
 import { isStaff, type PlatformRole } from "@domain/platform-roles"
-import { BadgePercentIcon, BrushIcon, CalendarHeartIcon, ChartColumnIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, LayoutDashboardIcon, LayoutTemplateIcon, MessageSquareQuoteIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, WalletIcon, type LucideIcon } from "lucide-react"
+import { BadgePercentIcon, BrushIcon, CalendarHeartIcon, ChartColumnIcon, CircleHelpIcon, CircleUserRoundIcon, ContactIcon, FileTextIcon, HeartHandshakeIcon, LayoutDashboardIcon, LayoutTemplateIcon, MessageSquareQuoteIcon, MusicIcon, PaletteIcon, ReceiptIcon, ScrollTextIcon, ShieldCheckIcon, TagIcon, UsersIcon, WalletIcon, type LucideIcon } from "lucide-react"
 import { m, site } from "@/lib/i18n"
 
 export type NavItem = { title: string; to: string; icon: LucideIcon }
@@ -11,6 +11,7 @@ const CUSTOMER_NAV: NavGroup[] = [
     items: [
       { title: m.myPages, to: "/", icon: LayoutDashboardIcon },
       { title: m.designs, to: "/designs", icon: BrushIcon },
+      { title: m.planner, to: "/planner", icon: HeartHandshakeIcon },
       { title: site.navCatalog, to: "/catalog", icon: LayoutTemplateIcon },
       { title: m.paymentsTitle, to: "/payments", icon: ReceiptIcon },
       { title: m.help, to: "/help", icon: CircleHelpIcon },
@@ -59,6 +60,7 @@ export type Crumb = { title: string; to?: string }
 /** Where a screen sits; the last part is the screen itself. `pageTitle` arrives with the page's data. */
 export function crumbsFor(pathname: string, pageTitle: string | null): Crumb[] {
   if (pathname.startsWith("/pages/")) return [{ title: m.myPages, to: "/" }, { title: pageTitle ?? "…" }]
+  if (pathname.startsWith("/planner/")) return pageTitle ? [{ title: m.planner, to: "/planner" }, { title: pageTitle }] : [{ title: m.planner }]
   const title = TITLES.get(pathname) ?? m.dashboard
   return pathname.startsWith("/admin/") ? [{ title: "Admin", to: "/admin" }, { title }] : [{ title }]
 }

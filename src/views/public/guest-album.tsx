@@ -4,6 +4,7 @@ import type { PageRow } from "../../modules/pages/pages.repository";
 import { Card, Field, Form, LinkButton } from "../ui";
 import { Block, PageHeading } from "./blocks";
 import { PhotoCard } from "./gallery";
+import { Photobox } from "./photobox";
 import { GuestShell } from "./guest-shell";
 
 /** T-095: on the invitation, the way to the album. */
@@ -43,13 +44,14 @@ function PhotoForm({ action, m }: { action: string; m: PublicMessages }) {
   );
 }
 
-type Props = { page: PageRow; theme: PageTheme; photos: string[]; action: string; open: boolean; flash: string | undefined };
+type Props = { page: PageRow; theme: PageTheme; photos: string[]; action: string; open: boolean; /** The day of the party, for on the prints. */ day: string; flash: string | undefined };
 
-export function GuestAlbumView({ page, theme, photos, action, open, flash }: Props) {
+export function GuestAlbumView({ page, theme, photos, action, open, day, flash }: Props) {
   return (
-    <GuestShell page={page} theme={theme} heading={(m) => m.album} flash={flash} scripts={["/assets/guest-photos.js"]}>
+    <GuestShell page={page} theme={theme} heading={(m) => m.album} flash={flash} scripts={["/assets/guest-photos.js", "/assets/photobox.js"]}>
       {(m) => (
         <>
+          {open && <Photobox action={action} title={page.title || page.senderName} day={day} m={m} />}
           {open && (
             <section class="flex flex-col gap-4">
               <PageHeading>{m.albumOpen}</PageHeading>

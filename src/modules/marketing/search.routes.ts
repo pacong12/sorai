@@ -4,13 +4,14 @@ import { BILL_ITEMS, INCLUDED_RECIPIENTS, pricesIn } from "../../domain/billing"
 import { OCCASIONS, isOccasion } from "../../domain/occasions";
 import type { AppEnv } from "../../env";
 import { HELP_TOPICS, helpLanguages, helpTexts } from "../../i18n/help-guides";
+import { plannerTexts } from "../../i18n/planner-texts";
 import { LEGAL_PAGES, legalLanguages } from "../../i18n/legal-texts";
 import { templateLanguages } from "../../i18n/template-texts";
 import { LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
 import { howToPay, siteMessages } from "../../i18n/site-messages";
 import { absoluteUrl } from "../../lib/assets";
 import { pageUrl } from "../../lib/languages";
-import { GUIDES_PATH, LEGAL_PATHS } from "../../views/marketing/site-shell";
+import { GUIDES_PATH, LEGAL_PATHS, PLANNER_PATH } from "../../views/marketing/site-shell";
 import { listSuitedTemplates } from "../pages/template.repository";
 import { REGIONS, type Region } from "../../domain/regions";
 import { formatMoney } from "../../domain/money";
@@ -37,7 +38,7 @@ searchRoutes.get(`/${brand.indexNowKey}.txt`, (c) => c.text(brand.indexNowKey));
 searchRoutes.get("/sitemap.xml", async (c) => {
   const templates = (await listSuitedTemplates(c.get("db"))).filter(({ occasion }) => isOccasion(occasion));
   const groups: [paths: string[], languages: readonly Locale[], changed: string][] = [
-    [["/", "/pricing", ...catalogPaths], LOCALE_CODES, brand.siteDate],
+    [["/", "/pricing", PLANNER_PATH, ...catalogPaths], LOCALE_CODES, brand.siteDate],
     [templates.map(({ occasion, code }) => `/catalog/${occasion}/${code}`), templateLanguages, brand.siteDate],
     [guidePaths, helpLanguages, brand.siteDate],
     [LEGAL_PAGES.map((page) => LEGAL_PATHS[page]), legalLanguages, brand.legalDate],
@@ -54,10 +55,11 @@ searchRoutes.get("/llms.txt", async (c) => {
   const canPayDollars = c.get("polar") !== null;
   const m = siteMessages("en", canPayDollars);
   const { guides } = helpTexts("en", { howToPay: howToPay("en", canPayDollars) });
+  const planner = plannerTexts("en");
   const table = await loadPriceTable(c.get("db"));
   const priceList = (region: Region) => {
     const prices = pricesIn(region, table);
-    const lines = BILL_ITEMS.map((item) => `- ${m.billItems[item]}: ${prices[item] === 0 ? "free" : formatMoney(prices[item], prices.currency, "en")}${item === "photo" ? " each" : ""}`);
+    const lines = BILL_ITEMS.filter((item) => item !== "domain" || c.get("domains") !== null).map((item) => `- ${m.billItems[item]}: ${prices[item] === 0 ? "free" : formatMoney(prices[item], prices.currency, "en")}${item === "photo" ? " each" : ""}`);
     return `## Prices ${PRICED_IN[region]}\n${lines.join("\n")}\n- Up to ${INCLUDED_RECIPIENTS} recipients are included.`;
   };
   const link = (name: string, path: string, note: string) => `- [${name}](${pageUrl(path, "en")}): ${note}`;
@@ -73,7 +75,7 @@ searchRoutes.get("/llms.txt", async (c) => {
       `## Occasions\n${occasions.join("\n")}`,
       `## Guides\n${HELP_TOPICS.map((topic) => link(guides[topic].title, `${GUIDES_PATH}/${topic}`, guides[topic].intro)).join("\n")}`,
       `## Questions\n${m.faq.map(([question, answer]) => `- ${question} ${answer}`).join("\n")}`,
-      `## More\n${[link(m.navPricing, "/pricing", "prices, an example bill and questions"), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Put the language code first in the path for another language, for example ${pageUrl("/pricing", "fr")}.\n- Contact: ${brand.supportEmail}`,
+      `## More\n${[link(m.navPricing, "/pricing", "prices, an example bill and questions"), link(planner.planner, PLANNER_PATH, planner.pageIntro), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Put the language code first in the path for another language, for example ${pageUrl("/pricing", "fr")}.\n- Contact: ${brand.supportEmail}`,
       "",
     ].join("\n\n"),
   );

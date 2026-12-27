@@ -8,17 +8,19 @@ import { DemoDialog } from "@/components/demo-dialog"
 import { FormatChoices } from "@/components/format-choices"
 import { TextField } from "@/components/form-fields"
 import { CardsSkeleton, LoadError } from "@/components/loading"
+import { KindChoice } from "@/components/kind-choice"
 import { OccasionChoice } from "@/components/occasion-choice"
 import { ThemePicture } from "@/components/theme-picture"
 import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
+import { Item, ItemActions } from "@/components/ui/item"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { api } from "@/lib/api"
 import { formatPrice, m, messageText, occasionName, site } from "@/lib/i18n"
 import { occasionsOf } from "@/lib/occasions"
+import { TintDots } from "@/components/tint-dots"
 import { templatesSchema } from "@/lib/templates"
 import { useApi } from "@/lib/use-api"
 import { Section } from "@/screens/page/page-kit"
@@ -26,49 +28,28 @@ import { PageSteps, StepBar, stepTitles } from "@/screens/page/page-steps"
 
 const createdSchema = z.object({ id: z.number() })
 
-/** Invitations and greeting cards part here; nothing after this step mixes them. */
-function ProductChoice({ kind, onChange }: { kind: PageKind; onChange: (kind: PageKind) => void }) {
-  const products = [
-    ["invitation", site.kindInvitation, m.invitationHint],
-    ["card", site.kindCard, m.cardHint],
-  ] as const
-  return (
-    <RadioGroup value={kind} onValueChange={(next) => onChange(next === "card" ? "card" : "invitation")} aria-label={m.productTitle} className="sm:grid-cols-2">
-      {products.map(([value, name, hint]) => (
-        <Item key={value} variant="outline" className="p-0 has-data-checked:border-primary">
-          <Label className="flex-1 cursor-pointer items-start gap-3 px-4 py-3 leading-normal">
-            <RadioGroupItem value={value} className="mt-1" />
-            <ItemContent className="gap-0">
-              <ItemTitle className="text-base">{name}</ItemTitle>
-              <ItemDescription className="line-clamp-none text-start">{hint}</ItemDescription>
-            </ItemContent>
-          </Label>
-        </Item>
-      ))}
-    </RadioGroup>
-  )
-}
-
 /** Every template; the first free one is chosen until the owner picks, as on the server. */
-function TemplateChoice({ occasion, format, value, onChange }: { occasion: Occasion; format: PageFormat; value: number | undefined; onChange: (id: number) => void }) {
+function TemplateChoice({ occasion, format, value, tint, onChange }: { occasion: Occasion; format: PageFormat; value: number | undefined; tint: string; onChange: (id: number, tint: string) => void }) {
   const { data, error, reload } = useApi(`/templates/${occasion}`, templatesSchema)
   if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <CardsSkeleton />
   const { templates, prices } = data
   const first = templates.find(({ tier }) => tier === "free")
+  const picked = value ?? first?.id
   return (
-    <RadioGroup value={String(value ?? first?.id)} onValueChange={(next) => onChange(Number(next))} aria-label={m.template} className="grid-cols-[repeat(auto-fill,minmax(min(9rem,45%),1fr))]">
+    <RadioGroup value={String(picked)} onValueChange={(next) => onChange(Number(next), "")} aria-label={m.template} className="grid-cols-[repeat(auto-fill,minmax(min(9rem,45%),1fr))]">
       {templates.map((template) => (
         <Item key={template.id} variant="outline" className="flex-col flex-nowrap items-stretch gap-0 p-0 has-data-checked:border-primary">
           <Label className="flex-1 cursor-pointer flex-col items-center justify-start gap-2 p-3 text-center leading-normal">
-            <ThemePicture theme={template.theme} occasion={occasion} className="aspect-4/5 h-auto w-full" />
+            <ThemePicture theme={template.theme} occasion={occasion} tint={template.id === picked ? tint : ""} className="aspect-4/5 h-auto w-full" />
             <span className="flex items-center gap-2">
               <RadioGroupItem value={String(template.id)} />
               {template.name}
             </span>
             {template.tier === "premium" && prices.theme > 0 && <span className="text-xs text-muted-foreground tabular-nums">+ {formatPrice(prices.theme, prices.currency)}</span>}
           </Label>
-          <ItemActions className="justify-center px-3 pb-3">
-            <DemoDialog occasion={occasion} template={template} format={format} />
+          <ItemActions className="flex-col justify-center px-3 pb-3">
+            <TintDots theme={template.theme} value={template.id === picked ? tint : ""} onChange={(next) => onChange(template.id, next)} />
+            <DemoDialog occasion={occasion} template={template} format={format} tint={template.id === picked ? tint : ""} />
           </ItemActions>
         </Item>
       ))}
@@ -87,6 +68,7 @@ export function NewPageScreen() {
   const [occasion, setOccasion] = useState<Occasion>(start)
   const [format, setFormat] = useState<PageFormat>(formatChoices(start).find((choice) => choice === chosen.get("format")) ?? formatChoices(start)[0] ?? "scroll")
   const [templateId, setTemplateId] = useState<number | undefined>(Number(chosen.get("template")) || undefined)
+  const [tint, setTint] = useState(chosen.get("tint") ?? "")
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [step, setStep] = useState<"kind" | "look">(chosen.has("template") ? "look" : "kind")
@@ -96,6 +78,7 @@ export function NewPageScreen() {
     setOccasion(next)
     setFormat(formatChoices(next)[0] ?? "scroll")
     setTemplateId(undefined)
+    setTint("")
   }
   const pickKind = (next: PageKind) => {
     const first = occasionsOf(next)[0]
@@ -105,7 +88,7 @@ export function NewPageScreen() {
     event.preventDefault()
     const slug = new FormData(event.currentTarget).get("slug")
     setSaving(true)
-    const result = await api("/pages", createdSchema, { method: "POST", body: { occasion, slug, format, ...(templateId === undefined ? {} : { templateId }) } })
+    const result = await api("/pages", createdSchema, { method: "POST", body: { occasion, slug, format, ...(templateId === undefined ? {} : { templateId, tint }) } })
     setSaving(false)
     if (result.ok) navigate(format === "canvas" ? `/pages/${result.data.id}/design` : `/pages/${result.data.id}/setup/parts`)
     else setError(messageText(result.code))
@@ -121,7 +104,7 @@ export function NewPageScreen() {
       <div className="flex w-full flex-1 flex-col gap-6">
         <PageSteps steps={steps} />
         <Section title={m.productTitle}>
-          <ProductChoice kind={kind} onChange={pickKind} />
+          <KindChoice kind={kind} onChange={pickKind} />
         </Section>
         <Section title={m.occasion}>
           <OccasionChoice kind={kind} value={occasion} onChange={pickOccasion} />
@@ -143,7 +126,10 @@ export function NewPageScreen() {
       </Section>
       {format !== "canvas" && (
         <Section title={m.template} description={m.lookHint}>
-          <TemplateChoice key={occasion} occasion={occasion} format={format} value={templateId} onChange={setTemplateId} />
+          <TemplateChoice key={occasion} occasion={occasion} format={format} value={templateId} tint={tint} onChange={(id, next) => {
+            setTemplateId(id)
+            setTint(next)
+          }} />
         </Section>
       )}
       <Section title={m.pageAddress} description={<bdi dir="ltr">{`${window.location.host}/u/…`}</bdi>}>

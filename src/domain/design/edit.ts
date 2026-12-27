@@ -1,5 +1,5 @@
 import { type Box, outline } from "./geometry";
-import { assetsIn, type Design, type DesignElement, GUEST_TOKEN, MAX_ELEMENTS, newId, SENDER_TOKEN, SHEET_HEIGHTS, type SheetSize } from "./model";
+import { assetsIn, DATE_TOKEN, type Design, type DesignElement, GUEST_TOKEN, MAX_ELEMENTS, newId, PEOPLE_TOKEN, PLACE_TOKEN, SENDER_TOKEN, TIME_TOKEN, SHEET_HEIGHTS, type SheetSize } from "./model";
 
 /** What the editor's buttons, keys and pointer do to a design. Each answers a new design. */
 type Ids = ReadonlySet<string>;
@@ -72,9 +72,11 @@ export function inside(design: Design, box: Box): string[] {
 }
 
 /** The owner reads "[Guest name]" where the design holds a token. */
-export type TokenNames = { guest: string; sender: string };
-export const showTokens = (text: string, names: TokenNames): string => text.replaceAll(GUEST_TOKEN, () => `[${names.guest}]`).replaceAll(SENDER_TOKEN, () => `[${names.sender}]`);
-export const readTokens = (text: string, names: TokenNames): string => text.replaceAll(`[${names.guest}]`, GUEST_TOKEN).replaceAll(`[${names.sender}]`, SENDER_TOKEN);
+const TOKENS = { guest: GUEST_TOKEN, sender: SENDER_TOKEN, people: PEOPLE_TOKEN, date: DATE_TOKEN, time: TIME_TOKEN, place: PLACE_TOKEN };
+export type TokenNames = Record<keyof typeof TOKENS, string>;
+const tokenPairs = (names: TokenNames) => (Object.keys(TOKENS) as (keyof typeof TOKENS)[]).map((key) => [TOKENS[key], `[${names[key]}]`] as const);
+export const showTokens = (text: string, names: TokenNames): string => tokenPairs(names).reduce((shown, [token, name]) => shown.replaceAll(token, () => name), text);
+export const readTokens = (text: string, names: TokenNames): string => tokenPairs(names).reduce((read, [token, name]) => read.replaceAll(name, () => token), text);
 
 /** The dragged layer takes the place of another. */
 export function moveLayer(design: Design, id: string, onto: string): Design {
@@ -106,6 +108,10 @@ export function withStyleOf(element: DesignElement, from: DesignElement): Design
   }
   if (styled.type === "shape" && from.type === "shape") return { ...styled, paint: from.paint };
   if (styled.type === "photo" && from.type === "photo") return { ...styled, shape: from.shape, fit: from.fit, ground: from.ground, filter: from.filter, light: from.light };
+  if ((styled.type === "button" && from.type === "button") || (styled.type === "countdown" && from.type === "countdown")) {
+    const { font, size, color, bold, paint, round } = from;
+    return { ...styled, font, size, color, bold, paint, round } as DesignElement;
+  }
   if (styled.type === "draw" && from.type === "draw") return { ...styled, color: from.color, line: from.line };
   return styled;
 }

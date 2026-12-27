@@ -1,14 +1,14 @@
-import { and, desc, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, lte, or, sql, sum } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { discounts, orders, pages } from "../../db/schema";
+import { discounts, expenses, orders, pages } from "../../db/schema";
 import type { Prices } from "../../domain/billing";
 import { bestOf, type Discount, isRunning, reducedPrices } from "../../domain/discounts";
-import type { Region } from "../../domain/regions";
+import { CURRENCIES, type Region } from "../../domain/regions";
 import { auditInsert } from "../admin/admin.repository";
 import { loadPrices } from "../payments/billing.repository";
 
 // The condition is built with and()/eq(): Drizzle drops the table names of columns written straight into a selected sql``.
-const usesOf = sql<number>`(SELECT COUNT(*) FROM ${orders} WHERE ${and(eq(orders.discountId, discounts.id), inArray(orders.status, ["paid", "refunded"]))})`;
+const usesOf = sql<number>`(SELECT COUNT(*) FROM ${orders} WHERE ${and(or(eq(orders.discountId, discounts.id), eq(orders.partnerDiscountId, discounts.id)), inArray(orders.status, ["paid", "refunded"]))})`;
 
 const DAY_MS = 86_400_000;
 const day = (now: string, days: number) => new Date(Date.parse(now) + days * DAY_MS).toISOString().slice(0, 10);
@@ -36,6 +36,33 @@ export const discountFor = async (db: Db, { discountId }: { discountId: number |
 
 export const findDiscountByCode = async (db: Db, code: string, now: string): Promise<Discount | undefined> => (await listRunning(db, now, { code })).find((discount) => discount.code === code);
 
+/** T-115: the partner whose code the owner filled in, while that code runs. */
+export async function partnerOf(db: Db, { discountId }: { discountId: number | null }, now: string): Promise<{ id: number; commissionPercent: number } | null> {
+  if (discountId === null || !(await listRunning(db, now, { id: discountId })).some(({ id }) => id === discountId)) return null;
+  const found = await db.select({ id: discounts.id, commissionPercent: discounts.commissionPercent, partner: discounts.partner }).from(discounts).where(eq(discounts.id, discountId)).get();
+  return found?.partner ? found : null;
+}
+
+export type Money = { currency: "IDR" | "USD"; orders: number; sales: number; earned: number; paidOut: number };
+
+/** What each partner brought in and what we still owe them. Rupiah and dollars are never added up. */
+export async function listPartners(db: Db) {
+  const [partners, sold, paid] = await db.batch([
+    db.select({ id: discounts.id, code: discounts.code, partner: discounts.partner, percent: discounts.percent, commissionPercent: discounts.commissionPercent, isActive: discounts.isActive }).from(discounts).where(isNotNull(discounts.partner)).orderBy(desc(discounts.id)),
+    db.select({ id: orders.partnerDiscountId, currency: orders.currency, orders: count(), sales: sum(orders.amount), earned: sum(orders.commission) }).from(orders).where(and(isNotNull(orders.partnerDiscountId), eq(orders.status, "paid"))).groupBy(orders.partnerDiscountId, orders.currency),
+    db.select({ id: expenses.partnerDiscountId, currency: expenses.currency, total: sum(expenses.amount) }).from(expenses).where(isNotNull(expenses.partnerDiscountId)).groupBy(expenses.partnerDiscountId, expenses.currency),
+  ]);
+  return partners.map((partner) => ({
+    ...partner,
+    partner: partner.partner ?? "",
+    money: CURRENCIES.flatMap((currency): Money[] => {
+      const sales = sold.find((row) => row.id === partner.id && row.currency === currency);
+      const paidOut = Number(paid.find((row) => row.id === partner.id && row.currency === currency)?.total ?? 0);
+      return sales || paidOut > 0 ? [{ currency, orders: sales?.orders ?? 0, sales: Number(sales?.sales ?? 0), earned: Number(sales?.earned ?? 0), paidOut }] : [];
+    }),
+  }));
+}
+
 export async function setPageDiscount(db: Db, pageId: number, discountId: number | null, now: string): Promise<void> {
   await db.update(pages).set({ discountId, updatedAt: now }).where(eq(pages.id, pageId));
 }
@@ -49,11 +76,11 @@ export async function loadOffer(db: Db, region: Region, now: string): Promise<Of
   return best ? { prices: reducedPrices(normal, best.percent), sale: { percent: best.percent, lastDay: best.lastDay, normal } } : { prices: normal, sale: null };
 }
 
-export type DiscountValues = Pick<typeof discounts.$inferInsert, "percent" | "firstDay" | "lastDay" | "maxUses" | "isPublic" | "isActive">;
+export type DiscountValues = Pick<typeof discounts.$inferInsert, "percent" | "firstDay" | "lastDay" | "maxUses" | "isPublic" | "isActive" | "partner" | "commissionPercent">;
 
 export const listDiscounts = (db: Db) =>
   db
-    .select({ id: discounts.id, code: discounts.code, percent: discounts.percent, firstDay: discounts.firstDay, lastDay: discounts.lastDay, maxUses: discounts.maxUses, isPublic: discounts.isPublic, isActive: discounts.isActive, uses: usesOf })
+    .select({ id: discounts.id, code: discounts.code, percent: discounts.percent, firstDay: discounts.firstDay, lastDay: discounts.lastDay, maxUses: discounts.maxUses, isPublic: discounts.isPublic, isActive: discounts.isActive, partner: discounts.partner, commissionPercent: discounts.commissionPercent, uses: usesOf })
     .from(discounts)
     .orderBy(desc(discounts.id))
     .all();

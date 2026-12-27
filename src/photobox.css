@@ -1,0 +1,38 @@
+/* T-117: the photobox on the page where guests share their photos. src/client/photobox.ts sets the attributes. */
+.box-view {
+  aspect-ratio: 4 / 3;
+  max-height: 62svh;
+}
+.box-stage[data-layout="grid"] .box-view {
+  aspect-ratio: 1;
+}
+.box-stage[data-layout="single"] .box-view {
+  aspect-ratio: 4 / 5;
+  width: min(100%, 49svh);
+}
+.box-view video[data-mirrored] {
+  transform: scaleX(-1);
+}
+.box-stage[data-look="mono"] video {
+  filter: grayscale(1) contrast(1.1);
+}
+.box-stage[data-look="warm"] video {
+  filter: sepia(0.25) saturate(1.1) brightness(1.05);
+}
+.box-count {
+  font-size: clamp(5rem, 24vw, 9rem);
+  text-shadow: 0 0.1em 0.4em rgb(0 0 0 / 0.5);
+}
+.box-flash {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .box-flash {
+    transition: opacity 250ms;
+  }
+  .box-flash[data-on] {
+    opacity: 0.85;
+    transition: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { DESIGN_FONTS } from "./fonts";
-import { type CardDesign, type Design, type DesignElement, type DrawElement, type Entrance, fillText, GUEST_TOKEN, type Names, type Paint, type PhotoElement, type Shape, SHEET_WIDTH, sheetOf, type TextElement } from "./model";
+import { type ButtonElement, type CardDesign, type CountdownElement, type Design, type DesignElement, type DrawElement, type Entrance, fillText, type Names, type Paint, type PhotoElement, type Shape, SHEET_WIDTH, sheetOf, type TextElement } from "./model";
 
 /**
  * How a design looks, as CSS. The editor puts it on React elements and the guest page writes it into a style sheet,
@@ -59,8 +59,11 @@ export function roomFor(text: string, w: number, size: number): number {
   }
   return lines;
 }
-/** Room for a name like this is there in every design. */
-const USUAL_NAME = "x".repeat(12);
+/** Room for words like these is there in every design. */
+const usual = (length: number) => "x".repeat(length);
+const USUAL_EVENT = { date: usual(28), time: usual(20), place: usual(24) };
+/** Names as long as most are, to lay a text out before it is known who and where. */
+export const usualNames = ({ guest, sender, event }: Names): Names => ({ guest: guest === null ? null : usual(12), sender, people: usual(16), event: event && { ...event, ...USUAL_EVENT } });
 /** About 11 px on a phone; a name that needs less takes another line. */
 const SMALLEST_FIT = 32;
 
@@ -69,11 +72,11 @@ function linesOf(text: string, { w, spacing }: TextElement, size: number): numbe
   return text.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(width(line) / w)), 0);
 }
 
-/** The letter size for this guest. An estimate, since the server cannot measure letters, but the same one in the editor and on the page. */
+/** The letter size for this guest and event. An estimate, since the server cannot measure letters, but the same one in the editor and on the page. */
 export function fittedSize(text: TextElement, names: Names | null): number {
-  if (!text.fit || !names?.guest || !text.text.includes(GUEST_TOKEN)) return text.size;
-  const room = linesOf(fillText(text, { ...names, guest: USUAL_NAME }), text, text.size);
+  if (!text.fit || !names) return text.size;
   const filled = fillText(text, names);
+  const room = linesOf(fillText(text, usualNames(names)), text, text.size);
   let scale = 1;
   while (text.size * scale > SMALLEST_FIT && linesOf(filled, text, text.size * scale) > room) scale -= 0.05;
   return Math.max(Math.min(SMALLEST_FIT, text.size), Math.round(text.size * scale));
@@ -133,6 +136,30 @@ function textStyle(text: TextElement, names: Names | null): Style {
   };
 }
 
+/** A long word on a button gets smaller letters rather than a second line. */
+export function buttonStyle({ text, font, size, bold, color, paint, round, w, h }: ButtonElement): Style {
+  const width = [...text].reduce((sum, letter) => sum + (SQUARE.test(letter) ? 1.02 : LETTER_WIDTH * 1.12), 0);
+  return { fontFamily: fontStack(font), fontSize: wide(Math.min(size, h * 0.7, (w * 0.9) / Math.max(1, width))), fontWeight: bold ? "700" : "400", color, background: paintCss(paint), borderRadius: wide((Math.min(w, h) / 2) * (round / 100)) };
+}
+
+const CELL_GAP = 0.02;
+/** Four numbers next to each other, each over its word. The words share one size, in the variable of src/design.css. */
+export function countdownStyle({ font, size, bold, color, paint, round, w, h }: CountdownElement, names: Names | null): Style {
+  const cell = (w * (1 - 3 * CELL_GAP)) / 4;
+  const longest = Math.max(4, ...(names?.event?.units ?? []).map((unit) => [...unit].reduce((sum, letter) => sum + (SQUARE.test(letter) ? 1.9 : 1), 0)));
+  const digits = Math.min(size, cell / 1.9, h * 0.55);
+  return {
+    fontFamily: fontStack(font),
+    fontSize: wide(digits),
+    fontWeight: bold ? "700" : "400",
+    color,
+    gap: wide(w * CELL_GAP),
+    "--dz-cell": paint ? paintCss(paint) : "none",
+    "--dz-corner": wide((Math.min(cell, h) / 2) * (round / 100)),
+    "--dz-unit": wide(Math.min(digits * 0.42, (cell * 0.88) / (longest * 0.58))),
+  };
+}
+
 /** What is inside the box. Without names a text has the size its owner gave it. */
 export function innerStyle(element: DesignElement, names: Names | null = null): Style {
   switch (element.type) {
@@ -146,6 +173,10 @@ export function innerStyle(element: DesignElement, names: Names | null = null): 
       return { color: element.color };
     case "photo":
       return element.fit === "whole" ? { background: element.ground } : {};
+    case "button":
+      return buttonStyle(element);
+    case "countdown":
+      return countdownStyle(element, names);
   }
 }
 

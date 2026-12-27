@@ -3,6 +3,8 @@ import { asksGifts, OCCASION_CONTENT } from "../src/domain/occasion-content";
 import { isOccasion, OCCASIONS } from "../src/domain/occasions";
 import { guestPath } from "../src/domain/guest-link";
 import { formatChoices, OCCASION_FORMATS, PAGE_FORMATS } from "../src/domain/page-formats";
+import { PAGE_THEME_NAMES } from "../src/domain/themes";
+import { cakeOf } from "../src/views/public/formats/cake";
 import { LOCALE_CODES } from "../src/i18n/locales";
 import { publicMessages } from "../src/i18n/public-messages";
 import { createHarness, outcome, previewOf, type Harness } from "./harness";
@@ -52,6 +54,24 @@ describe("T-031 formats and the two products", () => {
     // A page from before formats existed can stay as it is.
     expect(formatChoices("christmas", "scroll")).toEqual([...OCCASION_FORMATS.christmas, "scroll"]);
     for (const locale of LOCALE_CODES) expect(publicMessages(locale).admits(4)).toContain("4");
+  });
+
+  test("T-110 the birthday cake carries the age, and is another cake in every neighbouring theme", async () => {
+    const cookie = await h.signUp("kue@example.com");
+    const editor = await h.createPage(cookie, "birthday_card", "kue-ultah");
+    expect(await outcome(h.request(`${editor}/format`, { method: "PUT", cookie, json: { format: "cake" } }))).toBe("ok");
+    const preview = async () => (await h.request(previewOf(editor), { cookie })).text();
+    expect((await preview()).match(/class="cake-flame/g)?.length).toBe(5);
+    expect(await outcome(h.request(`${editor}/occasion-details`, { method: "PUT", cookie, json: { turning: "27" } }))).toBe("ok");
+    const html = await preview();
+    expect(html).toContain('data-cake="lit"');
+    expect(html.match(/class="cake-flame/g)?.length).toBe(2);
+    // The words are on the page for readers without scripts.
+    expect(html).toContain('id="inside"');
+    const wedding = await h.createPage(cookie, "wedding", "kue-nikah");
+    expect(await outcome(h.request(`${wedding}/format`, { method: "PUT", cookie, json: { format: "cake" } }))).toBe("invalid_input");
+    const looks = PAGE_THEME_NAMES.map((theme) => JSON.stringify(cakeOf(theme)));
+    looks.slice(1).forEach((look, index) => expect(look).not.toBe(looks[index]));
   });
 
   test("a card has no people, events or stories, and gifts only where they belong", async () => {

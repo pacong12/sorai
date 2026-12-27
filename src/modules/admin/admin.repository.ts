@@ -1,4 +1,4 @@
-import { and, count, desc, eq, like, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNull, like, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { user } from "../../db/auth-schema";
 import { auditLogs, musicTracks, orders, pageMembers, pages, plans, type AuditAction, type AuditEntityType, type PageStatus } from "../../db/schema";
@@ -131,6 +131,7 @@ export async function listAllTracks(db: Db) {
   return db
     .select({ id: musicTracks.id, title: musicTracks.title, artist: musicTracks.artist, license: musicTracks.license, storageKey: musicTracks.storageKey, bytes: musicTracks.bytes, isActive: musicTracks.isActive })
     .from(musicTracks)
+    .where(isNull(musicTracks.pageId))
     .orderBy(desc(musicTracks.id))
     .all();
 }

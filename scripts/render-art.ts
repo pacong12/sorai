@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PAGE_THEME_NAMES, scenePicture, signOccasion } from "../src/domain/themes";
+import { inTint, tintOf, tintSpec, tintsOf } from "../src/domain/theme-tints";
 import { OCCASION_LOOKS, OccasionArt, type OccasionKey } from "../src/views/marketing/motifs";
 import { SCENE_LOOKS, SceneThumbnail } from "../src/views/scenes";
 
@@ -35,9 +36,13 @@ for (const occasion of Object.keys(OCCASION_LOOKS) as OccasionKey[]) {
 const sceneFolders = [join(OUT, "../scenes"), join(import.meta.dir, "../public/assets/scenes")];
 for (const folder of sceneFolders) mkdirSync(folder, { recursive: true });
 for (const theme of PAGE_THEME_NAMES) {
-  const sky = SCENE_LOOKS[theme].cover.includes("bg-primary") ? "primary" : "base-200";
-  for (const occasion of ["", signOccasion(theme) ?? ""]) {
-    const picture = String(SceneThumbnail({ theme, occasion, background: themeColor(theme, sky) }));
-    for (const folder of sceneFolders) await Bun.write(join(folder, `${scenePicture(theme, occasion)}.svg`), picture);
+  const dark = SCENE_LOOKS[theme].cover.includes("bg-primary");
+  for (const tint of tintOf(theme, "") ? tintsOf(theme) : [undefined]) {
+    const spec = tintSpec(theme, tint);
+    const background = spec ? spec[dark ? "main" : "sky"] : themeColor(theme, dark ? "primary" : "base-200");
+    for (const occasion of new Set(["", signOccasion(theme) ?? ""])) {
+      const picture = inTint(String(SceneThumbnail({ theme, occasion, background })), theme, tint);
+      for (const folder of sceneFolders) await Bun.write(join(folder, `${scenePicture(theme, occasion, tint)}.svg`), picture);
+    }
   }
 }

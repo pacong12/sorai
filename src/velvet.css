@@ -1,0 +1,221 @@
+/* The velvet curtain: a small theatre with gold braid and lace (drawings in src/views/scenes/velvet.tsx). */
+[data-body="velvet"] {
+  --stage: var(--color-neutral);
+  --mat: 0.75rem;
+  --mat-color: var(--d-gold);
+  --mat-edge: var(--d-shine);
+  --mat-line: var(--d-dark);
+  --mat-radius: 0;
+  --pane: 0;
+  --scallop: radial-gradient(circle at 50% 50%, #000 0.62rem, #0000 0.66rem) 0 0 / 1.1rem 1.1rem round;
+}
+[data-body="velvet"] .page-stage::before {
+  background: repeating-linear-gradient(90deg, var(--d-cloth) 0 1.6rem, var(--d-dark) 3.2rem, var(--d-cloth) 4.8rem, var(--d-light) 6.4rem, var(--d-cloth) 8rem);
+  opacity: 0.55;
+}
+[data-body="velvet"] .page-stage .page-heading {
+  color: var(--d-gold);
+}
+/* A paper card on a lace mat */
+[data-body="velvet"] .card {
+  border: 0;
+  border-radius: 0;
+  background: var(--d-paper);
+  mask: var(--scallop), linear-gradient(#000 0 0) 50% / calc(100% - 1rem) calc(100% - 1rem) no-repeat;
+  padding: 1rem;
+}
+[data-body="velvet"] .card > .card-body {
+  padding: 1.75rem 1.4rem;
+  border: 1.5px solid var(--color-secondary);
+  outline: 1.5px dotted var(--color-secondary);
+  outline-offset: 0.3rem;
+}
+[data-body="velvet"] :not([data-page-events]) > .card {
+  background: var(--color-base-200);
+}
+[data-body="velvet"] .page-tile {
+  border: 2px solid var(--color-secondary);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  justify-content: center;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+[data-body="velvet"] .page-tile > * {
+  color: inherit;
+}
+[data-body="velvet"] .page-lines {
+  border-radius: 0;
+  border-block: 3px double var(--color-secondary);
+  background: none;
+}
+[data-body="velvet"] .page-open {
+  border: 0;
+  padding-inline: 2rem;
+  box-shadow: inset 0 0 0 2px var(--color-secondary), inset 0 0 0 4px var(--color-secondary-content);
+}
+[data-body="velvet"] .page-menu {
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+[data-body="velvet"] .page-menu .btn-ghost {
+  color: inherit;
+}
+[data-body="velvet"] .envelope {
+  --paper: var(--color-primary);
+}
+[data-body="velvet"] .envelope-seal {
+  background: var(--color-secondary);
+  color: var(--color-secondary-content);
+}
+[data-body="velvet"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 3px double var(--color-secondary);
+  outline-offset: -0.75rem;
+}
+[data-body="velvet"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+.framed-photo[data-frame="velvet-theatre"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="velvet-theatre"] > img {
+  inset: 3% 8% auto;
+  width: 84%;
+  height: 92%;
+}
+.framed-photo[data-frame="velvet-lace"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="velvet-lace"] > img {
+  inset: 19.5%;
+  width: 61%;
+  height: 61%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="velvet-gilded"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="velvet-gallery"] {
+  aspect-ratio: 300 / 210;
+}
+.framed-photo:is([data-frame="velvet-gilded"], [data-frame="velvet-gallery"]) > img {
+  inset: 1.5rem;
+  inset: 8% 9%;
+  width: 82%;
+  height: 84%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="velvet"][data-format="scroll"] {
+    --cover-wait: 1.5;
+  }
+  [data-body="velvet"] {
+    --part: 2.8s;
+    --open-at: 1.6s;
+  }
+  [data-body="velvet"][data-occasion="wedding"] {
+    --part: 4s;
+    --open-at: 2.4s;
+  }
+  /* The curtains meet in the middle and are drawn aside */
+  .velvet-curtain {
+    transform-box: view-box;
+    transform-origin: 452px 0;
+    animation: velvet-part var(--part) cubic-bezier(0.55, 0, 0.2, 1) 350ms backwards;
+  }
+  /* Nobody sees the stage before the curtain opens */
+  [data-body="velvet"] .scene-sheet:last-child {
+    animation: velvet-show 600ms ease-out calc(var(--open-at) - 700ms) backwards;
+  }
+  .tassel {
+    animation: velvet-swing 2.6s ease-in-out calc(var(--step, 0ms) * -4) infinite alternate;
+  }
+  .chandelier {
+    transform-origin: 0 -54px;
+    animation: velvet-chandelier 6s ease-in-out infinite alternate;
+  }
+  .doily {
+    animation: velvet-turn 90s linear infinite;
+  }
+  .bubble {
+    animation: velvet-bubble 1.8s linear calc(var(--step, 0ms) * -4) infinite;
+  }
+  .rings {
+    animation: velvet-rings 1.4s cubic-bezier(0.3, 1.4, 0.5, 1) var(--open-at) backwards;
+  }
+  .valance .swag {
+    animation: velvet-drop 1.3s cubic-bezier(0.3, 1.3, 0.5, 1) var(--step, 0ms) backwards;
+  }
+  /* Cards are uncovered from the middle, like the stage */
+  [data-body="velvet"] [data-seen] > .card,
+  [data-body="velvet"] [data-seen] > .page-gallery > .photo-card {
+    animation: velvet-reveal 1.2s cubic-bezier(0.5, 0, 0.2, 1) 150ms backwards;
+  }
+  [data-body="velvet"] [data-seen] > .card ~ .card,
+  [data-body="velvet"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 400ms;
+  }
+}
+@keyframes velvet-part {
+  from {
+    transform: translateX(-214px) scaleX(1.1);
+  }
+}
+@keyframes velvet-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes velvet-swing {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes velvet-chandelier {
+  from {
+    transform: rotate(-0.5deg);
+  }
+  to {
+    transform: rotate(0.5deg);
+  }
+}
+@keyframes velvet-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes velvet-bubble {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+}
+@keyframes velvet-rings {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes velvet-drop {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes velvet-reveal {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

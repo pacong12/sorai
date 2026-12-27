@@ -6,7 +6,7 @@ import { Button, Card, CopyButton, Field, Form, HiddenField, LinkButton, RadioGr
 import { mapPoint } from "../../domain/map-point";
 import { STICKER_NAMES, stickerPicture, STICKERS } from "../../domain/stickers";
 import type { PublicMessages } from "../../i18n/public-messages";
-import { bodyOf, FramedPhoto } from "../scenes/body";
+import { bodyOf, type Dress, FramedPhoto } from "../scenes/body";
 import type { CoverPhoto } from "../../domain/occasion-content";
 import type { PageTheme } from "../../domain/themes";
 import { VoiceField, VoicePlayer } from "./voice";
@@ -14,7 +14,7 @@ import type { Viewer } from "./page-view";
 import { photoUrl } from "../../lib/photo-url";
 
 /** The theme draws its ornament above it; PublicPageView provides which. */
-export const ThemeContext = createContext<PageTheme>("roses");
+export const ThemeContext = createContext<Dress>("roses");
 
 export function PageHeading({ children }: { children: Child }) {
   const ornament = bodyOf(useContext(ThemeContext))?.heading;
@@ -85,6 +85,9 @@ export function PeopleBlock({ people, photos, layout, m }: PeopleBlockProps) {
 
 /** A private event only opens with the code of a guest invited to it. */
 export const calendarLink = (base: string, event: EventRow, viewer: Viewer) => `${base}/${event.id}${event.isPrivate && viewer.recipientCode ? `?to=${viewer.recipientCode}` : ""}`;
+
+/** The owner's own link, or a search for the pin or the address. */
+export const mapLink = ({ mapsUrl, latitude, longitude, venueName, address }: EventRow) => mapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(latitude === null || longitude === null ? `${venueName}, ${address}` : `${latitude},${longitude}`)}`;
 
 export function EventsBlock({ events, calendarBase, viewer, m, locale }: { events: EventRow[]; calendarBase?: string | undefined; viewer: Viewer; m: PublicMessages; locale: string }) {
   if (events.length === 0) return null;

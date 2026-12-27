@@ -5,7 +5,7 @@ import type { Sale } from "../../domain/finance";
 import { wibDay } from "../../domain/wib";
 import { auditInsert } from "../admin/admin.repository";
 
-export type ExpenseValues = Pick<typeof expenses.$inferSelect, "day" | "category" | "note" | "amount" | "currency">;
+export type ExpenseValues = Pick<typeof expenses.$inferSelect, "day" | "category" | "note" | "amount" | "currency" | "partnerDiscountId">;
 export type Expense = ExpenseValues & { id: number };
 export type PaidSale = Sale & { publicId: string; provider: "nyecan" | "polar" };
 
@@ -20,7 +20,7 @@ export async function listSales(db: Db): Promise<PaidSale[]> {
   return rows.flatMap(({ paidAt, ...sale }) => (paidAt ? [{ ...sale, day: wibDay(paidAt) }] : []));
 }
 
-const COLUMNS = { id: expenses.id, day: expenses.day, category: expenses.category, note: expenses.note, amount: expenses.amount, currency: expenses.currency };
+const COLUMNS = { id: expenses.id, day: expenses.day, category: expenses.category, note: expenses.note, amount: expenses.amount, currency: expenses.currency, partnerDiscountId: expenses.partnerDiscountId };
 
 export const listExpenses = (db: Db): Promise<Expense[]> => db.select(COLUMNS).from(expenses).orderBy(desc(expenses.day), desc(expenses.id)).all();
 

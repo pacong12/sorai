@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react"
 import type { Occasion } from "@domain/occasions"
+import { demoPath } from "@domain/demo-path"
 import { formatChoices, type PageFormat } from "@domain/page-formats"
 import type { PageTheme } from "@domain/themes"
 import { Button } from "@/components/ui/button"
@@ -9,14 +10,14 @@ import { ScreenPreview, ScreenToggle, useScreen } from "@/components/screen-prev
 import { site } from "@/lib/i18n"
 import { cn } from "cn"
 
-type DemoDialogProps = { occasion: Occasion; template: { name: string; theme: PageTheme }; format?: PageFormat; /** What to do with the look on screen, such as a button that uses it. */ action?: (format: PageFormat) => ReactNode }
+type DemoDialogProps = { occasion: Occasion; template: { name: string; theme: PageTheme }; format?: PageFormat; tint?: string; /** What to do with the look on screen, such as a button that uses it. */ action?: (format: PageFormat) => ReactNode }
 
 /** A finished sample page on a phone or a desktop, in each format the occasion offers. */
-export function DemoDialog({ occasion, template, format: first, action }: DemoDialogProps) {
+export function DemoDialog({ occasion, template, format: first, tint, action }: DemoDialogProps) {
   const formats = formatChoices(occasion)
   const [format, setFormat] = useState<PageFormat>(first ?? formats[0] ?? "scroll")
   const [screen, setScreen] = useScreen()
-  const address = `/demo/${occasion}/${template.theme}/${format}`
+  const address = demoPath(occasion, template.theme, format, tint)
   return (
     <Dialog onOpenChange={(open) => open && first && setFormat(first)}>
       <DialogTrigger render={<Button size="sm" variant="outline" aria-label={`${site.seeDemo}: ${template.name}`} />}>{site.seeDemo}</DialogTrigger>

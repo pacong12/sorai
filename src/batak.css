@@ -1,0 +1,236 @@
+/* The village on Lake Toba: ulos and carved coils (drawings in src/views/scenes/batak.tsx). */
+[data-body="batak"] {
+  --stage: var(--d-dark);
+  --mat: 0.85rem;
+  --mat-color: var(--d-dark);
+  --mat-edge: var(--d-cloth);
+  --mat-line: var(--d-white);
+  --mat-radius: 0;
+  --pane: 0;
+  /* The arrow points of the woven border */
+  --points: conic-gradient(from 45deg at 0.55rem 50%, var(--d-white) 90deg, #0000 0) 0 0 / 1.1rem 0.8rem repeat-x;
+}
+[data-body="batak"] .page-stage::before {
+  background: repeating-linear-gradient(90deg, var(--d-cloth) 0 0.3rem, #0000 0 2.4rem, var(--d-white) 0 2.5rem, #0000 0 4.6rem);
+  opacity: 0.2;
+}
+[data-body="batak"] .page-stage .page-heading {
+  color: var(--d-gold);
+}
+/* Woven ends above and below, with a fringe */
+[data-body="batak"] .card {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: linear-gradient(var(--d-cloth) 0 0) 0 0 / 100% 0.9rem no-repeat, linear-gradient(var(--d-cloth) 0 0) 0 100% / 100% 0.9rem no-repeat, var(--color-base-100);
+}
+[data-body="batak"] .card::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.7rem;
+  background: repeating-linear-gradient(90deg, var(--d-cloth) 0 3px, #0000 0 8px);
+}
+[data-body="batak"] .card::before {
+  content: "";
+  position: absolute;
+  inset: 0.05rem 0 auto;
+  height: 0.8rem;
+  background: var(--points);
+}
+[data-body="batak"] .card > .card-body {
+  padding: 2.4rem 1.5rem 2.3rem;
+}
+[data-body="batak"] .card ~ .card {
+  margin-top: 1rem;
+}
+[data-body="batak"] .page-tile {
+  border: 0;
+  border-block: 0.4rem solid var(--d-cloth);
+  border-radius: 0;
+  background: var(--d-dark);
+  color: #fffaf0;
+}
+[data-body="batak"] .page-tile > * {
+  color: inherit;
+}
+[data-body="batak"] .page-lines {
+  border: 0;
+  border-inline: 0.5rem solid var(--d-cloth);
+  border-radius: 0;
+  background: var(--color-base-200);
+}
+/* The gable of the house */
+[data-body="batak"] .page-open {
+  border: 0;
+  border-radius: 0;
+  height: auto;
+  padding: 1.15rem 2.6rem 0.75rem;
+  background: var(--d-cloth);
+  color: #fffaf0;
+  clip-path: polygon(50% 0, 62% 0.45rem, 100% 0.9rem, 95% 100%, 5% 100%, 0 0.9rem, 38% 0.45rem);
+}
+[data-body="batak"] .page-menu {
+  border: 0;
+  background: var(--d-dark);
+  color: #fffaf0;
+}
+[data-body="batak"] .page-menu .btn-ghost {
+  color: inherit;
+}
+[data-body="batak"] .envelope {
+  --paper: var(--d-cloth);
+}
+[data-body="batak"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -0.7rem;
+}
+[data-body="batak"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+.framed-photo[data-frame="batak-gable"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="batak-gable"] > img {
+  inset: 14% 13% auto;
+  width: 74%;
+  height: 78.5%;
+  clip-path: polygon(50% 0, 62% 9%, 78% 19%, 100% 34%, 100% 100%, 0 100%, 0 34%, 22% 19%, 38% 9%);
+}
+.framed-photo[data-frame="batak-wheel"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="batak-wheel"] > img {
+  inset: 18%;
+  width: 64%;
+  height: 64%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="batak-cloth"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="batak-cloth"] > img {
+  inset: 4.2% 14%;
+  width: 72%;
+  height: 91.6%;
+}
+.framed-photo[data-frame="batak-wide"] {
+  aspect-ratio: 300 / 210;
+}
+.framed-photo[data-frame="batak-wide"] > img {
+  inset: 7.6% 14%;
+  width: 72%;
+  height: 84.8%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-body="batak"][data-format="scroll"] {
+    --cover-wait: 1;
+  }
+  .valance .ulos-drop {
+    animation: ulos-drop 1.6s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+  }
+  .solu {
+    animation: solu 44s linear -14s infinite;
+  }
+  .solu-near {
+    animation: solu-near 5s ease-in-out infinite alternate;
+  }
+  .dayung {
+    transform-origin: 2px -18px;
+    animation: dayung 1.5s ease-in-out infinite alternate;
+  }
+  .riak {
+    animation: riak 3s ease-in-out calc(var(--step, 0ms) * -4) infinite alternate;
+  }
+  .taganing {
+    animation: taganing 460ms ease-in-out calc(var(--step, 0ms) * -1.4) infinite alternate;
+  }
+  .tortor {
+    transform-origin: 0 0;
+    animation: tortor 1.8s ease-in-out infinite alternate;
+  }
+  /* The houses come out of the morning mist, near ones first */
+  [data-body="batak"] .scene-sheet:nth-child(3) {
+    animation: batak-mist 1.8s ease-out 200ms backwards;
+  }
+  [data-body="batak"] .scene-sheet:last-child {
+    animation: batak-mist 1.4s ease-out 900ms backwards;
+  }
+  /* Two ends of a cloth drawn apart */
+  [data-body="batak"] [data-seen] > .card {
+    animation: ulos-spread 1.1s cubic-bezier(0.3, 0.9, 0.3, 1) 150ms backwards;
+  }
+  [data-body="batak"] [data-seen] > .card ~ .card {
+    animation-delay: 420ms;
+  }
+  [data-body="batak"] [data-seen] > .page-gallery > .photo-card {
+    animation: batak-mist 1.2s ease-out 150ms backwards;
+  }
+  [data-body="batak"] [data-seen] > .page-gallery > .photo-card:nth-child(even) {
+    animation-delay: 400ms;
+  }
+}
+@keyframes ulos-drop {
+  from {
+    transform: translateX(-2400px);
+  }
+}
+@keyframes solu {
+  from {
+    transform: translateX(-900px);
+  }
+  to {
+    transform: translateX(900px);
+  }
+}
+@keyframes solu-near {
+  from {
+    transform: translate(-14px, 2px) rotate(-1deg);
+  }
+  to {
+    transform: translate(14px, -2px) rotate(1deg);
+  }
+}
+@keyframes dayung {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+@keyframes riak {
+  from {
+    transform: translateX(-12px);
+    opacity: 0.2;
+  }
+}
+@keyframes taganing {
+  to {
+    transform: translateY(3px);
+  }
+}
+@keyframes tortor {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+@keyframes batak-mist {
+  from {
+    opacity: 0;
+    transform: translateY(2.2rem);
+  }
+}
+@keyframes ulos-spread {
+  from {
+    transform: scaleY(0.1);
+    opacity: 0;
+  }
+}

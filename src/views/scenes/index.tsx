@@ -17,6 +17,14 @@ import { melayu, melayuProps } from "./melayu";
 import { france, franceProps, franceValance } from "./france";
 import { mexico, mexicoProps, mexicoValance } from "./mexico";
 import { portugal, portugalProps, portugalValance } from "./portugal";
+import { letter, letterProps, letterValance } from "./letter";
+import { mihrab, mihrabProps, mihrabValance } from "./mihrab";
+import { bouquet, bouquetProps, bouquetValance } from "./bouquet";
+import { pixel, pixelProps, pixelValance } from "./pixel";
+import { vinyl, vinylProps, vinylValance } from "./vinyl";
+import { minang, minangProps, minangValance } from "./minang";
+import { batak, batakProps, batakValance } from "./batak";
+import { velvet, velvetProps, velvetValance } from "./velvet";
 import { jawa, jawaProps } from "./southeast-asia";
 
 type SceneLook = {
@@ -36,7 +44,17 @@ type SceneLook = {
 
 const LIGHT = { cover: "bg-base-200 text-base-content", title: "text-primary" };
 
+const DARK = { cover: "bg-primary text-primary-content", title: "text-secondary" };
+
 export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
+  velvet: { ...DARK, sheets: velvet, props: velvetProps, propsDepth: 3, valance: velvetValance },
+  letter: { ...LIGHT, sheets: letter, props: letterProps, propsDepth: 4, valance: letterValance },
+  mihrab: { ...DARK, sheets: mihrab, props: mihrabProps, propsDepth: 4, valance: mihrabValance },
+  bouquet: { ...LIGHT, sheets: bouquet, props: bouquetProps, propsDepth: 4, valance: bouquetValance },
+  pixel: { ...LIGHT, sheets: pixel, props: pixelProps, propsDepth: 4, valance: pixelValance },
+  vinyl: { ...LIGHT, sheets: vinyl, props: vinylProps, propsDepth: 4, valance: vinylValance },
+  minang: { ...LIGHT, sheets: minang, props: minangProps, propsDepth: 4, valance: minangValance },
+  batak: { ...LIGHT, sheets: batak, props: batakProps, propsDepth: 4, valance: batakValance },
   roses: { ...LIGHT, sheets: roses, props: rosesProps, propsDepth: 3 },
   party: { ...LIGHT, sheets: party, props: partyProps, propsDepth: 3 },
   campus: { ...LIGHT, sheets: campus, props: campusProps, propsDepth: 4, valance: campusValance },

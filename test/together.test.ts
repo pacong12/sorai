@@ -1,3 +1,4 @@
+import { lockAnswer } from "../src/domain/card-lock";
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { unzipSync } from "fflate";
 import { createDb } from "../src/db/client";
@@ -117,6 +118,79 @@ describe("T-092 a card that opens later", () => {
     expect((await h.request(`${editor}/opening`, { cookie, method: "PUT", json: { opensAt: null, timezone: "UTC" } })).status).toBe(404);
     expect((await h.request(`${editor}/signing`, { cookie, method: "PUT", json: { on: true } })).status).toBe(404);
     expect((await h.request(`${editor}/voice`, { cookie, multipart: withFile("file", MP4) })).status).toBe(404);
+  });
+});
+
+describe("T-111 a card behind a question", () => {
+  const unlock = (slug: string, answer: string, headers: Record<string, string> = {}) => h.request(`/u/${slug}/unlock`, { form: { answer }, headers });
+  const lock = (editor: string, cookie: string, question: string, answer: string) => outcome(h.request(`${editor}/lock`, { cookie, method: "PUT", json: { question, answer } }));
+
+  test("capitals, spaces and punctuation do not matter, and an answer needs two characters", () => {
+    expect(["12/05/2020", "12-05-2020", " 12 05 2020 "].map(lockAnswer)).toEqual(["12052020", "12052020", "12052020"]);
+    expect(lockAnswer("Pasta Bar!")).toBe("pastabar");
+    expect(lockAnswer("東京")).toBe("東京");
+    expect(["", "a", "?!", "🎂"].map(lockAnswer)).toEqual([null, null, null, null]);
+  });
+
+  test("nothing of the card shows before the right answer, and a new answer locks it again", async () => {
+    const { cookie, editor } = await cardPage("kartu-kunci");
+    expect(await lock(editor, cookie, "Kota <pertama>?", "?")).toBe("lock_answer");
+    expect(await lock(editor, cookie, "Kota <pertama>?", "")).toBe("lock_answer");
+    expect(await lock(editor, cookie, "Kota <pertama>?", "Bandung")).toBe("ok");
+    const { page } = await (await h.request(editor, { cookie })).json<{ page: Record<string, unknown> }>();
+    expect(page).toMatchObject({ isLocked: true, lockQuestion: "Kota <pertama>?" });
+    expect(JSON.stringify(page)).not.toMatch(/bandung|lockHash/i);
+    await h.request(`${editor}/recipients`, { cookie, json: { name: "Rani" } });
+
+    const { code } = (await h.db.prepare("SELECT code FROM recipients r JOIN pages p ON p.id = r.page_id WHERE p.slug = 'kartu-kunci'").first<{ code: string }>()) ?? { code: "" };
+    const link = (await h.request(`/u/kartu-kunci?to=${code}`)).headers.get("Location") ?? "";
+    const opened = async () => (await h.db.prepare("SELECT opened_at AS at FROM recipients WHERE code = ?").bind(code).first<{ at: string | null }>())?.at;
+    const closed = await (await h.request(link)).text();
+    expect(closed).toContain("Kota &lt;pertama&gt;?");
+    expect(closed).toContain("Rani");
+    expect(closed).not.toContain("Pesan rahasia");
+    expect(closed).not.toContain("Selamat Ulang Tahun");
+    expect(await opened()).toBeNull();
+    // A reply is part of the card too.
+    expect((await h.request("/u/kartu-kunci/wishes", { form: { name: "X", message: "Y" } })).status).toBe(404);
+
+    const wrong = await unlock("kartu-kunci", "Jakarta");
+    expect(wrong.headers.get("Location")).toContain("msg=lock_wrong");
+    expect(wrong.headers.get("Set-Cookie")).toBeNull();
+    const right = await h.request("/u/kartu-kunci/unlock", { form: { answer: " BANDUNG ", to: code } });
+    expect(right.headers.get("Location")).toBe(link);
+    const set = right.headers.get("Set-Cookie") ?? "";
+    expect(set).toContain("HttpOnly");
+    expect(set).toContain("Path=/u/kartu-kunci");
+    const pass = set.split(";")[0] ?? "";
+    expect(await (await h.request(link, { cookie: pass })).text()).toContain("Pesan rahasia");
+    expect(await opened()).not.toBeNull();
+    expect(await (await h.request(link, { cookie: `${pass.slice(0, -1)}0x` })).text()).not.toContain("Pesan rahasia");
+
+    // Only the question changes: whoever opened it keeps the card.
+    expect(await lock(editor, cookie, "Kota mana?", "")).toBe("ok");
+    expect(await (await h.request(link, { cookie: pass })).text()).toContain("Pesan rahasia");
+    expect(await lock(editor, cookie, "", "4821")).toBe("ok");
+    expect(await (await h.request(link, { cookie: pass })).text()).not.toContain("Pesan rahasia");
+    expect(await outcome(h.request(`${editor}/lock`, { cookie, method: "DELETE" }))).toBe("ok");
+    expect(await (await h.request(link)).text()).toContain("Pesan rahasia");
+    expect((await unlock("kartu-kunci", "4821")).status).toBe(404);
+  });
+
+  test("guessing stops after ten tries, for the right answer as well", async () => {
+    const { cookie, editor } = await cardPage("kartu-tebak");
+    expect(await lock(editor, cookie, "", "4821")).toBe("ok");
+    const visitor = { "cf-connecting-ip": "203.0.113.9" };
+    for (let guess = 0; guess < 10; guess += 1) expect((await unlock("kartu-tebak", `10${guess}0`, visitor)).headers.get("Location")).toContain("lock_wrong");
+    expect((await unlock("kartu-tebak", "4821", visitor)).headers.get("Location")).toContain("lock_wait");
+    expect((await unlock("kartu-tebak", "4821", { "cf-connecting-ip": "203.0.113.10" })).headers.get("Set-Cookie")).toContain("card_");
+  });
+
+  test("an invitation has no lock, and strangers cannot set one", async () => {
+    const { cookie, editor } = await weddingPage("undangan-tanpa-kunci", []);
+    expect((await h.request(`${editor}/lock`, { cookie, method: "PUT", json: { question: "", answer: "4821" } })).status).toBe(404);
+    const card = await cardPage("kartu-orang");
+    expect((await h.request(`${card.editor}/lock`, { cookie, method: "PUT", json: { question: "", answer: "4821" } })).status).toBe(404);
   });
 });
 

@@ -6,6 +6,7 @@ import { mailerFromEnv } from "../email/mailer";
 import type { Bindings } from "../env";
 import { DAILY_CRON, FREQUENT_CRON, MINUTE_CRON } from "../crons";
 import worker from "../index";
+import { PAGE_HOST_HEADER } from "../modules/domains/serve-domain";
 import { backupDatabase } from "./backup";
 import { fileBucket } from "./file-bucket";
 import { migrate } from "./migrate";
@@ -18,7 +19,10 @@ const MINUTE_MS = 60_000;
 const FREQUENT_MINUTES = 15;
 const DAILY_HOUR_UTC = 18;
 const REQUIRED = ["BASE_URL", "BETTER_AUTH_SECRET", "IP_HASH_SALT"] as const;
-const OPTIONAL = ["SEARCH_INDEXING", "RESEND_API_KEY", "EMAIL_FROM", "NYECAN_API_KEY", "NYECAN_WEBHOOK_SECRET", "POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET", "POLAR_PRODUCT_ID", "POLAR_SANDBOX", "NYECAN_BASE_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "APPLE_CLIENT_ID", "APPLE_CLIENT_SECRET"] as const satisfies readonly (keyof Bindings)[];
+const OPTIONAL = ["SEARCH_INDEXING", "RESEND_API_KEY", "EMAIL_FROM", "NYECAN_API_KEY", "NYECAN_WEBHOOK_SECRET", "POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET", "POLAR_PRODUCT_ID", "POLAR_SANDBOX", "NYECAN_BASE_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "APPLE_CLIENT_ID", "APPLE_CLIENT_SECRET", "VIDEO_R2_ACCESS_KEY_ID", "VIDEO_R2_SECRET_ACCESS_KEY", "VIDEO_R2_ENDPOINT", "VIDEO_R2_BUCKET", "PEXELS_API_KEY", "CUSTOM_DOMAIN_TOKEN", "CUSTOM_DOMAIN_ZONE", "CUSTOM_DOMAIN_TARGET"] as const satisfies readonly (keyof Bindings)[];
+
+/** A name with a dot that does not end in a number, so no address of a machine. */
+const OWN_DOMAIN = /\.[a-z][a-z0-9-]*$/;
 
 type Settings = Record<string, string | undefined>;
 type Folders = { data: string; public: string; migrations: string; /** Made by scripts/render-share.ts. */ share?: string };
@@ -53,7 +57,7 @@ export function createServer(settings: Settings, folders: Folders) {
   const sqlite = openDatabase(join(folders.data, "db.sqlite"));
   const migrated = migrate(sqlite, folders.migrations);
   const env = serverBindings(settings, sqlite, folders);
-  const origin = new URL(env.BASE_URL).origin;
+  const { origin, hostname: ownHost } = new URL(env.BASE_URL);
 
   const offsite = offsiteFrom(settings);
   const pending = new Set<Promise<unknown>>();
@@ -65,13 +69,18 @@ export function createServer(settings: Settings, folders: Folders) {
 
   async function handle(request: Request): Promise<Response> {
     const { pathname, search } = new URL(request.url);
+    const host = (request.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "");
+    const isOwnDomain = OWN_DOMAIN.test(host) && host !== ownHost && !host.endsWith(`.${ownHost}`);
     // Like run_worker_first in wrangler.jsonc: /app/* gets its security headers from the app.
     if ((request.method === "GET" || request.method === "HEAD") && pathname !== "/" && !pathname.startsWith("/app/")) {
       const file = await env.ASSETS?.fetch(request);
       if (file && file.status !== 404) return file;
     }
     // Behind the proxy the request says http://; the app decides on secure cookies by the public address.
-    return worker.fetch(new Request(origin + pathname + search, request), env, context);
+    const forwarded = new Request(origin + pathname + search, request);
+    forwarded.headers.delete(PAGE_HOST_HEADER);
+    if (isOwnDomain) forwarded.headers.set(PAGE_HOST_HEADER, host);
+    return worker.fetch(forwarded, env, context);
   }
 
   /** The copy is made before the first await, so before the jobs that follow. */

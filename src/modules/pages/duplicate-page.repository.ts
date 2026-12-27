@@ -1,13 +1,13 @@
 import { eq, getTableColumns, getTableName } from "drizzle-orm";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { Db } from "../../db/client";
-import { giftAccounts, pageDesignAssets, pageDesigns, pageEvents, pagePeople, pages, pageStories } from "../../db/schema";
+import { giftAccounts, pageDesignAssets, pageDesigns, pageEvents, pageNumbers, pagePeople, pages, pageStories } from "../../db/schema";
 import { err, ok, type Result } from "../../lib/result";
 import { FREE_PLAN_ID } from "./pages.repository";
 
 // F-29: content is copied; recipients, RSVPs, wishes and payment state are not.
-const COPIED_PAGE_COLUMNS = ["kind", "occasion", "template_id", "title", "sender_name", "message", "opening_text", "closing_text", "allow_wishes", "locale", "rsvp_deadline", "ask_food_note", "details", "format", "hidden_parts", "gallery_layout", "youtube_id", "name_font"];
-const COPIED_CONTENT: SQLiteTable[] = [pagePeople, pageEvents, giftAccounts, pageStories, pageDesigns, pageDesignAssets];
+const COPIED_PAGE_COLUMNS = ["kind", "occasion", "template_id", "title", "sender_name", "message", "opening_text", "closing_text", "allow_wishes", "locale", "rsvp_deadline", "ask_food_note", "details", "format", "hidden_parts", "gallery_layout", "youtube_id", "name_font", "tint"];
+const COPIED_CONTENT: SQLiteTable[] = [pagePeople, pageEvents, giftAccounts, pageStories, pageNumbers, pageDesigns, pageDesignAssets];
 
 // Identifiers come from the schema, never from input; values are bound as parameters.
 const quote = (name: string) => `"${name}"`;

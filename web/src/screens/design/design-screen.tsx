@@ -1,12 +1,13 @@
-import { ArrowLeftIcon, CheckIcon, CircleAlertIcon, CopyIcon, EyeIcon, ImageIcon, LayersIcon, LayoutTemplateIcon, LockIcon, LockOpenIcon, PanelsTopLeftIcon, PaintBucketIcon, PenLineIcon, PlayIcon, Redo2Icon, ShapesIcon, SmileIcon, Trash2Icon, TypeIcon, Undo2Icon, type LucideIcon } from "lucide-react"
+import { ArrowLeftIcon, CalendarHeartIcon, CheckIcon, CircleAlertIcon, CopyIcon, EyeIcon, ImageIcon, LayersIcon, LayoutTemplateIcon, LockIcon, LockOpenIcon, PanelsTopLeftIcon, PaintBucketIcon, PenLineIcon, PlayIcon, Redo2Icon, ShapesIcon, SmileIcon, Trash2Icon, TypeIcon, Undo2Icon, type LucideIcon } from "lucide-react"
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
 import { cardIssues, contrast } from "@domain/design/checks"
+import { factsOf, firstEvent, peopleOf } from "@domain/design/event"
 import { addElements, copiesOf, patchElements, removeElements, reorder, toggleGroup, withPhoto, withStyleOf } from "@domain/design/edit"
 import { addStroke, type Pen } from "@domain/design/ink"
-import { cardSchema, type Design, type DesignElement, type Names } from "@domain/design/model"
+import { type ButtonAction, cardSchema, type Design, type DesignElement, type EventFacts, fontsIn, type Names } from "@domain/design/model"
 import { cardOf, elementsOn, sheetAt, sheetsShown } from "@domain/design/sheets"
 import { blankDesign, type SampleWords } from "@domain/design/samples"
 import { ConfirmProvider, useConfirm } from "@/components/confirm"
@@ -27,7 +28,7 @@ import { BillNotice } from "../page/bill-tab"
 import { isInSteps } from "../page/missing-parts"
 import { pageDataSchema, type PageData } from "../page/page-kit"
 import { PageMissing } from "../page/page-layout"
-import { type Asset, BackgroundPanel, DecorPanel, DrawPanel, LayersPanel, PhotosPanel, photoFrom, SamplesPanel, ShapesPanel, TextPanel } from "./add-panels"
+import { type Asset, BackgroundPanel, DecorPanel, DrawPanel, EventPanel, LayersPanel, PhotosPanel, photoFrom, SamplesPanel, ShapesPanel, TextPanel } from "./add-panels"
 import { cardPicture } from "./card-picture"
 import { EditPanel } from "./edit-panel"
 import { CropBar } from "./crop"
@@ -44,11 +45,12 @@ import { useEditor } from "./use-editor"
 import { useFonts } from "./use-fonts"
 
 const assetSchema = z.object({ storageKey: z.string(), width: z.number(), height: z.number(), isMine: z.boolean() })
-const savedSchema = z.object({ design: cardSchema.nullable(), lockVersion: z.number(), assets: z.array(assetSchema) })
+const savedSchema = z.object({ design: cardSchema.nullable(), lockVersion: z.number(), assets: z.array(assetSchema), hasStock: z.boolean() })
 
 const PANELS: readonly (readonly [Panel, LucideIcon])[] = [
   ["samples", LayoutTemplateIcon],
   ["text", TypeIcon],
+  ["event", CalendarHeartIcon],
   ["photos", ImageIcon],
   ["draw", PenLineIcon],
   ["decor", SmileIcon],
@@ -56,7 +58,7 @@ const PANELS: readonly (readonly [Panel, LucideIcon])[] = [
   ["background", PaintBucketIcon],
   ["layers", LayersIcon],
 ]
-type Panel = "samples" | "text" | "photos" | "draw" | "decor" | "shapes" | "background" | "layers"
+type Panel = "samples" | "text" | "event" | "photos" | "draw" | "decor" | "shapes" | "background" | "layers"
 
 const WIDE = "(min-width: 64rem)"
 /** Smaller than a tablet: the tools for what is picked take the place of the tabs, close to the thumb. */
@@ -76,6 +78,13 @@ const NUDGE_FAR = 40
 const playTime = (design: Design) => Math.max(2.5, ...design.elements.map(({ delay, duration, enter }) => delay + Math.max(duration, enter === "letters" ? 4 : 0))) + 1.5
 /** Keys pressed in a field or an open menu are not for the canvas. */
 const isElsewhere = (target: EventTarget | null) => target instanceof HTMLElement && target.closest("input, textarea, [contenteditable], [role=slider], [role=dialog], [role=alertdialog], [role=listbox]") !== null
+
+const EXAMPLE_DAYS = 90
+/** Stands in until the owner has filled in an event. */
+function exampleFacts(locale: string): EventFacts {
+  const day = new Date(Date.now() + EXAMPLE_DAYS * 86_400_000).toISOString().slice(0, 10)
+  return factsOf({ startsAt: `${day}T10:00`, endsAt: `${day}T12:00`, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, venueName: `[${t.addPlace}]` }, locale)
+}
 
 type EditorProps = { base: string; data: PageData; saved: z.infer<typeof savedSchema>; /** What the page costs, after a change. */ reload: () => Promise<void> }
 
@@ -105,19 +114,32 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
   /** The drawing the next line belongs to. */
   const drawing = useRef<string | null>(null)
   const allElements = elementsOn(card)
-  useFonts(allElements.flatMap((element) => (element.type === "text" ? [element.font] : [])))
+  useFonts(fontsIn(allElements))
 
   // The card speaks its own language, not the one of the dashboard.
-  const [greeting, setGreeting] = useState({ dear: t.dear, you: t.dearYou })
+  const [greeting, setGreeting] = useState({ dear: t.dear, you: t.dearYou, buttons: t.buttonWords })
   useEffect(() => {
-    if (isLocale(page.locale)) void loadDesignTexts(page.locale).then(({ dear, dearYou }) => setGreeting({ dear, you: dearYou }))
+    if (isLocale(page.locale)) void loadDesignTexts(page.locale).then(({ dear, dearYou, buttonWords }) => setGreeting({ dear, you: dearYou, buttons: buttonWords }))
   }, [page.locale])
-  const words: SampleWords = { title: page.title, message: page.message || starter.message, ...greeting, locale: page.locale }
-  const names = useMemo((): Names => ({ guest: { short: "Rina", long: t.longName, none: null }[guest], sender: page.senderName || t.addSender }), [guest, page.senderName])
+  const isInvitation = page.kind === "invitation"
+  const { people, events, gifts } = data.content
+  const isHidden = (part: string) => page.hiddenParts.includes(part)
+  const does: ButtonAction = isHidden("rsvp") ? "map" : "rsvp"
+  const words: SampleWords = {
+    title: page.title, message: page.message || starter.message, dear: greeting.dear, you: greeting.you, locale: page.locale,
+    invite: isInvitation ? { people: peopleOf(people, page.occasion), button: { does, text: greeting.buttons[does] } } : undefined,
+  }
+  const about = useMemo(() => {
+    const first = firstEvent(events)
+    return { people: peopleOf(people, page.occasion) || `[${t.addPeople}]`, event: first ? factsOf(first, page.locale) : exampleFacts(page.locale) }
+  }, [people, events, page.occasion, page.locale])
+  const names = useMemo((): Names => ({ guest: { short: "Rina", long: t.longName, none: null }[guest], sender: page.senderName || t.addSender, ...about }), [guest, page.senderName, about])
   const widths = useMemo(() => new Map(assets.map(({ storageKey, width }) => [storageKey, width])), [assets])
-  const issues = useMemo(() => cardIssues(card, widths), [card, widths])
+  // A button for what the page does not have never reaches a guest.
+  const missing = ([["rsvp", isHidden("rsvp")], ["gifts", isHidden("gifts") || gifts.length === 0], ["wishes", !page.allowWishes]] as const).flatMap(([action, isMissing]) => (isMissing ? [action] : [])).join()
+  const issues = useMemo(() => cardIssues(card, { photoWidths: widths, missing: new Set(missing.split(",") as ButtonAction[]) }), [card, widths, missing])
   const colors = useMemo(() => {
-    const used = design.elements.flatMap((element) => (element.type === "text" || element.type === "draw" ? [element.color] : element.type === "shape" ? (element.paint.type === "solid" ? [element.paint.color] : [element.paint.from, element.paint.to]) : []))
+    const used = design.elements.flatMap((element) => [...("color" in element ? [element.color] : []), ...("paint" in element && element.paint ? (element.paint.type === "solid" ? [element.paint.color] : [element.paint.from, element.paint.to]) : [])])
     const ground = design.background.type === "solid" ? [design.background.color] : [design.background.from, design.background.to]
     return { used: [...new Set([...ground, ...used])].slice(0, 12), photo: photoColors }
   }, [design, photoColors])
@@ -156,6 +178,12 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
     setReplacing(id)
     setCropping(null)
     setPanel("photos")
+  }
+  /** A free photo is in the account now, and goes where an own one would. */
+  const take = (asset: Asset, frame: string | null) => {
+    setAssets((current) => [asset, ...current.filter(({ storageKey }) => storageKey !== asset.storageKey)])
+    if (frame) swap(frame, asset.storageKey)
+    else add([photoFrom(design, asset)])
   }
   const sizeOfPhoto = (key: string) => assets.find(({ storageKey }) => storageKey === key)
   const layFrame = (frame: DesignElement) => {
@@ -233,8 +261,11 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
     // Of several sheets it shows the first, as the guest will.
     const front = sheetAt(sheetsShown(card), 0)
     if (!front) return
+    // Everyone sees it, so an event for invited guests only stays out of it.
+    const open = firstEvent(events.filter(({ isPrivate }) => !isPrivate))
+    const sharedNames: Names = { guest: null, sender: page.senderName, people: peopleOf(people, page.occasion), event: open && factsOf(open, page.locale) }
     try {
-      const file = await cardPicture(front, { guest: null, sender: page.senderName })
+      const file = await cardPicture(front, sharedNames)
       if (!file) return
       const form = new FormData()
       form.set("file", file)
@@ -317,9 +348,10 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
   // The settings make room again once nothing is picked.
   const shown = panel === "edit" && picked.length === 0 ? (isWide ? "text" : null) : panel
   const content = shown && {
-    samples: () => <SamplesPanel key={greeting.dear} editor={editor} words={words} occasion={page.occasion} />,
-    text: () => <TextPanel {...adding} />,
-    photos: () => <PhotosPanel {...adding} price={prices.photo === 0 ? null : formatPrice(prices.photo, prices.currency)} assets={assets} onFrame={layFrame} onReplace={swapped ? (asset) => swap(swapped, asset) : null} uploading={uploading} onUpload={(files) => void upload(files, swapped)} onDeleted={(key) => setAssets((current) => current.filter(({ storageKey }) => storageKey !== key))} />,
+    samples: () => <SamplesPanel key={greeting.dear} editor={editor} words={words} occasion={page.occasion} names={{ guest: "Rina", sender: "Dito", ...about }} />,
+    text: () => <TextPanel {...adding} isInvitation={isInvitation} />,
+    event: () => <EventPanel {...adding} words={greeting.buttons} hasEvent={events.length > 0} />,
+    photos: () => <PhotosPanel {...adding} hasStock={saved.hasStock} onTaken={(asset) => take(asset, swapped)} price={prices.photo === 0 ? null : formatPrice(prices.photo, prices.currency)} assets={assets} onFrame={layFrame} onReplace={swapped ? (asset) => swap(swapped, asset) : null} uploading={uploading} onUpload={(files) => void upload(files, swapped)} onDeleted={(key) => setAssets((current) => current.filter(({ storageKey }) => storageKey !== key))} />,
     draw: () => <DrawPanel pen={pen} onPen={setPen} colors={colors} onDone={finishDrawing} />,
     decor: () => <DecorPanel {...adding} />,
     shapes: () => <ShapesPanel {...adding} />,
@@ -402,7 +434,7 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
         <Tabs orientation={isWide ? "vertical" : "horizontal"} value={shown} onValueChange={(next) => openPanel(next as Panel | "edit")} className="shrink-0 gap-0 data-horizontal:flex-col-reverse data-vertical:border-e">
           {hasLowTools ? tools : <div className="overflow-auto max-lg:border-t lg:w-21 lg:shrink-0 lg:border-e">
             <TabsList variant="line" aria-label={t.title} className="w-fit min-w-full justify-start gap-0 group-data-horizontal/tabs:h-auto">
-              {PANELS.map(([name, Icon]) => (
+              {PANELS.filter(([name]) => name !== "event" || isInvitation).map(([name, Icon]) => (
                 // On a phone a second tap closes the panel, for more room.
                 <TabsTrigger key={name} value={name} onClick={() => !isWide && shown === name && setPanel(null)} className="h-14 min-w-16 flex-col justify-center! gap-1 text-xs after:hidden data-active:text-primary dark:data-active:text-primary lg:h-16 lg:flex-none lg:data-active:bg-muted!">
                   <Icon className="size-5!" />
@@ -427,6 +459,7 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
           crop={cropSize && only?.type === "photo" ? { element: only, size: cropSize } : null}
           onCrop={setCropping}
           onEmptyFrame={askPhoto}
+          onOpenButton={() => openPanel("edit")}
           ink={shown === "draw" ? { pen, onStroke: stroke } : null}
           menu={<QuickMenu actions={actions} />}
           onAddedPage={() => openPanel("samples")}

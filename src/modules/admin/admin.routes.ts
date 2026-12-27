@@ -7,7 +7,7 @@ import { paymentOutcome } from "../../domain/payment-outcome";
 import { PLATFORM_ROLES } from "../../domain/platform-roles";
 import type { AppEnv } from "../../env";
 import { parseId, parseJson } from "../../lib/http";
-import { musicObjectKey } from "../media/serve.routes";
+import { musicObjectKey } from "../media/media.routes";
 import { sendEmailsSoon } from "../notifications/send-soon";
 import { findOrderByPublicId, listPaidOrders, recordPaymentEvent } from "../payments/payments.repository";
 import {

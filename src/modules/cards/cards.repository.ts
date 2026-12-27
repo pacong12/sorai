@@ -23,6 +23,10 @@ export async function setSignToken(db: Db, pageId: number, signToken: string | n
   await db.update(pages).set({ signToken, updatedAt: now }).where(eq(pages.id, pageId));
 }
 
+export async function setLock(db: Db, pageId: number, lock: Pick<PageRow, "lockHash" | "lockQuestion">, now: string): Promise<void> {
+  await db.update(pages).set({ ...lock, updatedAt: now }).where(eq(pages.id, pageId));
+}
+
 export async function findPageBySignToken(db: Db, signToken: string): Promise<PageRow | undefined> {
   return db.select().from(pages).where(eq(pages.signToken, signToken)).get();
 }

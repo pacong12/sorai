@@ -43,6 +43,6 @@ export async function findOfferedTheme(db: Db, templateId: number, occasion: str
   return (await listTemplateChoices(db, occasion)).find((template) => template.id === templateId)?.theme;
 }
 
-export async function setPageTemplate(db: Db, pageId: number, templateId: number, now: string) {
-  await db.update(pages).set({ templateId, updatedAt: now }).where(eq(pages.id, pageId));
+export async function setPageTemplate(db: Db, pageId: number, templateId: number, tint: string, now: string) {
+  await db.update(pages).set({ templateId, tint, updatedAt: now }).where(eq(pages.id, pageId));
 }

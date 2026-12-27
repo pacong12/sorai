@@ -10,6 +10,7 @@ import { buildIcs } from "../../domain/ics";
 import { acceptsResponses, isPubliclyVisible, rsvpDeadlinePassed } from "../../domain/page-rules";
 import { drawable, shareDay, type ShareCard } from "../../domain/share-card";
 import { type PageTheme, scenePicture } from "../../domain/themes";
+import { tintOf } from "../../domain/theme-tints";
 import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
 import { publicMessages } from "../../i18n/public-messages";
 import { waitsUntil } from "../../domain/schedule";
@@ -25,6 +26,9 @@ import { loadPageMedia } from "../media/media.repository";
 import { findTemplateTheme } from "../pages/template.repository";
 import { findRecipientByCode, invitedEventIds, markOpened, type RecipientRow } from "../recipients/recipients.repository";
 import { senderVoice } from "../voices/voices.repository";
+import { isLockedFor, tryAnswer } from "../cards/card-lock";
+import { MAX_LOCK_ANSWER } from "../../domain/card-lock";
+import { LockedCardView } from "../../views/public/locked-card";
 import { WaitingCardView } from "../../views/public/waiting-card";
 import { albumPath } from "../album/album.routes";
 import { listNotes, listWishes, saveRsvp } from "./responses.repository";
@@ -42,6 +46,8 @@ const rsvpSchema = z.object({
   pax: z.coerce.number().int().min(1).max(MAX_PAX).default(1),
   foodNote: optionalText(200),
 });
+
+const unlockSchema = z.object({ to: optionalText(8), answer: z.string().max(MAX_LOCK_ANSWER) });
 
 export const publicRoutes = new Hono<AppEnv>();
 
@@ -86,6 +92,10 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
   // T-092: until then nothing of the card leaves the server, and nobody has "opened" it.
   const opens = page.kind === "card" ? waitsUntil(page, c.get("now")()) : null;
   if (opens) return c.html(<WaitingCardView page={page} theme={await findTemplateTheme(db, page.templateId)} recipientName={recipient?.name ?? null} opens={opens} />);
+  if (await isLockedFor(c, page)) {
+    c.header("Cache-Control", "private, no-store");
+    return c.html(<LockedCardView page={page} theme={await findTemplateTheme(db, page.templateId)} recipientName={recipient?.name ?? null} recipientCode={recipient?.code ?? null} flash={c.req.query("msg")} />);
+  }
   if (recipient && !recipient.openedAt) await markOpened(db, recipient.id, c.get("now")());
   const [allContent, allMedia, wishes, theme, invitedIds, notes, voiceKey, drawing] = await Promise.all([
     loadPageContent(db, page.id),
@@ -139,7 +149,7 @@ function shareCard(page: PageRow, theme: PageTheme, events: EventRow[]): ShareCa
   const locale = isLocale(page.locale) ? page.locale : DEFAULT_LOCALE;
   const day = visibleEvents(events, []).map((event) => event.startsAt).sort()[0];
   const line = page.kind === "card" ? (page.senderName ? drawable(publicMessages(locale).from(page.senderName)) : "") : day ? shareDay(day, locale) : "";
-  return { theme, picture: scenePicture(theme, page.occasion), nameFont: page.nameFont, title: drawable(page.title || page.senderName), line };
+  return { theme, tint: tintOf(theme, page.tint), picture: scenePicture(theme, page.occasion, page.tint), nameFont: page.nameFont, title: drawable(page.title || page.senderName), line };
 }
 
 /** T-083: the picture beside the link in WhatsApp and other chats. */
@@ -148,8 +158,8 @@ publicRoutes.get("/share/:slug/card.png", async (c) => {
   if (!page) return c.notFound();
   const db = c.get("db");
   const [content, theme] = await Promise.all([loadPageContent(db, page.id), findTemplateTheme(db, page.templateId)]);
-  // Before a card opens its picture would give it away.
-  const drawn = page.format === "canvas" && !waitsUntil(page, c.get("now")()) ? await findPictureKey(db, page.id) : null;
+  // Before a card opens, or while it is locked, its picture would give it away.
+  const drawn = page.format === "canvas" && !page.lockHash && !waitsUntil(page, c.get("now")()) ? await findPictureKey(db, page.id) : null;
   const picture = drawn && (await c.env.MEDIA.get(pictureObjectKey(drawn)));
   if (picture) return c.body(await picture.arrayBuffer(), 200, { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" });
   const png = await c.env.SHARE_PICTURE?.(shareCard(page, theme, content.events)).catch((error: unknown) => console.error("Link preview failed", error));
@@ -216,9 +226,19 @@ publicRoutes.post("/u/:slug/rsvp", async (c) => {
   return redirectWithMessage(c, back, "ok_rsvp");
 });
 
+/** T-111: the right answer leaves a pass in this browser, and then the card opens as usual. */
+publicRoutes.post("/u/:slug/unlock", async (c) => {
+  const page = await loadVisiblePage(c);
+  if (!page || page.kind !== "card" || !page.lockHash || waitsUntil(page, c.get("now")())) return c.notFound();
+  const form = await parseForm(c, unlockSchema);
+  const back = pagePath(page, await resolveRecipient(c, page, form?.to));
+  const outcome = await tryAnswer(c, { ...page, lockHash: page.lockHash }, form?.answer ?? "");
+  return outcome === "open" ? c.redirect(back, 303) : redirectWithMessage(c, back, outcome);
+});
+
 publicRoutes.post("/u/:slug/wishes", async (c) => {
   const page = await loadVisiblePage(c);
-  if (!page || !page.allowWishes || waitsUntil(page, c.get("now")())) return c.notFound();
+  if (!page || !page.allowWishes || waitsUntil(page, c.get("now")()) || (await isLockedFor(c, page))) return c.notFound();
   // Before the form is read, so without the guest's own address.
   if (voiceTooLarge(c)) return redirectWithMessage(c, pagePath(page, undefined), "voice_too_large");
   const form = await parseForm(c, wishFields);

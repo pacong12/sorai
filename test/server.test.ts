@@ -50,6 +50,13 @@ describe("T-060 the app on its own server", () => {
     expect((await request("/api/v1/session", { headers: { cookie } })).status).toBe(200);
   });
 
+  test("the domain of a customer never opens the site itself, and nobody can claim to come from one", async () => {
+    const away = await request("/app/login", { headers: { host: "www.rinadito.com" } });
+    expect([away.status, away.headers.get("location")]).toEqual([302, `${BASE_URL}/app/login`]);
+    expect((await request("/", { headers: { host: "example.test", "x-page-host": "www.rinadito.com" } })).status).toBe(200);
+    expect((await request("/", { headers: { host: "www.example.test" } })).status).toBe(200);
+  });
+
   test("another site cannot post forms", async () => {
     expect((await request("/forgot-password", { method: "POST", headers: { origin: "https://evil.example", "content-type": "application/x-www-form-urlencoded" }, body: "email=a%40example.com" })).status).toBe(403);
   });

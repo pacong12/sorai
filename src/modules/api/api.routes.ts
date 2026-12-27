@@ -20,12 +20,15 @@ import { orderView, receiptView } from "../payments/payments.routes";
 import { visitorRegion } from "../payments/visitor-region";
 import { resolveSiteLocale } from "../marketing/site-locale";
 import { queueEmail, rememberLocale } from "../notifications/notifications.repository";
+import { stockRoutes } from "../stock/stock.routes";
+import { inviteRoutes } from "../members/member.routes";
 import { noticesRoutes } from "../notifications/notices.routes";
 import { sendEmailsSoon } from "../notifications/send-soon";
+import { plannerRoutes } from "../planner/planner.routes";
 import { reviewRoutes } from "../reviews/review.routes";
 import { listTemplateChoices } from "../pages/template.repository";
 
-const newPageSchema = z.strictObject({ occasion: z.string().max(40), slug: z.string().max(60), format: z.enum(PAGE_FORMATS).optional(), templateId: z.number().int().positive().optional() });
+const newPageSchema = z.strictObject({ occasion: z.string().max(40), slug: z.string().max(60), format: z.enum(PAGE_FORMATS).optional(), templateId: z.number().int().positive().optional(), tint: z.string().max(20).optional() });
 const passwordSchema = z.strictObject({ currentPassword: z.string().min(1).max(200), newPassword: z.string().min(8).max(200) });
 
 export const apiRoutes = new Hono<AppEnv>();
@@ -56,6 +59,7 @@ apiRoutes.get("/payments/:publicId/receipt", async (c) => {
 });
 
 apiRoutes.route("/notices", noticesRoutes);
+apiRoutes.route("/planners", plannerRoutes);
 
 /** What a page of this occasion can look like, before the page exists. */
 apiRoutes.get("/templates/:occasion", async (c) => {
@@ -73,7 +77,9 @@ apiRoutes.post("/pages", async (c) => {
 
 apiRoutes.route("/pages/:id{[0-9]+}", pageApiRoutes);
 
+apiRoutes.route("/invites", inviteRoutes);
 apiRoutes.route("/assets", assetRoutes);
+apiRoutes.route("/stock", stockRoutes);
 apiRoutes.route("/account/contact", contactRoutes);
 apiRoutes.route("/account/review", reviewRoutes);
 

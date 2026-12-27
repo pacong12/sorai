@@ -28,13 +28,13 @@ export function sharePictures(folder: string): ((card: ShareCard) => Promise<Uin
   // One at a time: the server has one processor, and guests' pages come first.
   let queue: Promise<unknown> = Promise.resolve();
 
-  async function draw({ theme, picture, nameFont, title, line }: ShareCard): Promise<Uint8Array> {
+  async function draw({ picture, nameFont, title, line }: ShareCard): Promise<Uint8Array> {
     engine ??= initWasm(read("resvg.wasm"));
     await engine;
     const size = TITLE_SIZES.find(([length]) => title.length <= length)?.[1] ?? 50;
     const words = [title && node("div", { fontFamily: nameFont, fontSize: size, lineHeight: 1.1, textAlign: "center", justifyContent: "center" }, title), line && node("div", { fontFamily: "modern", fontSize: 34, marginTop: 14 }, line)].filter(Boolean);
     const background = `data:image/png;base64,${read(`${picture}.png`).toString("base64")}`;
-    const card = node("div", { width: "100%", height: "100%", color: colors[theme] }, [
+    const card = node("div", { width: "100%", height: "100%", color: colors[picture] }, [
       node("img", { position: "absolute", left: 0, top: 0, ...SHARE_SIZE }, undefined, { src: background, ...SHARE_SIZE }),
       node("div", { position: "relative", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%", height: SKY_PX, padding: "16px 80px 0" }, words),
     ]);

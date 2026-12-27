@@ -58,7 +58,7 @@ export async function createHarness() {
       throw new Error("not used");
     },
   };
-  const env: Bindings = { DB: db, MEDIA: media, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID(), NYECAN_API_KEY: crypto.randomUUID(), NYECAN_WEBHOOK_SECRET: crypto.randomUUID() };
+  const env: Bindings = { DB: db, MEDIA: media, BASE_URL, BETTER_AUTH_SECRET: "test-secret-".padEnd(48, "x"), IP_HASH_SALT: "salt", ASSETS: assets, GOOGLE_CLIENT_ID: "test-google-client", GOOGLE_CLIENT_SECRET: crypto.randomUUID(), NYECAN_API_KEY: crypto.randomUUID(), NYECAN_WEBHOOK_SECRET: crypto.randomUUID(), VIDEO_R2_ACCESS_KEY_ID: "test-video-key", VIDEO_R2_SECRET_ACCESS_KEY: crypto.randomUUID(), VIDEO_R2_ENDPOINT: "https://videos.test", VIDEO_R2_BUCKET: "bucket", PEXELS_API_KEY: "test-stock-key", CUSTOM_DOMAIN_TOKEN: "test-domain-token", CUSTOM_DOMAIN_ZONE: "zone1", CUSTOM_DOMAIN_TARGET: "pages.example.net" };
   let now = "2027-01-10T03:00:00.000Z";
   const clock: Clock = () => now;
   const outbox: Mail[] = [];
@@ -69,12 +69,31 @@ export async function createHarness() {
     paymentCalls.push(call);
     return paymentResponder(call);
   };
+  /** The video bucket by path; what a browser uploads is put here by hand. */
+  const videoFiles = new Map<string, Uint8Array>();
+  const videoStorage = async (url: string, init?: RequestInit) => {
+    const { pathname, searchParams } = new URL(url);
+    if (!searchParams.get("X-Amz-Signature")) return new Response(null, { status: 403 });
+    if (init?.method === "DELETE") return new Response(null, { status: videoFiles.delete(pathname) ? 204 : 404 });
+    const file = videoFiles.get(pathname);
+    return file ? new Response(file.slice(0, 64), { status: 206, headers: { "content-range": `bytes 0-63/${file.byteLength}` } }) : new Response(null, { status: 404 });
+  };
+  /** Pexels and Cloudflare. */
+  const outsideCalls: PaymentCall[] = [];
+  let outsideResponder: (call: PaymentCall) => Response = () => new Response("not mocked", { status: 500 });
+  const outsideFetch = async (url: string, init?: RequestInit) => {
+    const call = { url, init };
+    outsideCalls.push(call);
+    return outsideResponder(call);
+  };
   const app = createApp(
     clock,
     async (mail) => {
       outbox.push(mail);
     },
     paymentFetch,
+    videoStorage,
+    outsideFetch,
   );
 
   /** Path and query of the newest link to `path` mailed to `to`. */
@@ -155,6 +174,13 @@ export async function createHarness() {
     media,
     env,
     paymentCalls,
+    outsideCalls,
+    outsideFetch,
+    respondOutside: (responder: (call: PaymentCall) => Response) => {
+      outsideResponder = responder;
+    },
+    videoFiles,
+    videoStorage,
     respondToPayments: (responder: (call: PaymentCall) => Response) => {
       paymentResponder = responder;
     },

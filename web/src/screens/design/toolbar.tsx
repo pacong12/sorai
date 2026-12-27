@@ -107,6 +107,16 @@ export function Toolbar({ editor, colors, page, onReplacePhoto, onCropPhoto, onC
         )
       case "decor":
         return <Toggle className="shrink-0" pressed={element.flip} onPressedChange={(flip) => patch({ flip }, "flip")}>{t.flip}</Toggle>
+      case "button":
+      case "countdown":
+        return (
+          <>
+            <div className="w-44 shrink-0 max-md:w-36"><FontSelect value={element.font} page={page} onChange={(font) => patch({ font, bold: element.bold && DESIGN_FONTS[font].bold }, "font")} /></div>
+            <SizeField value={element.size} onChange={(size) => patch({ size }, "size")} />
+            {element.paint && <Drop label={t.tabs.background} swatch={paintCss(element.paint)}><PaintField value={element.paint} colors={colors} onChange={(paint) => patch({ paint }, "paint")} /></Drop>}
+            {color(element.color, t.letterColor)}
+          </>
+        )
       case "text":
         return null
     }

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Db } from "../../db/client";
 import { giftKinds, personRoles } from "../../db/schema";
 import { isLocalDateTime } from "../../domain/datetime";
+import { MAX_NUMBER_VALUE, MAX_NUMBERS } from "../../domain/page-numbers";
 import { asksGifts } from "../../domain/occasion-content";
 import { occasionSpec } from "../../domain/occasions";
 import { parseHttpsUrl } from "../../domain/safe-url";
@@ -10,8 +11,9 @@ import { isTimezone } from "../../domain/timezones";
 import { optionalText, requiredText } from "../../lib/form-fields";
 import { apiError, apiOk, parseId, readJson } from "../../lib/http";
 import { err, ok, type Result } from "../../lib/result";
+import { pictureObjectKey, setPicture } from "../design/design.repository";
 import type { PageEnv } from "./page-access";
-import { deleteContent, isContentSection, saveEvent, saveGift, savePerson, saveStory, type ContentSection } from "./page-content.repository";
+import { countNumbers, deleteContent, isContentSection, saveEvent, saveGift, saveNumber, savePerson, saveStory, type ContentSection } from "./page-content.repository";
 import type { PageRow } from "./pages.repository";
 import { personMediaKeys } from "../media/media.repository";
 import { mediaObjectKey } from "../media/media.routes";
@@ -109,7 +111,20 @@ const stories: Section<z.infer<typeof storySchema>> = {
   save: saveStory,
 };
 
+const numberSchema = z.object({ value: requiredText(MAX_NUMBER_VALUE), label: requiredText(80) });
+const numbers: Section<z.infer<typeof numberSchema>> = {
+  parse: (body, page) => (page.format === "wrapped" ? parseWith(numberSchema)(body) : null),
+  save: async (db, pageId, values, rowId) => (rowId === null && (await countNumbers(db, pageId)) >= MAX_NUMBERS ? false : saveNumber(db, pageId, values, rowId)),
+};
+
 export const contentRoutes = new Hono<PageEnv>();
+
+/** T-112: the picture of a drawn invitation holds the names, the date and the place. Without one, chats show the picture the server makes. */
+async function dropOldPicture(c: Context<PageEnv>, section: ContentSection) {
+  if (section !== "people" && section !== "events") return;
+  const old = await setPicture(c.get("db"), c.get("page").id, null);
+  if (old) await c.env.MEDIA.delete(pictureObjectKey(old));
+}
 
 /** Registers "add" (POST /section) and "update" (PUT /section/:rowId) for one editor section. */
 function registerSection<V>(path: ContentSection, section: Section<V>) {
@@ -119,7 +134,9 @@ function registerSection<V>(path: ContentSection, section: Section<V>) {
     if (parsed === null) return c.notFound();
     if (!parsed.ok) return apiError(c, parsed.error);
     const saved = await section.save(c.get("db"), page.id, parsed.value, rowId);
-    return saved ? apiOk(c) : c.notFound();
+    if (!saved) return c.notFound();
+    await dropOldPicture(c, path);
+    return apiOk(c);
   };
   contentRoutes.post(`/${path}`, (c) => handle(c, null));
   contentRoutes.put(`/${path}/:rowId{[0-9]+}`, (c) => {
@@ -132,8 +149,9 @@ registerSection("people", people);
 registerSection("events", events);
 registerSection("gifts", gifts);
 registerSection("stories", stories);
+registerSection("numbers", numbers);
 
-contentRoutes.delete("/:section{people|events|gifts|stories}/:rowId{[0-9]+}", async (c) => {
+contentRoutes.delete("/:section{people|events|gifts|stories|numbers}/:rowId{[0-9]+}", async (c) => {
   const page = c.get("page");
   const section = c.req.param("section");
   const rowId = parseId(c.req.param("rowId"));
@@ -141,6 +159,7 @@ contentRoutes.delete("/:section{people|events|gifts|stories}/:rowId{[0-9]+}", as
   // The photo rows cascade with the person; their R2 objects have to be removed here.
   const photoKeys = section === "people" ? await personMediaKeys(c.get("db"), page.id, rowId) : [];
   await deleteContent(c.get("db"), section, page.id, rowId);
+  await dropOldPicture(c, section);
   if (photoKeys.length > 0) await c.env.MEDIA.delete(photoKeys.map(mediaObjectKey));
   return apiOk(c);
 });

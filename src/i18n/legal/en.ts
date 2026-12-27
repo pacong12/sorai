@@ -11,7 +11,7 @@ export const en: LegalTexts = {
     intro: `These terms cover the use of ${brand}, a paid online app for making digital invitations and greeting cards. By creating an account or paying, you agree to them.`,
     sections: [
       ["Who we are", [`${brand} is run by ${company}, at ${address}. You can reach us at ${email}.`]],
-      ["Your account", ["You must be at least 18 years old, or use the service with the permission of a parent or guardian.", "Give correct details and keep your password safe. Tell us if someone else is using your account."]],
+      ["Your account", ["You can invite others to fill in a page with you. They see its content and guest list, so only invite people you trust. Paying and publishing stay with the owner of the page.", "You must be at least 18 years old, or use the service with the permission of a parent or guardian.", "Give correct details and keep your password safe. Tell us if someone else is using your account."]],
       [
         "Prices and payment",
         [
@@ -34,6 +34,7 @@ export const en: LegalTexts = {
         [
           "The photos, text and data you add stay yours. You allow us to store and show them only to run this service.",
           "Make sure you may use them, which includes permission from the people in the photos and a lawful reason to enter guests' names and numbers.",
+          "Only upload a song of your own if you have the right to use it on a page that others can open. Rights holders can write to us, and we remove the song if they are right.",
           "You may use the designs and music we provide on your page, but not take them out to sell or to use outside this service.",
         ],
       ],
@@ -56,8 +57,10 @@ export const en: LegalTexts = {
             "Your name, email address, password in scrambled form (a hash), and the language you use.",
             "If you sign in with Google or Apple: your name, email, profile picture if provided, and an identifier from that service.",
             "Your IP address and browser type when you sign in, to keep the account safe.",
-            "The content of your pages: names, event dates and places, photos, stories, and gift account numbers if you add them.",
+            "The content of your pages: names, event dates and places, photos, videos, stories, and gift account numbers if you add them.",
             "Only if you enter it yourself under Account: your permission for tips and offers, your WhatsApp number, and the day and month of your birthday, without the year.",
+            "The email address of people you invite to manage a page with you, and your own domain if you use one.",
+            "If you use the wedding planner: your tasks, budget, payments and notes, the names and phone numbers of vendors, and who helps you with the plan.",
             "Your orders and receipts. We do not receive details of the bank account or card you pay with.",
           ],
         ],
@@ -70,7 +73,7 @@ export const en: LegalTexts = {
             "When a personal link was first opened, the RSVP, the number of people, and the check-in time at the event.",
             "A food note, if asked for. It can concern health, so only the people who manage the page can see it.",
             "Wishes, words on a card that several people sign, and voice messages that guests choose to record. They appear on the page unless the owner hides them. A reply to a greeting card is only for its sender.",
-            "Photos that guests send to the album of an event, with their name if they give it. Only the owner sees a photo until they approve it. We remove the location from a photo before it is sent.",
+            "Photos that guests send to the album of an event, with their name if they give it. Only the owner sees a photo until they approve it. We remove the location from a photo before it is sent. Pictures from the photobox stay on the guest’s phone until the guest sends them.",
             "A scrambled code made from the IP address of whoever writes a wish or sends a photo, to prevent spam.",
           ],
           "Anyone who has the link can open a page. We ask search engines not to list pages, and guest lists are never shown in public.",
@@ -80,7 +83,7 @@ export const en: LegalTexts = {
       [
         "Who helps us",
         [
-          ["Hostinger: provides the server that holds the app, the database, the photos and the voice messages.", "Cloudflare: carries and protects the traffic between visitors and that server, and keeps our backups. They are encrypted before they are sent, and Cloudflare does not have the key.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Polar: payments in US dollars. We send it the amount, order number and your language; you give Polar your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Google and Apple: only if you choose to sign in through them.", "YouTube (Google): only when a guest plays a video that the page owner added. It then receives data such as the guest's IP address, under Google's privacy policy.", "OpenStreetMap Foundation: only when a guest opens the map of a venue, or an owner places a pin. OpenStreetMap then receives data such as the IP address, and the place the owner searches for."],
+          ["Hostinger: provides the server that holds the app, the database, the photos and the voice messages.", "Cloudflare: carries and protects the traffic between visitors and that server, stores the videos that owners upload and plays them to visitors, and keeps our backups. If you use your own domain, its name is registered there too. The backups are encrypted before they are sent, and Cloudflare does not have the key.", "Nyecan: QRIS payments. It receives only the amount, order number and type of page, without a name or email.", "Polar: payments in US dollars. We send it the amount, order number and your language; you give Polar your email, country and payment details yourself, under its own privacy policy.", "Resend: sends our emails.", "Pexels: only when you search for free photos in the design editor. Pexels receives the words you search for from our server, and your browser loads the small pictures straight from Pexels, so they see your IP address.", "Google and Apple: only if you choose to sign in through them.", "YouTube (Google): only when a guest plays a video that the page owner added. It then receives data such as the guest's IP address, under Google's privacy policy.", "OpenStreetMap Foundation: only when a guest opens the map of a venue, or an owner places a pin. OpenStreetMap then receives data such as the IP address, and the place the owner searches for."],
           "Some of these providers may process data outside Indonesia. We give data to others only when the law requires it.",
         ],
       ],
@@ -93,6 +96,8 @@ export const en: LegalTexts = {
             "Permission for offers, WhatsApp number and birthday: until you remove them under Account. The WhatsApp number is deleted as soon as you take the permission back.",
             "Sign-in sessions: deleted automatically once they end, after about 30 days without use at most.",
             "A review you write about us: until you delete it under Account or delete the account. Your name and words appear on our site only if you agree, and only after we have read them.",
+            "The email address of someone you invite to manage a page: until they accept or you cancel, at most 14 days.",
+            "A wedding plan: until you delete it or your account. Whoever has its link can join it after signing in, until you turn the link off.",
             "The email address you give us to send a card to: 30 days after the card was sent.",
             "Backups: whatever is deleted from the app can stay in our backups for up to 30 days more, and then disappears from them automatically.",
             "Orders and receipts: 10 years, for tax and bookkeeping duties.",

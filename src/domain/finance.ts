@@ -2,7 +2,7 @@ import type { BillLine } from "./billing";
 import type { Currency } from "./regions";
 
 /** T-106: "refund" is money given back to a customer; the gateways do not tell us about it, so it is typed in like the rest. */
-export const EXPENSE_CATEGORIES = ["server", "domain", "ads", "fees", "refund", "other"] as const;
+export const EXPENSE_CATEGORIES = ["server", "domain", "ads", "fees", "commission", "refund", "other"] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
 export type Sale = { day: string; items: readonly BillLine[]; amount: number; totalAmount: number; currency: Currency };

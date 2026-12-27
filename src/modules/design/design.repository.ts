@@ -140,9 +140,10 @@ export async function findPictureKey(db: Db, pageId: number): Promise<string | n
   return row?.key ?? null;
 }
 
-/** Returns the picture nobody needs any more. */
-export async function setPicture(db: Db, pageId: number, key: string): Promise<string | null> {
+/** Returns the picture nobody needs any more. null = none until the editor sends another. */
+export async function setPicture(db: Db, pageId: number, key: string | null): Promise<string | null> {
   const before = await findPictureKey(db, pageId);
+  if (before === key) return null;
   await db.update(pageDesigns).set({ pictureKey: key }).where(eq(pageDesigns.pageId, pageId));
   if (!before) return null;
   const elsewhere = await db.select({ id: pageDesigns.pageId }).from(pageDesigns).where(eq(pageDesigns.pictureKey, before)).get();

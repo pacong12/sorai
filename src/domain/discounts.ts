@@ -3,6 +3,10 @@ import { BILL_ITEMS, type Prices, reduction } from "./billing";
 /** T-098. Never free: a bill of nothing would skip the gateway, and with it the receipt. */
 export const MIN_PERCENT = 5;
 export const MAX_PERCENT = 90;
+/** T-115: what a partner may earn. More than this and the sale is not worth making. */
+export const MAX_COMMISSION = 50;
+/** Of what the buyer pays, in the smallest unit of the currency. */
+export const commissionOn = (total: number, percent: number): number => Math.floor((total * percent) / 100);
 export const DISCOUNT_CODE = /^[A-Z0-9]{4,20}$/;
 
 /** A public discount is a sale: everyone gets it without a code, and the site shows the normal price crossed out. */

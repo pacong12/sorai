@@ -8,7 +8,7 @@ import { BAND, ClosingBand, LANDING_SCRIPT, LegalLinks, pageTitle, SiteShell } f
 import { breadcrumbs, faqPage, organization, service } from "./structured-data";
 
 /** Prices follow the country of the visitor (visitor-region.ts). Who really pays another way can say so at checkout. */
-export function PricingPage({ prices, sale, canPayDollars, locale, m }: Offer & { canPayDollars: boolean; locale: Locale; m: SiteMessages }) {
+export function PricingPage({ hasDomains, prices, sale, canPayDollars, locale, m }: Offer & { hasDomains: boolean; canPayDollars: boolean; locale: Locale; m: SiteMessages }) {
   return (
     <SiteShell title={pageTitle(m.pricingTitle)} description={m.pricingDescription} locale={locale} m={m} path="/pricing" scripts={[LANDING_SCRIPT]} structuredData={[organization(), service(prices, locale, m), faqPage(m.faq), breadcrumbs([{ name: m.pricingTitle, path: "/pricing" }], locale)]}>
       <section class={BAND}>
@@ -20,7 +20,7 @@ export function PricingPage({ prices, sale, canPayDollars, locale, m }: Offer & 
         </div>
       </section>
       <div class="mx-auto -mt-28 w-full max-w-6xl px-5">
-        <PricingTable prices={prices} sale={sale} m={m} locale={locale} />
+        <PricingTable hasDomains={hasDomains} prices={prices} sale={sale} m={m} locale={locale} />
         <LegalLinks m={m} locale={locale} />
       </div>
       <Faq title={m.faqTitle} questions={m.faq} />

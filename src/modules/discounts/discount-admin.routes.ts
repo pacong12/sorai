@@ -1,11 +1,11 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { isLocalDate } from "../../domain/datetime";
-import { DISCOUNT_CODE, endsAt, MAX_PERCENT, MIN_PERCENT, readCode, startsAt } from "../../domain/discounts";
+import { DISCOUNT_CODE, endsAt, MAX_COMMISSION, MAX_PERCENT, MIN_PERCENT, readCode, startsAt } from "../../domain/discounts";
 import type { AppEnv } from "../../env";
 import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
 import { requireSuperAdmin } from "../admin/require-super-admin";
-import { codeTaken, createDiscount, deleteDiscount, listDiscounts, updateDiscount } from "./discounts.repository";
+import { codeTaken, createDiscount, deleteDiscount, listDiscounts, listPartners, updateDiscount } from "./discounts.repository";
 
 const localDay = z.string().refine(isLocalDate);
 const values = {
@@ -15,15 +15,21 @@ const values = {
   maxUses: z.number().int().min(1).max(1_000_000).nullable(),
   isPublic: z.boolean(),
   isActive: z.boolean(),
+  /** T-115: empty = a code of our own. */
+  partner: z.string().trim().max(80).transform((name) => name || null).nullable().default(null),
+  commissionPercent: z.number().int().min(0).max(MAX_COMMISSION).default(0),
 };
 const changeSchema = z.strictObject(values);
 const newSchema = z.strictObject({ code: z.string().max(40).transform(readCode).pipe(z.string().regex(DISCOUNT_CODE)), ...values });
 
 /** Without an end a crossed-out price would no longer be the normal price. */
 const LONGEST_SALE_MS = 60 * 86_400_000;
-type Problem = "discount_period" | "sale_too_long";
+type Problem = "discount_period" | "sale_too_long" | "partner_public" | "partner_missing";
 function problemOf(period: z.infer<typeof changeSchema>): Problem | null {
   if (period.lastDay < period.firstDay) return "discount_period";
+  // A sale for everyone was not brought in by anyone.
+  if (period.partner && period.isPublic) return "partner_public";
+  if (!period.partner && period.commissionPercent > 0) return "partner_missing";
   return period.isPublic && endsAt(period) - startsAt(period) > LONGEST_SALE_MS ? "sale_too_long" : null;
 }
 
@@ -31,6 +37,8 @@ function problemOf(period: z.infer<typeof changeSchema>): Problem | null {
 export const discountAdminRoutes = new Hono<AppEnv>();
 
 discountAdminRoutes.get("/", async (c) => c.json({ discounts: await listDiscounts(c.get("db")) }));
+
+discountAdminRoutes.get("/partners", async (c) => c.json({ partners: await listPartners(c.get("db")) }));
 
 discountAdminRoutes.post("/", requireSuperAdmin, async (c) => {
   const body = await parseJson(c, newSchema);

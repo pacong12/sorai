@@ -2,14 +2,19 @@ import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 import { isLocalDateTime } from "../../domain/datetime";
+import { lockAnswer, MAX_LOCK_ANSWER, MAX_LOCK_QUESTION } from "../../domain/card-lock";
 import { isGoodSchedule } from "../../domain/schedule";
 import { apiError, apiOk, parseJson } from "../../lib/http";
 import type { PageEnv } from "../pages/page-access";
 import { countCardMails, MAILS_PER_CARD } from "./card-mail";
-import { setOpening, setSignToken } from "./cards.repository";
+import { lockHashFor } from "./card-lock";
+import { setLock, setOpening, setSignToken } from "./cards.repository";
 
 const openingSchema = z.strictObject({ opensAt: z.string().refine(isLocalDateTime).nullable(), timezone: z.string().max(60), sendTo: z.preprocess((value) => (value === "" ? null : value), z.string().trim().toLowerCase().max(254).pipe(z.email()).nullable().default(null)) });
 const signingSchema = z.strictObject({ on: z.boolean() });
+
+/** Without an answer the card keeps the one it has, so the question alone can be reworded. */
+const lockSchema = z.strictObject({ question: z.string().trim().max(MAX_LOCK_QUESTION), answer: z.string().trim().max(MAX_LOCK_ANSWER) });
 
 const newToken = () => crypto.randomUUID().replaceAll("-", "").slice(0, 20);
 
@@ -33,6 +38,23 @@ cardRoutes.put("/opening", cardsOnly, async (c) => {
     if ((await countCardMails(c.get("db"), c.get("page").id)) >= MAILS_PER_CARD) return apiError(c, "card_mail_limit");
   }
   await setOpening(c.get("db"), c.get("page"), opening, now);
+  return apiOk(c);
+});
+
+/** T-111: the card opens for whoever knows the PIN or the answer. A new answer also locks out who had opened it before. */
+cardRoutes.put("/lock", cardsOnly, async (c) => {
+  const body = await parseJson(c, lockSchema);
+  if (!body) return apiError(c, "invalid_input");
+  const page = c.get("page");
+  const answer = lockAnswer(body.answer);
+  if (!answer && (body.answer !== "" || !page.lockHash)) return apiError(c, "lock_answer");
+  const lockHash = answer ? await lockHashFor(answer, page.id, c.env.IP_HASH_SALT) : page.lockHash;
+  await setLock(c.get("db"), page.id, { lockHash, lockQuestion: body.question || null }, c.get("now")());
+  return apiOk(c);
+});
+
+cardRoutes.delete("/lock", cardsOnly, async (c) => {
+  await setLock(c.get("db"), c.get("page").id, { lockHash: null, lockQuestion: null }, c.get("now")());
   return apiOk(c);
 });
 

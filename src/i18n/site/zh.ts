@@ -16,7 +16,7 @@ export const zh: SiteMessages = {
   invitations: "请柬",
   cards: "贺卡",
   scenesTitle: "来自世界各地的模板",
-  ownDesign: { title: "或者自己设计贺卡", text: "从示例或空白画布开始。移动文字、照片和装饰，选择字体和颜色，添加动画，甚至可以用手指签名。每位收件人的名字会自动填入。", action: "设计我的贺卡" },
+  ownDesign: { title: "或者自己设计", text: "贺卡和邀请函都可以。从示例或空白画布开始。移动文字、照片、装饰和确认出席按钮，选择字体和颜色，添加动画，甚至可以用手指签名。每位收件人的名字会自动填入。", action: "开始设计" },
   howTitle: "使用方式",
   steps: [
     ["选择场合", "婚礼、生日、节日等。填写姓名、活动、照片和音乐。"],
@@ -69,7 +69,7 @@ export const zh: SiteMessages = {
   payAnywhere: "在印尼，通过银行或电子钱包应用的 QRIS 付款。在其他国家，使用银行卡或 Polar 提供的其他方式，以美元付款。收到付款后页面自动发布。",
   dollarsSoon: "通过 Polar 以美元刷卡付款的功能即将开放。",
   runBy: "运营方：",
-  billItems: { invitation: "请柬页面", card: "贺卡页面", photo: "照片", music: "背景音乐", theme: "高级主题", recipients: "超过 300 位收件人", checkin: "宾客二维码签到", album: "宾客相册" },
+  billItems: { invitation: "请柬页面", card: "贺卡页面", photo: "照片", music: "背景音乐", theme: "高级主题", recipients: "超过 300 位收件人", checkin: "宾客二维码签到", album: "宾客相册", video: "上传视频", domain: "自己的域名" },
   navCatalog: "模板目录",
   catalogTitle: "模板目录",
   catalogIntro: "选择场合，然后打开任意模板的演示。",
@@ -84,7 +84,7 @@ export const zh: SiteMessages = {
   format: "形式",
   screenSize: "屏幕尺寸",
   screens: { phone: "手机", desktop: "电脑" },
-  formats: { scroll: "长页面", sheet: "单张", poster: "海报", envelope: "信封", fold: "折叠卡", story: "快拍", ticket: "门票", book: "书册", canvas: "自己设计" },
+  formats: { scroll: "长页面", sheet: "单张", poster: "海报", envelope: "信封", fold: "折叠卡", story: "快拍", ticket: "门票", book: "书册", cake: "生日蛋糕", canvas: "自己设计", wrapped: "年度回顾" },
   occasions: {
     wedding: "婚礼",
     birthday: "生日",

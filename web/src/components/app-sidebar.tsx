@@ -28,7 +28,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.to}>
-              <SidebarMenuButton tooltip={item.title} isActive={pathname === item.to || (item.to === "/" && pathname.startsWith("/pages/"))} render={<NavLink to={item.to} end data-tour={item.to} />}>
+              <SidebarMenuButton tooltip={item.title} isActive={pathname === item.to || (item.to === "/" && pathname.startsWith("/pages/")) || (item.to === "/planner" && pathname.startsWith("/planner/"))} render={<NavLink to={item.to} end data-tour={item.to} />}>
                 <item.icon />
                 <span>{item.title}</span>
               </SidebarMenuButton>

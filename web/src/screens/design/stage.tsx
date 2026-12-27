@@ -17,7 +17,7 @@ import { PageHead } from "./page-head"
 import { Drawing, SheetDrawing } from "./drawing"
 import { Ink } from "./ink"
 import { IS_MAC } from "./quick-menu"
-import { t } from "./texts"
+import { t, tokenNames } from "./texts"
 import type { Editor } from "./use-editor"
 
 /** On screen, whatever the zoom. */
@@ -57,11 +57,11 @@ type Gesture = {
 function TypedText({ element, onChange, onDone }: { element: TextElement; onChange: (text: string) => void; onDone: () => void }) {
   const field = useRef<HTMLDivElement>(null)
   const start = useRef(element.text)
-  const tokens = { guest: t.addGuest, sender: t.addSender }
+  const tokens = tokenNames()
   useLayoutEffect(() => {
     const node = field.current
     if (!node) return
-    node.textContent = showTokens(start.current, { guest: t.addGuest, sender: t.addSender })
+    node.textContent = showTokens(start.current, tokenNames())
     node.focus()
     getSelection()?.selectAllChildren(node)
   }, [])
@@ -136,6 +136,8 @@ type StageProps = {
   onCrop: (id: string | null) => void
   /** A tap on a frame that has no photo yet. */
   onEmptyFrame: (id: string) => void
+  /** Its words are typed in the panel. */
+  onOpenButton: () => void
   /** Drawing by hand, instead of picking and moving. */
   ink: { pen: Pen; onStroke: (points: number[]) => void } | null
   /** Opens on a right click. */
@@ -153,7 +155,7 @@ type StageProps = {
   actions?: ReactNode
 }
 
-export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, onCrop, onEmptyFrame, ink, menu, quick, keepsFit, onPicked, onAddedPage, footer, actions }: StageProps) {
+export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, onCrop, onEmptyFrame, onOpenButton, ink, menu, quick, keepsFit, onPicked, onAddedPage, footer, actions }: StageProps) {
   const { card, view, see, design, picked, ids, change, pick, pickExactly, measure } = editor
   const { height } = sheetOf(design)
   const room = useRef<HTMLDivElement>(null)
@@ -443,6 +445,11 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
     if (photo?.type === "photo" && photo.asset && !photo.locked && !playing) {
       pickExactly([photo.id])
       return onCrop(photo.id)
+    }
+    // What a button says is typed beside the canvas.
+    if (photo?.type === "button" && !playing) {
+      pickExactly([photo.id])
+      return onOpenButton()
     }
     if (!id || playing || !design.elements.some((element) => element.id === id && element.type === "text" && !element.locked)) return
     pickExactly([id])

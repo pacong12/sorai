@@ -2,11 +2,12 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
-import { cardSchema, sheetOf } from "@domain/design/model"
-import { type Occasion } from "@domain/occasions"
+import { cardSchema, fontsIn, sheetOf } from "@domain/design/model"
+import { OCCASIONS, type Occasion } from "@domain/occasions"
 import { FormDialog } from "@/components/form-dialog"
 import { TextField } from "@/components/form-fields"
 import { CardsSkeleton, LoadError } from "@/components/loading"
+import { KindChoice } from "@/components/kind-choice"
 import { OccasionChoice } from "@/components/occasion-choice"
 import { PageStatusBadge } from "@/components/page-status-badge"
 import { Button } from "@/components/ui/button"
@@ -14,7 +15,6 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { api } from "@/lib/api"
 import { m, messageText, occasionName } from "@/lib/i18n"
-import { occasionsOf } from "@/lib/occasions"
 import { useApi } from "@/lib/use-api"
 import { SheetDrawing } from "@/screens/design/drawing"
 import { useFonts } from "@/screens/design/use-fonts"
@@ -38,7 +38,8 @@ type DesignRow = z.infer<typeof designSchema>
 /** Occasion and address, and straight on to the canvas. */
 function NewDesign() {
   const navigate = useNavigate()
-  const [occasion, setOccasion] = useState<Occasion>(occasionsOf("card").find((each) => each === "birthday_card") ?? "christmas")
+  const [occasion, setOccasion] = useState<Occasion>("wedding")
+  const { kind } = OCCASIONS[occasion]
   const create = async (form: HTMLFormElement) => {
     const result = await api("/pages", z.object({ id: z.number() }), { method: "POST", body: { occasion, slug: new FormData(form).get("slug"), format: "canvas" } })
     if (result.ok) navigate(`/pages/${result.data.id}/design`)
@@ -48,9 +49,10 @@ function NewDesign() {
   return (
     <FormDialog title={m.newDesign} description={m.noDesignsIntro} submitLabel={m.openCanvas} onSave={create} trigger={<Button>{m.newDesign}</Button>}>
       <div className="-m-1 max-h-[45dvh] overflow-y-auto p-1">
-        <OccasionChoice kind="card" value={occasion} onChange={setOccasion} className="lg:grid-cols-3" />
+        <KindChoice kind={kind} onChange={(next) => setOccasion(next === "card" ? "birthday_card" : "wedding")} className="mb-3" />
+        <OccasionChoice key={kind} kind={kind} value={occasion} onChange={setOccasion} className="lg:grid-cols-3" />
       </div>
-      <TextField label={`${m.pageAddress} (${window.location.host}/u/…)`} name="slug" required maxLength={40} placeholder="kartu-rina" />
+      <TextField label={`${m.pageAddress} (${window.location.host}/u/…)`} name="slug" required maxLength={40} placeholder={kind === "card" ? "kartu-rina" : "budi-ani"} />
     </FormDialog>
   )
 }
@@ -88,11 +90,11 @@ function DesignTile({ design }: { design: DesignRow }) {
   )
 }
 
-/** T-103: every card its owner draws, apart from the list of all pages where they are among the others. */
+/** T-103, T-112: every card and invitation its owner draws, apart from the list of all pages where they are among the others. */
 export function DesignsScreen() {
   const { data, error, reload } = useApi("/designs", designsSchema)
   const designs = data?.designs ?? []
-  useFonts(designs.flatMap(({ front }) => front?.sheets.flatMap(({ elements }) => elements.flatMap((element) => (element.type === "text" ? [element.font] : []))) ?? []))
+  useFonts(designs.flatMap(({ front }) => front?.sheets.flatMap(({ elements }) => fontsIn(elements)) ?? []))
   if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <CardsSkeleton />
   if (designs.length === 0)
     return (

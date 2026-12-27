@@ -1,3 +1,4 @@
+import { DOMAIN_STATES } from "../domain/custom-domain";
 import { EXPENSE_CATEGORIES } from "../domain/finance";
 import { TRAFFIC_KINDS } from "../domain/traffic";
 import { NAME_FONT_CODES } from "../domain/name-fonts";
@@ -9,6 +10,7 @@ import type { HideablePart, OccasionDetails } from "../domain/occasion-content";
 import type { CardDesign } from "../domain/design/model";
 import { PAGE_FORMATS } from "../domain/page-formats";
 import { sql } from "drizzle-orm";
+import { PLAN_CATEGORIES, VENDOR_STATES } from "../domain/planner";
 import { type AnySQLiteColumn, index, integer, real, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export * from "./auth-schema";
@@ -104,6 +106,8 @@ export const pages = sqliteTable(
     youtubeId: text("youtube_id"),
     /** T-080: the letters of the names and headings. */
     nameFont: text("name_font", { enum: NAME_FONT_CODES }).notNull().default("classic"),
+    /** T-121: one of the theme's colors (src/domain/theme-tints.ts); empty = its own. */
+    tint: text("tint").notNull().default(""),
     /** T-033: switched on by the owner, and billed. */
     extras: text("extras", { mode: "json" }).$type<Extra[]>().notNull().default([]),
     /** T-033: what the page may use without a paid order: rights from before, and what was free at the time. */
@@ -117,6 +121,10 @@ export const pages = sqliteTable(
     mailedAt: text("mailed_at"),
     /** T-094, cards only: the address where others add their words; null = closed. */
     signToken: text("sign_token").unique(),
+    /** T-111, cards only: salted SHA-256 of the answer that opens the card; null = no lock. */
+    lockHash: text("lock_hash"),
+    /** What the recipient is asked; null = just the PIN. */
+    lockQuestion: text("lock_question"),
     /** T-098: the discount whose code the owner filled in. */
     discountId: integer("discount_id").references((): AnySQLiteColumn => discounts.id, { onDelete: "set null" }),
     musicTrackId: integer("music_track_id").references(() => musicTracks.id, { onDelete: "set null" }),
@@ -154,6 +162,39 @@ export const pageMembers = sqliteTable(
   ],
 );
 
+/** T-119: a page under the domain of its owner. */
+export const pageDomains = sqliteTable("page_domains", {
+  pageId: integer("page_id")
+    .primaryKey()
+    .references(() => pages.id, { onDelete: "cascade" }),
+  hostname: text("hostname").notNull().unique(),
+  /** At Cloudflare, once it is paid for. */
+  remoteId: text("remote_id"),
+  state: text("state", { enum: DOMAIN_STATES }).notNull().default("waiting"),
+  checkedAt: text("checked_at").notNull().default(""),
+  createdAt: createdAt(),
+});
+
+/** T-114: someone asked to help with a page. Gone once they accept, or when it runs out. */
+export const pageInvites = sqliteTable(
+  "page_invites",
+  {
+    id: integer("id").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    /** In the link of the email: holding it is the permission. */
+    token: text("token").notNull().unique(),
+    invitedBy: text("invited_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    expiresAt: text("expires_at").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("page_invites_page_email").on(t.pageId, t.email)],
+);
+
 export const personRoles = ["groom", "bride", "celebrant", "child", "host", "sender", "partner", "graduate"] as const;
 
 /** T-103: a card its owner drew. Kept apart from pages, whose rows are read in lists. */
@@ -187,6 +228,25 @@ export const designAssets = sqliteTable(
     lastUsedAt: text("last_used_at").notNull(),
   },
   (t) => [index("design_assets_user_idx").on(t.userId)],
+);
+
+/** T-113: videos uploaded for a page; the files lie in a bucket of their own. */
+export const pageVideos = sqliteTable(
+  "page_videos",
+  {
+    storageKey: text("storage_key").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    bytes: integer("bytes").notNull(),
+    /** As measured by the owner's browser: a tall video gets a tall frame. */
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    /** On the page. false = still on its way, given up, or taken off and about to be deleted. */
+    isReady: integer("is_ready", { mode: "boolean" }).notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index("page_videos_page_idx").on(t.pageId), uniqueIndex("page_videos_one_ready").on(t.pageId).where(sql`is_ready = 1`)],
 );
 
 /** Which card shows which picture: guests may fetch a picture only through a page that is out. */
@@ -255,6 +315,22 @@ export const giftAccounts = sqliteTable("gift_accounts", {
   holderName: text("holder_name").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
 });
+
+/** T-118: the numbers of a year in review, one screen each: "365" and "days together". */
+export const pageNumbers = sqliteTable(
+  "page_numbers",
+  {
+    id: integer("id").primaryKey(),
+    pageId: integer("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    /** As the owner writes it, with their own unit: "1.204", "48 km". */
+    value: text("value").notNull(),
+    label: text("label").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [index("page_numbers_page_idx").on(t.pageId)],
+);
 
 export const pageStories = sqliteTable("page_stories", {
   id: integer("id").primaryKey(),
@@ -395,7 +471,7 @@ export const authAttempts = sqliteTable(
   "auth_attempts",
   {
     id: integer("id").primaryKey(),
-    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip", "reset_email", "reset_ip", "verify_user", "checkin_pin", "checkin_page", "discount_user"] }).notNull(),
+    scope: text("scope", { enum: ["login_email", "login_ip", "register_ip", "reset_email", "reset_ip", "verify_user", "checkin_pin", "checkin_page", "card_lock", "card_lock_page", "discount_user", "invite_user", "stock_user", "domain_user"] }).notNull(),
     keyHash: text("key_hash").notNull(),
     createdAt: createdAt(),
   },
@@ -410,8 +486,10 @@ export const musicTracks = sqliteTable("music_tracks", {
   storageKey: text("storage_key").notNull().unique(),
   bytes: integer("bytes").notNull(),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  /** T-120: a song the owner uploaded, for this page alone; null = the library. */
+  pageId: integer("page_id").references((): AnySQLiteColumn => pages.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
-});
+}, (t) => [index("music_tracks_page_idx").on(t.pageId)]);
 
 export const mediaKinds = ["cover", "person", "gallery"] as const;
 export type MediaKind = (typeof mediaKinds)[number];
@@ -463,6 +541,10 @@ export const orders = sqliteTable(
     qris: text("qris"),
     /** T-098: the discount in `items`. */
     discountId: integer("discount_id").references((): AnySQLiteColumn => discounts.id, { onDelete: "set null" }),
+    /** T-115: whose code brought this buyer, also when a larger sale set the price. */
+    partnerDiscountId: integer("partner_discount_id").references((): AnySQLiteColumn => discounts.id, { onDelete: "set null" }),
+    /** Fixed when the order is made, in its own currency; owed once it is paid. */
+    commission: integer("commission").notNull().default(0),
     paidAt: text("paid_at"),
     expiresAt: text("expires_at").notNull(),
     createdAt: createdAt(),
@@ -493,7 +575,7 @@ export const emails = sqliteTable(
   "emails",
   {
     id: integer("id").primaryKey(),
-    kind: text("kind", { enum: ["payment", "published", "password", "guest_data", "draft", "again", "birthday", "card"] }).notNull(),
+    kind: text("kind", { enum: ["payment", "published", "password", "guest_data", "draft", "again", "birthday", "card", "invite", "plan_payment"] }).notNull(),
     /** One email per thing that happened, however often it is reported. */
     dedupeKey: text("dedupe_key").notNull().unique(),
     userId: text("user_id")
@@ -553,6 +635,10 @@ export const discounts = sqliteTable("discounts", {
   maxUses: integer("max_uses"),
   isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  /** T-115: the wedding organiser or vendor who hands out this code; null = a code of our own. */
+  partner: text("partner"),
+  /** Their share of what is paid with it. */
+  commissionPercent: integer("commission_percent").notNull().default(0),
   createdAt: createdAt(),
 });
 
@@ -613,7 +699,115 @@ export const expenses = sqliteTable(
     /** In the smallest unit of `currency`, like `orders.amount`. */
     amount: integer("amount").notNull(),
     currency: text("currency", { enum: ["IDR", "USD"] }).notNull(),
+    /** T-115: a commission that was paid out, and for which code. */
+    partnerDiscountId: integer("partner_discount_id").references((): AnySQLiteColumn => discounts.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
   (t) => [index("expenses_day_idx").on(t.day)],
+);
+
+/** T-122: a wedding plan. It stands on its own and may point at an invitation, whose answers it then counts. */
+export const planners = sqliteTable(
+  "planners",
+  {
+    id: integer("id").primaryKey(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** YYYY-MM-DD, or empty while the date is open. */
+    eventOn: text("event_on").notNull().default(""),
+    /** ISO 4217; amounts are whole units of it. */
+    currency: text("currency").notNull(),
+    budget: integer("budget").notNull().default(0),
+    pageId: integer("page_id").references(() => pages.id, { onDelete: "set null" }),
+    /** Whether payments that come up are announced by email. */
+    remind: integer("remind", { mode: "boolean" }).notNull().default(true),
+    /** In the link that lets someone join; null = nobody can. */
+    joinToken: text("join_token").unique(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("planners_owner_idx").on(t.ownerId), index("planners_page_idx").on(t.pageId)],
+);
+
+/** Someone who helps: ticks off tasks, and sees amounts only when the owner says so. */
+export const plannerHelpers = sqliteTable(
+  "planner_helpers",
+  {
+    plannerId: integer("planner_id")
+      .notNull()
+      .references(() => planners.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    seesMoney: integer("sees_money", { mode: "boolean" }).notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.plannerId, t.userId] }), index("planner_helpers_user_idx").on(t.userId)],
+);
+
+export const plannerTasks = sqliteTable(
+  "planner_tasks",
+  {
+    id: integer("id").primaryKey(),
+    plannerId: integer("planner_id")
+      .notNull()
+      .references(() => planners.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    note: text("note").notNull().default(""),
+    dueOn: text("due_on").notNull().default(""),
+    /** The day it was ticked off; empty = still to do. */
+    doneOn: text("done_on").notNull().default(""),
+    /** From our list, so that a custom is not added twice; empty for their own. */
+    source: text("source").notNull().default(""),
+  },
+  (t) => [index("planner_tasks_planner_idx").on(t.plannerId)],
+);
+
+export const plannerEnvelopes = sqliteTable(
+  "planner_envelopes",
+  {
+    plannerId: integer("planner_id")
+      .notNull()
+      .references(() => planners.id, { onDelete: "cascade" }),
+    category: text("category", { enum: PLAN_CATEGORIES }).notNull(),
+    amount: integer("amount").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.plannerId, t.category] })],
+);
+
+export const plannerVendors = sqliteTable(
+  "planner_vendors",
+  {
+    id: integer("id").primaryKey(),
+    plannerId: integer("planner_id")
+      .notNull()
+      .references(() => planners.id, { onDelete: "cascade" }),
+    category: text("category", { enum: PLAN_CATEGORIES }).notNull(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull().default(""),
+    state: text("state", { enum: VENDOR_STATES }).notNull().default("candidate"),
+    price: integer("price").notNull().default(0),
+    note: text("note").notNull().default(""),
+  },
+  (t) => [index("planner_vendors_planner_idx").on(t.plannerId)],
+);
+
+export const plannerPayments = sqliteTable(
+  "planner_payments",
+  {
+    id: integer("id").primaryKey(),
+    plannerId: integer("planner_id")
+      .notNull()
+      .references(() => planners.id, { onDelete: "cascade" }),
+    vendorId: integer("vendor_id")
+      .notNull()
+      .references(() => plannerVendors.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    amount: integer("amount").notNull(),
+    dueOn: text("due_on").notNull().default(""),
+    paidOn: text("paid_on").notNull().default(""),
+  },
+  (t) => [index("planner_payments_planner_idx").on(t.plannerId), index("planner_payments_due_idx").on(t.dueOn)],
 );

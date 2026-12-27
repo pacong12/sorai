@@ -15,7 +15,7 @@ import { FeatureScene } from "./feature-scenes";
 import { BAND, ClosingBand, LANDING_SCRIPT, LegalLinks, SECTIONS, pageTitle, SiteShell } from "./site-shell";
 import { organization, service, website } from "./structured-data";
 
-type LandingProps = Offer & { /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages; reviews: readonly SiteReview[] };
+type LandingProps = Offer & { hasDomains: boolean; /** Wedding templates, for the gallery of countries. */ templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages; reviews: readonly SiteReview[] };
 
 const container = "mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-20";
 const heading = "font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl";
@@ -36,7 +36,7 @@ function Hero({ locale, m }: { locale: Locale; m: SiteMessages }) {
   );
 }
 
-export function LandingPage({ templates, prices, sale, locale, m, reviews }: LandingProps) {
+export function LandingPage({ hasDomains, templates, prices, sale, locale, m, reviews }: LandingProps) {
   return (
     <SiteShell title={pageTitle(searchTexts(locale).home)} description={m.description} locale={locale} m={m} path="/" scripts={[LANDING_SCRIPT]} structuredData={[organization(), website(locale), service(prices, locale, m)]}>
       <Hero locale={locale} m={m} />
@@ -85,7 +85,7 @@ export function LandingPage({ templates, prices, sale, locale, m, reviews }: Lan
             <p class="max-w-2xl text-lg">{m.pricingSubtitle}</p>
             <SaleNote sale={sale} locale={locale} m={m} />
           </div>
-          <PricingTable prices={prices} sale={sale} m={m} locale={locale} />
+          <PricingTable hasDomains={hasDomains} prices={prices} sale={sale} m={m} locale={locale} />
           <a href={sitePath("/pricing", locale)} class="link link-primary self-start font-medium">
             {m.pricingLink}
           </a>

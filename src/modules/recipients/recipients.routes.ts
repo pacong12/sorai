@@ -1,9 +1,10 @@
+import { liveHostname } from "../domains/domains.repository";
 import { BASE_REGION } from "../../domain/regions";
 import { Hono } from "hono";
 import { z } from "zod";
 import { INCLUDED_RECIPIENTS, isPaidFor } from "../../domain/billing";
 import { toCsv } from "../../domain/csv";
-import { guestPath } from "../../domain/guest-link";
+import { guestPath, shareUrl } from "../../domain/guest-link";
 import { DEFAULT_COUNTRY, isCountryCode, mostCommonCountry, normalizePhone } from "../../domain/phone";
 import { parseRecipientLines, planImport } from "../../domain/recipient-import";
 import { whatsappUrl } from "../../domain/whatsapp";
@@ -42,10 +43,11 @@ const importSchema = z.strictObject({ lines: z.string().max(60000), country, eve
 
 export const recipientsRoutes = new Hono<PageEnv>();
 
-const personalLink = (page: PageRow, baseUrl: string, { name, code }: RecipientWithRsvp) => new URL(guestPath(page.slug, name, code), baseUrl).toString();
+type Home = { baseUrl: string; /** The own domain of the page, once it works. */ hostname: string | null };
+const personalLink = (page: PageRow, { baseUrl, hostname }: Home, { name, code }: RecipientWithRsvp) => shareUrl(guestPath(page.slug, name, code), page.slug, baseUrl, hostname);
 
-function withLinks(page: PageRow, people: PersonName[], baseUrl: string, recipient: RecipientWithRsvp) {
-  const link = personalLink(page, baseUrl, recipient);
+function withLinks(page: PageRow, people: PersonName[], home: Home, recipient: RecipientWithRsvp) {
+  const link = personalLink(page, home, recipient);
   const { locale, kind, occasion, title, senderName } = page;
   const text = buildShareText({ locale, kind, occasion, title, senderName, people, recipientName: recipient.name, link, asksRsvp: !page.hiddenParts.includes("rsvp") });
   const { id, name, phone, sentAt, openedAt, attendance, pax, eventIds } = recipient;
@@ -73,9 +75,9 @@ recipientsRoutes.get("/recipients.csv", async (c) => {
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const [m] = await loadDashboardMessages(locale);
   const page = c.get("page");
-  const rows = await listRecipients(c.get("db"), page.id);
+  const [rows, hostname] = await Promise.all([listRecipients(c.get("db"), page.id), liveHostname(c.get("db"), page.id)]);
   const lines = rows.map((row) => {
-    const link = personalLink(page, c.env.BASE_URL, row);
+    const link = personalLink(page, { baseUrl: c.env.BASE_URL, hostname }, row);
     const attendance = row.attendance ? ((m.attendance as Record<string, string>)[row.attendance] ?? row.attendance) : "";
     return [row.name, row.phone, link, row.sentAt, row.openedAt, attendance, row.pax, row.foodNote];
   });
@@ -100,9 +102,9 @@ recipientsRoutes.post("/recipients/:rid{[0-9]+}/sent", async (c) => {
 recipientsRoutes.get("/recipients", async (c) => {
   const page = c.get("page");
   const db = c.get("db");
-  const [rows, people, maxRecipients] = await Promise.all([listRecipients(db, page.id), listPersonNames(db, page.id), maxRecipientsFor(db, page)]);
+  const [rows, people, maxRecipients, hostname] = await Promise.all([listRecipients(db, page.id), listPersonNames(db, page.id), maxRecipientsFor(db, page), liveHostname(db, page.id)]);
   return c.json({
-    recipients: rows.map((row) => withLinks(page, people, c.env.BASE_URL, row)),
+    recipients: rows.map((row) => withLinks(page, people, { baseUrl: c.env.BASE_URL, hostname }, row)),
     maxRecipients,
     country: mostCommonCountry(rows.map((row) => row.phone)),
     // BR-05: when guest data went, or when it will.
