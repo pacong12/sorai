@@ -34,7 +34,7 @@ export function DashboardLayout() {
       <ConfirmProvider>
         <SidebarProvider>
           <AppSidebar />
-          <SidebarInset>
+          <SidebarInset className="min-w-0">
             <SiteHeader crumbs={crumbsFor(pathname, pageTitle)} />
             <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 lg:p-6">
               {loading && !sameScreen ? <CardsSkeleton /> : <Outlet context={{ setPageTitle } satisfies LayoutContext} />}

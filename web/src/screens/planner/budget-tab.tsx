@@ -15,7 +15,7 @@ export function MoneyStats({ totals, budget, currency }: { totals: ReturnType<ty
   const isOver = budget > 0 && left < 0
   const items = [[p.totalBudget, budget], [p.booked, booked], [p.paid, paid], ...(budget > 0 ? [[isOver ? p.over : p.left, Math.abs(left)] as const] : [])] as const
   return (
-    <ItemGroup className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-3">
+    <ItemGroup className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))] gap-3">
       {items.map(([label, amount]) => (
         <Item key={label} role="listitem" variant="outline">
           <ItemContent className="min-w-0">
