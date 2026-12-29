@@ -17,10 +17,11 @@ async function count(c: Context<AppEnv>, area: NonNullable<ReturnType<typeof are
   const now = c.get("now")();
   const day = wibDay(now);
   const userAgent = header(c, "user-agent").slice(0, MAX_USER_AGENT);
-  const bot = botName({ userAgent, secFetchDest: header(c, "sec-fetch-dest") });
+  const ip = header(c, "cf-connecting-ip");
+  const bot = botName({ userAgent, secFetchDest: header(c, "sec-fetch-dest"), ip });
   if (bot) return addCounts(db, now, [["bot", bot]]);
   // The day is part of the hash, so the same person cannot be followed from one day to the next.
-  const hash = await saltedHash([day, area.area, header(c, "cf-connecting-ip"), userAgent].join("|"), c.env.IP_HASH_SALT);
+  const hash = await saltedHash([day, area.area, ip, userAgent].join("|"), c.env.IP_HASH_SALT);
   const isNew = await isNewVisitor(db, day, hash);
   if (area.area === "guest") return addCounts(db, now, isNew ? [["guest_views"], ["guest_visitors"]] : [["guest_views"]]);
   const counts: Count[] = [["views"], ["page", area.page]];

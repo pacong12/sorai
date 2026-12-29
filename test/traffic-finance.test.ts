@@ -37,6 +37,7 @@ describe("T-105 what a visit counts as", () => {
     expect(areaOf("/fr", LOCALE_CODES)).toEqual({ area: "site", page: "/" });
     expect(areaOf("/fr/pricing", LOCALE_CODES)).toEqual({ area: "site", page: "/pricing" });
     expect(areaOf("/ja/catalog/wedding", LOCALE_CODES)).toEqual({ area: "site", page: "/catalog/wedding" });
+    expect(areaOf("/id/wedding-planner", LOCALE_CODES)).toEqual({ area: "site", page: "/wedding-planner" });
     expect(areaOf("/u/budi-dan-ani", LOCALE_CODES)).toEqual({ area: "guest" });
     for (const path of ["/sign/abc123", "/c/budi/K0DE", "/photos/budi", "/app/pages", "/reset-password", "/catalog/wedding/x/card.png", "/health"]) expect(areaOf(path, LOCALE_CODES)).toBeNull();
   });
@@ -63,6 +64,12 @@ describe("T-105 what a visit counts as", () => {
     expect(botName({ userAgent: "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)", secFetchDest: "" })).toBe("ChatGPT");
     expect(botName({ userAgent: "curl/8.4.0", secFetchDest: "" })).toBe("Bot lain");
     expect(botName({ userAgent: "", secFetchDest: "" })).toBe("Bot lain");
+  });
+
+  test("T-124 Meta's link checkers are told by their network, whatever browser they name", () => {
+    const from = (ip: string) => botName({ userAgent: IPHONE, secFetchDest: "document", ip });
+    for (const ip of ["173.252.64.0", "173.252.127.255", "57.147.255.255", "2a03:2880:f0ff:1::1", "2803:6087::1"]) expect(from(ip)).toBe("Meta (Facebook, Instagram, Threads)");
+    for (const ip of ["", "173.252.128.0", "173.252.63.255", "57.148.0.0", "36.68.1.1", "2a03:2890::1", "2404:c0::1"]) expect(from(ip)).toBeNull();
   });
 
   test("devices and countries", () => {

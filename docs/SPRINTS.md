@@ -125,6 +125,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 112 | T-121 | Tema baru dan pilihan warna | F-44 | Selesai: delapan tema baru dengan gambar dan animasi sendiri (Tirai Beludru, Surat Bersegel, Lorong Mihrab, Bunga Cat Air, Desa Piksel, Piringan Hitam, Rumah Gadang, Ruma Bolon), 39 pilihan warna, dan 16 template baru; warna bisa dipilih di katalog, halaman template, saat membuat halaman, dan di editor. |
 | 113 | T-122 | Perencana pernikahan | F-45 | Selesai: gratis dan tidak perlu undangan. Tugas dihitung mundur dari tanggal, dengan tambahan adat dan agama; anggaran, vendor, pembayaran dengan email 7, 3, dan 1 hari sebelumnya; bekerja bersama lewat link, nominal bisa disembunyikan; jumlah tamu hadir dari undangan. Halaman publik `/wedding-planner` dan panduan; dalam 12 bahasa (panduan id dan en). |
 | 114 | T-123 | Rapikan angka planner di HP | F-45 | Selesai: angka anggaran tidak lagi patah ke baris kedua di layar kecil, dan halaman dashboard tidak melebar melewati layar tablet |
+| 115 | T-124 | Trafik lebih tepat | — | Selesai: halaman `/wedding-planner` ikut dihitung, dan pemeriksa tautan Meta dikenali dari jaringannya sehingga tidak lagi dihitung sebagai pengunjung |
 
 ## Definisi selesai (setiap sprint)
 
