@@ -14,7 +14,7 @@ import type { StructuredData } from "./structured-data";
 /** Moves the cards and small scenes of the marketing pages. */
 export const LANDING_SCRIPT = "/assets/landing.js";
 
-type SiteShellProps = { title: string; description: string; children: Child; locale: Locale; m: SiteMessages; path: string; scripts?: string[]; /** Only the languages this page is written in. */ languages?: readonly Locale[]; /** Readable, but left out of search results. */ unlisted?: boolean; shareImage?: string; structuredData?: readonly StructuredData[] };
+type SiteShellProps = { title: string; description: string; children: Child; locale: Locale; m: SiteMessages; path: string; scripts?: string[]; styles?: string[]; /** Only the languages this page is written in. */ languages?: readonly Locale[]; /** Readable, but left out of search results. */ unlisted?: boolean; shareImage?: string; structuredData?: readonly StructuredData[] };
 type ChromeProps = { locale: Locale; m: SiteMessages; path: string };
 
 /** Anchors on the landing page that the navigation and footer link to. */
@@ -134,7 +134,7 @@ function ThemeToggle({ m }: { m: SiteMessages }) {
 
 function SmallScreenMenu({ m, locale }: { m: SiteMessages; locale: Locale }) {
   return (
-    <details name="site-nav" class="dropdown dropdown-end max-md:static md:hidden">
+    <details name="site-nav" class="dropdown dropdown-end max-md:static lg:hidden">
       <summary class="btn btn-ghost btn-square min-h-11 min-w-11" aria-label="Menu">
         <svg viewBox="0 0 20 20" aria-hidden="true" class="size-6 fill-none stroke-current" stroke-width="2" stroke-linecap="round">
           <path d="M3 6H17M3 10H17M3 14H17" />
@@ -160,7 +160,7 @@ function SiteHeader({ locale, m, path }: ChromeProps) {
     <header class={`sticky top-0 z-20 ${BAND}`}>
       <nav class="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-5 py-3">
         <Wordmark locale={locale} />
-        <ul class="flex items-center max-md:hidden">
+        <ul class="flex items-center max-lg:hidden">
           {pageLinks(m, locale).map(([href, label]) => (
             <li>
               <a href={href} aria-current={isWithin(sitePath(path, locale), href) ? "page" : undefined} class="btn btn-ghost min-h-11 px-3 font-medium aria-[current]:border-transparent aria-[current]:bg-transparent aria-[current]:underline aria-[current]:underline-offset-4">
@@ -170,10 +170,10 @@ function SiteHeader({ locale, m, path }: ChromeProps) {
           ))}
         </ul>
         <div class="relative flex items-center gap-1">
-          <a href="/app/login" class="btn btn-ghost min-h-11 px-3 font-medium max-md:hidden">
+          <a href="/app/login" class="btn btn-ghost min-h-11 px-3 font-medium max-lg:hidden">
             {m.navLogin}
           </a>
-          <a href="/app/register" class="btn btn-neutral min-h-11 max-sm:hidden dark:btn-secondary">
+          <a href="/app/register" class="btn btn-neutral min-h-11 max-sm:hidden lg:max-xl:hidden dark:btn-secondary">
             {m.start}
           </a>
           <LanguageMenu locale={locale} m={m} path={path} />
@@ -246,9 +246,9 @@ const TITLE_ROOM = 60;
 export const pageTitle = (title: string): string => (title.length + brand.name.length + 3 <= TITLE_ROOM ? `${title} · ${brand.name}` : title);
 
 /** Public marketing pages: indexable, translated, in their own colorful theme. */
-export function SiteShell({ title, description, children, locale, m, path, scripts = [], languages, unlisted = false, shareImage = "/brand/share.png", structuredData = [] }: SiteShellProps) {
+export function SiteShell({ title, description, children, locale, m, path, scripts = [], styles = [], languages, unlisted = false, shareImage = "/brand/share.png", structuredData = [] }: SiteShellProps) {
   return (
-    <Document title={title} description={description} scripts={scripts} headScript="/assets/site-theme.js" shareImage={shareImage} {...(unlisted ? { noindex: "follow" as const } : {})} lang={locale} theme="site" {...(unlisted ? {} : { links: languageLinks(path, locale, languages) })} structuredData={structuredData}>
+    <Document title={title} description={description} scripts={scripts} styles={styles} headScript="/assets/site-theme.js" shareImage={shareImage} {...(unlisted ? { noindex: "follow" as const } : {})} lang={locale} theme="site" {...(unlisted ? {} : { links: languageLinks(path, locale, languages) })} structuredData={structuredData}>
       {KEEP_EMAILS}
       <div class="bg-base-100">
         <SiteHeader locale={locale} m={m} path={path} />

@@ -37,7 +37,7 @@ describe("T-061 region rules", () => {
   });
 
   test("a small dollar bill is topped up, a rupiah one and an empty one are not", () => {
-    const dollars: Prices = { invitation: 500, card: 300, photo: 20, music: 100, theme: 100, recipients: 200, checkin: 300, album: 300, video: 100, domain: 300, currency: "USD" };
+    const dollars: Prices = { invitation: 500, card: 300, photo: 20, music: 100, theme: 100, recipients: 200, checkin: 300, album: 300, video: 100, domain: 300, bundle: 900, unbranded: 300, currency: "USD" };
     expect(billFor({ photo: 3 }, {}, dollars)).toEqual({ lines: [{ code: "photo", quantity: 3, unitAmount: 20 }, { code: "minimum", quantity: 1, unitAmount: 140 }], totalAmount: 200, currency: "USD" });
     expect(billFor({ invitation: 1 }, {}, dollars).totalAmount).toBe(500);
     expect(billFor({}, {}, dollars)).toEqual({ lines: [], totalAmount: 0, currency: "USD" });
@@ -55,7 +55,7 @@ test("T-065 until Polar is set up dollar prices say they cannot be paid yet, and
   expect(html).toContain("<p>Card payments in US dollars, handled by Polar, are opening soon.</p>");
   expect(html).toContain("For now, with QRIS");
   const indonesia = await pricing(from("ID"));
-  expect(indonesia).toContain("35,000");
+  expect(indonesia).toContain("25,000");
   expect(indonesia).not.toContain("<p>Card payments in US dollars");
   const cookie = await h.signUp("belum-dolar@example.com");
   const editor = await h.createPage(cookie, "wedding", "belum-dolar", { isPaid: false });
@@ -74,11 +74,11 @@ describe("T-061 with dollar payments", () => {
     expect(us).toContain('"price":12');
     expect(us).toContain("by card or another method");
     expect(india).toContain(">$5<");
-    expect(indonesia).toContain("35,000");
+    expect(indonesia).toContain("25,000");
     const chosen = await h.request("/pricing?currency=IDR", { headers: { ...from("US"), "accept-language": "en" } });
-    expect(await chosen.text()).toContain("35,000");
+    expect(await chosen.text()).toContain("25,000");
     const cookie = chosen.headers.getSetCookie().find((value) => value.startsWith("site_currency="))?.split(";")[0] ?? "";
-    expect(await pricing({ ...from("US"), Cookie: cookie })).toContain("35,000");
+    expect(await pricing({ ...from("US"), Cookie: cookie })).toContain("25,000");
     expect(await pricing({ ...from("US"), Cookie: "site_currency=EUR" })).toContain(">$12<");
     expect(await (await h.request("/catalog/wedding", { headers: { ...from("US"), "accept-language": "en" } })).text()).toContain("From $12");
     expect(await (await h.request("/llms.txt")).text()).toContain("US dollars");

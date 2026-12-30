@@ -63,7 +63,6 @@ export function StoryFormat(props: FormatProps) {
           <Greeting viewer={viewer} greeting={cover.greeting} />
           <CoverFrame theme={theme} occasion={page.occasion} photoKey={cover.photoKey} class="my-2" />
           <Title cover={cover} class={`text-5xl ${title}`} />
-          {music}
         </div>
       ),
     },
@@ -94,6 +93,7 @@ export function StoryFormat(props: FormatProps) {
         ))}
       </div>
       <Steps m={m} />
+      {music && <div class="music-corner">{music}</div>}
       {watermark && <div class="story-mark">{watermark}</div>}
     </div>
   );
@@ -110,7 +110,7 @@ export function BookFormat(props: FormatProps) {
     <>
       <div class="book-stage relative flex flex-col items-center gap-6 bg-base-300 px-5 py-8">
         {flash && <div class="w-full max-w-md">{flash}</div>}
-        <Greeting viewer={viewer} greeting={cover.greeting} class="text-center" />
+        <Greeting viewer={viewer} greeting={cover.greeting} class="book-greeting text-center" />
         <div id="inside" class="book" data-book={flash ? "last" : "first"}>
           <section class={`book-page book-cover relative flex flex-col items-center overflow-hidden text-center ${ground}`}>
             <div class="book-names relative z-10 flex flex-1 flex-col items-center justify-center gap-4 px-6 pt-8">

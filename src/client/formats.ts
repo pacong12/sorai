@@ -1,8 +1,12 @@
 import { countedUp } from "../domain/page-numbers";
 import { setupCake } from "./cake";
+import { setupDepth } from "./depth";
+import { startSong } from "./player";
 
 /** How envelopes, folded cards, stories and books move. Without this script their content is still all there. */
 const OPENING_MS = 1300;
+/** The seal breaks, the flap lifts, and the card comes out and towards the guest. */
+const ENVELOPE_MS = 2300;
 const INTERACTIVE = "a, button, input, textarea, select, label, audio";
 
 const isPlainTap = (event: Event) => event.target instanceof Element && !event.target.closest(INTERACTIVE) && !window.getSelection()?.toString();
@@ -17,8 +21,11 @@ function after(element: Element): HTMLElement[] {
 /** A link straight to a part, or a page that just saved an answer, has nothing left to open. */
 const isOpenAlready = () => window.location.hash !== "" || document.querySelector("[data-answered]") !== null;
 
-/** Lets a theme mark the moment the guest opens the page, such as with confetti. */
-const celebrate = () => document.querySelector("main")?.toggleAttribute("data-celebrate", true);
+/** The guest opens the page: its song begins, and a theme may mark the moment, such as with confetti. */
+function celebrate(): void {
+  startSong();
+  document.querySelector("main")?.toggleAttribute("data-celebrate", true);
+}
 
 /** The long page: there is nothing below the cover to scroll to until the guest opens it. A cover taller than the screen still scrolls to its button. */
 function setupCover(calm: boolean): void {
@@ -37,34 +44,83 @@ function setupCover(calm: boolean): void {
   });
 }
 
-/** Envelope and folded card: what is inside stays out of reach until the guest opens it. */
-function setupOpening(calm: boolean): void {
-  const stage = document.querySelector<HTMLElement>("[data-opens]");
-  const opener = stage?.querySelector<HTMLAnchorElement>("[data-opener]");
-  const inside = document.querySelector<HTMLElement>("#inside");
-  if (!stage || !opener || !inside) return;
-  const later = document.querySelector<HTMLElement>("[data-opened]");
-  const rest = after(stage);
-  const show = () => {
-    stage.dataset.opens = "open";
-    inside.inert = false;
-    for (const part of rest) part.hidden = false;
+/** The drawings stand still and empty until the guest gets to them. The answer starts the watching. */
+function startInView(drawings: readonly HTMLElement[], options: IntersectionObserverInit): () => void {
+  for (const drawing of drawings) drawing.dataset.waiting = "";
+  const starts = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.removeAttribute("data-waiting");
+      starts.unobserve(target);
+    }
+  }, options);
+  return () => {
+    for (const drawing of drawings) starts.observe(drawing);
   };
-  if (stage.dataset.opens === "open" || isOpenAlready()) return show();
-  inside.inert = true;
+}
+
+/** T-128: a long page its owner drew. A cover without a button to open it has everything below it from the start. */
+function setupLong(calm: boolean): void {
+  const cover = document.querySelector<HTMLElement>("[data-long-cover]");
+  const inside = document.querySelector<HTMLElement>("[data-long-rest]");
+  const stage = cover?.closest("article");
+  if (!cover || !inside || !stage) return;
+  if (!calm) startInView([...inside.querySelectorAll<HTMLElement>(".dz")], { threshold: 0.2 })();
+  const opener = cover.querySelector<HTMLAnchorElement>('a[href="#inside"]');
+  if (!opener || isOpenAlready()) return;
+  const rest = [inside, ...after(stage)];
   for (const part of rest) part.hidden = true;
+  window.scrollTo(0, 0);
   opener.addEventListener("click", (event) => {
     event.preventDefault();
+    for (const part of rest) part.hidden = false;
+    celebrate();
+    inside.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  });
+}
+
+/** Envelope and folded card: what is inside stays out of reach until the guest opens it. A drawn card can be folded and come in an envelope (T-130). */
+function setupOpening(calm: boolean): void {
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-opens]")) setupStage(stage, calm);
+}
+function setupStage(stage: HTMLElement, calm: boolean): void {
+  const openers = stage.querySelectorAll<HTMLAnchorElement>('[data-opener], a[href="#inside"]');
+  const inside = stage.querySelector<HTMLElement>("#inside, .door-inside");
+  /** Of a drawn card, which opens to the side. */
+  const front = stage.querySelector<HTMLElement>(".door-front");
+  const rest = after(stage);
+  const later = rest.find((part) => part.matches("[data-opened]"));
+  const show = () => {
+    stage.dataset.opens = "open";
+    if (inside) inside.inert = false;
+    if (front) front.inert = true;
+    for (const part of rest) part.hidden = false;
+  };
+  stage.dataset.live = "";
+  if (stage.dataset.opens === "open" || isOpenAlready()) return show();
+  const start = front && inside && !calm ? startInView([...inside.querySelectorAll<HTMLElement>(".dz")], { threshold: 0.2 }) : undefined;
+  if (inside) inside.inert = true;
+  for (const part of rest) part.hidden = true;
+  const open = () => {
     if (stage.dataset.opens === "open") return;
     stage.dataset.opens = "open";
+    start?.();
     celebrate();
     window.setTimeout(
       () => {
         show();
         (later ?? stage).scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
       },
-      calm ? 0 : OPENING_MS,
+      calm ? 0 : stage.querySelector(".envelope") ? ENVELOPE_MS : OPENING_MS,
     );
+  };
+  for (const opener of openers)
+    opener.addEventListener("click", (event) => {
+      event.preventDefault();
+      open();
+    });
+  front?.addEventListener("click", (event) => {
+    if (isPlainTap(event)) open();
   });
 }
 
@@ -180,39 +236,27 @@ function setupSheets(calm: boolean): void {
     if (count) count.textContent = `${index + 1} / ${sheets.length}`;
     setEnds(index, sheets.length);
   };
-  const drawingOf = (sheet: Element) => sheet.querySelector<HTMLElement>(".dz");
-  // Its elements wait for the guest, or they would have moved before anybody saw it.
-  if (!calm) for (const sheet of sheets.slice(1)) drawingOf(sheet)?.toggleAttribute("data-waiting", true);
-  const starts = new IntersectionObserver(
-    (entries) => {
-      for (const { isIntersecting, target } of entries) {
-        if (!isIntersecting) continue;
-        drawingOf(target)?.removeAttribute("data-waiting");
-        starts.unobserve(target);
-      }
-    },
-    { root: track, threshold: 0.4 },
-  );
+  // Their elements wait for the guest, or they would have moved before anybody saw them.
+  if (!calm) startInView(sheets.slice(1).flatMap((sheet) => [...sheet.querySelectorAll<HTMLElement>(".dz")]), { root: track, threshold: 0.4 })();
   const turns = new IntersectionObserver(
     (entries) => {
       for (const { isIntersecting, target } of entries) if (isIntersecting && target instanceof HTMLElement) show(sheets.indexOf(target));
     },
     { root: track, threshold: 0.6 },
   );
-  for (const sheet of sheets) {
-    starts.observe(sheet);
-    turns.observe(sheet);
-  }
+  for (const sheet of sheets) turns.observe(sheet);
   root.dataset.live = "";
   show(0);
 }
 
-function setupBook(): void {
+function setupBook(calm: boolean): void {
   const book = document.querySelector<HTMLElement>("[data-book]");
   if (!book) return;
   const pages = [...book.querySelectorAll<HTMLElement>(".book-page")];
   const stage = book.parentElement ?? book;
   const last = pages.length - 1;
+  const count = stage.querySelector<HTMLElement>("[data-sheet-count]");
+  if (!calm) for (const drawing of book.querySelectorAll<HTMLElement>(".book-page:not(:first-child) .dz")) drawing.dataset.waiting = "";
   const step = (by: number) => show(Math.min(last, Math.max(0, current + by)));
   const setEnds = setupSteps(stage, book, (by) => step(by));
   let current = book.dataset.book === "last" ? last : 0;
@@ -222,6 +266,8 @@ function setupBook(): void {
       page.toggleAttribute("data-turned", i < index);
       page.inert = i !== index;
     });
+    pages[index]?.querySelector(".dz")?.removeAttribute("data-waiting");
+    if (count) count.textContent = `${index + 1} / ${pages.length}`;
     setEnds(index, pages.length);
   }
   pages.forEach((page, i) => page.style.setProperty("--leaf", String(pages.length - i)));
@@ -231,9 +277,11 @@ function setupBook(): void {
 
 export function setupFormats(calm: boolean): void {
   setupCover(calm);
+  setupLong(calm);
   setupOpening(calm);
   setupBirthday(calm);
   setupStory(calm);
   setupSheets(calm);
-  setupBook();
+  setupBook(calm);
+  setupDepth(calm);
 }

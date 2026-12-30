@@ -1,4 +1,5 @@
 import { INCLUDED_RECIPIENTS, INCLUDED_PHOTOS, MAX_PHOTOS } from "../../domain/billing";
+import { en as site } from "../site/en";
 import { plannerTexts } from "../planner-texts";
 import type { HelpWriter } from "../help-guides";
 
@@ -76,9 +77,10 @@ export const en: HelpWriter = (d, { howToPay }) => ({
                 "To swap a photo, pick it and choose *Replace photo*, or drag a new one onto it. Its size and frame stay.",
                 "Under *Photos*, lay down one of the *Empty frames* and tap it to fill it. Double-tap a photo to move it inside its frame.",
                 "If part of a photo is still cut off, choose *Whole photo* or *Match the frame to the photo*.",
-                "A design can have up to 10 pages. Press *Add a page* below the last one, and use the arrows above each page to put them in order. Recipients swipe to turn the page.",
+                "A design can have up to 10 pages. Press *Add a page* below the last one, and use the arrows above each page to put them in order. On a greeting card, recipients swipe to turn the page.",
+                "New invitations are read by scrolling: guests press *Open invitation* on the cover, then scroll down. Under *Samples*, *Add a section* adds a cover, opening, people, event, gallery or closing section in the same style. Under *How it is read*, choose *Swipe pages* if you prefer separate pages.",
                 "*Guest name* changes with the link each recipient opens.",
-                "Invitations have an *Event* tab. The hosts’ names, date, time and place there come from your event and change along with it.",
+                "Invitations have an *Event* tab. The hosts’ names and the event’s name, date, time, place and address there come from your event and change along with it.",
                 "The same tab has a countdown and buttons for the RSVP, the map, the calendar, gifts and wishes. Put them anywhere. A button takes guests to that part below your design, and the part is still there if you leave the button out.",
                 "On a computer: hold Alt while dragging to duplicate, hold Space to move around when zoomed in.",
               ],
@@ -104,7 +106,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
         ["video", "Video", [`Choose *${d.uploadVideo}* and pick an MP4 or MOV file of up to 2 minutes and 100 MB. A page holds one video, and it is added to the bill.`, "If your phone saves videos as HEVC, save it as MP4 (H.264) first, so that every guest can play it.", `You can also use YouTube, free of charge: put the video there, as *Unlisted* if only your guests should see it, and paste its link under *${d.youtubeLink}*.`, "Guests see a play button. Nothing is loaded until they press it."]],
         ["voice", "Your voice on a card", [`On a greeting card, choose *${d.record}* under *${d.voiceTitle}* and speak for up to 60 seconds. It is saved when you stop, and you can record it again.`, "The recipient presses play to hear it. A voice message is free."]],
         ["lettering", "Lettering", [`Under *${d.nameFont}* you choose the letters of the names and headings. They are made for Latin letters; other scripts keep their usual look.`]],
-        ["music", "Music", ["Pick a song from our library, free of charge.", `Or choose *${d.uploadSong}*: an MP3 of up to 10 MB that you have the right to use. It is only used on this page.`, "It never starts by itself: guests press play when they want to hear it."]],
+        ["music", "Music", ["Pick a song from our library, free of charge.", `Or choose *${d.uploadSong}*: an MP3 of up to 10 MB that you have the right to use. It is only used on this page.`, "The song starts when a guest opens the invitation or card, and can be paused at any time. A page without an opening, such as a story or a book, waits until the guest presses play."]],
         ["language", "Page language", [`Under *${d.pageLanguage}* you choose the language of the buttons and labels your guests see. There are 12. What you write yourself is not translated.`]],
       ],
     },
@@ -185,7 +187,7 @@ export const en: HelpWriter = (d, { howToPay }) => ({
       title: "Pay and publish",
       intro: "You pay once for a page, for what is on it. There is no subscription.",
       sections: [
-        ["bill", "What is on the bill", ["The page itself, and only the extras you use: photos, an uploaded video, a premium template, more recipients, check-in and the guest photo album. The estimate is shown while you work.", "The current prices are on the pricing page."]],
+        ["bill", "What is on the bill", ["The page itself, and only the extras you use: photos, an uploaded video, a premium template, more recipients, check-in and the guest photo album. The estimate is shown while you work.", `The *${site.billItems.bundle}* holds all of that at one price, except your own domain. When buying one by one costs more, the bill uses the package by itself. What you paid before comes off its price.`, `A greeting card with a free theme goes out without paying and carries a small Wrenletters line. You can remove it under *${d.tabs.bill}*.`, "The current prices are on the pricing page."]],
         ["pay", "How to pay", [howToPay, `Leave the checkout open until it says that the payment has arrived. You can also close it: the page is published either way.`]],
         ["discount", "Using a discount code", [`Choose *${d.discountCode}* at checkout, type the code and press *${d.applyCode}*. The normal price is crossed out and the new total is shown before you pay.`, "Only one discount counts at a time. If a sale is larger than your code, you get the sale."]],
         ["later", "Adding something later", [`You can keep editing after publishing. A new photo or extra gets its own small bill under *${d.tabs.bill}*, and guests see it once it is paid. Changing words, times and places costs nothing.`, "Removing something does not give money back."]],

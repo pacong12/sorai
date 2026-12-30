@@ -48,7 +48,7 @@ describe("T-017 price and template admin", () => {
     expect((await (await h.request("/pricing")).text()).replace(/\s/g, "")).toContain("Rp59.000");
     const audit = await h.db.prepare("SELECT entity_id, meta_json FROM audit_logs WHERE action = 'price.update'").first<{ entity_id: string; meta_json: string }>();
     expect(audit?.entity_id).toBe("invitation");
-    expect(JSON.parse(audit?.meta_json ?? "{}")).toEqual({ before: { amountIdr: 35_000, usdMid: 500, usdHigh: 1_200 }, after: { amountIdr: 59_000, usdMid: 500, usdHigh: 1_200 } });
+    expect(JSON.parse(audit?.meta_json ?? "{}")).toEqual({ before: { amountIdr: 25_000, usdMid: 500, usdHigh: 1_200 }, after: { amountIdr: 59_000, usdMid: 500, usdHigh: 1_200 } });
 
     // Below the gateway's minimum a bill could not be paid at all.
     for (const amountIdr of [500, 400_001]) expect(await (await put("photo", { amountIdr, usdMid: 20, usdHigh: 50 })).json()).toEqual({ error: "price_out_of_range" });

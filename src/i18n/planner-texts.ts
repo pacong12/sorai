@@ -59,7 +59,7 @@ Do before
 Note
 Overdue
 No date
-Add the tasks of a custom
+Add tasks for a custom
 Total budget
 Booked
 Paid
@@ -378,7 +378,7 @@ Una lista a la medida de tu fecha
 Cada tarea tiene su día, aunque falten pocos meses. Añade costumbres musulmanas, cristianas, hindúes o chinas.
 Un presupuesto sin sorpresas
 Mira lo previsto, lo reservado y lo pagado. Te avisamos por correo 7, 3 y 1 días antes de cada pago.
-Organizadlo juntos
+Organicen todo juntos
 Comparte un enlace con tu pareja, familia u organizador. Tú eliges quién ve los importes.
 Tus invitados, contados
 Conecta tu invitación de Wrenletters y mira cuántas personas asisten.
@@ -473,7 +473,7 @@ Veja o previsto, o reservado e o pago. Avisamos por e-mail 7, 3 e 1 dias antes d
 Planejem juntos
 Compartilhe um link com seu par, a família ou o cerimonial. Você escolhe quem vê os valores.
 Seus convidados contados
-Conecte seu convite do Wrenletters e veja quantas pessoas vêm.
+Conecte seu convite da Wrenletters e veja quantas pessoas vêm.
 Comece seu plano
 A lista de tarefas do casamento
 {n} antes
@@ -481,17 +481,17 @@ Depois do casamento
 Local|Comida e bebida|Decoração|Roupas|Maquiagem e cabelo|Foto e vídeo|Música e apresentação|Cerimônia|Alianças|Convites|Presentes|Transporte|Lua de mel|Outros
 Muçulmano|Cristão|Hindu|Chinês|Javanês|Sundanês|Minang|Batak`,
   fr: `Organisateur de mariage
-Tâches, budget et prestataires au même endroit. C'est gratuit, et l'invitation peut attendre.
+Tâches, budget et prestataires au même endroit. C’est gratuit, et l’invitation peut attendre.
 Nouveau projet
 Nom du projet
 Date du mariage
-Pas encore de date ? Vous pourrez l'ajouter plus tard.
+Pas encore de date ? Vous pourrez l’ajouter plus tard.
 Devise
 Coutumes à inclure
 Nous ajoutons leurs tâches. Tout reste modifiable.
 Créer le projet
 Plus que {n} jours
-C'est aujourd'hui
+C’est aujourd’hui
 Il y a {n} jours
 Pas encore de date
 Aperçu
@@ -519,7 +519,7 @@ Modifier la tâche
 Note
 En retard
 Sans date
-Ajouter les tâches d'une coutume
+Ajouter les tâches d’une coutume
 Budget total
 Réservé
 Payé
@@ -533,7 +533,7 @@ Modifier le prestataire
 Nom
 Catégorie
 Téléphone ou WhatsApp
-À l'étude
+À l’étude
 Réservé
 Prix
 Comparez ceux que vous envisagez, et gardez le prix et les paiements de ceux que vous réservez.
@@ -544,26 +544,26 @@ Objet
 Montant
 Payé le
 Marquer comme payé
-Partagez le lien avec votre moitié, la famille ou l'organisateur. Ils peuvent s'occuper des tâches et voir les prestataires. Vous choisissez qui voit les montants.
+Partagez le lien avec votre moitié, la famille ou l’organisateur. Ils peuvent s’occuper des tâches et voir les prestataires. Vous choisissez qui voit les montants.
 Qui aide
 Créer un lien
 Créer un autre lien
 Désactiver le lien
 Voit les montants
 Quitter le projet
-M'écrire 7, 3 et 1 jours avant chaque paiement
+M’écrire 7, 3 et 1 jours avant chaque paiement
 Aider pour {t}
-{n} vous demande de l'aide pour ce projet.
+{n} vous demande de l’aide pour ce projet.
 Participer
 Supprimer le projet
 Organisateur de mariage gratuit : tâches, budget et prestataires
 Une liste qui compte à rebours depuis votre date, un budget tenu et un seul endroit pour chaque prestataire et paiement. Gratuit, en 12 langues.
 Une liste à la mesure de votre date
-Chaque tâche a son jour, même s'il ne reste que quelques mois. Ajoutez des coutumes musulmanes, chrétiennes, hindoues ou chinoises.
+Chaque tâche a son jour, même s’il ne reste que quelques mois. Ajoutez des coutumes musulmanes, chrétiennes, hindoues ou chinoises.
 Un budget sans surprise
 Voyez le prévu, le réservé et le payé. Nous vous écrivons 7, 3 et 1 jours avant chaque paiement.
 Préparez-le ensemble
-Partagez un lien avec votre moitié, la famille ou l'organisateur. Vous choisissez qui voit les montants.
+Partagez un lien avec votre moitié, la famille ou l’organisateur. Vous choisissez qui voit les montants.
 Vos invités sont comptés
 Reliez votre invitation Wrenletters et voyez combien de personnes viennent.
 Commencer
@@ -636,14 +636,14 @@ Wofür
 Betrag
 Bezahlt am
 Als bezahlt markieren
-Teilen Sie den Link mit Partner, Familie oder Planer. Sie können Aufgaben bearbeiten und Dienstleister sehen. Sie entscheiden, wer Beträge sieht.
+Teilen Sie den Link mit Partner, Familie oder Planer. Alle Helfer können Aufgaben bearbeiten und Dienstleister sehen. Sie entscheiden, wer Beträge sieht.
 Wer hilft
 Link erstellen
 Neuen Link erstellen
 Link abschalten
 Sieht Beträge
 Plan verlassen
-7, 3 und 1 Tage vor einer Zahlung per E-Mail erinnern
+7 Tage, 3 Tage und 1 Tag vor einer Zahlung per E-Mail erinnern
 Hilfe bei {t}
 {n} bittet Sie um Hilfe bei diesem Plan.
 Mitmachen
@@ -653,7 +653,7 @@ Eine Checkliste, die von Ihrem Datum zurückzählt, ein Budget, das hält, und e
 Eine Checkliste passend zu Ihrem Datum
 Jede Aufgabe bekommt ihren Tag, auch wenn nur wenige Monate bleiben. Ergänzen Sie muslimische, christliche, hinduistische oder chinesische Bräuche.
 Ein Budget ohne Überraschungen
-Sehen Sie, was geplant, gebucht und bezahlt ist. Wir schreiben Ihnen 7, 3 und 1 Tage vor jeder Zahlung.
+Sehen Sie, was geplant, gebucht und bezahlt ist. Wir schreiben Ihnen 7 Tage, 3 Tage und 1 Tag vor jeder Zahlung.
 Gemeinsam planen
 Teilen Sie einen Link mit Partner, Familie oder Planer. Sie entscheiden, wer Beträge sieht.
 Ihre Gäste werden gezählt
@@ -836,7 +836,7 @@ Muslimisch|Christlich|Hinduistisch|Chinesisch|Javanisch|Sundanesisch|Minang|Bata
 आपकी तारीख से पीछे गिनती करने वाली सूची, काबू में बजट, और हर वेंडर व भुगतान एक जगह। मुफ़्त, 12 भाषाओं में।
 आपकी तारीख के हिसाब से सूची
 हर काम का अपना दिन होता है, चाहे शादी में कुछ ही महीने हों। मुस्लिम, ईसाई, हिंदू या चीनी रिवाज जोड़ें।
-बिना हैरानी वाला बजट
+बजट में कोई अचानक खर्च नहीं
 देखें क्या तय, बुक और चुकाया गया है। भुगतान से 7, 3 और 1 दिन पहले हम ईमेल करते हैं।
 मिलकर योजना बनाएँ
 एक लिंक अपने साथी, परिवार या आयोजक को भेजें। राशि कौन देखे, यह आप चुनते हैं।
@@ -1030,7 +1030,7 @@ Wrenlettersの招待状を連携すると、出席人数がわかります。
 結婚準備チェックリスト
 {n}前
 結婚式のあと
-会場|料理と飲み物|装飾|衣装|ヘアメイク|写真と動画|音楽と司会|儀式|指輪|招待状|贈り物|交通|新婚旅行|その他
+会場|料理と飲み物|装飾|衣装|ヘアメイク|写真と動画|音楽と司会|儀式|指輪|招待状|贈り物|移動手段|新婚旅行|その他
 イスラム教|キリスト教|ヒンドゥー教|中国|ジャワ|スンダ|ミナン|バタック`,
   ko: `웨딩 플래너
 할 일, 예산, 업체를 한곳에서 관리하세요. 무료이며 초대장이 없어도 시작할 수 있습니다.
@@ -1096,7 +1096,7 @@ Wrenlettersの招待状を連携すると、出席人数がわかります。
 금액
 지불일
 지불 완료로 표시
-링크를 배우자, 가족, 플래너와 공유하세요. 할 일을 처리하고 업체를 볼 수 있습니다. 금액을 볼 사람은 직접 정합니다.
+링크를 예비 배우자, 가족, 플래너와 공유하세요. 할 일을 처리하고 업체를 볼 수 있습니다. 금액을 볼 사람은 직접 정합니다.
 도와주는 사람
 링크 만들기
 새 링크 만들기
@@ -1115,7 +1115,7 @@ Wrenlettersの招待状を連携すると、出席人数がわかります。
 뜻밖의 지출 없는 예산
 계획, 예약, 지불 금액을 확인하세요. 결제 7일, 3일, 1일 전에 이메일을 보내 드립니다.
 함께 준비하기
-링크 하나를 배우자, 가족, 플래너와 공유하세요. 금액을 볼 사람은 직접 정합니다.
+링크 하나를 예비 배우자, 가족, 플래너와 공유하세요. 금액을 볼 사람은 직접 정합니다.
 하객 수 자동 집계
 Wrenletters 초대장을 연결하면 참석 인원을 볼 수 있습니다.
 계획 시작하기

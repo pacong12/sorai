@@ -63,6 +63,6 @@ export const en: StarterTexts = {
   thank_you: { message: "Thank you so much for your kindness and help. It means a lot to me." },
   congratulations: { message: "Congratulations on your achievement! I am so happy for you." },
   birthday_card: { message: "Happy birthday! Wishing you health, happiness and everything you hope for." },
-  valentine: { message: "Happy Valentine’s Day! Every day with you is my favourite day." },
+  valentine: { message: "Happy Valentine’s Day! Every day with you is my favorite day." },
   mothers_day: { message: "Happy Mother’s Day! Thank you for your love, your patience and everything you do." },
 };

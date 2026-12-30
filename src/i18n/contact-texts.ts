@@ -46,11 +46,11 @@ const TEXTS: Record<Locale, ContactTexts> = {
   },
   fr: {
     draft: { subject: "{t} est presque prête", intro: "Vous avez commencé « {t} » sans la publier. Tout ce que vous avez saisi est enregistré, vous pouvez reprendre où vous en étiez.", action: "Continuer la page" },
-    again: { subject: "Plus qu'un mois avant le {d}", intro: "Le {d}, il sera temps de fêter à nouveau « {t} ». Une nouvelle page prend quelques minutes et vos invités la reçoivent par lien.", action: "Créer une nouvelle page" },
-    birthday: { subject: "Joyeux anniversaire !", intro: "Toute l'équipe de Wrenletters vous souhaite une belle journée et une bonne année à venir.", action: "Ouvrir Wrenletters" },
+    again: { subject: "Plus qu’un mois avant le {d}", intro: "Le {d}, il sera temps de fêter à nouveau « {t} ». Une nouvelle page prend quelques minutes et vos invités la reçoivent par lien.", action: "Créer une nouvelle page" },
+    birthday: { subject: "Joyeux anniversaire !", intro: "Toute l’équipe de Wrenletters vous souhaite une belle journée et une bonne année à venir.", action: "Ouvrir Wrenletters" },
     why: "Vous recevez cet e-mail parce que vous avez demandé des conseils et des rappels.",
     stop: "Ne plus recevoir",
-    stopPage: { title: "Ne plus recevoir de conseils ni de rappels ?", intro: "Nous vous écrirons toujours au sujet de vos paiements, de vos pages et de votre compte.", button: "Ne plus recevoir", done: "C'est fait. Vous ne recevrez plus de conseils ni de rappels." },
+    stopPage: { title: "Ne plus recevoir de conseils ni de rappels ?", intro: "Nous vous écrirons toujours au sujet de vos paiements, de vos pages et de votre compte.", button: "Ne plus recevoir", done: "C’est fait. Vous ne recevrez plus de conseils ni de rappels." },
   },
   de: {
     draft: { subject: "{t} ist fast fertig", intro: "Sie haben „{t}“ begonnen, aber noch nicht veröffentlicht. Alles ist gespeichert, Sie können dort weitermachen, wo Sie aufgehört haben.", action: "Seite fortsetzen" },
@@ -87,7 +87,7 @@ const TEXTS: Record<Locale, ContactTexts> = {
   ja: {
     draft: { subject: "「{t}」はもうすぐ完成です", intro: "「{t}」の作成を始めましたが、まだ公開されていません。入力した内容は保存されているので、続きから進められます。", action: "続きを作る" },
     again: { subject: "{d}まであと1か月", intro: "{d}は「{t}」をまたお祝いする日です。新しいページは数分で作れて、ゲストにはリンクで届きます。", action: "新しいページを作る" },
-    birthday: { subject: "お誕生日おめでとうございます", intro: "Wrenletters 一同、すてきな一日とよい一年をお祈りしています。", action: "Wrenletters を開く" },
+    birthday: { subject: "お誕生日おめでとうございます", intro: "Wrenletters一同、すてきな一日とよい一年をお祈りしています。", action: "Wrenlettersを開く" },
     why: "ヒントとお知らせを希望された方にお送りしています。",
     stop: "配信を止める",
     stopPage: { title: "ヒントとお知らせの配信を止めますか？", intro: "お支払い、ページ、アカウントに関するメールは引き続きお送りします。", button: "配信を止める", done: "完了しました。今後、ヒントとお知らせは届きません。" },

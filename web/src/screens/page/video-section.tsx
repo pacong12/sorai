@@ -8,7 +8,7 @@ import { formValues, TextField } from "@/components/form-fields"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { formatPrice, m, messageText } from "@/lib/i18n"
+import { extraPrice, m, messageText } from "@/lib/i18n"
 import { uploadVideo } from "@/lib/upload-video"
 import { useChange } from "@/lib/use-api"
 import { useStepForm } from "@/lib/use-step-save"
@@ -70,7 +70,7 @@ function VideoFile() {
           </Button>
         </div>
       )}
-      <Hint>{m.videoLimits(formatPrice(prices.video, prices.currency), DRAFT_VIDEO_DAYS)}</Hint>
+      <Hint>{m.videoLimits(extraPrice(prices.video, prices.currency), DRAFT_VIDEO_DAYS)}</Hint>
     </div>
   )
 }

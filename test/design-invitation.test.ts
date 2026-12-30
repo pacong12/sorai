@@ -24,7 +24,7 @@ afterAll(async () => {
 }, SLOW_MS);
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
-const event = { startsAt: "2027-02-13T09:00", endsAt: "2027-02-13T11:00", timezone: "Asia/Jakarta", venueName: "Gedung Kencana" };
+const event = { startsAt: "2027-02-13T09:00", endsAt: "2027-02-13T11:00", timezone: "Asia/Jakarta", venueName: "Gedung Kencana", title: "Resepsi", address: "Jalan Melati 5" };
 const at = { x: 200, y: 700, w: 600, h: 120 };
 const INVITATIONS = Object.keys(OCCASIONS).filter(isOccasion).filter((occasion) => OCCASIONS[occasion].kind === "invitation");
 
@@ -113,7 +113,7 @@ async function invitation(slug: string) {
   const draw = async (...elements: DesignElement[]) => expect(await outcome(send("/design", { lockVersion: lockVersion++, design: drawing(...elements) }, "PUT"))).toBe("ok");
   const fill = async () => {
     for (const [role, fullName] of [["groom", "Dimas"], ["bride", "Rani"]]) expect(await outcome(send("/people", { role, fullName }))).toBe("ok");
-    expect(await outcome(send("/events", { title: "Resepsi", ...event, address: "Jalan Melati 5" }))).toBe("ok");
+    expect(await outcome(send("/events", { ...event, title: "Resepsi", address: "Jalan Melati 5" }))).toBe("ok");
   };
   const publish = async () => {
     await h.db.prepare("UPDATE pages SET granted_items = '{\"invitation\":1}' WHERE slug = ?").bind(slug).run();

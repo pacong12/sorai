@@ -2,9 +2,10 @@ import { MinusIcon, PlusIcon, RotateCwIcon } from "lucide-react"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { toast } from "sonner"
 import { cn } from "cn"
-import { addElements, copiesOf, inside, patchElements, readTokens, showTokens, withGroups, withoutEmpty } from "@domain/design/edit"
+import { isFrame } from "@domain/design/ornaments"
+import { addElements, copiesOf, inside, patchElements, readTokens, showTokens, withFrame, withGroups, withoutEmpty } from "@domain/design/edit"
 import { around, type Box, type Gap, type Guide, type Handle, outline, type Point, resize, scaleAll, snapMove, turnTo } from "@domain/design/geometry"
-import { type Design, type DesignElement, FONT_SIZE, MAX_TEXT, MIN_SIDE, MAX_SHEETS, type Names, type PhotoElement, sheetOf, SHEET_WIDTH, type TextElement, THINNEST } from "@domain/design/model"
+import { type Design, type DesignElement, FONT_SIZE, MAX_TEXT, MIN_SIDE, MAX_SHEETS, type Names, type PhotoElement, sheetOf, SHEET_WIDTH, sizeOf, type TextElement, THINNEST } from "@domain/design/model"
 import { type PhotoSize, slidePhoto } from "@domain/design/crop"
 import type { Pen } from "@domain/design/ink"
 import { addSheet, sheetAt } from "@domain/design/sheets"
@@ -158,6 +159,8 @@ type StageProps = {
 export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, onCrop, onEmptyFrame, onOpenButton, ink, menu, quick, keepsFit, onPicked, onAddedPage, footer, actions }: StageProps) {
   const { card, view, see, design, picked, ids, change, pick, pickExactly, measure } = editor
   const { height } = sheetOf(design)
+  /** What has to fit on the stage. On a long page that is the tallest one, or everything would change size on the way down. */
+  const tallest = Math.max(...card.sheets.map((each) => sheetOf({ size: sizeOf(card, each) }).height))
   const room = useRef<HTMLDivElement>(null)
   /** The sheet that is worked on, and all of them by id. */
   const sheet = useRef<HTMLDivElement | null>(null)
@@ -224,6 +227,16 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
     const page = target instanceof Element ? target.closest<HTMLElement>("[data-page]")?.dataset.page : undefined
     return page === undefined ? view : Number(page)
   }
+  /** What was pressed. A drawn frame lies over its photo, so inside the opening the photo is meant. */
+  const idAt = ({ target, clientX, clientY }: { target: EventTarget; clientX: number; clientY: number }) => {
+    const idOf = (node: Element | null | undefined) => node?.closest<HTMLElement>("[data-id]")?.dataset.id
+    const id = target instanceof Element ? idOf(target) : undefined
+    const all = (sheetAt(card, pageAt(target)) ?? design).elements
+    const top = all.find((element) => element.id === id)
+    if (top?.type !== "decor" || !isFrame(top.name)) return id
+    const below = idOf(document.elementsFromPoint(clientX, clientY).find((node) => node.closest("[data-type=photo]")))
+    return all.some((element) => element.id === below && !element.locked) ? below : id
+  }
   /** Of the sheets on screen, the one closest to the middle, or to a point. */
   const pageNear = (y: number) => {
     const far = card.sheets.map(({ id }) => {
@@ -263,11 +276,11 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
     if (!node) return
     const watch = new ResizeObserver(() => {
       const [wide, tall] = [node.clientWidth, node.clientHeight]
-      setFit((now) => ({ fit: keepsFit && now.wide === wide ? now.fit : Math.max(0.08, Math.min((wide - ROOM.x) / SHEET_WIDTH, (tall - ROOM.y) / height)), wide, tall }))
+      setFit((now) => ({ fit: keepsFit && now.wide === wide ? now.fit : Math.max(0.08, Math.min((wide - ROOM.x) / SHEET_WIDTH, (tall - ROOM.y) / tallest)), wide, tall }))
     })
     watch.observe(node)
     return () => watch.disconnect()
-  }, [height, keepsFit])
+  }, [tallest, keepsFit])
 
   // Texts take the height their lines need; the frame around them has to know it.
   const textIds = design.elements.filter(({ type }) => type === "text").map(({ id }) => id).join()
@@ -312,7 +325,7 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
     if (event.button !== 0 || playing || (IS_MAC && event.ctrlKey)) return
     // Two fingers zoom, and whatever the first one was doing ends there.
     if (pinch.current) return void (gesture.current = null)
-    const id = (event.target as HTMLElement).closest<HTMLElement>("[data-id]")?.dataset.id
+    const id = idAt(event)
     pressed.current = id ?? null
     if (typing && id !== typing) (document.activeElement as HTMLElement | null)?.blur()
     if (crop) onCrop(null)
@@ -413,8 +426,11 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
       pickExactly(now.ids)
       onPicked()
     }
-    if (isTap && now.ids.size === 1) {
-      const frame = design.elements.find(({ id }) => id === pressed.current)
+    const frame = isTap && design.elements.find(({ id }) => id === pressed.current)
+    // A drag takes the drawn frame along; a tap is about the photo in it.
+    const isFramed = frame && now.ids.size > 1 && [...withFrame(design, new Set([frame.id]))].join() === [...now.ids].join()
+    if (frame && isFramed && frame.type === "photo") pickExactly([frame.id])
+    if (frame && (now.ids.size === 1 || isFramed)) {
       if (frame?.type === "photo" && !frame.asset && !frame.locked) onEmptyFrame(frame.id)
     }
     gesture.current = null
@@ -423,13 +439,13 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
   }
 
   /** The photo under the pointer: what is dropped there takes its place. */
-  const photoAt = (event: { target: EventTarget }) => {
-    const id = (event.target as HTMLElement).closest<HTMLElement>("[data-id]")?.dataset.id
+  const photoAt = (event: { target: EventTarget; clientX: number; clientY: number }) => {
+    const id = idAt(event)
     return (sheetAt(card, pageAt(event.target)) ?? design).elements.some((element) => element.id === id && element.type === "photo" && !element.locked) ? (id ?? null) : null
   }
   /** A right click is about what lies under it. */
-  const aim = (event: { target: EventTarget }) => {
-    const id = (event.target as HTMLElement).closest<HTMLElement>("[data-id]")?.dataset.id
+  const aim = (event: { target: EventTarget; clientX: number; clientY: number }) => {
+    const id = idAt(event)
     const on = goTo(pageAt(event.target))
     if (!id) pick([])
     else if (!ids.has(id)) pickExactly(withGroups(on, [id]))
@@ -458,6 +474,8 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
 
   const [only] = picked
   const isOne = picked.length === 1
+  /** What the handles are for. */
+  const pulled = withFrame(design, ids)
   const frameBox = useMemo(() => (picked.length === 0 ? null : picked.length === 1 && picked[0] ? picked[0] : { ...around(picked), rotate: 0 }), [picked])
   const isFull = card.sheets.length >= MAX_SHEETS
   // Above what is picked, but never off the sheet.
@@ -512,12 +530,12 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
         {card.sheets.map((each, index) => (
         <section key={each.id} data-page={index} aria-label={t.page(index + 1)} className="flex flex-col items-center">
         <PageHead editor={editor} index={index} onAdded={onAddedPage} />
-        <div className="relative shrink-0 shadow-lg" style={{ width: SHEET_WIDTH * scale, height: height * scale }}
+        <div className="relative shrink-0 shadow-lg" style={{ width: SHEET_WIDTH * scale, height: sheetOf({ size: sizeOf(card, each) }).height * scale }}
           ref={(node) => {
             if (node) sheets.current.set(each.id, node)
             else sheets.current.delete(each.id)
           }}>
-          {index !== view ? <SheetDrawing sheet={each} size={card.size} names={names} /> : <Drawing design={playing ? withoutEmpty(design) : design} names={names} playing={playing} typing={field && typed ? { id: typed.id, field } : null} />}
+          {index !== view ? <SheetDrawing sheet={each} size={sizeOf(card, each)} names={names} /> : <Drawing design={playing ? withoutEmpty(design) : design} names={names} playing={playing} typing={field && typed ? { id: typed.id, field } : null} />}
           {targetBox && index === targetIn && <div className="pointer-events-none absolute rounded-sm bg-primary/20 ring-4 ring-primary" style={{ left: targetBox.x * scale, top: targetBox.y * scale, width: targetBox.w * scale, height: targetBox.h * scale, transform: `rotate(${targetBox.rotate}deg)` }} />}
           {index === view && <div className="pointer-events-none absolute inset-0">
             {guides.guides.map(({ axis, at }) => (
@@ -534,13 +552,13 @@ export function Stage({ editor, names, playing, onDropFiles, onDropAsset, crop, 
             {!playing && crop && <CropGhost element={crop.element} size={crop.size} scale={scale} onPointerDown={(event) => { event.stopPropagation(); if (event.button === 0) begin(event, { type: "slide", ...crop }) }} />}
             {!playing && !crop && frameBox && (
               <div className={cn("absolute border-2 border-primary", only?.locked && isOne && "border-dashed")} style={{ left: frameBox.x * scale, top: frameBox.y * scale, width: frameBox.w * scale, height: frameBox.h * scale, transform: `rotate(${frameBox.rotate}deg)` }}>
-                {canPull && handlesOf(picked).map(({ sx, sy }) => (
+                {canPull && handlesOf(design.elements.filter(({ id }) => pulled.has(id))).map(({ sx, sy }) => (
                   // The dot is small, the place to press is not.
-                  <span key={`${sx}${sy}`} className="pointer-events-auto absolute grid size-7 -translate-1/2 place-items-center" style={{ left: `${50 + sx * 50}%`, top: `${50 + sy * 50}%`, cursor: sx * sy > 0 ? "nwse-resize" : sx * sy < 0 ? "nesw-resize" : sx ? "ew-resize" : "ns-resize" }} onPointerDown={(event) => { event.stopPropagation(); begin(event, { type: "resize", handle: { sx, sy } }) }}>
+                  <span key={`${sx}${sy}`} className="pointer-events-auto absolute grid size-7 -translate-1/2 place-items-center" style={{ left: `${50 + sx * 50}%`, top: `${50 + sy * 50}%`, cursor: sx * sy > 0 ? "nwse-resize" : sx * sy < 0 ? "nesw-resize" : sx ? "ew-resize" : "ns-resize" }} onPointerDown={(event) => { event.stopPropagation(); begin(event, { type: "resize", handle: { sx, sy } }, pulled) }}>
                     <span className={cn("border-2 border-primary bg-white", sx && sy ? "size-3 rounded-full" : sx ? "h-4 w-1.5 rounded-full" : "h-1.5 w-4 rounded-full")} />
                   </span>
                 ))}
-                {canPull && isOne && (
+                {canPull && isOne && pulled.size === 1 && (
                   <span className="pointer-events-auto absolute start-1/2 -bottom-10 grid size-8 -translate-x-1/2 cursor-grab place-items-center rounded-full border bg-background text-primary shadow-sm" onPointerDown={(event) => { event.stopPropagation(); begin(event, { type: "turn" }) }}>
                     <RotateCwIcon className="size-4" />
                   </span>

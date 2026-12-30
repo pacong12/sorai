@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { en as enDashboard } from "../src/i18n/dashboard/en";
 import { id as idDashboard } from "../src/i18n/dashboard/id";
-import { HELP_TOPICS, helpTexts, type HelpBlock } from "../src/i18n/help-guides";
+import { ms as msDashboard } from "../src/i18n/dashboard/ms";
+import { HELP_TOPICS, helpLanguages, helpTexts, type HelpBlock, type HelpLanguage } from "../src/i18n/help-guides";
 import { siteMessages } from "../src/i18n/site-messages";
 import { BASE_URL, createHarness, type Harness } from "./harness";
 
@@ -20,13 +21,13 @@ const facts = { howToPay: "Pay here." };
 const linesOf = (block: HelpBlock): readonly string[] => (typeof block === "string" ? [block] : "steps" in block ? block.steps : block.points);
 
 describe("T-069 public guides", () => {
-  test("every guide opens without an account, in English and Indonesian", async () => {
-    for (const language of ["en", "id"] as const) {
+  test("every guide opens without an account, in every language it is written in", async () => {
+    for (const language of helpLanguages) {
       const { title, guides } = helpTexts(language, facts);
       const index = await text(`/docs?lang=${language}`);
       expect(index).toContain(`<title>${title} · Wrenletters</title>`);
       for (const topic of HELP_TOPICS) {
-        expect(index).toContain(`href="${language === "id" ? "/id" : ""}/docs/${topic}"`);
+        expect(index).toContain(`href="${language === "en" ? "" : `/${language}`}/docs/${topic}"`);
         const res = await h.visit(`/docs/${topic}?lang=${language}`);
         expect(res.status).toBe(200);
         const html = await res.text();
@@ -49,13 +50,13 @@ describe("T-069 public guides", () => {
     expect(html).not.toContain('rel="alternate" hreflang="ja"');
   });
 
-  test("both languages cover the same points", () => {
-    const shape = (language: "en" | "id") => HELP_TOPICS.map((topic) => helpTexts(language, facts).guides[topic].sections.map(([anchor, , blocks]) => [anchor, blocks.map((block) => [typeof block === "string" ? "text" : Object.keys(block)[0], linesOf(block).length])]));
-    expect(shape("en")).toEqual(shape("id"));
+  test("all languages cover the same points", () => {
+    const shape = (language: HelpLanguage) => HELP_TOPICS.map((topic) => helpTexts(language, facts).guides[topic].sections.map(([anchor, , blocks]) => [anchor, blocks.map((block) => [typeof block === "string" ? "text" : Object.keys(block)[0], linesOf(block).length])]));
+    for (const language of helpLanguages) expect(shape(language)).toEqual(shape("en"));
   });
 
   test("names on the screen are those of the dashboard and stand out", async () => {
-    for (const [language, dashboard] of [["en", enDashboard], ["id", idDashboard]] as const) {
+    for (const [language, dashboard] of [["en", enDashboard], ["id", idDashboard], ["ms", msDashboard]] as const) {
       const { guides } = helpTexts(language, facts);
       // An odd number of asterisks would print one and mark the wrong words.
       for (const { sections } of Object.values(guides)) for (const [, , blocks] of sections) for (const line of blocks.flatMap(linesOf)) expect(line.split("*").length % 2).toBe(1);
@@ -76,7 +77,7 @@ describe("T-069 public guides", () => {
     const [sitemap, summary] = await Promise.all([text("/sitemap.xml"), text("/llms.txt")]);
     for (const path of ["/docs", ...HELP_TOPICS.map((topic) => `/docs/${topic}`)]) {
       expect(sitemap).toContain(`<loc>${BASE_URL}${path}</loc>`);
-      expect(sitemap).toContain(`<loc>${BASE_URL}/id${path}</loc>`);
+      for (const language of ["id", "ms"]) expect(sitemap).toContain(`<loc>${BASE_URL}/${language}${path}</loc>`);
       expect(sitemap).not.toContain(`<loc>${BASE_URL}/fr${path}</loc>`);
       if (path !== "/docs") expect(summary).toContain(`(${BASE_URL}${path})`);
     }

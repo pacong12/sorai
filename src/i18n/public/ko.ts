@@ -111,7 +111,7 @@ export const ko: PublicMessages = {
   signLead: "남긴 글은 다른 사람들의 글과 함께 카드에 표시됩니다.",
   signSend: "카드에 추가",
   signAgain: "하나 더 쓰기",
-  album: "하객 사진",
+  album: "손님 사진",
   albumLead: "이 행사에서 찍은 사진을 나눠 주세요.",
   albumOpen: "사진 공유하기",
   albumEmpty: "아직 사진이 없습니다. 첫 사진을 올려 주세요.",

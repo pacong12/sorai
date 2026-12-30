@@ -1,9 +1,9 @@
 import type { FC } from "hono/jsx";
 import { brand } from "../../config/brand";
 import { fontSheet } from "../../domain/design/fonts";
-import { factsOf, firstEvent, peopleOf } from "../../domain/design/event";
+import { factsOf, firstEvent, peopleOf, personsOf } from "../../domain/design/event";
 import { type CardDesign, fontsIn, type Names } from "../../domain/design/model";
-import { elementsOn } from "../../domain/design/sheets";
+import { elementsOn, hasOpener } from "../../domain/design/sheets";
 import { pageCss } from "../../domain/design/palette";
 import { designCss } from "../../domain/design/style";
 import type { HideablePart } from "../../domain/occasion-content";
@@ -27,7 +27,7 @@ import type { ButtonLinks, FormatProps } from "./formats/kit";
 import { EnvelopeFormat, FoldFormat } from "./formats/opening";
 import { BookFormat, StoryFormat } from "./formats/paged";
 import { AlbumBlock } from "./guest-album";
-import { CheckinQrBlock, MusicBlock } from "./media-blocks";
+import { CheckinQrBlock, MusicBlock, MusicDock } from "./media-blocks";
 import { shownParts } from "./page-parts";
 import { SceneCover } from "./scene-cover";
 
@@ -53,6 +53,8 @@ type PublicPageProps = {
   /** false once the RSVP deadline has passed. */
   rsvpOpen: boolean;
   showWatermark: boolean;
+  /** Where the watermark leads, for guests. */
+  siteHref?: string | undefined;
   formAction: string;
   now: string;
   calendarBase?: string | undefined;
@@ -119,7 +121,7 @@ const FORMATS: Record<PageFormat, FC<FormatProps>> = {
 };
 
 export function PublicPageView(props: PublicPageProps) {
-  const { page, theme, content, media, wishes, notes = [], voiceKey = null, drawn = null, albumHref, viewer, acceptsResponses, rsvpOpen, showWatermark, formAction, now, calendarBase, checkinQr, flash, sample, share } = props;
+  const { page, theme, content, media, wishes, notes = [], voiceKey = null, drawn = null, albumHref, viewer, acceptsResponses, rsvpOpen, showWatermark, siteHref, formAction, now, calendarBase, checkinQr, flash, sample, share } = props;
   const locale = isLocale(page.locale) ? page.locale : DEFAULT_LOCALE;
   const m = publicMessages(locale);
   const formal = occasionSpec(page.occasion)?.register === "formal";
@@ -139,12 +141,13 @@ export function PublicPageView(props: PublicPageProps) {
   const Format = FORMATS[page.format];
   const drawing = page.format === "canvas" ? drawn?.design : undefined;
   const first = firstEvent(content.events);
-  const names: Names = { guest: viewer.recipientName, sender: page.senderName, people: peopleOf(content.people, page.occasion), event: first && factsOf(first, locale) };
+  const names: Names = { guest: viewer.recipientName, sender: page.senderName, people: peopleOf(content.people, page.occasion), persons: personsOf(content.people, page.occasion), event: first && factsOf(first, locale) };
   const parts = shownParts({ page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide: page.format === "scroll" || page.format === "envelope" || page.format === "poster" });
   // In the owner's preview there are no forms, but the buttons for them are there to be looked at.
   const isPreview = formAction === "#";
   const hasReply = (id: string) => replies.some((reply) => reply.id === id);
   const links: ButtonLinks = {
+    ...(drawing && hasOpener(drawing, page.occasion) && { open: "#inside" }),
     ...((hasReply("rsvp") || (isPreview && isInvitation && isShown("rsvp"))) && { rsvp: "#rsvp" }),
     ...((hasReply("wishes") || (isPreview && page.allowWishes)) && { wishes: "#wishes" }),
     ...(parts.some(({ name }) => name === "gifts") && { gifts: "#gifts" }),
@@ -164,7 +167,7 @@ export function PublicPageView(props: PublicPageProps) {
             {sample.label}
           </a>
         )}
-        <main class="overflow-x-clip bg-base-100" data-body={dress} data-occasion={page.occasion} data-format={page.format} data-name-font={page.nameFont} data-answered={flash ? true : undefined}>
+        <main class="overflow-x-clip bg-base-100" data-body={dress} data-occasion={page.occasion} data-format={page.format} data-flow={drawing?.flow} data-name-font={page.nameFont} data-answered={flash ? true : undefined}>
           {/* Ahead of the page: src/client/formats.ts hides what follows a cover until it is opened. */}
           {bodyOf(dress)?.burst}
           <Format
@@ -183,12 +186,15 @@ export function PublicPageView(props: PublicPageProps) {
             replies={replies}
             drawing={drawing}
             names={names}
+            hasPeoplePhotos={media.photos.some(({ personId }) => personId !== null)}
             links={links}
             now={now}
             flash={flash ? <Flash code={flash} text={!isInvitation && flash === "ok_wish" ? m.replySent : publicFlash(m, flash)} /> : null}
             music={media.music ? <MusicBlock track={media.music} m={m} /> : null}
-            watermark={showWatermark ? <footer class="pb-8 text-center text-xs opacity-60">{m.watermark}</footer> : null}
+            watermark={showWatermark ? <footer class="pb-8 text-center text-xs">{siteHref ? <a href={siteHref} rel="noopener" class="inline-flex min-h-11 items-center px-3 underline underline-offset-4">{m.watermark}</a> : m.watermark}</footer> : null}
           />
+          {/* The long drawn page and the story have the song's own button in a corner. */}
+          {media.music && drawing?.flow !== "scroll" && page.format !== "story" && page.format !== "wrapped" && <MusicDock m={m} />}
         </main>
       </ThemeContext.Provider>
     </Document>

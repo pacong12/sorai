@@ -14,7 +14,7 @@ import type { PageMedia } from "../media/media.repository";
 import type { PageContent } from "../pages/page-content.repository";
 import type { PageRow } from "../pages/pages.repository";
 import type { WishRow } from "../responses/responses.repository";
-import { SAMPLES } from "./samples";
+import { demoMusic, SAMPLES } from "./samples";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SATURDAY = 6;
@@ -40,6 +40,7 @@ type DemoPage = { page: PageRow; content: PageContent; media: PageMedia; wishes:
 /** A complete page that exists only here: nothing is read from or written to the database. */
 export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale, now: string, galleryLayout = defaultGalleryLayout(occasion)): DemoPage {
   const sample = SAMPLES[occasion];
+  const tune = demoMusic(occasion);
   const texts = textsOf(occasion, locale);
   const { wishes, bank } = demoTexts(locale);
   const title = demoTitle(occasion, locale);
@@ -128,7 +129,7 @@ export function demoPage(occasion: Occasion, format: PageFormat, locale: Locale,
         ...(sample.people ?? []).flatMap((person, index) => (person.photo ? [photo(10 + index, "person", person.photo, index + 1)] : [])),
         ...sample.gallery.map((name, index) => photo(20 + index, "gallery", name)),
       ],
-      music: null,
+      music: { id: 1, title: tune.title, artist: tune.artist, storageKey: assetUrl(`/assets/music/${tune.file}.mp3`) },
       video: null,
     },
     wishes: kind === "invitation" ? wishes.map((message, index) => ({ id: index + 1, name: guests[index + 1] ?? "", message, sticker: SAMPLE_STICKERS[index] ?? null, isHidden: false, createdAt: now, voiceKey: null })) : [],

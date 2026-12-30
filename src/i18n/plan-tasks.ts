@@ -45,7 +45,7 @@ Choose an auspicious date
 Prepare the betrothal gifts
 Plan the tea ceremony with both families
 Prepare the red envelopes`,
-  id: `Bicarakan pernikahan yang kalian berdua inginkan
+  id: `Bicarakan pernikahan yang Anda berdua inginkan
 Sepakati anggaran dan siapa membayar apa
 Tulis daftar tamu pertama
 Kunjungi gedung atau tempat, lalu pesan satu
@@ -63,13 +63,13 @@ Lengkapi berkas untuk pencatatan nikah
 Pastikan menu dan minuman
 Kirim undangan
 Atur kendaraan dan penginapan
-Coba baju terakhir kali
+Coba busana untuk terakhir kali
 Tanyakan tamu yang belum menjawab
 Susun tempat duduk
 Tulis rundown dan bagikan ke semua yang membantu
 Lunasi yang belum dibayar dan konfirmasi semua vendor
 Siapkan kotak darurat
-Istirahat, dan titipkan HP ke orang terpercaya
+Istirahat, dan titipkan HP ke orang yang dipercaya
 Ucapkan terima kasih kepada tamu dan vendor
 Tanyakan jadwal penghulu dan pesan waktu akad
 Sepakati mahar
@@ -88,7 +88,7 @@ Siapkan seserahan sangjit
 Rencanakan tea pai dengan kedua keluarga
 Siapkan angpau`,
   ms: `Bincangkan majlis yang anda berdua mahukan
-Setujui bajet dan siapa membayar apa
+Tetapkan bajet dan siapa membayar apa
 Tulis senarai tetamu pertama
 Lawat dewan atau tempat dan tempah satu
 Tetapkan tarikh bersama kedua-dua keluarga
@@ -105,7 +105,7 @@ Lengkapkan dokumen pendaftaran nikah
 Muktamadkan menu dan minuman
 Hantar jemputan
 Atur pengangkutan dan penginapan
-Cubaan terakhir pakaian
+Cuba pakaian buat kali terakhir
 Tanya tetamu yang belum menjawab
 Susun tempat duduk
 Tulis atur cara dan kongsi dengan semua yang membantu
@@ -114,7 +114,7 @@ Sediakan kit kecemasan
 Berehat, dan serahkan telefon kepada orang yang dipercayai
 Ucapkan terima kasih kepada tetamu dan vendor
 Tanya jadual jurunikah dan tempah waktu akad
-Setujui mas kahwin
+Tetapkan mas kahwin
 Sahkan wali dan saksi
 Padankan atur cara dengan waktu solat
 Tempah gereja dan jumpa paderi
@@ -129,48 +129,48 @@ Pilih tarikh yang baik
 Sediakan hantaran pertunangan
 Rancang upacara minum teh dengan kedua-dua keluarga
 Sediakan angpau`,
-  es: `Hablad de la boda que queréis los dos
-Acordad el presupuesto y quién paga qué
-Escribid una primera lista de invitados
-Visitad lugares y reservad uno
-Fijad la fecha con las dos familias
-Elegid el catering y probad el menú
-Reservad fotógrafo y vídeo
-Buscad el vestido y el traje
-Reservad la música o al presentador
-Elegid el estilo, las flores y la decoración
-Avisad de la fecha
-Elegid los anillos
-Reservad maquillaje y peinado, con una prueba
-Planead y reservad la luna de miel
-Reunid los papeles para el registro
-Cerrad el menú y las bebidas
-Enviad las invitaciones
-Organizad el transporte y el alojamiento
+  es: `Hablar de la boda que quieren los dos
+Acordar el presupuesto y quién paga qué
+Escribir una primera lista de invitados
+Visitar lugares y reservar uno
+Fijar la fecha con las dos familias
+Elegir el catering y probar el menú
+Reservar fotógrafo y vídeo
+Buscar el vestido y el traje
+Reservar la música o al presentador
+Elegir el estilo, las flores y la decoración
+Avisar de la fecha
+Elegir los anillos
+Reservar maquillaje y peinado, con una prueba
+Planear y reservar la luna de miel
+Reunir los papeles para el registro
+Cerrar el menú y las bebidas
+Enviar las invitaciones
+Organizar el transporte y el alojamiento
 Última prueba de la ropa
-Preguntad a quien no ha respondido
-Haced el plano de mesas
-Escribid el horario del día y compartidlo con quienes ayudan
-Pagad lo pendiente y confirmad a cada proveedor
-Preparad un kit de emergencia
-Descansad y dejad el móvil a alguien de confianza
-Dad las gracias a invitados y proveedores
-Preguntad cuándo puede el imán y reservad la ceremonia
-Acordad el mahr
-Confirmad al tutor y a los testigos
-Comprobad las horas de oración en el horario
-Reservad la iglesia y hablad con el sacerdote
-Haced el curso prematrimonial
-Elegid las lecturas y los cantos
-Ensayad la ceremonia
-Pedid una fecha y hora propicias
-Reservad al sacerdote y repasad los ritos
-Planead el mehndi y el sangeet
-Encargad el mandap y las guirnaldas
-Elegid una fecha propicia
-Preparad los regalos de compromiso
-Planead la ceremonia del té con las dos familias
-Preparad los sobres rojos`,
+Preguntar a quien no ha respondido
+Hacer el plano de mesas
+Escribir el horario del día y compartirlo con quienes ayudan
+Pagar lo pendiente y confirmar a cada proveedor
+Preparar un kit de emergencia
+Descansar y dejar el teléfono a alguien de confianza
+Dar las gracias a invitados y proveedores
+Preguntar cuándo puede el imán y reservar la ceremonia
+Acordar el mahr
+Confirmar al tutor y a los testigos
+Comprobar las horas de oración en el horario
+Reservar la iglesia y hablar con el sacerdote
+Hacer el curso prematrimonial
+Elegir las lecturas y los cantos
+Ensayar la ceremonia
+Pedir una fecha y una hora propicias
+Reservar al sacerdote y repasar los ritos
+Planear el mehndi y el sangeet
+Encargar el mandap y las guirnaldas
+Elegir una fecha propicia
+Preparar los regalos de compromiso
+Planear la ceremonia del té con las dos familias
+Preparar los sobres rojos`,
   pt: `Conversem sobre o casamento que vocês dois querem
 Combinem o orçamento e quem paga o quê
 Escrevam a primeira lista de convidados
@@ -215,13 +215,13 @@ Planejem a cerimônia do chá com as duas famílias
 Preparem os envelopes vermelhos`,
   fr: `Parlez du mariage que vous voulez tous les deux
 Fixez le budget et qui paie quoi
-Écrivez une première liste d'invités
+Écrivez une première liste d’invités
 Visitez des lieux et réservez-en un
 Arrêtez la date avec les deux familles
 Choisissez le traiteur et goûtez le menu
 Réservez photographe et vidéaste
 Cherchez la robe et le costume
-Réservez la musique ou l'animateur
+Réservez la musique ou l’animateur
 Choisissez le style, les fleurs et la décoration
 Annoncez la date
 Choisissez les alliances
@@ -230,7 +230,7 @@ Préparez et réservez le voyage de noces
 Réunissez les papiers pour la mairie
 Arrêtez le menu et les boissons
 Envoyez les invitations
-Organisez le transport et l'hébergement
+Organisez le transport et l’hébergement
 Dernier essayage des tenues
 Relancez les invités sans réponse
 Faites le plan de table
@@ -239,11 +239,11 @@ Réglez les soldes et confirmez chaque prestataire
 Préparez une trousse de secours
 Reposez-vous et confiez votre téléphone à un proche
 Remerciez les invités et les prestataires
-Demandez les disponibilités de l'imam et réservez la cérémonie
+Demandez les disponibilités de l’imam et réservez la cérémonie
 Convenez du mahr
 Confirmez le tuteur et les témoins
 Vérifiez les heures de prière dans le déroulé
-Réservez l'église et rencontrez le célébrant
+Réservez l’église et rencontrez le célébrant
 Suivez la préparation au mariage
 Choisissez les lectures et les chants
 Répétez la cérémonie
@@ -256,7 +256,7 @@ Préparez les cadeaux de fiançailles
 Préparez la cérémonie du thé avec les deux familles
 Préparez les enveloppes rouges`,
   de: `Über die Hochzeit sprechen, die Sie beide wollen
-Budget festlegen und wer was bezahlt
+Budget festlegen und klären, wer was bezahlt
 Eine erste Gästeliste schreiben
 Orte ansehen und einen buchen
 Datum mit beiden Familien festlegen
@@ -274,7 +274,7 @@ Menü und Getränke festlegen
 Einladungen verschicken
 Fahrten und Übernachtungen regeln
 Letzte Anprobe
-Gäste ohne Antwort nachfragen
+Bei Gästen ohne Antwort nachfragen
 Sitzplan erstellen
 Ablauf des Tages schreiben und mit allen Helfern teilen
 Offenes bezahlen und alle Dienstleister bestätigen
@@ -502,10 +502,10 @@ Rote Umschläge vorbereiten`,
 길일과 시간 받기
 사제를 예약하고 의식 상의하기
 메헨디와 상기트 준비하기
-만답과 화환 주문하기
+만다프와 화환 주문하기
 길일 고르기
 예물 준비하기
-양가와 다도 의식 준비하기
+양가와 차 의식 준비하기
 홍바오 봉투 준비하기`,
 };
 
@@ -551,7 +551,7 @@ Rancang siraman dan ngeuyeuk seureuh
 Tempah jurusolek siger
 Sediakan seserahan
 Sediakan saweran dan huap lingkung
-Setujui manjapuik marapulai dengan kedua-dua keluarga
+Tetapkan manjapuik marapulai dengan kedua-dua keluarga
 Sewa suntiang dan pakaian adat
 Rancang malam bainai
 Tempah pelamin

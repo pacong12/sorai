@@ -37,13 +37,15 @@ async function card(slug: string) {
   const editor = await h.createPage(cookie, "birthday_card", slug, { isPaid: false });
   const { page } = await (await h.request(editor, { cookie })).json<{ page: { lockVersion: number } }>();
   await h.request(`${editor}/details`, { cookie, method: "PUT", json: { lockVersion: page.lockVersion, title: "Selamat", senderName: "Dewi", message: "Semoga harimu indah", openingText: "", closingText: "" } });
-  const load = async () => (await h.request(editor, { cookie })).json<{ bill: { lines: { code: string; quantity: number; unitAmount: number }[]; totalAmount: number }; prices: { card: number }; normalPrices: { card: number }; discount: { code: string; percent: number } | null }>();
+  // The card itself is free (T-133); taking our name off is what there is to pay for.
+  await h.request(`${editor}/extras`, { cookie, method: "PUT", json: { extras: ["unbranded"] } });
+  const load = async () => (await h.request(editor, { cookie })).json<{ bill: { lines: { code: string; quantity: number; unitAmount: number }[]; totalAmount: number }; prices: { unbranded: number }; normalPrices: { unbranded: number }; discount: { code: string; percent: number } | null }>();
   const apply = (code: string) => outcome(h.request(`${editor}/discount`, { cookie, method: "PUT", json: { code } }));
   return { cookie, editor, load, apply };
 }
 
 describe("T-098 discount rules", () => {
-  const prices = { invitation: 35_000, card: 15_000, photo: 1_005, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, album: 30_000, domain: 50_000, video: 10_000, currency: "IDR" } as const;
+  const prices = { invitation: 35_000, card: 15_000, photo: 1_005, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, album: 30_000, domain: 50_000, video: 10_000, bundle: 69_000, unbranded: 15_000, currency: "IDR" } as const;
 
   test("the bill and the crossed-out price list agree to the rupiah", () => {
     for (const percent of [5, 15, 33, 50, 90]) {
@@ -99,7 +101,7 @@ describe("T-098 discount codes", () => {
     const during = await load();
     expect(during.bill.totalAmount).toBe(before - Math.floor(before / 2));
     expect(during.discount).toMatchObject({ code: "HUNT50", percent: 50 });
-    expect(during.prices.card).toBeLessThan(during.normalPrices.card);
+    expect(during.prices.unbranded).toBeLessThan(during.normalPrices.unbranded);
     expect(await apply("")).toBe("ok");
     expect((await load()).bill.totalAmount).toBe(before);
     expect(await apply("HUNT50")).toBe("ok");
@@ -162,7 +164,7 @@ describe("T-098 discount codes", () => {
     }
     const { load } = await card("promo-kartu");
     const { bill, normalPrices } = await load();
-    expect(bill.totalAmount).toBe(normalPrices.card - Math.floor(normalPrices.card / 4));
+    expect(bill.totalAmount).toBe(normalPrices.unbranded - Math.floor(normalPrices.unbranded / 4));
     await stopAll();
     expect(await (await h.visit("/pricing?lang=en")).text()).not.toContain("<s>");
     const promo = (await listed()).find(({ code }) => code === "PROMO");

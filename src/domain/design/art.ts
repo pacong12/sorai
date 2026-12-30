@@ -6,7 +6,7 @@ type Extra = Partial<Pick<ShapeElement, "rotate" | "opacity" | "enter" | "loop" 
 
 export const shape = (kind: Shape, x: number, y: number, w: number, h: number, color: string, extra: Extra = {}): DesignElement => newShape({ x, y, w, h, shape: kind, paint: { type: "solid", color }, enter: "none", ...extra });
 /** Placed by its middle. */
-const centered = (kind: Shape, x: number, y: number, w: number, h: number, color: string, extra?: Extra) => shape(kind, x - w / 2, y - h / 2, w, h, color, extra);
+export const centered = (kind: Shape, x: number, y: number, w: number, h: number, color: string, extra?: Extra) => shape(kind, x - w / 2, y - h / 2, w, h, color, extra);
 export const dot = (x: number, y: number, size: number, color: string, extra?: Extra) => centered("circle", x, y, size, size, color, extra);
 export const star = (x: number, y: number, size: number, color: string, extra?: Extra) => centered("star", x, y, size, size, color, extra);
 export const heart = (x: number, y: number, size: number, color: string, extra?: Extra) => centered("heart", x, y, size, size * 0.92, color, extra);

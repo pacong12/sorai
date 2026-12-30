@@ -157,7 +157,7 @@ async function seedPage(client: Client, seed: PageSeed): Promise<void> {
   // A new page starts at lock version 0.
   await client.call(`${api}/details`, { lockVersion: 0, allowWishes: true, ...seed.details }, "PUT");
   // The samples count as paid, so they can go out and guests see photos and music added locally.
-  d1(`UPDATE pages SET granted_items = json_object(kind, 1, 'photo', 30, 'music', 1, 'theme', 1, 'recipients', 1, 'checkin', 1) WHERE id = ${Number(id)};`);
+  d1(`UPDATE pages SET granted_items = json_object(kind, 1, 'photo', 30, 'music', 1, 'theme', 1, 'recipients', 1, 'checkin', 1, 'unbranded', 1) WHERE id = ${Number(id)};`);
   await client.call(`${api}/publish`, {});
   await client.call(`${api}/recipients/import`, { lines: seed.recipients.join("\n") });
   const guest = new Client();

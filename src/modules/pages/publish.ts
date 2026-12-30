@@ -6,7 +6,7 @@ import { BASE_REGION } from "../../domain/regions";
 import { err, ok, type Result } from "../../lib/result";
 import { countDesigned } from "../design/design.repository";
 import { cardUntil } from "../cards/cards.repository";
-import { grantFreeItems, loadBill } from "../payments/billing.repository";
+import { grantFreeItems, grantReachedBundle, loadBill } from "../payments/billing.repository";
 import { loadPageContent, publishCounts, setStatus, type PageRow } from "./pages.repository";
 
 export async function blockersOf(db: Db, page: PageRow): Promise<PublishBlocker[]> {
@@ -29,7 +29,10 @@ export async function publishPage(db: Db, page: PageRow, now: string): Promise<R
 }
 
 export async function publishAfterPayment(db: Db, pageId: number, now: string): Promise<void> {
-  const page = await db.select().from(pages).where(eq(pages.id, pageId)).get();
+  const find = () => db.select().from(pages).where(eq(pages.id, pageId)).get();
+  const paidFor = await find();
+  if (paidFor) await grantReachedBundle(db, paidFor);
+  const page = await find();
   // Anything still missing leaves it a draft; the payment counts either way.
   if (page?.status === "draft") await publishPage(db, page, now);
 }

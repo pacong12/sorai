@@ -1,3 +1,5 @@
+import { ORNAMENTS, type OrnamentName } from "./ornaments";
+
 /** Pictures to lay on a design: Microsoft's Fluent Emoji (MIT), copied to public/assets/decor by scripts/build-design.ts. The names are theirs. */
 export const DECOR = {
   party: ["balloon", "wrapped-gift", "party-popper", "confetti-ball", "birthday-cake", "shortcake", "cupcake", "doughnut", "candle", "clinking-glasses", "bottle-with-popping-cork", "ribbon", "sparkler", "fireworks"],
@@ -10,7 +12,9 @@ export const DECOR = {
 } as const;
 
 export type DecorGroup = keyof typeof DECOR;
-export type DecorName = (typeof DECOR)[DecorGroup][number];
+type EmojiName = (typeof DECOR)[DecorGroup][number];
+export type DecorName = EmojiName | OrnamentName;
 export const DECOR_GROUPS = Object.keys(DECOR) as DecorGroup[];
-export const DECOR_NAMES = Object.values(DECOR).flat() as [DecorName, ...DecorName[]];
+export const EMOJI_NAMES = Object.values(DECOR).flat() as EmojiName[];
+export const DECOR_NAMES = [...EMOJI_NAMES, ...ORNAMENTS] as [DecorName, ...DecorName[]];
 export const decorPicture = (name: DecorName) => `/assets/decor/${name}.svg`;

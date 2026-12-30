@@ -5,12 +5,14 @@ import { isOccasion, OCCASIONS, type Occasion } from "../src/domain/occasions";
 import { formatChoices } from "../src/domain/page-formats";
 import { publishBlockers } from "../src/domain/page-rules";
 import { PAGE_THEME_NAMES } from "../src/domain/themes";
+import { ownSamples } from "../src/domain/design/samples";
+import { loadDesignTexts } from "../src/i18n/design-texts";
 import { LOCALE_CODES } from "../src/i18n/locales";
 import { demoTexts } from "../src/i18n/demo-texts";
 import { siteMessages } from "../src/i18n/site-messages";
 import { publicMessages } from "../src/i18n/public-messages";
 import { existsSync, readFileSync } from "node:fs";
-import { DEMO_PHOTOS } from "../src/modules/demo/samples";
+import { DEMO_MUSIC, DEMO_PHOTOS } from "../src/modules/demo/samples";
 import { createHarness, previewOf, type Harness } from "./harness";
 
 let h: Harness;
@@ -263,6 +265,19 @@ describe("T-034 demo pages", () => {
     for (const other of [newYear, eid]) expect(other).not.toContain(boat);
   });
 
+  test("every demo has a song to press play on, recorded with its source and license", async () => {
+    const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
+    for (const { file } of Object.values(DEMO_MUSIC)) {
+      expect(credits).toMatch(new RegExp(`\\| ${file}\\.mp3 \\|.*https://.*\\| Domain publik \\|`));
+      expect(readFileSync(`public/assets/music/${file}.mp3`).byteLength).toBeLessThan(1_000_000);
+    }
+    for (const [path, file] of [["wedding/jawa/scroll", "dreaming"], ["wedding/jawa/book", "dreaming"], ["birthday/party/story", "allegretto"]]) {
+      const html = await (await h.request(`/demo/${path}`)).text();
+      expect(html).toMatch(new RegExp(`<audio src="/assets/music/${file}\\.mp3[^>]*preload="none"`));
+      expect(html).not.toContain("autoplay");
+    }
+  });
+
   test("every demo photo is recorded with its source and license", () => {
     const credits = readFileSync("docs/DEMO-PHOTOS.md", "utf8");
     for (const name of DEMO_PHOTOS) expect(credits).toMatch(new RegExp(`\\| ${name}\\.jpg \\|.*https://.*\\| CC0 \\|`));
@@ -296,7 +311,7 @@ describe("T-034 catalog", () => {
     const wedding = await text("/catalog/wedding?lang=id");
     expect(wedding).toContain('href="/id/catalog/wedding/invitation-wayang"');
     expect(wedding).not.toContain("/card-");
-    expect(wedding.replace(/\s/g, "")).toMatch(/MulaiRp35\.000.*MulaiRp45\.000/s);
+    expect(wedding.replace(/\s/g, "")).toMatch(/MulaiRp25\.000.*MulaiRp35\.000/s);
     expect(await text("/catalog/eid_fitr?lang=id")).not.toContain("/invitation-");
     expect((await h.request("/catalog/nope")).status).toBe(404);
   });
@@ -360,4 +375,41 @@ test("T-064 every demo says it is a sample, a real page does not", async () => {
     expect(html).toContain("Sample template by Wrenletters");
     expect(html).toContain(`href="/catalog/${occasion}"`);
   }
+});
+
+describe("T-129 designs of the editor in the catalog", () => {
+  test("every occasion shows its own, named in the visitor's language, and each opens as a page", async () => {
+    for (const occasion of Object.keys(OCCASIONS).filter(isOccasion)) {
+      const own = ownSamples(occasion);
+      expect(own.length).toBeGreaterThan(1);
+      const catalog = await (await h.request(`/ar/catalog/${occasion}`)).text();
+      const css = await h.request(`/demo/designs/${occasion}.ar.css`);
+      expect(css.headers.get("content-type")).toContain("text/css");
+      const rules = await css.text();
+      const { samples } = await loadDesignTexts("ar");
+      for (const sample of own) {
+        expect(catalog).toContain(`/ar/catalog/${occasion}/design-${sample}"`);
+        expect(catalog).toContain(samples[sample]);
+        expect(rules).toContain(`#dz-${sample}0-0{`);
+      }
+      expect(catalog).not.toContain("style=");
+    }
+  });
+
+  test("a design has a page and a demo in every language, and nothing it says is left in another one", async () => {
+    for (const locale of LOCALE_CODES) {
+      const [page, demo] = await Promise.all(["/catalog/aqiqah/design-lamb", "/demo/design/aqiqah/lamb"].map(async (path) => (await h.request(`${path.startsWith("/demo") || locale === "en" ? "" : `/${locale}`}${path}`, { cookie: `site_lang=${locale}` })).text()));
+      const { samples, buttonWords } = await loadDesignTexts(locale);
+      expect(page).toContain(samples.lamb);
+      expect(demo).toContain(`<html lang="${locale}"`);
+      expect(demo).toContain(buttonWords.open);
+      expect(demo).toContain('id="inside"');
+    }
+    expect((await h.request("/catalog/wedding/design-lamb")).status).toBe(404);
+    expect((await h.request("/demo/design/wedding/ketupat")).status).toBe(404);
+    expect((await h.request("/demo/designs/wedding.xx.css")).status).toBe(404);
+    const sitemap = await (await h.request("/sitemap.xml")).text();
+    expect(sitemap).toContain("/ar/catalog/eid_fitr/design-ketupat<");
+    expect(sitemap).not.toContain("design-elegant<");
+  });
 });

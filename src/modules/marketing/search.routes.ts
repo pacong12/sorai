@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { brand } from "../../config/brand";
 import { BILL_ITEMS, INCLUDED_RECIPIENTS, pricesIn } from "../../domain/billing";
 import { OCCASIONS, isOccasion } from "../../domain/occasions";
+import { OF_ONE_MOMENT, ownSamples } from "../../domain/design/samples";
 import type { AppEnv } from "../../env";
 import { HELP_TOPICS, helpLanguages, helpTexts } from "../../i18n/help-guides";
 import { plannerTexts } from "../../i18n/planner-texts";
@@ -22,6 +23,8 @@ export const searchRoutes = new Hono<AppEnv>();
 
 const ONE_HOUR = "public, max-age=3600";
 const guidePaths = [GUIDES_PATH, ...HELP_TOPICS.map((topic) => `${GUIDES_PATH}/${topic}`)];
+/** Those that belong to one moment; the others say much the same on every occasion. */
+const designPaths = Object.keys(OCCASIONS).flatMap((occasion) => ownSamples(occasion).filter((sample) => OF_ONE_MOMENT.includes(sample)).map((sample) => `/catalog/${occasion}/design-${sample}`));
 const catalogPaths = Object.keys(OCCASIONS).map((occasion) => `/catalog/${occasion}`);
 
 // Guests' pages stay crawlable on purpose: their "noindex" only works when it can be read.
@@ -38,7 +41,7 @@ searchRoutes.get(`/${brand.indexNowKey}.txt`, (c) => c.text(brand.indexNowKey));
 searchRoutes.get("/sitemap.xml", async (c) => {
   const templates = (await listSuitedTemplates(c.get("db"))).filter(({ occasion }) => isOccasion(occasion));
   const groups: [paths: string[], languages: readonly Locale[], changed: string][] = [
-    [["/", "/pricing", PLANNER_PATH, ...catalogPaths], LOCALE_CODES, brand.siteDate],
+    [["/", "/pricing", PLANNER_PATH, ...catalogPaths, ...designPaths], LOCALE_CODES, brand.siteDate],
     [templates.map(({ occasion, code }) => `/catalog/${occasion}/${code}`), templateLanguages, brand.siteDate],
     [guidePaths, helpLanguages, brand.siteDate],
     [LEGAL_PAGES.map((page) => LEGAL_PATHS[page]), legalLanguages, brand.legalDate],
@@ -59,7 +62,7 @@ searchRoutes.get("/llms.txt", async (c) => {
   const table = await loadPriceTable(c.get("db"));
   const priceList = (region: Region) => {
     const prices = pricesIn(region, table);
-    const lines = BILL_ITEMS.filter((item) => item !== "domain" || c.get("domains") !== null).map((item) => `- ${m.billItems[item]}: ${prices[item] === 0 ? "free" : formatMoney(prices[item], prices.currency, "en")}${item === "photo" ? " each" : ""}`);
+    const lines = BILL_ITEMS.filter((item) => (item !== "domain" || c.get("domains") !== null) && ((item !== "bundle" && item !== "unbranded") || prices[item] > 0)).map((item) => `- ${m.billItems[item]}: ${prices[item] === 0 ? "free" : formatMoney(prices[item], prices.currency, "en")}${item === "photo" ? " each" : ""}`);
     return `## Prices ${PRICED_IN[region]}\n${lines.join("\n")}\n- Up to ${INCLUDED_RECIPIENTS} recipients are included.`;
   };
   const link = (name: string, path: string, note: string) => `- [${name}](${pageUrl(path, "en")}): ${note}`;

@@ -1,11 +1,11 @@
 import { AlignCenterHorizontalIcon, AlignCenterVerticalIcon, AlignEndHorizontalIcon, AlignEndVerticalIcon, AlignStartHorizontalIcon, AlignStartVerticalIcon, AlignHorizontalSpaceAroundIcon, AlignVerticalSpaceAroundIcon, BoldIcon, CopyIcon, GroupIcon, ImageUpIcon, MoveIcon, ItalicIcon, LockIcon, LockOpenIcon, PaintbrushIcon, PipetteIcon, ScalingIcon, TextAlignCenterIcon, TextAlignEndIcon, TextAlignStartIcon, Trash2Icon, UngroupIcon } from "lucide-react"
 import { useState } from "react"
 import { contrast } from "@domain/design/checks"
-import { frameLike, type Move, patchElements, readTokens, reorder, showTokens, toggleGroup } from "@domain/design/edit"
+import { frameLike, type Move, patchElements, readTokens, reorder, showTokens, toggleGroup, withFrame } from "@domain/design/edit"
 import { DESIGN_FONT_CODES, DESIGN_FONTS, type DesignFont, fontsFor } from "@domain/design/fonts"
 import { alignShift, around, type Edge, outline, spreadShifts } from "@domain/design/geometry"
 import type { PhotoSize } from "@domain/design/crop"
-import { BUTTON_ACTIONS, type ButtonElement, type CountdownElement, type DecorElement, type DesignElement, type DrawElement, ENTRANCES, FONT_SIZE, GUEST_TOKEN, LOOPS, MAX_BUTTON_TEXT, MAX_TEXT, MOTION_TIME, PHOTO_FILTERS, PHOTO_FITS, type PhotoElement, SHAPES, type ShapeElement, sheetOf, TEXT_EFFECTS, type TextElement, THINNEST } from "@domain/design/model"
+import { hasOwnSizes, BUTTON_ACTIONS, type ButtonElement, type CountdownElement, type DecorElement, type DesignElement, type DrawElement, ENTRANCES, FONT_SIZE, GUEST_TOKEN, LOOPS, MAX_BUTTON_TEXT, MAX_TEXT, MOTION_TIME, PHOTO_FILTERS, PHOTO_FITS, type PhotoElement, SHAPES, type ShapeElement, sheetOf, TEXT_EFFECTS, type TextElement, THINNEST } from "@domain/design/model"
 import { fontStack } from "@domain/design/style"
 import { TextAreaField, TextField } from "@/components/form-fields"
 import { Button } from "@/components/ui/button"
@@ -135,12 +135,12 @@ const LetterFields = ({ element, patch, colors, page }: KindProps<ButtonElement 
   </>
 )
 
-function ButtonFields(props: KindProps<ButtonElement> & { page: string }) {
+function ButtonFields({ isLong, ...props }: KindProps<ButtonElement> & { page: string; /** Only a long page and a folded card have something to open. */ isLong: boolean }) {
   const { element, patch, colors } = props
   return (
     <Part>
       <TextField label={t.words} dir="auto" maxLength={MAX_BUTTON_TEXT} value={element.text} onChange={(event) => patch({ text: event.target.value }, "text")} />
-      <ChoiceField label={t.buttonDoes} options={BUTTON_ACTIONS} names={t.buttonWords} value={element.does} onChange={(does) => patch({ does }, "does")} />
+      <ChoiceField label={t.buttonDoes} options={BUTTON_ACTIONS.filter((does) => does !== "open" || isLong || element.does === "open")} names={t.buttonWords} value={element.does} onChange={(does) => patch({ does }, "does")} />
       <PaintField value={element.paint} colors={colors} onChange={(paint) => patch({ paint }, "paint")} />
       <LetterFields {...props} patch={patch as Patch<ButtonElement | CountdownElement>} />
     </Part>
@@ -214,8 +214,9 @@ export function PositionFields({ editor }: { editor: Editor }) {
   const lineUp = (edge: Edge) => {
     const { width, height } = sheetOf(design)
     const frame = only || isGroup ? { x: 0, y: 0, w: width, h: height } : around(picked)
-    const whole = isGroup ? alignShift(around(picked), frame, edge) : null
-    change((current) => patchElements(current, ids, (element) => {
+    const moved = withFrame(design, ids)
+    const whole = isGroup || moved.size > ids.size ? alignShift(around(design.elements.filter(({ id }) => moved.has(id))), frame, edge) : null
+    change((current) => patchElements(current, moved, (element) => {
       if (element.locked) return element
       const shift = whole ?? alignShift(around([element]), frame, edge)
       return { ...element, x: element.x + shift.x, y: element.y + shift.y }
@@ -273,7 +274,7 @@ export function EditPanel({ editor, colors, page, onDuplicate, onDelete, photoSi
       {only?.type === "shape" && <ShapeFields element={only} {...fields<ShapeElement>()} />}
       {only?.type === "decor" && <DecorFields element={only} {...fields<DecorElement>()} />}
       {only?.type === "draw" && <DrawFields element={only} {...fields<DrawElement>()} />}
-      {only?.type === "button" && <ButtonFields key={only.id} element={only} page={page} {...fields<ButtonElement>()} />}
+      {only?.type === "button" && <ButtonFields isLong={hasOwnSizes(editor.card)} key={only.id} element={only} page={page} {...fields<ButtonElement>()} />}
       {only?.type === "countdown" && <CountdownFields element={only} page={page} {...fields<CountdownElement>()} />}
       <Part title={t.motion}><MotionFields editor={editor} /></Part>
       <Part title={t.align}><PositionFields editor={editor} /></Part>

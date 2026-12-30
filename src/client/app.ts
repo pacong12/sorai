@@ -115,16 +115,23 @@ function setupScenes(): void {
     }
   };
   let turn = -MAX_TURN / 2;
-  const lean = () => -MAX_LEAN * Math.min(1, window.scrollY / window.innerHeight);
+  // Asked for in every step, the browser would first work out what the step before it moved.
+  let [width, height, scrolled] = [window.innerWidth, window.innerHeight, window.scrollY];
+  const isTouch = window.matchMedia("(pointer: coarse)");
+  window.addEventListener("resize", () => {
+    [width, height] = [window.innerWidth, window.innerHeight];
+  }, { passive: true });
+  const lean = () => -MAX_LEAN * Math.min(1, scrolled / height);
   set(0, turn);
   window.addEventListener("pointermove", (event) => {
-    turn = MAX_TURN * ((event.clientX / window.innerWidth) * 2 - 1);
+    turn = MAX_TURN * ((event.clientX / width) * 2 - 1);
     set(lean(), turn);
   }, { passive: true });
   // On a phone the scroll position is the only thing that moves.
   window.addEventListener("scroll", () => {
-    const progress = Math.min(1, window.scrollY / window.innerHeight);
-    if (window.matchMedia("(pointer: coarse)").matches) turn = -MAX_TURN / 2 + progress * MAX_TURN * 1.5;
+    scrolled = window.scrollY;
+    const progress = Math.min(1, scrolled / height);
+    if (isTouch.matches) turn = -MAX_TURN / 2 + progress * MAX_TURN * 1.5;
     set(lean(), turn);
   }, { passive: true });
 }

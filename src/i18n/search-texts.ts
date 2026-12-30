@@ -10,7 +10,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `Template undangan digital ${occasion.toLowerCase()}`, card: (occasion) => `Kartu ucapan digital: ${occasion}` },
     about: {
       invitation: (price) => `Undangan digital dengan link personal untuk setiap tamu, RSVP, dan ucapan. ${price}, sekali bayar.`,
-      card: (price) => `Kartu ucapan digital dengan link personal untuk setiap penerima, foto, dan musik. ${price}, sekali bayar.`,
+      card: (price) => `Kartu ucapan digital dengan link personal untuk setiap penerima, foto, dan musik. ${price}.`,
     },
   },
   en: {
@@ -18,7 +18,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `${occasion} digital invitation templates`, card: (occasion) => `Digital greeting cards: ${occasion}` },
     about: {
       invitation: (price) => `Digital invitations with a personal link for every guest, RSVP and wishes. ${price}, one-time payment.`,
-      card: (price) => `Digital greeting cards with a personal link for every recipient, photos and music. ${price}, one-time payment.`,
+      card: (price) => `Digital greeting cards with a personal link for every recipient, photos and music. ${price}.`,
     },
   },
   ms: {
@@ -26,7 +26,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `Templat kad jemputan digital: ${occasion}`, card: (occasion) => `Kad ucapan digital: ${occasion}` },
     about: {
       invitation: (price) => `Kad jemputan digital dengan pautan peribadi untuk setiap tetamu, RSVP dan ucapan. ${price}, bayar sekali.`,
-      card: (price) => `Kad ucapan digital dengan pautan peribadi untuk setiap penerima, foto dan muzik. ${price}, bayar sekali.`,
+      card: (price) => `Kad ucapan digital dengan pautan peribadi untuk setiap penerima, foto dan muzik. ${price}.`,
     },
   },
   es: {
@@ -34,7 +34,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `Plantillas de invitación digital: ${occasion}`, card: (occasion) => `Tarjetas de felicitación digitales: ${occasion}` },
     about: {
       invitation: (price) => `Invitaciones digitales con un enlace personal para cada invitado, confirmación de asistencia y mensajes. ${price}, pago único.`,
-      card: (price) => `Tarjetas de felicitación digitales con un enlace personal para cada destinatario, fotos y música. ${price}, pago único.`,
+      card: (price) => `Tarjetas de felicitación digitales con un enlace personal para cada destinatario, fotos y música. ${price}.`,
     },
   },
   pt: {
@@ -42,7 +42,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `Modelos de convite digital: ${occasion}`, card: (occasion) => `Cartões de felicitações digitais: ${occasion}` },
     about: {
       invitation: (price) => `Convites digitais com um link pessoal para cada convidado, confirmação de presença e mensagens. ${price}, pagamento único.`,
-      card: (price) => `Cartões digitais com um link pessoal para cada destinatário, fotos e música. ${price}, pagamento único.`,
+      card: (price) => `Cartões digitais com um link pessoal para cada destinatário, fotos e música. ${price}.`,
     },
   },
   fr: {
@@ -50,7 +50,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `Modèles d’invitation numérique : ${occasion}`, card: (occasion) => `Cartes de vœux numériques : ${occasion}` },
     about: {
       invitation: (price) => `Invitations numériques avec un lien personnel pour chaque invité, réponses et messages. ${price}, paiement unique.`,
-      card: (price) => `Cartes de vœux numériques avec un lien personnel pour chaque destinataire, photos et musique. ${price}, paiement unique.`,
+      card: (price) => `Cartes de vœux numériques avec un lien personnel pour chaque destinataire, photos et musique. ${price}.`,
     },
   },
   de: {
@@ -58,7 +58,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `Vorlagen für digitale Einladungen: ${occasion}`, card: (occasion) => `Digitale Grußkarten: ${occasion}` },
     about: {
       invitation: (price) => `Digitale Einladungen mit persönlichem Link für jeden Gast, Zusagen und Glückwünschen. ${price}, einmalige Zahlung.`,
-      card: (price) => `Digitale Grußkarten mit persönlichem Link für jeden Empfänger, Fotos und Musik. ${price}, einmalige Zahlung.`,
+      card: (price) => `Digitale Grußkarten mit persönlichem Link für jeden Empfänger, Fotos und Musik. ${price}.`,
     },
   },
   ar: {
@@ -66,7 +66,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `قوالب دعوات رقمية: ${occasion}`, card: (occasion) => `بطاقات تهنئة رقمية: ${occasion}` },
     about: {
       invitation: (price) => `دعوات رقمية برابط شخصي لكل ضيف، مع تأكيد الحضور ورسائل التهنئة. ${price}، دفعة واحدة.`,
-      card: (price) => `بطاقات تهنئة رقمية برابط شخصي لكل مستلم، مع الصور والموسيقى. ${price}، دفعة واحدة.`,
+      card: (price) => `بطاقات تهنئة رقمية برابط شخصي لكل مستلم، مع الصور والموسيقى. ${price}.`,
     },
   },
   hi: {
@@ -74,7 +74,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `डिजिटल निमंत्रण टेम्पलेट: ${occasion}`, card: (occasion) => `डिजिटल शुभकामना कार्ड: ${occasion}` },
     about: {
       invitation: (price) => `हर मेहमान के लिए निजी लिंक, RSVP और शुभकामनाओं वाले डिजिटल निमंत्रण। ${price}, एक बार भुगतान।`,
-      card: (price) => `हर पाने वाले के लिए निजी लिंक, फ़ोटो और संगीत वाले डिजिटल शुभकामना कार्ड। ${price}, एक बार भुगतान।`,
+      card: (price) => `हर पाने वाले के लिए निजी लिंक, फ़ोटो और संगीत वाले डिजिटल शुभकामना कार्ड। ${price}।`,
     },
   },
   zh: {
@@ -82,7 +82,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `电子请柬模板：${occasion}`, card: (occasion) => `电子贺卡：${occasion}` },
     about: {
       invitation: (price) => `电子请柬，每位宾客都有专属链接，可回复出席并留下祝福。${price}，一次性付费。`,
-      card: (price) => `电子贺卡，每位收件人都有专属链接，可添加照片和音乐。${price}，一次性付费。`,
+      card: (price) => `电子贺卡，每位收件人都有专属链接，可添加照片和音乐。${price}。`,
     },
   },
   ja: {
@@ -90,7 +90,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `デジタル招待状テンプレート：${occasion}`, card: (occasion) => `デジタルグリーティングカード：${occasion}` },
     about: {
       invitation: (price) => `ゲスト一人ひとりの専用リンク、出欠確認、お祝いメッセージに対応したデジタル招待状。${price}、買い切り。`,
-      card: (price) => `受け取る人ごとの専用リンク、写真、音楽に対応したデジタルグリーティングカード。${price}、買い切り。`,
+      card: (price) => `受け取る人ごとの専用リンク、写真、音楽に対応したデジタルグリーティングカード。${price}。`,
     },
   },
   ko: {
@@ -98,7 +98,7 @@ const SEARCH_TEXTS: Record<Locale, SearchTexts> = {
     catalog: { invitation: (occasion) => `모바일 초대장 템플릿: ${occasion}`, card: (occasion) => `모바일 축하 카드: ${occasion}` },
     about: {
       invitation: (price) => `손님마다 개인 링크를 보내고 참석 여부와 축하 메시지를 받는 모바일 초대장. ${price}, 한 번만 결제.`,
-      card: (price) => `받는 사람마다 개인 링크를 보내고 사진과 음악을 담는 모바일 축하 카드. ${price}, 한 번만 결제.`,
+      card: (price) => `받는 사람마다 개인 링크를 보내고 사진과 음악을 담는 모바일 축하 카드. ${price}.`,
     },
   },
 };

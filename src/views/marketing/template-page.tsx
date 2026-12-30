@@ -21,7 +21,7 @@ import { breadcrumbs } from "./structured-data";
 export type TemplateView = "phone" | "desktop";
 type TemplatePageProps = Offer & { occasion: Occasion; /** Everything on offer for the occasion, this one included. */ templates: readonly TemplateChoice[]; template: TemplateChoice; format: PageFormat; /** Undefined for a design that comes in one color. */ tint: string | undefined; /** "desktop" still shows the phone's width on a small window. */ view: TemplateView; locale: Locale; m: SiteMessages };
 
-const FRAME = "h-[min(88svh,64rem)] w-full rounded-3xl border-8 border-neutral bg-base-200 shadow-xl";
+export const FRAME = "h-[min(88svh,64rem)] w-full rounded-3xl border-8 border-neutral bg-base-200 shadow-xl";
 
 function Choices({ label, choices, class: extra = "" }: { label: string; choices: { name: string; href: string; isCurrent: boolean; icon?: Child }[]; class?: string }) {
   return (

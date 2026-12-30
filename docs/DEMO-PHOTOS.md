@@ -1,6 +1,6 @@
-# Foto demo
+# Foto dan musik demo
 
-Foto di `public/assets/photos` dipakai halaman contoh (`/demo`, katalog). Semuanya CC0: boleh dipakai komersial dan diubah tanpa mencantumkan nama. Ukurannya sudah diperkecil, tiga di antaranya dipotong.
+Foto di `public/assets/photos` dipakai halaman contoh (`/demo`, katalog). Semuanya CC0: boleh dipakai komersial dan diubah tanpa mencantumkan nama. Ukurannya sudah diperkecil, empat di antaranya dipotong.
 
 CC0 hanya mengatur hak cipta. Orang di foto tidak ada hubungannya dengan Wrenletters: jangan memakai foto mereka sebagai testimoni, dan ganti fotonya bila yang bersangkutan keberatan.
 
@@ -20,7 +20,7 @@ Foto baru wajib dicatat di sini dan di `DEMO_PHOTOS` (`src/modules/demo/samples.
 | gifts.jpg | Andrew Neel andrewtneel | https://commons.wikimedia.org/wiki/File:Christmas_Morning_%28Unsplash%29.jpg | CC0 |
 | graduate.jpg | Candace McDaniel | https://stocksnap.io/photo/education-graduation-XAL3MIM3OC | CC0 |
 | grandparents.jpg | Les Anderson | https://stocksnap.io/photo/people-old-F9NTJ81V4U | CC0 |
-| groom.jpg | Scott Webb | https://stocksnap.io/photo/groom-guy-JFY2UHOX4H | CC0 |
+| groom.jpg | Joshua Reddekopp joshuaryanphoto | https://commons.wikimedia.org/wiki/File:Elegant_man_in_the_autumn_%28Unsplash%29.jpg | CC0 |
 | hands.jpg | Direct Media | https://stocksnap.io/photo/caregiver-nurse-PMZZ7WLOAJ | CC0 |
 | holding.jpg | Jeremy Wong | https://stocksnap.io/photo/wedding-bride-KBSWTHYXXH | CC0 |
 | home.jpg | Fhikri Latifi | https://commons.wikimedia.org/wiki/File:Joglo_di_Gunungkidul.jpg | CC0 |
@@ -39,3 +39,12 @@ Foto baru wajib dicatat di sini dan di `DEMO_PHOTOS` (`src/modules/demo/samples.
 | sunset.jpg | Anne Edgar | https://stocksnap.io/photo/grass-cloud-V41FNC0NDK | CC0 |
 | tumpeng.jpg | Fhikri Latifi | https://commons.wikimedia.org/wiki/File:Nasi_Tumpeng_Kuning.jpg | CC0 |
 | tumpeng-flowers.jpg | Cegoniv50 | https://commons.wikimedia.org/wiki/File:Traditional_Indonesian_Tumpeng_Rice_Dish_Presentation.jpg | CC0 |
+
+## Musik
+
+Potongan sekitar satu setengah menit di `public/assets/music`, dipakai halaman contoh dan tidak masuk pustaka lagu pengguna. Lagunya domain publik dan rekamannya dilepas ke domain publik lewat Musopen; nama pemain dan Musopen tetap ditampilkan. Berkas baru wajib dicatat di sini dan di `DEMO_MUSIC` (`src/modules/demo/samples.ts`); tesnya memeriksa keduanya.
+
+| Berkas | Lagu | Rekaman | Sumber | Lisensi |
+| --- | --- | --- | --- | --- |
+| dreaming.mp3 | Schumann, Kinderszenen op. 15 no. 7 (Träumerei) | Musopen | https://commons.wikimedia.org/wiki/File:Robert_Schumann_-_scenes_from_childhood,_op._15_-_vii._dreaming.ogg | Domain publik |
+| allegretto.mp3 | Mozart, Sonata piano KV 330, bagian 3 | Vadim Chaimovich, Musopen | https://musopen.org/music/download/8825/ | Domain publik |

@@ -20,6 +20,7 @@ import { senderVoice } from "../voices/voices.repository";
 import { checkinRoutes } from "../checkin/checkin.routes";
 import { listActiveTracks, loadPageMedia } from "../media/media.repository";
 import { mediaRoutes } from "../media/media.routes";
+import { BUNDLED } from "../../domain/billing";
 import { loadBill } from "../payments/billing.repository";
 import { visitorRegion } from "../payments/visitor-region";
 import { paymentsRoutes } from "../payments/payments.routes";
@@ -90,6 +91,9 @@ pageApiRoutes.get("/", async (c) => {
     cardMailState(db, page),
     liveHostname(db, page.id),
   ]);
+  const bundle = bill.covered.bundle ? "paid" : !bill.lines.some(({ code }) => code === "bundle") ? null : page.extras.includes("bundle") ? "chosen" : "cheaper";
+  // With the package nothing in it costs extra any more.
+  const prices = bundle ? { ...bill.prices, ...Object.fromEntries(BUNDLED.map((code) => [code, 0])) } : bill.prices;
   return c.json({
     page: pageView(page, c.env.BASE_URL, hostname),
     isOwner: c.get("role") === "owner",
@@ -103,8 +107,10 @@ pageApiRoutes.get("/", async (c) => {
     musicTrackId: media.music?.id ?? null,
     bill: { lines: bill.lines, totalAmount: bill.totalAmount, currency: bill.currency },
     /** Today's prices, and the normal ones to cross out beside them. */
-    prices: discount ? reducedPrices(bill.prices, discount.percent) : bill.prices,
-    normalPrices: bill.prices,
+    prices: discount ? reducedPrices(prices, discount.percent) : prices,
+    normalPrices: prices,
+    /** T-133: "paid", "chosen" by the owner, or "cheaper" than what is on the page bought apart. */
+    bundle,
     discount: discount && { code: discount.code, percent: discount.percent, lastDay: discount.lastDay, isPublic: discount.isPublic },
     paid: bill.covered,
     tracks,

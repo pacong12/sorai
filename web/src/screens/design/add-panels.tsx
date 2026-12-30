@@ -1,5 +1,5 @@
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ImageIcon, LockIcon, LockOpenIcon, PenLineIcon, ShapesIcon, SmileIcon, SquareMousePointerIcon, TimerIcon, Trash2Icon, TypeIcon, UploadIcon } from "lucide-react"
-import { useRef, useState, type ReactNode } from "react"
+import { useMemo, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { cn } from "cn"
@@ -7,10 +7,12 @@ import { DECOR, DECOR_GROUPS, type DecorName, decorPicture } from "@domain/desig
 import { copiesOf, moveLayer, patchElements, reorder, resizeSheet, showTokens, withStyleOf } from "@domain/design/edit"
 import { contrast } from "@domain/design/checks"
 import { defaultFont, DESIGN_FONTS } from "@domain/design/fonts"
-import { BUTTON_ACTIONS, type ButtonAction, DATE_TOKEN, type Design, type DesignElement, fontsIn, GUEST_TOKEN, type Names, newButton, newCountdown, newDecor, newPhoto, newShape, newText, PEOPLE_TOKEN, PLACE_TOKEN, SENDER_TOKEN, type Shape, SHAPES, SHEET_SIZES, SHEET_WIDTH, sheetOf, TIME_TOKEN, WEATHERS } from "@domain/design/model"
+import { ADDRESS_TOKEN, BUTTON_ACTIONS, type ButtonAction, DATE_TOKEN, type Flow, hasOwnSizes, MAX_SHEETS, type Design, type DesignElement, EVENT_TOKEN, fontsIn, GUEST_TOKEN, type Names, newButton, newCountdown, newDecor, newPhoto, newShape, newText, PEOPLE_TOKEN, PLACE_TOKEN, SENDER_TOKEN, type Shape, SHAPES, SHEET_SIZES, SHEET_WIDTH, sheetOf, TIME_TOKEN, WEATHERS } from "@domain/design/model"
 import type { Pen } from "@domain/design/ink"
-import { photosOn } from "@domain/design/sheets"
-import { blankDesign, restyle, sampleDesign, samplesFor, type SampleWords, styleOf } from "@domain/design/samples"
+import { ORNAMENTS, ratioOf } from "@domain/design/ornaments"
+import { longDesign, sectionDesign, type SectionWords, SECTIONS } from "@domain/design/sections"
+import { addSection, cardOf, inPlaceOf, openingOf, openingsFor, photosOn, withFlow, withOpening } from "@domain/design/sheets"
+import { coupleOf, blankDesign, restyle, type Sample, sampleDesign, samplesFor, type SampleWords, styleOf } from "@domain/design/samples"
 import { fontStack, paintCss } from "@domain/design/style"
 import { useConfirm } from "@/components/confirm"
 import { Button } from "@/components/ui/button"
@@ -37,12 +39,86 @@ function middle({ elements, size }: Design, w: number, h: number) {
   return { x: (SHEET_WIDTH - w) / 2 + step, y: (sheetOf({ size }).height - h) / 2 + step, w, h }
 }
 
-export function SamplesPanel({ editor, words, occasion, names }: { editor: Editor; words: SampleWords; occasion: string; names: Names }) {
+type SamplesProps = { editor: Editor; words: SampleWords; /** T-128, invitations only. */ sections: SectionWords | null; occasion: string; names: Names }
+
+/** Someone who comes from a design in the catalog finds it first. */
+function samplesHere(occasion: string): Sample[] {
+  const start = new URLSearchParams(window.location.search).get("start")
+  return samplesFor(occasion).toSorted((a, b) => Number(b === start) - Number(a === start))
+}
+
+/** The long page is for invitations; the sheets of a card can be swiped, turned as in a book, or folded. Both can come in an envelope (T-130). */
+export function SamplesPanel({ sections, ...props }: SamplesProps) {
+  const { card, turn } = props.editor
+  const opening = openingOf(card, props.occasion) ?? "none"
+  return (
+    <div className="flex flex-col gap-4">
+      <ChoiceField label={t.flow} options={sections ? IN_ORDER : IN_ORDER.filter((flow) => flow !== "scroll")} names={t.flows} value={card.flow} onChange={(flow) => turn((current, at) => ({ card: withFlow(current, flow), at }))} />
+      <Hint>{t.flowHints[card.flow]}</Hint>
+      <ChoiceField label={t.opening} options={["none", ...openingsFor(props.occasion)] as const} names={t.openings} value={opening} onChange={(next) => turn((current, at) => ({ card: withOpening(current, next === "none" ? null : next), at }))} />
+      {opening !== "none" && <Hint>{t.openingHint}</Hint>}
+      {sections && card.flow !== "swipe" ? <LongSamples {...props} sections={sections} /> : <SheetSamples {...props} />}
+    </div>
+  )
+}
+const IN_ORDER = ["scroll", "swipe", "book", "fold"] as const satisfies readonly Flow[]
+
+/** Whole invitations to start from, and the parts of one to add. */
+function LongSamples({ editor, sections: words, occasion, names }: Omit<SamplesProps, "words" | "sections"> & { sections: SectionWords }) {
   const confirm = useConfirm()
-  const [samples] = useState(() => samplesFor(occasion).map((sample) => [sample, sampleDesign(sample, words)] as const))
-  useFonts(samples.flatMap(([, { elements }]) => fontsIn(elements)))
-  const use = (design: Design) => {
+  const { card, view, turn, pick } = editor
+  const [covers] = useState(() => samplesHere(occasion).map((sample) => [sample, sectionDesign("cover", sample, words)] as const))
+  const look = card.look ?? covers[0]?.[0] ?? "blossom"
+  const parts = useMemo(() => SECTIONS.map((section) => [section, sectionDesign(section, look, words)] as const), [look, words])
+  useFonts([...covers, ...parts].flatMap(([, { elements }]) => fontsIn(elements)))
+  const isEmpty = card.sheets.every(({ elements }) => elements.length === 0)
+  const isFull = card.sheets.length >= MAX_SHEETS && editor.design.elements.length > 0
+  const use = (sample: Sample) => {
     const go = async () => {
+      turn((current) => ({ card: { ...inPlaceOf(current, longDesign(sample, words)), look: sample }, at: 0 }))
+      pick([])
+      return true
+    }
+    if (isEmpty) void go()
+    else confirm({ title: t.replaceTitle, description: t.replaceAllIntro, action: t.replace, destructive: false, onConfirm: go })
+  }
+  const tile = (key: string, name: string, design: Design, onClick: () => void, disabled = false) => (
+    <Button key={key} variant="outline" className="h-auto flex-col justify-start gap-1.5 p-1.5 whitespace-normal" disabled={disabled} onClick={onClick}>
+      <span aria-hidden="true" className="pointer-events-none w-full overflow-hidden rounded-md"><Drawing design={design} names={names} /></span>
+      {name}
+    </Button>
+  )
+  return (
+    <>
+      {!isEmpty && (
+        <Part title={t.addSection}>
+          <Hint>{isFull ? t.pagesFull : t.addSectionHint}</Hint>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+            {parts.map(([section, design]) => tile(section, t.sections[section], design, () => { turn((current) => addSection(current, view, design)); pick([]) }, isFull))}
+          </div>
+        </Part>
+      )}
+      <Part title={t.tabs.samples}>
+        <Hint>{t.samplesIntro}</Hint>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-2">{covers.map(([sample, design]) => tile(sample, t.samples[sample], design, () => use(sample)))}</div>
+      </Part>
+    </>
+  )
+}
+
+function SheetSamples({ editor, words, occasion, names }: Omit<SamplesProps, "sections">) {
+  const confirm = useConfirm()
+  const [samples] = useState(() => samplesHere(occasion).map((sample) => [sample, sampleDesign(sample, words)] as const))
+  useFonts(samples.flatMap(([, { elements }]) => fontsIn(elements)))
+  // T-130: a card of one sheet that is folded or bound has nothing inside yet, so its sample brings that along.
+  const needsInside = editor.card.sheets.length === 1 && (editor.card.flow === "book" || editor.card.flow === "fold")
+  const use = (design: Design, sample?: Sample) => {
+    const go = async () => {
+      if (needsInside && sample) {
+        editor.turn((current) => ({ card: withOpening(withFlow(cardOf(...coupleOf(sample, words)), current.flow), current.opening ?? null), at: 0 }))
+        editor.pick([])
+        return true
+      }
       // Ids of its own, since the same sample can be on two sheets.
       editor.change((current) => {
         // The other sheets have a size already.
@@ -75,7 +151,7 @@ export function SamplesPanel({ editor, words, occasion, names }: { editor: Edito
       <Hint>{t.samplesIntro}</Hint>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-2">
         {samples.map(([sample, design]) => (
-          <Button key={sample} variant="outline" className="h-auto flex-col gap-1.5 p-1.5 whitespace-normal" onClick={() => use(design)}>
+          <Button key={sample} variant="outline" className="h-auto flex-col gap-1.5 p-1.5 whitespace-normal" onClick={() => use(design, sample)}>
             <span aria-hidden="true" className="pointer-events-none w-full overflow-hidden rounded-md">
               <Drawing design={design} names={names} />
             </span>
@@ -139,13 +215,15 @@ export function EventPanel({ editor, add, locale, words, hasEvent }: EventProps)
           <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(DATE_TOKEN, 52)}>{t.addDate}</Button>
           <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(TIME_TOKEN, 52)}>{t.addTime}</Button>
           <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(PLACE_TOKEN, 52)}>{t.addPlace}</Button>
+          <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(EVENT_TOKEN, 52)}>{t.addEvent}</Button>
+          <Button variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={fact(ADDRESS_TOKEN, 40)}>{t.addAddress}</Button>
         </div>
         <Button variant="outline" className="h-12" onClick={count}><TimerIcon data-icon="inline-start" />{t.kinds.countdown}</Button>
       </Part>
       <Part title={t.buttons}>
         <Hint>{t.buttonsHint}</Hint>
         <div className="flex flex-col gap-2">
-          {BUTTON_ACTIONS.map((does) => <Button key={does} variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={press(does)}>{t.buttonWords[does]}</Button>)}
+          {BUTTON_ACTIONS.filter((does) => does !== "open" || hasOwnSizes(editor.card)).map((does) => <Button key={does} variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={press(does)}>{t.buttonWords[does]}</Button>)}
         </div>
       </Part>
     </>
@@ -250,8 +328,19 @@ export function PhotosPanel({ editor, add, hasStock, onTaken, price, assets, onF
 }
 
 export function DecorPanel({ editor, add }: AddProps) {
-  const lay = (name: DecorName) => () => add([newDecor({ ...middle(editor.design, 240, 240), name })])
-  return DECOR_GROUPS.map((group) => (
+  const lay = (name: DecorName, w = 240) => () => add([newDecor({ ...middle(editor.design, w, Math.round(w * ratioOf(name))), name })])
+  const ornaments = (
+    <Part key="ornaments" title={t.decor.ornaments}>
+      <div className="grid grid-cols-4 gap-1 sm:grid-cols-8 lg:grid-cols-4">
+        {ORNAMENTS.map((name, index) => (
+          <Button key={name} variant="ghost" aria-label={`${t.decor.ornaments} ${index + 1}`} className="aspect-square h-auto p-1" onClick={lay(name, name.endsWith("band") || name.endsWith("scene") ? SHEET_WIDTH : 480)}>
+            <img src={decorPicture(name)} alt="" loading="lazy" className="size-full object-contain" />
+          </Button>
+        ))}
+      </div>
+    </Part>
+  )
+  return [ornaments, ...DECOR_GROUPS.map((group) => (
     <Part key={group} title={t.decor[group]}>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-1">
         {DECOR[group].map((name, index) => (
@@ -261,7 +350,7 @@ export function DecorPanel({ editor, add }: AddProps) {
         ))}
       </div>
     </Part>
-  ))
+  ))]
 }
 
 export function ShapesPanel({ editor, add }: AddProps) {

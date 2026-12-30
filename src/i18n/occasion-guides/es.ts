@@ -61,7 +61,7 @@ export const es: OccasionWordings = {
       ["Socios", "Les deseamos un año de prosperidad y de buenos proyectos juntos. Feliz Año Nuevo Lunar."]]],
     new_year: ["Mensajes de Año Nuevo para amigos, familia y clientes, en una tarjeta que se abre como el cielo de medianoche.", [
       ["Amigos", "Gracias por estar este año. Que el próximo nos dé más sobremesas y menos prisas. ¡Feliz Año Nuevo!"],
-      ["Familia", "Traiga lo que traiga el año, lo viviremos juntos. Feliz Año Nuevo, os queremos."],
+      ["Familia", "Traiga lo que traiga el año, lo viviremos juntos. Feliz Año Nuevo, los queremos."],
       ["Clientes", "Gracias por su confianza. Le deseamos un año nuevo con salud y buenos proyectos."]]],
     thank_you: ["Textos para dar las gracias a los invitados de una boda, a un profesor o a un compañero, sinceros y breves.", [
       ["Después de la boda", "Viniste de lejos, bailaste hasta el final e hiciste nuestro día más grande. Gracias por estar y por tu regalo."],

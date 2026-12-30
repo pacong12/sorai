@@ -1,7 +1,7 @@
 import { PlusIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { cn } from "cn"
-import { MAX_SHEETS, type Names } from "@domain/design/model"
+import { MAX_SHEETS, type Names, sizeOf } from "@domain/design/model"
 import { addSheet, moveSheet } from "@domain/design/sheets"
 import { Button } from "@/components/ui/button"
 import { SheetDrawing } from "./drawing"
@@ -46,7 +46,7 @@ export function SheetRow({ editor, names, onAdded }: { editor: Editor; names: Na
             }}>
             <Button variant="ghost" aria-label={t.page(index + 1)} aria-current={index === view ? "true" : undefined} onClick={() => see(index)}
               className={cn("block h-auto w-10 overflow-hidden rounded-md p-0 ring-1 ring-border lg:w-12", index === view && "ring-2 ring-primary")}>
-              <span aria-hidden="true" className="pointer-events-none block"><SheetDrawing sheet={sheet} size={card.size} names={names} /></span>
+              <span aria-hidden="true" className="pointer-events-none block"><SheetDrawing sheet={sheet} size={sizeOf(card, sheet)} names={names} /></span>
             </Button>
             <span aria-hidden="true" className="pointer-events-none absolute start-0.5 bottom-0.5 rounded-sm bg-background/85 px-1 text-[0.6875rem] leading-4 tabular-nums">{index + 1}</span>
           </li>
@@ -59,7 +59,7 @@ export function SheetRow({ editor, names, onAdded }: { editor: Editor; names: Na
         }}>
         <PlusIcon />
       </Button>
-      <p className="min-w-0 truncate text-xs text-muted-foreground max-lg:hidden">{t.pagesHint}</p>
+      <p className="min-w-0 truncate text-xs text-muted-foreground max-lg:hidden">{t.flowHints[card.flow]}</p>
     </nav>
   )
 }

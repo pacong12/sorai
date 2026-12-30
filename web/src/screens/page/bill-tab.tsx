@@ -1,7 +1,7 @@
 import { useEffect, useId } from "react"
 import { Link } from "react-router"
 import { z } from "zod"
-import { type Extra, EXTRAS, INVITATION_EXTRAS, INCLUDED_PHOTOS, INCLUDED_RECIPIENTS, normalTotal } from "@domain/billing"
+import { type Extra, extrasOf, INCLUDED_PHOTOS, INCLUDED_RECIPIENTS, normalTotal } from "@domain/billing"
 import type { Currency } from "@domain/regions"
 import { BillLines, billLineSchema, currencySchema } from "@/components/bill-lines"
 import { NormalPrice } from "@/components/normal-price"
@@ -11,7 +11,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
-import { formatDay, formatPrice, m, site } from "@/lib/i18n"
+import { extraPrice, formatDay, formatPrice, m, site } from "@/lib/i18n"
 import { type Order, OrderAction, orderSchema, OrderStatus } from "@/components/orders"
 import { useApi, useChange } from "@/lib/use-api"
 import { MissingParts } from "./missing-parts"
@@ -58,6 +58,7 @@ export function BillSection() {
           <>
             {data.page.status === "published" && <Hint>{m.billAdded}</Hint>}
             <BillLines lines={lines} totalAmount={totalAmount} currency={currency} />
+            {data.bundle === "cheaper" && <Hint>{site.bundleAuto}</Hint>}
             {lines.some(({ code }) => code === "photo") && <Hint>{site.photosIncluded(INCLUDED_PHOTOS)}</Hint>}
             {!data.isOwner ? (
               <Hint>{m.ownerPays}</Hint>
@@ -105,6 +106,10 @@ function ExtraRow({ extra }: { extra: Extra }) {
   const { data, reload, base } = usePage()
   const { busy, send } = useChange(reload)
   const { extras } = data.page
+  const isBundle = extra === "bundle"
+  /** Nothing to switch: it is paid, or the bill took the package by itself. */
+  const isFixed = isBundle && (data.bundle === "paid" || data.bundle === "cheaper")
+  const isOn = isFixed || extras.includes(extra)
   const change = (on: boolean) => void send(`${base}/extras`, { method: "PUT", body: { extras: on ? [...extras, extra] : extras.filter((name) => name !== extra) } })
   return (
     <Item role="listitem" size="sm" className="flex-nowrap px-0">
@@ -114,12 +119,14 @@ function ExtraRow({ extra }: { extra: Extra }) {
         </ItemTitle>
         <ItemDescription className="line-clamp-none text-start">
           <NormalPrice normal={data.normalPrices[extra]} now={data.prices[extra]} currency={data.prices.currency} />
-          {formatPrice(data.prices[extra], data.prices.currency)}
+          {isBundle && data.bundle === "paid" ? m.orderStatus.paid : extraPrice(data.prices[extra], data.prices.currency)}
+          {isBundle && `. ${site.bundleIntro}`}
+          {extra === "unbranded" && `. ${site.free}: ${site.cardNote}`}
           {extra === "recipients" && `. ${m.recipientsHint(INCLUDED_RECIPIENTS)}`}
         </ItemDescription>
       </ItemContent>
       <ItemActions>
-        <Switch id={id} checked={extras.includes(extra)} disabled={busy} onCheckedChange={change} />
+        <Switch id={id} checked={isOn} disabled={busy || isFixed} onCheckedChange={change} />
       </ItemActions>
     </Item>
   )
@@ -127,11 +134,13 @@ function ExtraRow({ extra }: { extra: Extra }) {
 
 /** What cannot be read from the page's content, so the owner switches it on. */
 export function ExtrasSection() {
-  const { kind } = usePage().data.page
+  const { page, prices, bundle } = usePage().data
+  // Without a price there is no package, and no name on a card to take away. The longer list is part of the package.
+  const isOffered = (extra: Extra) => ((extra !== "bundle" && extra !== "unbranded") || prices[extra] > 0) && (extra !== "recipients" || bundle === null)
   return (
     <Section title={site.extrasTitle} description={m.extrasIntro}>
       <ItemGroup className="gap-0 divide-y">
-        {EXTRAS.filter((extra) => kind === "invitation" || !INVITATION_EXTRAS.includes(extra)).map((extra) => (
+        {extrasOf(page.kind).filter(isOffered).map((extra) => (
           <ExtraRow key={extra} extra={extra} />
         ))}
       </ItemGroup>

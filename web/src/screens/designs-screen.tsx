@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
-import { cardSchema, fontsIn, sheetOf } from "@domain/design/model"
+import { cardSchema, fontsIn, SHEET_WIDTH, sheetOf, sizeOf } from "@domain/design/model"
 import { OCCASIONS, type Occasion } from "@domain/occasions"
 import { FormDialog } from "@/components/form-dialog"
 import { TextField } from "@/components/form-fields"
@@ -67,8 +67,8 @@ function DesignTile({ design }: { design: DesignRow }) {
     <Card className="gap-0 overflow-hidden py-0">
       <Link to={isOpen ? `/pages/${id}/design` : `/pages/${id}`} aria-label={isOpen ? `${m.openCanvas}: ${title}` : title} className="grid h-64 place-items-center overflow-hidden bg-muted p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
         {front && sheet ? (
-          <div className="h-56 shadow-md" style={{ aspectRatio: `${sheetOf(front).width} / ${sheetOf(front).height}` }} inert>
-            <SheetDrawing sheet={sheet} size={front.size} names={{ guest: null, sender: senderName }} />
+          <div className="h-56 shadow-md" style={{ aspectRatio: `${SHEET_WIDTH} / ${sheetOf({ size: sizeOf(front, sheet) }).height}` }} inert>
+            <SheetDrawing sheet={sheet} size={sizeOf(front, sheet)} names={{ guest: null, sender: senderName }} />
           </div>
         ) : (
           <span className="grid aspect-9/16 h-56 place-items-center bg-background p-3 text-center text-sm text-muted-foreground shadow-md">{m.openCanvas}</span>

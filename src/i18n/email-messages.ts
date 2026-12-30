@@ -139,9 +139,9 @@ const ko: EmailMessages = {
   reset: { subject: "비밀번호 재설정", intro: "이 링크를 열어 새 비밀번호를 만드세요. 링크는 1시간 동안 유효합니다.", action: "새 비밀번호 만들기" },
   verify: { subject: "이메일 확인", intro: "이 링크를 열어 이메일을 확인하세요. 링크는 24시간 동안 유효합니다.", action: "이메일 확인" },
   payment: { subject: (receipt) => `결제가 완료되었습니다, ${receipt}`, intro: "감사합니다. 결제가 확인되었습니다.", receipt: "영수증 번호", page: "페이지", total: "합계", live: "페이지가 게시되어 공유할 수 있습니다:", draft: "페이지가 아직 게시되지 않았습니다. 내용을 완성한 뒤 대시보드에서 게시하세요.", action: "영수증 보기" },
-  published: { subject: (title) => `${title} 페이지가 게시되었습니다`, intro: (title) => `"${title}" 페이지가 게시되었습니다. 이 주소를 하객이나 받는 분에게 공유하세요:`, action: "페이지 열기" },
+  published: { subject: (title) => `${title} 페이지가 게시되었습니다`, intro: (title) => `"${title}" 페이지가 게시되었습니다. 이 주소를 손님이나 받는 분에게 공유하세요:`, action: "페이지 열기" },
   password: { subject: "비밀번호가 변경되었습니다", intro: "계정의 비밀번호가 방금 변경되었습니다.", warning: "본인이 변경하지 않았다면 즉시 새 비밀번호를 만드세요.", action: "새 비밀번호 만들기" },
-  guestData: { subject: (title) => `${title}의 하객 정보가 삭제될 예정입니다`, intro: (title, date) => `"${title}" 페이지가 보관되었습니다. 하객 명단, 참석 회신, 축하 메시지는 ${date}에 자동으로 삭제됩니다.`, keep: "필요한 내용은 그 전에 저장하세요. 삭제된 정보는 복구할 수 없습니다.", action: "하객 정보 보기" },
+  guestData: { subject: (title) => `${title}의 손님 정보가 삭제될 예정입니다`, intro: (title, date) => `"${title}" 페이지가 보관되었습니다. 손님 명단, 참석 회신, 축하 메시지는 ${date}에 자동으로 삭제됩니다.`, keep: "필요한 내용은 그 전에 저장하세요. 삭제된 정보는 복구할 수 없습니다.", action: "손님 정보 보기" },
 };
 
 const CATALOGS: Record<Locale, EmailMessages> = { id, en, ms, es, pt, fr, de, ar, hi, zh, ja, ko };

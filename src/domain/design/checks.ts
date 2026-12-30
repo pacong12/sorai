@@ -52,7 +52,9 @@ export function designIssues(design: Design, { photoWidths, missing }: Around): 
   const issueOf = (element: DesignElement): DesignIssue["code"] | null => {
     const box = boxAround([element]);
     const seen = Math.max(0, Math.min(width, box.x + box.w) - Math.max(0, box.x)) * Math.max(0, Math.min(height, box.y + box.h) - Math.max(0, box.y));
-    if (seen < box.w * box.h * ("font" in element ? 0.98 : element.type === "shape" ? JUST_IN : MOSTLY_IN)) return "outside";
+    // A band that runs on over both sides is meant for wide screens: only its height can be out of sight.
+    const isBand = !("font" in element) && box.x <= 0 && box.x + box.w >= width;
+    if (seen < (isBand ? width : box.w) * box.h * ("font" in element ? 0.98 : element.type === "shape" ? JUST_IN : MOSTLY_IN)) return "outside";
     if (element.type === "photo") {
       if (!element.asset) return "empty_frame";
       const pixels = photoWidths.get(element.asset);

@@ -128,12 +128,205 @@ a.dz-in[data-type="button"]:focus-visible {
   display: none;
 }
 
+/* One long page: the sheets touch each other. */
+.long-sheet {
+  overflow: clip;
+}
+.long-sheet > .dz {
+  overflow: visible;
+  box-shadow: none;
+}
+.long-sheet .dz-air {
+  inset-inline: calc(50% - 50vw);
+}
+[data-long-cover] .dz {
+  min-height: 100svh;
+}
+/* T-130: what lies around the closed envelope of a drawn design. */
+.envelope-ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.envelope-ground > .dz {
+  height: 100%;
+  aspect-ratio: auto;
+  overflow: visible;
+  box-shadow: none;
+}
+.envelope-title {
+  max-width: min(100%, 64rem);
+  font-size: clamp(1.75rem, min(10vw, 6.5svh), 4rem);
+}
+.envelope-initials {
+  font-size: 1.15rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.envelope-initials > svg {
+  height: 1.9rem;
+}
+/* The names and the envelope share the height of the screen. */
+.envelope-title ~ .envelope {
+  width: min(100%, 25rem, 60svh);
+  margin-top: 0;
+}
+@media (min-width: 64rem) {
+  .envelope-title ~ .envelope {
+    width: min(100%, 34rem, 62svh);
+  }
+  .envelope-initials {
+    font-size: 1.7rem;
+  }
+}
+@media (orientation: landscape) and (height < 32rem) {
+  .envelope-title ~ .envelope {
+    width: min(15rem, 64svh);
+  }
+}
+
+/* No bar lies over this page, so it needs no scroll padding. A margin does not do: Safari counts the rem of the padding differently. */
+html:has(:is([data-long-rest], .drawn-stage, [data-opened] .dz)) {
+  scroll-padding-top: 0;
+}
+
 /* Several sheets on a guest page. Swiping works without a script, the buttons do not. */
 .sheets-track {
   scrollbar-width: none;
 }
-[data-sheets][data-live] .sheets-nav {
+[data-sheets][data-live] .sheets-nav,
+.drawn-book[data-ready] ~ .sheets-nav {
   display: flex;
+}
+
+/* T-130: a book and a folded card. Without a script their sheets lie below each other. */
+.drawn-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 100svh;
+  padding: 1rem;
+  overflow: clip;
+}
+.drawn-book,
+.door {
+  display: grid;
+  gap: 1rem;
+  perspective: 100rem;
+}
+.drawn-book > .book-page {
+  position: relative;
+  min-height: 0;
+}
+.drawn-book > .book-page::after,
+.door-back {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, rgb(20 10 30 / 0.24), transparent 1.25rem);
+}
+[dir="rtl"] :is(.drawn-book > .book-page::after, .door-back) {
+  background-image: linear-gradient(to left, rgb(20 10 30 / 0.24), transparent 1.25rem);
+}
+.drawn-book[data-ready] {
+  gap: 0;
+  cursor: pointer;
+}
+.drawn-book[data-ready] > .book-page {
+  grid-area: 1 / 1;
+  z-index: var(--leaf);
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  /* Gone once it stands on edge: not every Safari keeps the back of a turned page hidden. */
+  transition: transform 800ms cubic-bezier(0.45, 0, 0.2, 1), visibility 0s 295ms;
+}
+.drawn-book[data-ready] > .book-page[data-turned] {
+  visibility: hidden;
+  transform: rotateY(-180deg);
+}
+[dir="rtl"] .drawn-book[data-ready] > .book-page {
+  transform-origin: 100% 50%;
+}
+[dir="rtl"] .drawn-book[data-ready] > .book-page[data-turned] {
+  transform: rotateY(180deg);
+}
+
+/* The front of a folded card turns on its spine. On a wide screen the card moves over, so both halves lie in the middle. */
+.door-back {
+  background-color: var(--color-base-200);
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+.drawn-stage:not([data-live]) .door-back {
+  display: none;
+}
+.door-inside {
+  box-shadow: 0 1.5rem 2.5rem -1rem rgb(20 10 30 / 0.45);
+}
+.door-inside > .dz {
+  box-shadow: none;
+}
+.drawn-stage[data-live] > .door {
+  gap: 0;
+  transition: translate 1200ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.drawn-stage[data-live] :is(.door-front, .door-inside) {
+  grid-area: 1 / 1;
+}
+.drawn-stage[data-live] .door-front {
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transition: transform 1200ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.drawn-stage[data-live] .door-face {
+  backface-visibility: hidden;
+}
+/* The side that is turned away goes as the card stands on edge, for the same reason. */
+.drawn-stage[data-live] :is(.door-face, .door-back) {
+  transition: visibility 0s 443ms;
+}
+.drawn-stage[data-live][data-opens="open"] .door-face,
+.drawn-stage[data-live][data-opens="closed"] .door-back {
+  visibility: hidden;
+}
+.drawn-stage[data-live][data-opens="open"] .door-front {
+  transform: rotateY(-180deg);
+}
+[dir="rtl"] .drawn-stage[data-live] .door-front {
+  transform-origin: 100% 50%;
+}
+[dir="rtl"] .drawn-stage[data-live][data-opens="open"] .door-front {
+  transform: rotateY(180deg);
+}
+.drawn-stage[data-live][data-opens="closed"] .door-front {
+  cursor: pointer;
+}
+/* As large as the front, whatever is in it. */
+.drawn-stage[data-live][data-opens="closed"] .door-inside {
+  contain: size;
+  overflow: hidden;
+}
+@media (orientation: landscape) {
+  .drawn-stage[data-live][data-opens="open"] > .door {
+    translate: 50%;
+  }
+  [dir="rtl"] .drawn-stage[data-live][data-opens="open"] > .door {
+    translate: -50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawn-book[data-ready] > .book-page,
+  .drawn-stage[data-live] > .door,
+  .drawn-stage[data-live] :is(.door-front, .door-face, .door-back) {
+    transition: none;
+  }
 }
 
 /* Motion. In the editor it only plays when asked to. */

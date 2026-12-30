@@ -193,7 +193,7 @@ export const en: OccasionGuides = {
         ["For business", "恭喜发财! Thank you for your trust in the past year. We wish you growth, good fortune and good health in the year ahead."],
         ["In English", "Happy Lunar New Year! May the lanterns light your way to a year of luck, laughter and long family dinners."],
       ],
-      tips: ["Choose the greeting for the person: “Xīn nián kuài lè” (Happy New Year) suits everyone, “Gōng xǐ fā cái” wishes them prosperity.", "Red and gold bring luck. Avoid white and black as the main colours of the card.", "The celebration lasts 15 days, until the Lantern Festival, so a card in the second week is still on time."],
+      tips: ["Choose the greeting for the person: “Xīn nián kuài lè” (Happy New Year) suits everyone, “Gōng xǐ fā cái” wishes them prosperity.", "Red and gold bring luck. Avoid white and black as the main colors of the card.", "The celebration lasts 15 days, until the Lantern Festival, so a card in the second week is still on time."],
       faq: [
         ["When is Lunar New Year?", "Between 21 January and 20 February, on the new moon that starts the lunar year."],
         ["Is it the same as Chinese New Year?", "The date is usually the same, but Vietnam celebrates Tết and Korea celebrates Seollal, each with its own customs. “Lunar New Year” includes them all."],
@@ -228,7 +228,7 @@ export const en: OccasionGuides = {
       ],
     },
     congratulations: {
-      intro: "Congratulations messages for a new job, a baby, a graduation or a wedding, on cards full of colour.",
+      intro: "Congratulations messages for a new job, a baby, a graduation or a wedding, on cards full of color.",
       wordingTitle: "Congratulations messages",
       wordings: [
         ["New job", "They chose well. Congratulations on the new job! We will miss you at lunch and cheer for you from here."],
