@@ -8,6 +8,14 @@ export const DEMO_PHOTOS = [
 ] as const;
 type Photo = (typeof DEMO_PHOTOS)[number];
 
+/** Recordings nobody owns, in public/assets/music; where they come from is in docs/DEMO-PHOTOS.md too. */
+export const DEMO_MUSIC = {
+  soft: { file: "dreaming", title: "Träumerei", artist: "Robert Schumann, Musopen" },
+  bright: { file: "allegretto", title: "Allegretto, KV 330", artist: "W. A. Mozart, Vadim Chaimovich" },
+} as const;
+const BRIGHT: readonly Occasion[] = ["birthday", "birthday_card", "khitanan", "baby_shower", "graduation", "gathering", "housewarming", "congratulations", "new_year", "lunar_new_year", "christmas"];
+export const demoMusic = (occasion: Occasion) => DEMO_MUSIC[BRIGHT.includes(occasion) ? "bright" : "soft"];
+
 type Sample = {
   /** Only where names say it all; other titles are translated in src/i18n/demo. */
   title?: string;

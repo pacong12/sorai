@@ -36,9 +36,34 @@
   text-wrap: nowrap;
 }
 
+/* The words stand in front of a drawing that rises above its own stage, such as curtains and clouds. */
+.sheet > header > :not(.scene, .motion) {
+  position: relative;
+  z-index: 2;
+}
+
 /* Poster */
+[data-longest="8"] {
+  --longest: 8;
+}
+[data-longest="10"] {
+  --longest: 10;
+}
+[data-longest="12"] {
+  --longest: 12;
+}
+[data-longest="14"] {
+  --longest: 14;
+}
+[data-longest="17"] {
+  --longest: 17;
+}
+[data-longest="20"] {
+  --longest: 20;
+}
 .poster-title {
-  font-size: clamp(3.25rem, 15vw, 8rem);
+  /* A wide letter takes about 0.7em: the longest word has to fit between the margins. */
+  font-size: min(clamp(3.25rem, 15vw, 8rem), max(1.75rem, (min(100vw, 48rem) - 3rem) / (var(--longest, 1) * 0.7)));
   line-height: 0.98;
 }
 
@@ -73,7 +98,11 @@
   margin-top: 1.5rem;
   perspective: 60rem;
   filter: drop-shadow(0 1.25rem 1.25rem rgb(20 10 30 / 0.35));
-  transition: transform 500ms ease-out;
+  /* T-132: src/client/depth.ts turns it as the guest leans it. */
+  transition: scale 500ms ease-out;
+}
+.envelope-stage > [data-opener] {
+  perspective: 55rem;
 }
 .envelope > * {
   position: absolute;
@@ -118,7 +147,7 @@
 .envelope-flap {
   inset: 0 0 auto;
   height: 62%;
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--paper) 80%, white), color-mix(in oklab, var(--paper) 90%, black));
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--paper) 80%, white), color-mix(in oklab, var(--paper) 88%, black));
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: 50% 0;
   transition:
@@ -137,16 +166,20 @@
   background: var(--color-primary);
   color: var(--color-primary-content);
   box-shadow: inset 0 0 0 0.3rem color-mix(in oklab, var(--color-primary) 75%, black);
+  /* Wax: raised at the rim, with light from the upper left. */
+  background-image: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.34), transparent 46%), radial-gradient(circle at 70% 78%, rgb(0 0 0 / 0.28), transparent 55%);
   transform: translate(-50%, -50%);
-  transition: opacity 250ms;
   z-index: 3;
+}
+.envelope-seal-half {
+  visibility: hidden;
 }
 .envelope-seal svg {
   width: auto;
   height: 3.1rem;
 }
 [data-opener]:hover .envelope {
-  transform: translateY(-0.35rem);
+  scale: 1.02;
 }
 [data-opens="open"] .envelope-flap {
   transform: rotateX(180deg);
@@ -216,9 +249,15 @@
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
+  /* The side that is turned away goes as the front stands on edge: not every Safari keeps it hidden. */
+  transition: visibility 0s 406ms;
 }
 .fold-back {
   transform: rotateX(180deg);
+}
+[data-opens="open"] .fold-face:not(.fold-back),
+[data-opens="closed"] .fold-back {
+  visibility: hidden;
 }
 .fold {
   transition: padding-top 1100ms cubic-bezier(0.45, 0, 0.2, 1);
@@ -271,6 +310,31 @@
   align-items: flex-start;
   padding-top: 12svh;
 }
+/* The words end where the drawing begins, whatever the frame around the photo is. */
+.story-cover [data-cover-photo] {
+  --photo: min(10rem, 19svh);
+}
+.story-cover [data-cover-photo^="wide"] {
+  --photo: min(18rem, 30svh);
+}
+.story-cover [data-cover-photo] > .framed-photo {
+  --photo: inherit;
+}
+/* A short phone held upright. */
+@media (orientation: portrait) and (height < 48rem) and (width < 40rem) {
+  .story .scene {
+    --scene-height: 33svh;
+  }
+  .story-slide[data-slide="cover"] {
+    padding-top: 9svh;
+  }
+  .story-cover {
+    gap: 0.5rem;
+  }
+  .story-cover h1 {
+    font-size: min(2.5rem, 7svh);
+  }
+}
 .story-paper {
   width: min(100%, 30rem);
   max-height: 100%;
@@ -319,6 +383,10 @@
   padding: 0;
   font-size: 0.625rem;
 }
+.story-mark a {
+  min-height: 1rem;
+  pointer-events: auto;
+}
 
 /* Book: as large as the screen allows. Upright on an upright screen, an album held sideways on a wide one. */
 .book-stage {
@@ -330,6 +398,9 @@
 .book {
   --book-height: clamp(17rem, 100svh - 10rem, 80rem);
   width: min(100%, var(--book-height) * 0.72);
+}
+.sample-label ~ main .book-stage {
+  padding-top: 1.75rem;
 }
 .book-page {
   min-height: var(--book-height);
@@ -354,16 +425,107 @@
     --photo: 22svh;
     width: auto;
   }
-  .book-names {
-    flex-direction: row;
-    gap: 3rem;
+  .book-names:has([data-cover-photo]) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    gap: 0.5rem 3rem;
+    text-align: start;
+  }
+  .book-names > [data-cover-photo] {
+    grid-row: 1 / span 2;
+  }
+  .book-names:not(:has(> p)) > h1 {
+    grid-row: 1 / span 2;
   }
   .book-names h1 {
     font-size: clamp(1.75rem, 9svh, 5rem);
   }
 }
+/* A song where every other place is taken: only its button, in the corner. */
+.music-corner {
+  position: absolute;
+  inset: auto auto 1rem 1rem;
+  z-index: 3;
+}
+.music-corner > .music > figcaption,
+.music-corner input[type="range"],
+.music-corner [data-player-clock] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.music-corner button {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.75), 0 0.25rem 0.75rem rgb(20 10 30 / 0.35);
+}
+.music-corner audio {
+  width: 9rem;
+}
+[data-long-rest] > .music-corner {
+  position: fixed;
+  z-index: 20;
+}
+/* The song's button, above the menu at the bottom of an invitation. */
+.music-dock {
+  position: fixed;
+  inset: auto 1rem calc(4.25rem + env(safe-area-inset-bottom)) auto;
+  z-index: 25;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.75), 0 0.25rem 0.75rem rgb(20 10 30 / 0.35);
+}
+.music-dock[hidden] {
+  display: none;
+}
 /* A phone on its side: the buttons stay in view too. */
 @media (orientation: landscape) and (height < 32rem) {
+  :is(.book-greeting, .envelope-greeting, .story-cover > div:first-child:not([data-cover-photo])) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .envelope-stage {
+    padding: 1.75rem 1.25rem 1rem;
+  }
+  .envelope-stage > [data-opener] {
+    gap: 0.75rem;
+  }
+  .envelope {
+    width: min(18rem, 78svh);
+  }
+  .envelope-stage .scene {
+    --scene-height: 34svh;
+  }
+  .story .scene {
+    --scene-height: 36svh;
+  }
+  .story-slide[data-slide="cover"] {
+    padding-top: 2.75rem;
+  }
+  .story-cover:has([data-cover-photo]) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.25rem 2rem;
+    text-align: start;
+  }
+  .story-cover > :not([data-cover-photo]) {
+    grid-column: 2;
+  }
+  .story-cover > [data-cover-photo] {
+    --photo: 26svh;
+    grid-row: 1 / span 3;
+    width: auto;
+    margin: 0;
+  }
+  .story-cover > [data-cover-photo^="wide"] {
+    --photo: 48svh;
+    width: 48svh;
+  }
+  .story-cover h1 {
+    font-size: 2rem;
+  }
   .book-stage {
     gap: 0.5rem;
     padding-block: 0.5rem;
@@ -395,13 +557,14 @@
   backface-visibility: hidden;
   border-radius: 0 0.4rem 0.4rem 0;
   background-image: linear-gradient(to right, rgb(20 10 30 / 0.22), transparent 1.25rem);
-  transition: transform 800ms cubic-bezier(0.45, 0, 0.2, 1);
+  transition: transform 800ms cubic-bezier(0.45, 0, 0.2, 1), visibility 0s 295ms;
 }
 [dir="rtl"] .book[data-ready] .book-page {
   transform-origin: 100% 50%;
   border-radius: 0.4rem 0 0 0.4rem;
 }
 .book[data-ready] .book-page[data-turned] {
+  visibility: hidden;
   transform: rotateY(-180deg);
 }
 [dir="rtl"] .book[data-ready] .book-page[data-turned] {
@@ -548,7 +711,7 @@
 
   /* Poster: the photo hangs beside the day */
   .poster-title {
-    font-size: clamp(6rem, 10vw, 11rem);
+    font-size: min(clamp(6rem, 10vw, 11rem), max(3rem, (min(100vw, 80rem) - 3rem) / (var(--longest, 1) * 0.7)));
   }
   .poster-text,
   .poster-photo {
@@ -654,8 +817,14 @@
   .story-slide[data-slide="cover"] {
     padding-top: 7svh;
   }
+  .story-cover [data-cover-photo] {
+    --photo: 17svh;
+  }
+  .story-cover [data-cover-photo^="wide"] {
+    --photo: 27svh;
+  }
   .story-cover h1 {
-    font-size: 5rem;
+    font-size: min(5rem, 10svh);
   }
 
   .book-paper {
@@ -698,9 +867,30 @@
   [data-opens="closed"] .envelope {
     animation:
       envelope-arrive 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
-      envelope-float 3.5s ease-in-out 1100ms infinite alternate;
+      envelope-float 5s ease-in-out 1100ms infinite alternate;
   }
-  [data-opens="closed"] .envelope-seal::after {
+  [data-live][data-opens="open"] .envelope-seal {
+    opacity: 0;
+    clip-path: polygon(-10% -10%, 54% -10%, 43% 20%, 58% 42%, 44% 66%, 55% 110%, -10% 110%);
+    animation: seal-left 750ms cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  [data-live][data-opens="open"] .envelope-seal-half {
+    visibility: visible;
+    clip-path: polygon(54% -10%, 110% -10%, 110% 110%, 55% 110%, 44% 66%, 58% 42%, 43% 20%);
+    animation-name: seal-right;
+  }
+  [data-live][data-opens="open"] .envelope-flap {
+    transition-delay: 300ms, 600ms;
+  }
+  [data-live][data-opens="open"] .envelope-card {
+    transition: none;
+    animation: card-out 1650ms 750ms both;
+  }
+  [data-live][data-opens="open"] :is(.envelope-title, .envelope-greeting) {
+    opacity: 0;
+    transition: opacity 400ms 500ms;
+  }
+  [data-opens="closed"] .envelope-seal:not(.envelope-seal-half)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -797,9 +987,61 @@
   }
 }
 @keyframes envelope-float {
+  from {
+    rotate: 0.35 1 0.05 0deg;
+  }
+  35% {
+    rotate: 0.35 1 0.05 -7deg;
+  }
   to {
     translate: 0 -0.6rem;
-    rotate: 0.8deg;
+    rotate: 0.35 1 0.05 7deg;
+  }
+}
+@keyframes seal-left {
+  25% {
+    translate: -0.12rem 0;
+    rotate: -3deg;
+    opacity: 1;
+  }
+  to {
+    translate: -3.5rem 5rem;
+    rotate: -75deg;
+    opacity: 0;
+  }
+}
+@keyframes seal-right {
+  25% {
+    translate: 0.12rem 0;
+    rotate: 3deg;
+    opacity: 1;
+  }
+  to {
+    translate: 3.5rem 5.5rem;
+    rotate: 80deg;
+    opacity: 0;
+  }
+}
+/* Up out of the pocket, and only then in front of it. */
+@keyframes card-out {
+  from {
+    z-index: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  52% {
+    z-index: 1;
+    transform: translateY(-88%);
+  }
+  53% {
+    z-index: 4;
+    transform: translateY(-88%);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  to {
+    z-index: 4;
+    transform: translateY(-10%) scale(var(--near, 1.12));
+    box-shadow: 0 2.5rem 3rem -1rem rgb(20 10 30 / 0.5);
   }
 }
 @keyframes seal-ring {

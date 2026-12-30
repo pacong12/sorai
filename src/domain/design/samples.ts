@@ -1,20 +1,25 @@
-import { bauble, cake, dot, flower, heart, lantern, leaf, polaroid, rays, scatter, shape, sprig, star } from "./art";
+import { bauble, cake, centered, dot, flower, heart, lantern, leaf, polaroid, rays, scatter, shape, sprig, star } from "./art";
 import { behind, contrast } from "./checks";
-import { defaultFont, DESIGN_FONTS, type DesignFont } from "./fonts";
+import { defaultFont, DESIGN_FONTS, type DesignFont, widthOf } from "./fonts";
 import { outline } from "./geometry";
+import { dome, minaret } from "./moment-art";
+import { COUNTRY_LOOKS } from "./country-looks";
+import { MOMENT_LOOKS } from "./moment-looks";
 import { mix, readableOn } from "./palette";
+import type { Locale } from "../../i18n/locales";
+import { type Sample, SAMPLES } from "./sample-names";
 import { roomFor, usualNames } from "./style";
+import { eightPoint, eucalyptus, frangipani, gunungan, kawung, rumahGadang, songket, splitGate } from "./wedding-art";
 import { type ButtonAction, DATE_TOKEN, type Design, GUEST_TOKEN, MAX_TEXT, newButton, newPhoto, newText, PEOPLE_TOKEN, PLACE_TOKEN, TIME_TOKEN, SENDER_TOKEN, type DesignElement, fillText, type Paint, type TextElement, type Weather } from "./model";
 
-/** Designs to start from. The words are the owner's own, or the example for their occasion. */
-export const SAMPLES = ["blossom", "party", "elegant", "sunny", "night", "love", "christmas", "eid", "lunar", "fireworks", "thanks", "congrats", "polaroid", "portrait"] as const;
-export type Sample = (typeof SAMPLES)[number];
+export { type Sample, SAMPLES };
+/** The words are the owner's own, or the example for their occasion. */
 export type SampleWords = { title: string; message: string; dear: string; /** Instead of a name, for a link without one. */ you: string; locale: string; /** T-112: an invitation says who, when and where instead, and ends in a button. */ invite?: Invite | undefined };
 export type Invite = { /** Who it is about, once the page says so. */ people: string; button: { does: ButtonAction; text: string } | null };
 
 /** Where the words go; they are stacked and centered in it. */
 type Slot = { x: number; y: number; w: number; h: number; align?: "start" | "center" };
-type Look = {
+export type Look = {
   background: Paint;
   /** Straight behind the words, when that is not the background. */
   panel: Paint;
@@ -35,6 +40,8 @@ type Look = {
   art: () => DesignElement[];
   /** Lies over the words' surroundings, never over the words. */
   over?: () => DesignElement[];
+  /** On a long invitation the first sheet is this drawing with the words in it, instead of a frame for a photo. */
+  isCover?: true;
 };
 
 /** Left edge, width and height of the houses, then the lit windows. */
@@ -49,25 +56,11 @@ const pine = (x: number, y: number, size: number, color: string, trunk: string):
   ...[0, 1, 2].map((layer) => shape("triangle", x - size * (0.36 - layer * 0.08), y - size * (0.55 + layer * 0.27), size * (0.72 - layer * 0.16), size * 0.42, color)),
 ];
 
-const dome = (x: number, y: number, w: number, h: number, color: string, metal: string): DesignElement[] => [
-  shape("rect", x - w / 2, y - h * 0.5, w, h * 0.5, color, { enter: "rise" }),
-  shape("arch", x - w * 0.42, y - h, w * 0.84, h * 0.7, color, { enter: "rise" }),
-  shape("rect", x - 3, y - h - 54, 6, 60, metal, { enter: "rise" }),
-  dot(x, y - h - 58, 22, metal, { enter: "rise" }),
-  shape("arch", x - w * 0.1, y - h * 0.38, w * 0.2, h * 0.38, metal, { enter: "rise" }),
-];
-const minaret = (x: number, y: number, h: number, color: string, metal: string): DesignElement[] => [
-  shape("rect", x - 22, y - h, 44, h, color, { enter: "rise" }),
-  shape("rect", x - 32, y - h * 0.86, 64, 14, metal, { enter: "rise" }),
-  leaf({ x, y: y - h + 24 }, -90, 100, color, { enter: "rise" }),
-  dot(x, y - h - 80, 16, metal, { enter: "rise" }),
-];
-
 const fan = (from: { x: number; y: number }, turns: readonly number[], lengths: readonly number[], colors: readonly string[]): DesignElement[] => turns.map((degrees, index) => leaf(from, degrees, lengths[index] ?? 500, colors[index] ?? "#2f5d46", { enter: "fade", delay: index * 0.12 }));
 
-const solid = (color: string): Paint => ({ type: "solid", color });
-const firstOf = (paint: Paint) => (paint.type === "solid" ? paint.color : paint.from);
-const LOOKS: Record<Sample, Look> = {
+export const solid = (color: string): Paint => ({ type: "solid", color });
+export const firstOf = (paint: Paint) => (paint.type === "solid" ? paint.color : paint.from);
+export const LOOKS: Record<Sample, Look> = {
   // An arch of paper with flowers climbing over two of its corners.
   blossom: {
     background: solid("#f7c9d4"), panel: solid("#fffafa"), heading: "#a92f52", ink: "#4a2b36", soft: "#8a4a5e", title: "script", body: "slender", accents: ["#e8718f", "#4f8a63", "#f4a3b5", "#ffd36e", "#c7385f"], weather: "petals",
@@ -169,45 +162,107 @@ const LOOKS: Record<Sample, Look> = {
     art: () => [dot(850, 260, 460, "#f2a65a", { enter: "zoom" }), shape("arch", 172, 102, 736, 1016, "#5b2a7a", { enter: "rise" }), { ...newPhoto({ x: 190, y: 120, w: 700, h: 980, asset: null, shape: "arch" }), enter: "rise" as const }],
     over: () => [...sprig({ x: 130, y: 1130 }, -80, 440, 5, "#7fae8b"), ...sprig({ x: 170, y: 1140 }, -48, 260, 3, "#5e9270"), ...flower(960, 1000, 190, "#c79ad8", "#5b2a7a", 12, 0.6), ...flower(890, 1110, 120, "#ffffff", "#f2a65a", -10, 0.8)],
   },
+  // T-126, weddings only. Eucalyptus around a thin gold frame.
+  greenery: {
+    background: solid("#f3f1e7"), panel: solid("#fffefa"), heading: "#3d5a45", ink: "#36423a", soft: "#7a6230", title: "script", body: "slender", accents: ["#7f9f86", "#b8975a", "#a9bfa6", "#ffffff", "#56775f"],
+    slot: { x: 210, y: 500, w: 660, h: 900 }, headline: 150,
+    art: () => [shape("rect", 110, 170, 860, 1580, "#b8975a", { enter: "fade" }), shape("rect", 114, 174, 852, 1572, "#fffefa", { enter: "fade" })],
+    over: () => [
+      ...eucalyptus({ x: 20, y: 60 }, 14, 540, 4, ["#7f9f86", "#a9bfa6"], "#56775f"), ...eucalyptus({ x: 60, y: 20 }, 80, 540, 4, ["#a9bfa6", "#56775f"], "#56775f", 0.15),
+      ...eucalyptus({ x: 1060, y: 1860 }, 194, 540, 4, ["#7f9f86", "#a9bfa6"], "#56775f"), ...eucalyptus({ x: 1020, y: 1900 }, 260, 540, 4, ["#a9bfa6", "#56775f"], "#56775f", 0.15),
+      ...flower(130, 140, 210, "#ffffff", "#d9b45f", 10, 0.5), ...flower(290, 95, 130, "#f6e6da", "#b8975a", -15, 0.65), ...flower(950, 1780, 210, "#ffffff", "#d9b45f", -10, 0.5), ...flower(790, 1825, 130, "#f6e6da", "#b8975a", 20, 0.65),
+    ],
+  },
+  // Batik kawung above and below, and the mountain of the shadow play.
+  java: {
+    background: solid("#3a1f12"), panel: solid("#faf0d9"), heading: "#7a3d14", ink: "#40261a", soft: "#85511f", title: "classic", body: "literary", accents: ["#c98f3c", "#5a3019", "#e8c98a", "#8c4a1d", "#f3e2b8"],
+    slot: { x: 150, y: 710, w: 780, h: 880 }, headline: 136,
+    art: () => [...kawung(108, "#c98f3c"), ...kawung(1812, "#c98f3c"), shape("rect", 0, 216, 1080, 1488, "#c98f3c", { enter: "fade" }), shape("rect", 0, 228, 1080, 1464, "#faf0d9", { enter: "fade" }), shape("rect", 44, 272, 992, 1376, "#c98f3c", { enter: "fade" }), shape("rect", 48, 276, 984, 1368, "#faf0d9", { enter: "fade" })],
+    over: () => gunungan(540, 664, 366, { edge: "#c98f3c", fill: "#5a3019", tree: "#e8c98a" }),
+  },
+  // A rumah gadang under the edge of a songket.
+  minang: {
+    background: solid("#8c1220"), panel: solid("#fdf1d6"), heading: "#ffd772", ink: "#fff3dc", soft: "#f6cf9a", title: "elegant", body: "literary", accents: ["#e2ab3a", "#1d1210", "#f3cf73", "#b3202e", "#5d0a14"],
+    slot: { x: 130, y: 260, w: 820, h: 900 }, headline: 140, letters: { effect: "gradient", color2: "#e8ae3c" },
+    art: () => [...songket({ shoot: "#e2ab3a", diamond: "#f3cf73", line: "#1d1210" }), ...rumahGadang({ roof: "#1d1210", edge: "#e2ab3a", sky: "#8c1220", wall: "#b3202e", carving: "#5d0a14", ground: "#1d1210" })],
+  },
+  // The sun between the halves of a split gate, frangipani in the corners.
+  bali: {
+    background: solid("#fbe7c4"), panel: solid("#fffaf0"), heading: "#a03a1e", ink: "#4a2a20", soft: "#8f4a22", title: "script", body: "slender", accents: ["#b5512f", "#e9b04a", "#ffffff", "#7f3420", "#5f8a5a"],
+    slot: { x: 150, y: 250, w: 780, h: 830 }, headline: 170,
+    art: () => [dot(540, 1730, 720, "#f6b65a", { enter: "rise", duration: 1.6 }), dot(540, 1730, 540, "#ee8a3c", { enter: "rise", duration: 1.6 }), ...splitGate({ brick: "#b5512f", stone: "#e8cfa0", dark: "#7f3420" })],
+    over: () => [
+      ...[20, 62, 100].map((degrees, index) => leaf({ x: 20, y: 20 }, degrees, 300 - index * 20, index === 1 ? "#5f8a5a" : "#7fa673", { enter: "fade" })), ...[160, 118, 80].map((degrees, index) => leaf({ x: 1060, y: 20 }, degrees, 300 - index * 20, index === 1 ? "#5f8a5a" : "#7fa673", { enter: "fade" })),
+      ...([[110, 110, 210, 0], [280, 70, 130, 25], [970, 110, 210, 15], [800, 70, 130, -20]] as const).flatMap(([x, y, size, turn], index) => frangipani(x, y, size, turn, 0.3 + index * 0.12, { petal: "#ffffff", glow: "#ffd35c", heart: "#ee8a3c" })),
+    ],
+  },
+  // A white niche among eight-pointed stars, with a lamp hanging in it.
+  nikah: {
+    background: solid("#a9bba4"), panel: solid("#fffdf6"), heading: "#3f5f4c", ink: "#37463d", soft: "#7a622a", title: "elegant", body: "literary", accents: ["#c4a04f", "#93a98e", "#e4d3a2", "#3f5f4c"],
+    slot: { x: 210, y: 660, w: 660, h: 940 }, headline: 130,
+    art: () => [
+      ...([[90, 90], [360, 90], [720, 90], [990, 90], [90, 360], [990, 360], [90, 1830], [360, 1830], [720, 1830], [990, 1830]] as const).flatMap(([x, y]) => eightPoint(x, y, 150, "#93a98e", "#c4d1bf")),
+      shape("arch", 96, 150, 888, 1610, "#c4a04f", { enter: "rise" }), shape("arch", 106, 160, 868, 1590, "#fffdf6", { enter: "rise" }), shape("arch", 136, 190, 808, 1530, "#c4a04f", { enter: "rise" }), shape("arch", 140, 194, 800, 1522, "#fffdf6", { enter: "rise" }),
+    ],
+    over: () => [
+      shape("rect", 538, 194, 4, 130, "#c4a04f", { enter: "fade", delay: 0.4 }), dot(540, 324, 30, "#c4a04f", { enter: "zoom", delay: 0.4 }), centered("triangle", 540, 372, 130, 80, "#c4a04f", { enter: "zoom", delay: 0.4 }),
+      centered("hexagon", 540, 480, 170, 170, "#c4a04f", { enter: "zoom", delay: 0.4 }), centered("hexagon", 540, 480, 138, 138, "#fff0b8", { enter: "zoom", delay: 0.5 }), star(540, 480, 78, "#c4a04f", { enter: "zoom", delay: 0.7, loop: "pulse" }), shape("rounded", 490, 562, 100, 20, "#c4a04f", { enter: "zoom", delay: 0.4 }), dot(540, 604, 22, "#c4a04f", { enter: "zoom", delay: 0.4 }),
+    ],
+  },
+  // One arch for each of the two, side by side.
+  couple: {
+    background: solid("#efd9cb"), panel: solid("#fffaf5"), heading: "#8a3f2c", ink: "#49302a", soft: "#8a4b37", title: "script", body: "slender", accents: ["#b5654a", "#d99a7c", "#8f9b74", "#ffffff", "#e7b98f"],
+    slot: { x: 140, y: 970, w: 800, h: 800 }, headline: 160,
+    art: () => [
+      shape("rounded", 50, 560, 980, 1290, "#fffaf5", { enter: "rise" }),
+      ...[90, 560].flatMap((x, index) => [shape("arch", x, 110, 430, 750, "#b5654a", { enter: "rise", delay: index * 0.2 }), { ...newPhoto({ x: x + 14, y: 124, w: 402, h: 722, asset: null, shape: "arch" }), enter: "rise" as const, delay: index * 0.2 }]),
+    ],
+    over: () => [...sprig({ x: 540, y: 850 }, 200, 300, 4, "#8f9b74", { enter: "fade" }), ...sprig({ x: 540, y: 850 }, -20, 300, 4, "#8f9b74", { enter: "fade" }), ...flower(540, 840, 170, "#e7a58c", "#fff0d6", 0, 0.5), ...flower(425, 870, 110, "#ffffff", "#d99a7c", 20, 0.65), ...flower(655, 870, 110, "#ffffff", "#d99a7c", -20, 0.65)],
+  },
+  ...MOMENT_LOOKS,
+  ...COUNTRY_LOOKS,
 };
 
+/** Drawn for two people who marry, so only their pages are offered them. */
+const WEDDINGS: readonly Sample[] = ["greenery", "java", "minang", "bali", "nikah", "couple"];
 const SAMPLES_OF: Record<string, readonly Sample[]> = {
-  wedding: ["elegant", "blossom", "portrait", "night", "love"],
-  birthday: ["party", "polaroid", "sunny"],
-  aqiqah: ["sunny", "blossom", "night"],
+  wedding: [...WEDDINGS, "elegant", "blossom", "portrait", "night", "love"],
+  birthday: ["balloons", "party", "sadu", "polaroid", "sunny"],
+  aqiqah: ["cradle", "lamb", "sadu", "sunny", "blossom", "night"],
   khitanan: ["sunny", "night", "elegant"],
   syukuran: ["thanks", "elegant"],
-  graduation: ["congrats", "portrait"],
+  graduation: ["caps", "laurel", "varsity", "sadu", "congrats", "portrait"],
   gathering: ["sunny", "party"],
   anniversary: ["love", "polaroid", "elegant"],
-  engagement: ["blossom", "elegant", "love"],
-  baby_shower: ["sunny", "polaroid", "blossom"],
+  engagement: ["rings", "mehndi", "blossom", "elegant", "love", ...WEDDINGS],
+  baby_shower: ["cradle", "lamb", "sunny", "polaroid", "blossom"],
   housewarming: ["thanks", "sunny", "polaroid"],
-  eid_fitr: ["eid"],
-  christmas: ["christmas"],
-  lunar_new_year: ["lunar"],
+  eid_fitr: ["eid", "ketupat", "fanous", "zellige", "truckart", "mehndi", "najd"],
+  christmas: ["christmas", "wreath", "village", "bethlehem", "cedar", "kampung", "parol"],
+  lunar_new_year: ["lunar", "plum", "angpao", "tet", "seollal", "shophouse"],
   new_year: ["fireworks", "night"],
-  thank_you: ["thanks", "blossom", "polaroid"],
-  congratulations: ["congrats", "party"],
-  birthday_card: ["party", "polaroid", "sunny"],
+  thank_you: ["thanks", "meadow", "teacup", "airmail", "blossom", "polaroid"],
+  congratulations: ["congrats", "caps", "laurel", "varsity", "party"],
+  birthday_card: ["party", "balloons", "polaroid", "sunny"],
   valentine: ["love", "portrait"],
-  mothers_day: ["blossom", "portrait", "thanks"],
+  mothers_day: ["blossom", "meadow", "teacup", "portrait", "thanks"],
 };
-/** Belongs to one feast, so other cards are not offered it. */
-const FEASTS: readonly Sample[] = ["christmas", "eid", "lunar"];
+/** Belongs to one moment, so other pages are not offered it. */
+export const OF_ONE_MOMENT: readonly Sample[] = ["christmas", "wreath", "village", "bethlehem", "eid", "ketupat", "fanous", "zellige", "lunar", "plum", "angpao", "caps", "laurel", "cradle", "lamb", "rings", "truckart", "mehndi", "najd", "sadu", "cedar", "kampung", "parol", "tet", "seollal", "shophouse", "varsity"];
+/** T-131: what is at home where a language is spoken comes first there. */
+const AT_HOME: Partial<Record<Locale, readonly Sample[]>> = { ar: ["cedar", "najd", "sadu", "fanous", "zellige"], ms: ["kampung", "ketupat", "shophouse"], hi: ["mehndi", "truckart"], ko: ["seollal"], en: ["truckart", "mehndi", "varsity", "teacup", "tet"], zh: ["shophouse"], id: ["ketupat"] };
+export const ownSamplesIn = (occasion: string, locale: Locale): readonly Sample[] => ownSamples(occasion).toSorted((a, b) => Number(AT_HOME[locale]?.includes(b) ?? false) - Number(AT_HOME[locale]?.includes(a) ?? false));
+/** The ones made for this occasion, the best first. */
+export const ownSamples = (occasion: string): readonly Sample[] => SAMPLES_OF[occasion] ?? [];
 /** The ones made for this occasion first. */
 export function samplesFor(occasion: string): Sample[] {
-  const own = SAMPLES_OF[occasion] ?? [];
-  return [...own, ...SAMPLES.filter((sample) => !own.includes(sample) && !FEASTS.includes(sample))];
+  const own = ownSamples(occasion);
+  return [...own, ...SAMPLES.filter((sample) => !own.includes(sample) && !OF_ONE_MOMENT.includes(sample) && !WEDDINGS.includes(sample))];
 }
 
-/** How wide the letters of a font are, next to the usual. Fonts for other scripts count as usual. */
-const WIDTHS: Partial<Record<DesignFont, number>> = { script: 0.76, dancing: 0.8, slender: 0.8, handwritten: 0.8, tall: 0.78, elegant: 0.93, classic: 0.95, literary: 0.96, clean: 1.08 };
-
-const widthOf = (font: DesignFont) => WIDTHS[font] ?? 1;
 
 /** The largest letters with which the words fill no more than this much of the width and height. */
-function largest(text: string, font: DesignFont, w: number, h: number, leading: number, from: number, to: number): { size: number; height: number } {
+export function largest(text: string, font: DesignFont, w: number, h: number, leading: number, from: number, to: number): { size: number; height: number } {
   const lines = (size: number, wide = w) => roomFor(text, wide / widthOf(font), size);
   const sizes = Array.from({ length: Math.floor((from - to) / 2) + 1 }, (_, index) => from - index * 2).filter((size) => lines(size) * size * leading <= h);
   // Rather a little smaller than a line more or less than counted: that would leave a gap.
@@ -217,7 +272,14 @@ function largest(text: string, font: DesignFont, w: number, h: number, leading: 
 
 const FACTS = [DATE_TOKEN, TIME_TOKEN, PLACE_TOKEN].join("\n");
 /** Room for the real words, which are filled in later. */
-const roomOf = (text: string) => fillText({ text, noGuest: "" }, usualNames({ guest: "", sender: "", event: { date: "", time: "", place: "", startsAt: null, units: [] } }));
+export const roomOf = (text: string) => fillText({ text, noGuest: "" }, usualNames({ guest: "", sender: "", event: { date: "", time: "", place: "", title: "", address: "", startsAt: null, units: [] } }));
+
+/** Two full names do not go on one line in letters fit for a title. */
+export const NAME_LINES = 2;
+export function namesIn(h: number, leading: number, most: number, lines = NAME_LINES): { size: number; height: number } {
+  const size = Math.min(most, Math.floor(h / lines / leading));
+  return { size, height: size * lines * leading };
+}
 
 export function sampleDesign(sample: Sample, { title, message, dear, you, locale, invite }: SampleWords): Design {
   const look = LOOKS[sample];
@@ -233,7 +295,7 @@ export function sampleDesign(sample: Sample, { title, message, dear, you, locale
   const gap = invite ? Math.min(40, slot.h * 0.038) : Math.min(54, slot.h * 0.055);
   const over = invite && !isNamed ? largest(title, bodyFont, slot.w, 66, line, 54, 30) : null;
   const heading = invite && !isNamed ? PEOPLE_TOKEN : title;
-  const headline = largest(roomOf(heading), titleFont, slot.w, slot.h * (invite ? 0.32 : 0.42), leading, look.headline, 56);
+  const headline = heading === PEOPLE_TOKEN ? namesIn(slot.h * 0.32, leading, look.headline) : largest(roomOf(heading), titleFont, slot.w, slot.h * (invite ? 0.32 : 0.42), leading, look.headline, 56);
   const button = invite?.button ? { height: 104, width: Math.min(560, slot.w * 0.66) } : null;
   // Without a button an invitation has nothing below the place.
   const last = invite ? (look.buttonY ? 0 : (button?.height ?? 0)) : senderSize * line;
@@ -255,8 +317,8 @@ export function sampleDesign(sample: Sample, { title, message, dear, you, locale
     ...look.art(),
     text(greetingSize * line, { text: `${dear} ${GUEST_TOKEN}`.trim(), noGuest: you, size: greetingSize, color: look.soft, enter: "fade", delay: 0.5 }),
     ...(over ? [text(over.height, { text: title, size: over.size, enter: "fade", delay: 0.7 })] : []),
-    text(headline.height, { text: heading, size: headline.size, font: titleFont, color: look.heading, leading, enter: "letters", delay: 0.8, ...bold(titleFont) }),
-    text(body.height, { text: words, size: body.size, leading: 1.4, enter: "rise", delay: 1.6 }),
+    text(headline.height, { text: heading, ...(heading === PEOPLE_TOKEN ? { lines: NAME_LINES } : {}), size: headline.size, font: titleFont, color: look.heading, leading, enter: "letters", delay: 0.8, ...bold(titleFont) }),
+    ...(words ? [text(body.height, { text: words, size: body.size, leading: 1.4, enter: "rise", delay: 1.6 })] : []),
     ...(invite ? [] : [text(senderSize * line, { text: SENDER_TOKEN, size: senderSize, font: titleFont, color: look.heading, enter: "fade", delay: 2.2, bold: bold(titleFont).bold })]),
     ...(look.over?.() ?? []),
   ];
@@ -265,6 +327,25 @@ export function sampleDesign(sample: Sample, { title, message, dear, you, locale
   if (action && button)
     elements.push(place(button.height, (y) => newButton({ ...action, x: slot.x + (slot.w - button.width) / 2, y: look.buttonY ?? y, w: button.width, h: button.height, font: bodyFont, size: 42, bold: DESIGN_FONTS[bodyFont].bold, color: look.buttonY ? readableOn(firstOf(look.panel), [look.heading, look.ink]) : onButton, paint: solid(look.buttonY ? firstOf(look.panel) : look.heading), enter: "rise", delay: 2.2 })));
   return { version: 1, size: "tall", background: look.background, weather: look.weather ?? "none", elements };
+}
+
+/** T-130: a card with an outside and an inside: the front without the message, then the message on plain paper. */
+export function coupleOf(sample: Sample, words: SampleWords): [Design, Design] {
+  const { panel, ink, heading, accents, title, body } = LOOKS[sample];
+  const ground = firstOf(panel);
+  const [titleFont, bodyFont] = [defaultFont(words.locale, title), defaultFont(words.locale, body)];
+  const message = largest(words.message.slice(0, MAX_TEXT), bodyFont, 800, 1000, 1.45, 72, 32);
+  const top = Math.round((1920 - message.height - 200) / 2);
+  const line = accents.find((color) => contrast(ground, color) >= 1.5) ?? heading;
+  const elements: DesignElement[] = [
+    ...[60, 1850].map((y) => shape("rect", 60, y, 960, 6, line, { enter: "fade" })),
+    ...[60, 1014].map((x) => shape("rect", x, 60, 6, 1796, line, { enter: "fade" })),
+    newText({ x: 140, y: top, w: 800, h: Math.round(message.height), text: words.message.slice(0, MAX_TEXT), size: message.size, leading: 1.45, font: bodyFont, color: readableOn(ground, [ink, heading]), align: "center", enter: "rise", delay: 0.4 }),
+    newText({ x: 140, y: top + Math.round(message.height) + 80, w: 800, h: 120, text: SENDER_TOKEN, size: 76, font: titleFont, color: readableOn(ground, [heading, ink]), align: "center", enter: "fade", delay: 1 }),
+  ];
+  const front = sampleDesign(sample, { ...words, message: "" });
+  // The name is under the message, inside.
+  return [{ ...front, elements: front.elements.filter((element) => element.type !== "text" || element.text !== SENDER_TOKEN) }, { version: 1, size: "tall", background: panel, weather: "none", elements }];
 }
 
 export const blankDesign = (): Design => ({ version: 1, size: "tall", background: solid("#ffffff"), weather: "none", elements: [] });

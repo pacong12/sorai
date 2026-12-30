@@ -146,7 +146,7 @@ describe("T-058 search engines and AI assistants", () => {
   test("structured data repeats the page's own prices and questions, and claims no ratings", async () => {
     await h.env.DB.prepare("UPDATE prices SET amount_idr = 41000 WHERE code = 'invitation'").run();
     const html = await text("/pricing?lang=en");
-    await h.env.DB.prepare("UPDATE prices SET amount_idr = 35000 WHERE code = 'invitation'").run();
+    await h.env.DB.prepare("UPDATE prices SET amount_idr = 25000 WHERE code = 'invitation'").run();
     const facts = factsOf(html);
     expect(JSON.stringify(facts.find((item) => item["@type"] === "WebApplication"))).toContain('"price":41000,"priceCurrency":"IDR"');
     expect((facts.find((item) => item["@type"] === "FAQPage")?.mainEntity as unknown[]).length).toBe(siteMessages("en").faq.length);
@@ -197,9 +197,7 @@ describe("T-058 search engines and AI assistants", () => {
   });
 
   test("the summary for AI assistants follows the price list", async () => {
-    await h.env.DB.prepare("UPDATE prices SET amount_idr = 0 WHERE code = 'card'").run();
     const summary = await text("/llms.txt");
-    await h.env.DB.prepare("UPDATE prices SET amount_idr = 15000 WHERE code = 'card'").run();
     expect(summary).toContain("- Greeting card page: free");
     expect(summary).toContain("What is Wrenletters?");
   });

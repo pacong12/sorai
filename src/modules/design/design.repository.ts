@@ -44,7 +44,7 @@ export async function listDesigns(db: Db, userId: string) {
     .leftJoin(pageDesigns, eq(pageDesigns.pageId, pages.id))
     .where(and(eq(pageMembers.userId, userId), eq(pages.format, "canvas")))
     .orderBy(desc(pages.updatedAt));
-  return rows.map(({ size, sheet, sheets, ...page }) => ({ ...page, sheets: sheets ?? 0, front: size && sheet ? cardSchema.parse({ version: 2, size, sheets: [JSON.parse(sheet) as Sheet] }) : null }));
+  return rows.map(({ size, sheet, sheets, ...page }) => ({ ...page, sheets: sheets ?? 0, front: size && sheet ? cardSchema.parse({ version: 2, size, flow: "scroll", sheets: [JSON.parse(sheet) as Sheet] }) : null }));
 }
 
 export async function countDesigned(db: Db, pageId: number): Promise<number> {

@@ -36,3 +36,38 @@ function setupPlayer(root: HTMLElement): void {
 export function setupPlayers(): void {
   for (const root of document.querySelectorAll<HTMLElement>("[data-player]")) setupPlayer(root);
 }
+
+const song = () => document.querySelector<HTMLAudioElement>("[data-music] audio");
+
+/** The button that stays in reach, and silence while the guest looks at another tab or puts the phone away. */
+function followSong(audio: HTMLAudioElement): void {
+  const dock = document.querySelector<HTMLButtonElement>("[data-music-dock]");
+  if (dock) {
+    const names = { play: dock.getAttribute("aria-label") ?? "", pause: dock.dataset.pause ?? "" };
+    const show = () => {
+      dock.toggleAttribute("data-on", !audio.paused);
+      dock.setAttribute("aria-label", audio.paused ? names.play : names.pause);
+    };
+    dock.addEventListener("click", () => {
+      if (audio.paused) audio.play().catch(show);
+      else audio.pause();
+    });
+    for (const event of ["play", "pause"]) audio.addEventListener(event, show);
+    show();
+    dock.hidden = false;
+  }
+  let wasPlaying = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      wasPlaying = !audio.paused;
+      audio.pause();
+    } else if (wasPlaying) audio.play().catch(() => undefined);
+  });
+}
+
+/** T-133: the song begins as the guest opens the page. That tap is what lets a browser play it; one that still refuses leaves the player as it was. */
+export function startSong(): void {
+  const audio = song();
+  if (!audio?.paused) return;
+  audio.play().then(() => followSong(audio), () => undefined);
+}

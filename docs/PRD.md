@@ -151,13 +151,15 @@ Wrenletters memberi:
 
 ## 7. Harga
 
-Sejak T-033 tidak ada paket. Membuat dan melihat pratinjau gratis; pemilik membayar sekali saat terbit, sesuai yang dipakai, dengan nota rinci. Harga awal disetujui 24 Des 2026 dan bisa diubah super admin.
+Membuat dan melihat pratinjau gratis; pemilik membayar sekali saat terbit, sesuai yang dipakai (T-033), dengan nota rinci. Sejak T-133 ada satu paket untuk undangan dan kartu ucapan gratis. Patokannya: di bawah harga pasar. Harga bisa diubah super admin.
 
 | Item | Harga |
 | --- | --- |
-| Halaman undangan | Rp35.000 |
-| Halaman kartu ucapan | Rp15.000 |
-| Foto (tanpa batas; pengaman 200 per halaman) | 5 pertama gratis, lalu Rp1.000 per foto (T-109) |
+| Paket Lengkap (satu undangan: halaman, foto sampai 200, video, musik, tema premium, penerima tanpa batas 300, check-in, album; tanpa domain) | Rp69.000 (T-133) |
+| Halaman undangan | Rp25.000 (T-133, sebelumnya Rp35.000) |
+| Halaman kartu ucapan | Gratis, dengan tulisan kecil nama Wrenletters (T-133) |
+| Kartu tanpa nama Wrenletters | Rp15.000 (T-133) |
+| Foto (pengaman 200 per halaman) | 15 pertama gratis, lalu Rp1.000 per foto (T-133) |
 | Unggah video (1 per halaman, 2 menit, 100 MB) | Rp10.000; link YouTube gratis (T-113) |
 | Musik | Gratis (T-108), juga lagu sendiri (T-120) |
 | Domain sendiri | Rp50.000; domainnya dibeli pemilik di tempat lain (T-119) |
@@ -165,10 +167,13 @@ Sejak T-033 tidak ada paket. Membuat dan melihat pratinjau gratis; pemilik memba
 | Tema premium | Rp10.000 |
 | Penerima di atas 300 | Rp15.000 |
 | QR check-in | Rp30.000 |
+| Album foto dari tamu | Rp30.000 |
+
+Bila membeli satu-satu lebih mahal, tagihan memakai harga paket dengan sendirinya. Yang sudah dibayar untuk isi paket dipotong dari harga paket. Kartu yang sudah terbit atau dibayar sebelum T-133 tetap tanpa tulisan.
 
 Tambahan setelah terbit ditagih terpisah; isi yang dihapus tidak dikembalikan uangnya. Halaman yang terbit atau dibayar sebelum T-033 tetap memakai haknya.
 
-Kartu dijual murah karena musiman dan dikirim ke banyak orang; undangan adalah transaksi besar yang jarang terjadi.
+Kartu gratis karena musiman dan dikirim ke banyak orang: tulisan kecilnya membawa penerima ke situs. Akun yang belum pernah membayar mengirim paling banyak 5 email kartu per hari.
 
 ## 8. Kebutuhan non-fungsional
 
@@ -177,7 +182,7 @@ Kartu dijual murah karena musiman dan dikirim ke banyak orang; undangan adalah t
 | Performa | Halaman publik LCP < 1,5 detik di 4G; < 300 KB tanpa foto |
 | Lonjakan musiman | Tahan 20× trafik normal pada H-7 sampai H+3 Lebaran |
 | Perangkat | Mobile-first, lebar 360 px sampai desktop |
-| Aksesibilitas | Kontras WCAG AA, musik tidak autoplay bersuara, dukung `prefers-reduced-motion` |
+| Aksesibilitas | Kontras WCAG AA, musik baru berbunyi setelah tamu mengetuk pembuka atau tombol putar, dan bisa dijeda dari mana saja, dukung `prefers-reduced-motion` |
 | Ketersediaan | 99,5% bulanan untuk halaman publik |
 | Privasi | Halaman `noindex`; daftar penerima tidak pernah tampil publik |
 | Bahasa UI | Bahasa Indonesia |

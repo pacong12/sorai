@@ -16,6 +16,14 @@
 [data-body="velvet"] .page-stage .page-heading {
   color: var(--d-gold);
 }
+/* One sheet has its title between the curtains, so they hang further apart there. */
+[data-body="velvet"][data-format="sheet"] .velvet-curtain {
+  translate: 84px 0;
+}
+/* On a story the words come down to where the chandelier hangs. */
+[data-body="velvet"][data-format="story"] .chandelier {
+  display: none;
+}
 /* A paper card on a lace mat */
 [data-body="velvet"] .card {
   border: 0;

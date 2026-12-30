@@ -5,15 +5,15 @@ import { type Currency, currencyOf, type Region } from "./regions";
 import type { TemplateTier } from "./themes";
 
 /** Everything a page can be charged for (T-033). The first two are the page itself. */
-export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "recipients", "checkin", "album", "video", "domain"] as const;
+export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "recipients", "checkin", "album", "video", "domain", "bundle", "unbranded"] as const;
 export type BillItem = (typeof BILL_ITEMS)[number];
 export type Items = Partial<Record<BillItem, number>>;
 /** In the smallest unit of their currency: rupiah, or US cents. */
 export type Prices = Record<BillItem, number> & { currency: Currency };
 /** T-102: enough of everything, for the pages of our own marketing account. */
 export const EVERYTHING: Items = Object.fromEntries(BILL_ITEMS.map((code) => [code, 1_000_000]));
-/** "discount" is negative. "minimum" tops a small bill up to what is worth sending through the gateway. Neither buys anything. */
-export type BillLine = { code: BillItem | "minimum" | "discount"; quantity: number; unitAmount: number };
+/** "discount" and "credit" (paid before, taken off the package) are negative. "minimum" tops a small bill up to what is worth sending through the gateway. None of them buys anything. */
+export type BillLine = { code: BillItem | "minimum" | "discount" | "credit"; quantity: number; unitAmount: number };
 /** Whether an order still buys exactly what a bill asks for. */
 export const sameLines = (a: readonly BillLine[], b: readonly BillLine[]): boolean =>
   a.length === b.length && a.every((line, index) => line.code === b[index]?.code && line.quantity === b[index]?.quantity && line.unitAmount === b[index]?.unitAmount);
@@ -31,14 +31,21 @@ export function pricesIn(region: Region, rows: Readonly<Record<BillItem, PriceRo
 }
 
 /** What an owner switches on; the other items follow from what is on the page. */
-export const EXTRAS = ["checkin", "album", "recipients"] as const;
-/** What only an event needs. */
-export const INVITATION_EXTRAS: readonly Extra[] = ["checkin", "album"];
+export const EXTRAS = ["bundle", "checkin", "album", "recipients", "unbranded"] as const;
 export type Extra = (typeof EXTRAS)[number];
+/** Check-in, the album and the package are for events; only a card carries our name (T-133). */
+const EXTRAS_OF: Record<PageKind, readonly Extra[]> = { invitation: ["bundle", "checkin", "album", "recipients"], card: ["recipients", "unbranded"] };
+export const extrasOf = (kind: PageKind): readonly Extra[] => EXTRAS_OF[kind];
+
+/** T-133: all that "bundle" buys for one invitation. A domain is bought from somebody else and stays apart. */
+export const BUNDLED: readonly BillItem[] = ["invitation", "photo", "music", "theme", "recipients", "checkin", "album", "video"];
+const PLENTY = 1_000_000;
+/** What someone with the package has: enough of everything in it. */
+export const unpackBundle = (covered: Items): Items => (covered.bundle ? { ...covered, ...Object.fromEntries(BUNDLED.map((code) => [code, PLENTY])) } : covered);
 
 export const INCLUDED_RECIPIENTS = 300;
-/** T-109: the first photos of every page come with it. */
-export const INCLUDED_PHOTOS = 5;
+/** T-109, T-133: the first photos of every page come with it. */
+export const INCLUDED_PHOTOS = 15;
 /** Of this many photos on a page, the ones on the bill. */
 export const chargedPhotos = (photos: number): number => Math.max(0, photos - INCLUDED_PHOTOS);
 /** Not a plan limit: it keeps one page from filling the storage. */
@@ -70,6 +77,7 @@ export function usageOf(page: PageUse): Items {
     album: page.kind === "invitation" && page.extras.includes("album") ? 1 : 0,
     video: page.hasVideo ? 1 : 0,
     domain: page.hasDomain ? 1 : 0,
+    unbranded: page.kind === "card" && page.extras.includes("unbranded") ? 1 : 0,
   };
 }
 
@@ -82,10 +90,11 @@ export function shortfall(usage: Items, covered: Items): Items {
 export const reduction = (amount: number, percent: number): number => Math.floor((amount * percent) / 100);
 
 const sumOf = (lines: readonly BillLine[]): number => lines.reduce((total, { quantity, unitAmount }) => total + quantity * unitAmount, 0);
-/** What the same things cost without the discount. */
+/** What the same things cost without the discount. What was paid before is no discount. */
 export const normalTotal = (lines: readonly BillLine[]): number => sumOf(lines.filter(({ code }) => code !== "discount" && code !== "minimum"));
 
-export function billFor(usage: Items, covered: Items, prices: Prices, percentOff = 0): Bill {
+/** `paidBefore` comes off the package, so nobody pays twice for what is in it. */
+export function billFor(usage: Items, covered: Items, prices: Prices, percentOff = 0, paidBefore = 0): Bill {
   const missing = shortfall(usage, covered);
   const lines: BillLine[] = BILL_ITEMS.flatMap((code) => {
     const quantity = missing[code] ?? 0;
@@ -93,10 +102,28 @@ export function billFor(usage: Items, covered: Items, prices: Prices, percentOff
   });
   const off = lines.reduce((total, { quantity, unitAmount }) => total + quantity * reduction(unitAmount, percentOff), 0);
   if (off > 0) lines.push({ code: "discount", quantity: 1, unitAmount: -off });
+  const credit = missing.bundle ? Math.min(paidBefore, prices.bundle - reduction(prices.bundle, percentOff)) : 0;
+  if (credit > 0) lines.push({ code: "credit", quantity: 1, unitAmount: -credit });
   const sum = sumOf(lines);
-  const topUp = sum === 0 ? 0 : Math.max(0, MINIMUM_BILL[prices.currency] - sum);
+  const topUp = lines.length === 0 ? 0 : Math.max(0, MINIMUM_BILL[prices.currency] - sum);
   if (topUp > 0) lines.push({ code: "minimum", quantity: 1, unitAmount: topUp });
   return { lines, totalAmount: sum + topUp, currency: prices.currency };
+}
+
+/** T-133: the package when the owner chose it, and also when buying everything apart would cost more. A package without a price is not for sale. */
+export function pageBill({ usage, covered, prices, percentOff, paidBefore, wantsBundle }: { usage: Items; covered: Items; prices: Prices; percentOff?: number | undefined; paidBefore: number; wantsBundle: boolean }): Bill {
+  const apart = billFor(usage, covered, prices, percentOff);
+  if (!usage.invitation || covered.bundle || prices.bundle === 0) return apart;
+  const rest = Object.fromEntries(Object.entries(usage).filter(([code]) => !BUNDLED.includes(code as BillItem)));
+  const packed = billFor({ ...rest, bundle: 1 }, covered, prices, percentOff, paidBefore);
+  return wantsBundle || packed.totalAmount < apart.totalAmount ? packed : apart;
+}
+
+/** What an order brought in for things the package holds: its amount without the share of a domain. */
+export function paidTowardsBundle({ amount, items }: { amount: number; items: readonly BillLine[] }): number {
+  const bought = items.filter(({ code }) => code !== "discount" && code !== "credit" && code !== "minimum");
+  const all = sumOf(bought);
+  return all === 0 ? amount : Math.floor((amount * sumOf(bought.filter(({ code }) => code !== "domain"))) / all);
 }
 
 export function addItems(...all: readonly Items[]): Items {
@@ -121,7 +148,7 @@ export function paidPhotos<P extends Photo>(photos: readonly P[], hiddenParts: r
 export type LegacyPlan = { maxPhotos: number; hasMusic: boolean; hasCheckin: boolean };
 
 /** What an order for one of the plans sold before T-033 bought. */
-export const itemsOfPlan = (kind: PageKind, plan: LegacyPlan): Items => ({ [kind]: 1, photo: plan.maxPhotos, music: plan.hasMusic ? 1 : 0, theme: 1, recipients: 1, checkin: plan.hasCheckin ? 1 : 0 });
+export const itemsOfPlan = (kind: PageKind, plan: LegacyPlan): Items => ({ [kind]: 1, photo: plan.maxPhotos, music: plan.hasMusic ? 1 : 0, theme: 1, recipients: 1, checkin: plan.hasCheckin ? 1 : 0, ...(kind === "card" ? { unbranded: 1 } : {}) });
 
 export type PriceBounds = { min: number; max: number };
 

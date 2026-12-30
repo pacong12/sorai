@@ -41,7 +41,7 @@ for (const locale of LOCALE_CODES) {
     const plain = sampleDesign(sample, { title: words, message: starterText(locale, occasion).message, dear, you: dearYou, locale, invite });
     const design = { ...plain, elements: plain.elements.map((element) => (element.type === "text" && element.text === words ? { ...element, ...title } : element)) };
     const card = cardOf(design);
-    const names: Names = { guest, sender, people: demoTitle(occasion, locale), event: factsOf({ startsAt: "2027-06-12T10:00", endsAt: "2027-06-12T12:00", timezone: "Asia/Jakarta", venueName: demoPage(occasion, "scroll", locale, "2027-01-01T00:00:00.000Z").content.events[0]?.venueName ?? "" }, locale) };
+    const names: Names = { guest, sender, people: demoTitle(occasion, locale), event: factsOf({ startsAt: "2027-06-12T10:00", endsAt: "2027-06-12T12:00", timezone: "Asia/Jakarta", title: "", address: "", venueName: demoPage(occasion, "scroll", locale, "2027-01-01T00:00:00.000Z").content.events[0]?.venueName ?? "" }, locale) };
     const sheets = ["/assets/design.css", ...fontsIn(design.elements).map(fontSheet)].map((href) => `<link rel="stylesheet" href="${href}">`).join("");
     const drawing = card.sheets.map((sheet) => String(<Drawing sheet={sheet} names={names} links={{ rsvp: "#rsvp" }} now="2027-01-01T00:00:00.000Z" />)).join("").replace(" data-playing", " data-still");
     pages.set(`/${sample}-${locale}`, `<!doctype html><meta charset="utf-8">${sheets}<style>*{box-sizing:border-box}body{margin:0}${designCss(card, names)}</style>${drawing}`);

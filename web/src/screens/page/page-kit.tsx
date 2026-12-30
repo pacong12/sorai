@@ -97,6 +97,8 @@ export const pageDataSchema = z.object({
   bill: z.object({ lines: z.array(billLineSchema), totalAmount: z.number(), currency: currencySchema }),
   prices: pricesSchema,
   normalPrices: pricesSchema,
+  /** T-133: the package is paid, chosen, or used because buying apart costs more. Its parts then have price 0. */
+  bundle: z.enum(["paid", "chosen", "cheaper"]).nullable(),
   /** What is taken off now: the owner's code, or a sale. */
   discount: z.object({ code: z.string(), percent: z.number(), lastDay: z.string(), isPublic: z.boolean() }).nullable(),
   tracks: z.array(z.object({ id: z.number(), title: z.string(), artist: z.string(), storageKey: z.string(), isOwn: z.boolean() })),

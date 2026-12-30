@@ -23,6 +23,8 @@ const WHEN: Record<BillItem, string> = {
   video: "Jika pemilik mengunggah video sendiri (link YouTube tetap gratis)",
   domain: "Jika halaman memakai domain milik pemilik",
   album: "Jika pemilik menyalakan album foto tamu",
+  bundle: "Semua untuk satu undangan, kecuali domain. Isi 0 bila tidak dijual",
+  unbranded: "Menghilangkan tulisan kecil di kartu gratis. Isi 0 untuk kartu tanpa tulisan"
 }
 
 const COLUMNS: Column[] = [

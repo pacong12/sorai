@@ -1,36 +1,53 @@
+import type { Child } from "hono/jsx";
 import { SCENE_LOOKS, SceneStage } from "../../scenes";
 import { bodyOf } from "../../scenes/body";
 import { SceneMotion } from "../../scenes/motion";
 import { CoverFrame } from "../scene-cover";
 import { type FormatProps, Greeting, Replies, Title } from "./kit";
 
+type EnvelopeProps = Pick<FormatProps, "page" | "cover" | "viewer" | "flash"> & { /** What it lies on. */ ground: string; scene?: Child; band?: Child; heading?: Child; seal?: Child; /** Above the envelope: whose day it is. */ title?: string | undefined };
+/** The closed envelope that comes before a page. */
+export function EnvelopeStage({ page, cover, viewer, flash, ground, scene, band, heading, seal, title }: EnvelopeProps) {
+  return (
+    <div class={`envelope-stage relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-5 pt-10 ${ground}`} data-opens={flash ? "open" : "closed"}>
+      {scene}
+      <a href="#inside" data-opener class="relative z-10 flex w-full flex-col items-center gap-6">
+        {title && <span class="envelope-title text-center leading-tight text-balance [overflow-wrap:anywhere]">{title}</span>}
+        <Greeting viewer={viewer} greeting={cover.greeting} class="envelope-greeting text-center" />
+        <span class="envelope" aria-hidden="true" data-depth="envelope">
+          <span class="envelope-back">{band}</span>
+          <span class="envelope-card">
+            {heading}
+            <span class="font-card text-2xl leading-tight text-primary [overflow-wrap:anywhere]">{page.title || page.senderName}</span>
+          </span>
+          <span class="envelope-pocket" />
+          <span class="envelope-flap" />
+          {/* Twice, since it breaks in two. */}
+          <span class="envelope-seal" data-depth="seal">{seal ?? <span class="size-3 rounded-full bg-current" />}</span>
+          <span class="envelope-seal envelope-seal-half" data-depth="seal">{seal ?? <span class="size-3 rounded-full bg-current" />}</span>
+        </span>
+        <span class="page-open btn rounded-full btn-secondary">{cover.open}</span>
+      </a>
+    </div>
+  );
+}
+
 /** An addressed envelope. Tapping it lifts the flap, the card rises, and the page is what the card says. */
 export function EnvelopeFormat(props: FormatProps) {
-  const { theme, page, cover, viewer, parts, flash } = props;
+  const { theme, page, cover, parts, flash } = props;
   const { cover: ground, title } = SCENE_LOOKS[theme];
   const { band, heading, seal } = bodyOf(theme) ?? {};
+  const scene = (
+    <>
+      <SceneMotion theme={theme} occasion={page.occasion} />
+      <div class="absolute inset-x-0 bottom-0">
+        <SceneStage theme={theme} occasion={page.occasion} class="[--scene-height:clamp(11rem,30svh,20rem)]" />
+      </div>
+    </>
+  );
   return (
     <>
-      <div class={`envelope-stage relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-5 pt-10 pb-[clamp(9rem,26svh,17rem)] ${ground}`} data-opens={flash ? "open" : "closed"}>
-        <SceneMotion theme={theme} occasion={page.occasion} />
-        <div class="absolute inset-x-0 bottom-0">
-          <SceneStage theme={theme} occasion={page.occasion} class="[--scene-height:clamp(11rem,30svh,20rem)]" />
-        </div>
-        <a href="#inside" data-opener class="relative z-10 flex w-full flex-col items-center gap-6">
-          <Greeting viewer={viewer} greeting={cover.greeting} class="text-center" />
-          <span class="envelope" aria-hidden="true">
-            <span class="envelope-back">{band}</span>
-            <span class="envelope-card">
-              {heading}
-              <span class="font-card text-2xl leading-tight text-primary [overflow-wrap:anywhere]">{page.title || page.senderName}</span>
-            </span>
-            <span class="envelope-pocket" />
-            <span class="envelope-flap" />
-            <span class="envelope-seal">{seal ?? <span class="size-3 rounded-full bg-current" />}</span>
-          </span>
-          <span class="page-open btn rounded-full btn-secondary">{cover.open}</span>
-        </a>
-      </div>
+      <EnvelopeStage {...props} ground={`pb-[clamp(9rem,26svh,17rem)] ${ground}`} scene={scene} band={band} heading={heading} seal={seal} />
       <div data-opened>
         <article id="inside" class="page-body mx-auto flex w-full max-w-xl flex-col gap-12 px-5 pt-14">
           {flash}

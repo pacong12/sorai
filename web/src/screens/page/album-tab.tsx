@@ -3,7 +3,7 @@ import { z } from "zod"
 import { deletion, useConfirm } from "@/components/confirm"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { formatPrice, m } from "@/lib/i18n"
+import { extraPrice, m } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
 import { BillNotice } from "./bill-tab"
 import { Hint, Section, TabState, usePage } from "./page-kit"
@@ -76,14 +76,14 @@ function Photos({ photos, reload }: { photos: GuestPhoto[] } & Reload) {
 
 /** T-095: one album that the guests fill, and the owner looks after. */
 export function AlbumTab() {
-  const { data: { page, prices }, base, reload: reloadPage } = usePage()
+  const { data: { page, prices, bill }, base, reload: reloadPage } = usePage()
   const { data, error, reload } = useApi(`${base}/album`, albumSchema)
   const { busy, send } = useChange(async () => void (await Promise.all([reload(), reloadPage()])))
   if (!data) return <TabState error={error} onRetry={reload} />
   if (!data.hasAlbum) {
     return (
       <>
-        <Section title={m.tabs.album} description={`${m.albumIntro(formatPrice(prices.album, prices.currency))} ${m.photoboxHint}`}>
+        <Section title={m.tabs.album} description={`${m.albumIntro(extraPrice(prices.album, prices.currency))} ${m.photoboxHint}`}>
           <Button className="self-start" disabled={busy} onClick={() => void send(`${base}/extras`, { method: "PUT", body: { extras: [...page.extras, "album"] } })}>
             {m.turnOnAlbum}
           </Button>
@@ -94,7 +94,7 @@ export function AlbumTab() {
   }
   return (
     <>
-      {!data.isPaid && <BillNotice base={base} totalAmount={prices.album} currency={prices.currency} text={m.albumUnpaid} />}
+      {!data.isPaid && <BillNotice base={base} totalAmount={prices.album || bill.totalAmount} currency={prices.currency} text={m.albumUnpaid} />}
       {data.isPaid && page.status !== "published" && <Hint>{m.albumAfterPublish}</Hint>}
       <Photos photos={data.photos} reload={reload} />
       {data.isPaid && page.status === "published" && <QrSection url={data.url} intro={m.albumLinkIntro} name="photos" />}

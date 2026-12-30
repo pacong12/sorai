@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { NormalPrice } from "@/components/normal-price"
 import { formatPrice, itemName, m, site } from "@/lib/i18n"
 
-export const billLineSchema = z.object({ code: z.enum([...BILL_ITEMS, "minimum", "discount"]), quantity: z.number(), unitAmount: z.number() })
+export const billLineSchema = z.object({ code: z.enum([...BILL_ITEMS, "minimum", "discount", "credit"]), quantity: z.number(), unitAmount: z.number() })
 export const currencySchema = z.enum(CURRENCIES)
 export type BillLine = z.infer<typeof billLineSchema>
 

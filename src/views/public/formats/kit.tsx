@@ -40,6 +40,8 @@ export type FormatProps = {
   drawing: CardDesign | undefined;
   /** What the drawing says to this guest, and where its buttons lead. A button without a place to go is left out. */
   names: Names;
+  /** Photos of the people themselves, which only the page has and a drawing does not. */
+  hasPeoplePhotos: boolean;
   links: ButtonLinks;
 };
 export type ButtonLinks = Partial<Record<ButtonAction, string>>;
@@ -57,11 +59,23 @@ export function Greeting({ viewer, greeting, class: extra = "" }: Pick<CoverProp
   );
 }
 
+/** Letters in the longest word, so a very large title can shrink before it has to break one. Scripts written without spaces may break anywhere. */
+export const longestWord = (text: string) =>
+  Math.max(1, ...text.split(/[\s\-\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]+/u).map((word) => [...word.replace(/\p{M}/gu, "")].length));
+
+/** Pages allow no inline styles, so src/formats.css knows these steps by attribute. Shorter words fit at full size. */
+export const LONGEST_STEPS = [8, 10, 12, 14, 17, 20] as const;
+const longestStep = (title: string) => {
+  const letters = longestWord(title);
+  return letters < 6 ? undefined : (LONGEST_STEPS.find((step) => letters <= step) ?? LONGEST_STEPS.at(-1));
+};
+
 /** The title, and for a card who it is from. */
 export function Title({ cover: { page, from }, class: size }: { cover: CoverProps; class: string }) {
+  const title = page.title || page.senderName;
   return (
     <>
-      <h1 class={`font-card leading-tight text-balance [overflow-wrap:anywhere] ${size}`}>{page.title || page.senderName}</h1>
+      <h1 class={`font-card leading-tight text-balance [overflow-wrap:anywhere] ${size}`} data-longest={longestStep(title)}>{title}</h1>
       {page.kind === "card" && page.senderName && <p class="opacity-80">{from}</p>}
     </>
   );

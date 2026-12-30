@@ -1,7 +1,7 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { brand } from "../../config/brand";
-import { type Bill, type BillLine, EXTRAS, INVITATION_EXTRAS, receiptNumber, sameLines } from "../../domain/billing";
+import { type Bill, type BillLine, EXTRAS, extrasOf, receiptNumber, sameLines } from "../../domain/billing";
 import { commissionOn, readCode } from "../../domain/discounts";
 import { saltedHash } from "../../lib/salted-hash";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
@@ -57,7 +57,7 @@ paymentsRoutes.get("/bill", async (c) => {
 paymentsRoutes.put("/extras", async (c) => {
   const page = c.get("page");
   const body = await parseJson(c, extrasSchema);
-  if (!body || (page.kind === "card" && body.extras.some((extra) => INVITATION_EXTRAS.includes(extra)))) return apiError(c, "invalid_input");
+  if (!body || body.extras.some((extra) => !extrasOf(page.kind).includes(extra))) return apiError(c, "invalid_input");
   await setExtras(c.get("db"), page.id, EXTRAS.filter((extra) => body.extras.includes(extra)), c.get("now")());
   return apiOk(c);
 });

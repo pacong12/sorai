@@ -60,7 +60,7 @@ export const en: DemoTexts = {
   },
   housewarming: {
     title: "Our New Home",
-    details: { bring: "A plant for the garden\nYour favourite song", contactName: "Dimas" },
+    details: { bring: "A plant for the garden\nYour favorite song", contactName: "Dimas" },
   },
   eid_fitr: {
     title: "Eid Mubarak",

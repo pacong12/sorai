@@ -39,7 +39,7 @@ export const en: PublicMessages = {
     birthLength: "Length",
     prayer: "Prayer",
     purpose: "What we are celebrating",
-    agenda: "Programme",
+    agenda: "Program",
     campus: "University",
     major: "Major",
     degree: "Degree",

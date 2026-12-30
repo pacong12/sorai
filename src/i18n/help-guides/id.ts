@@ -1,4 +1,5 @@
 import { INCLUDED_RECIPIENTS, INCLUDED_PHOTOS, MAX_PHOTOS } from "../../domain/billing";
+import { id as site } from "../site/id";
 import { plannerTexts } from "../planner-texts";
 import type { HelpWriter } from "../help-guides";
 
@@ -76,9 +77,10 @@ export const id: HelpWriter = (d, { howToPay }) => ({
                 "Untuk menukar foto, pilih fotonya lalu *Ganti foto*, atau seret foto baru ke atasnya. Ukuran dan bingkainya tetap.",
                 "Di *Foto*, pasang *Bingkai kosong* lalu ketuk untuk mengisinya. Ketuk dua kali sebuah foto untuk menggesernya di dalam bingkai.",
                 "Kalau foto masih terpotong, pilih *Foto utuh* atau *Samakan bingkai dengan foto*.",
-                "Satu desain bisa berisi sampai 10 lembar. Tekan *Tambah lembar* di bawah lembar terakhir, dan atur urutannya dengan panah di atas tiap lembar. Penerima menggeser untuk pindah lembar.",
+                "Satu desain bisa berisi sampai 10 lembar. Tekan *Tambah lembar* di bawah lembar terakhir, dan atur urutannya dengan panah di atas tiap lembar. Pada kartu ucapan, penerima menggeser untuk pindah lembar.",
+                "Undangan baru dibaca dengan *Gulir ke bawah*: tamu menekan *Buka undangan* di sampul, lalu menggulir. Di *Contoh*, *Tambah bagian* menambahkan sampul, pembuka, mempelai, acara, galeri, atau penutup dengan gaya yang sama. Pilih *Geser per lembar* di *Cara dibaca* kalau Anda lebih suka lembar terpisah.",
                 "*Nama tamu* berubah sesuai link yang dibuka tiap penerima.",
-                "Pada undangan ada tab *Acara*. Nama pemilik acara, tanggal, jam, dan tempat di sana terisi dari data acara Anda dan ikut berubah kalau datanya Anda ubah.",
+                "Pada undangan ada tab *Acara*. Nama pemilik acara, nama acara, tanggal, jam, tempat, dan alamat di sana terisi dari data acara Anda dan ikut berubah kalau datanya Anda ubah.",
                 "Di tab yang sama ada hitung mundur dan tombol konfirmasi hadir, peta, kalender, hadiah, dan ucapan. Taruh di mana saja. Tombolnya membuka bagian itu di bawah desain, dan bagian itu tetap ada walaupun tombolnya tidak Anda pasang.",
                 "Di komputer: tahan Alt sambil menyeret untuk menggandakan, tahan Spasi untuk menggeser tampilan yang diperbesar.",
               ],
@@ -104,7 +106,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
         ["video", "Video", [`Pilih *${d.uploadVideo}*, lalu pilih file MP4 atau MOV, maksimal 2 menit dan 100 MB. Satu halaman memuat satu video, dan biayanya masuk ke tagihan.`, "Bila HP Anda menyimpan video sebagai HEVC, simpan dulu sebagai MP4 (H.264) supaya semua tamu bisa memutarnya.", `Bisa juga lewat YouTube, gratis: unggah videonya ke sana, sebagai *Tidak publik* bila hanya untuk tamu Anda, lalu tempel linknya di *${d.youtubeLink}*.`, "Tamu melihat tombol putar. Video baru dimuat setelah tombol itu ditekan."]],
         ["voice", "Suara Anda di kartu", [`Di kartu ucapan, pilih *${d.record}* di *${d.voiceTitle}* lalu bicara paling lama 60 detik. Rekaman tersimpan saat Anda berhenti, dan bisa direkam ulang.`, "Penerima menekan tombol putar untuk mendengarnya. Pesan suara tidak dikenai biaya."]],
         ["lettering", "Gaya huruf", [`Di *${d.nameFont}* Anda memilih huruf untuk nama dan judul. Dibuat untuk huruf Latin; aksara lain tetap seperti biasa.`]],
-        ["music", "Musik", ["Pilih lagu dari koleksi kami, gratis.", `Atau pilih *${d.uploadSong}*: MP3 maksimal 10 MB yang berhak Anda pakai. Lagu itu hanya dipakai di halaman ini.`, "Musik tidak pernah berbunyi sendiri: tamu menekan tombol putar bila ingin mendengarnya."]],
+        ["music", "Musik", ["Pilih lagu dari koleksi kami, gratis.", `Atau pilih *${d.uploadSong}*: MP3 maksimal 10 MB yang berhak Anda pakai. Lagu itu hanya dipakai di halaman ini.`, "Musik mulai saat tamu membuka undangan atau kartunya, dan bisa dijeda kapan saja. Halaman tanpa pembuka, seperti cerita dan buku, menunggu tamu menekan tombol putar."]],
         ["language", "Bahasa halaman", [`Di *${d.pageLanguage}* Anda memilih bahasa tombol dan label yang dilihat tamu. Ada 12 bahasa. Tulisan Anda sendiri tidak diterjemahkan.`]],
       ],
     },
@@ -185,7 +187,7 @@ export const id: HelpWriter = (d, { howToPay }) => ({
       title: "Bayar dan terbitkan",
       intro: "Anda membayar sekali untuk satu halaman, sesuai isinya. Tidak ada langganan.",
       sections: [
-        ["bill", "Isi tagihan", ["Halamannya sendiri, ditambah hanya yang Anda pakai: foto, video yang diunggah, template premium, tambahan penerima, check-in, dan album foto tamu. Perkiraan biayanya tampil selama Anda mengisi.", "Harga terbaru ada di halaman harga."]],
+        ["bill", "Isi tagihan", ["Halamannya sendiri, ditambah hanya yang Anda pakai: foto, video yang diunggah, template premium, tambahan penerima, check-in, dan album foto tamu. Perkiraan biayanya tampil selama Anda mengisi.", `*${site.billItems.bundle}* memuat semua itu dalam satu harga, kecuali domain sendiri. Bila membeli satu-satu lebih mahal, tagihan memakai harga paket dengan sendirinya. Yang sudah dibayar sebelumnya dipotong dari harganya.`, `Kartu ucapan dengan tema gratis terbit tanpa membayar dan memuat tulisan kecil nama Wrenletters. Tulisan itu bisa dihilangkan di *${d.tabs.bill}*.`, "Harga terbaru ada di halaman harga."]],
         ["pay", "Cara membayar", [howToPay, "Biarkan halaman pembayaran terbuka sampai muncul kabar bahwa pembayaran sudah masuk. Ditutup pun tidak apa-apa: halaman Anda tetap terbit."]],
         ["discount", "Memakai kode diskon", [`Pilih *${d.discountCode}* saat checkout, ketik kodenya, lalu tekan *${d.applyCode}*. Harga normal dicoret dan total barunya terlihat sebelum Anda membayar.`, "Hanya satu diskon yang berlaku. Bila promo yang berjalan lebih besar dari kode Anda, promo itu yang dipakai."]],
         ["later", "Menambah sesuatu belakangan", [`Anda tetap bisa mengubah isi setelah terbit. Foto atau tambahan baru mendapat tagihan kecil sendiri di *${d.tabs.bill}*, dan tamu melihatnya setelah lunas. Mengubah tulisan, waktu, dan tempat tidak dipungut biaya.`, "Menghapus sesuatu tidak mengembalikan uang."]],

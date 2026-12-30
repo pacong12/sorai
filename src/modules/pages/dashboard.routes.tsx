@@ -16,7 +16,7 @@ import { sheetsShown } from "../../domain/design/sheets";
 import { loadDesign } from "../design/design.repository";
 import { listNotes } from "../responses/responses.repository";
 import { senderVoice } from "../voices/voices.repository";
-import { loadBill } from "../payments/billing.repository";
+import { carriesName, loadBill } from "../payments/billing.repository";
 import { loadMemberPage, type PageEnv } from "./page-access";
 import { visibleEvents } from "./page-content.repository";
 import { loadPageContent } from "./pages.repository";
@@ -57,8 +57,8 @@ dashboardRoutes.get("/p/:id/preview", loadMemberPage, async (c) => {
       viewer={{ recipientName: publicMessages(isLocale(page.locale) ? page.locale : DEFAULT_LOCALE).sampleRecipient, recipientCode: null, paxQuota: 2 }}
       acceptsResponses={false}
       rsvpOpen={false}
-      // Marks a page that is not paid for yet; guests never see it.
-      showWatermark={bill.totalAmount > 0}
+      // Marks a page that is not paid for yet; guests only see it on a free card (T-133).
+      showWatermark={bill.totalAmount > 0 || carriesName(page, bill.covered, bill.prices)}
       formAction="#"
       now={c.get("now")()}
     />,
@@ -81,7 +81,7 @@ dashboardRoutes.get("/p/:id/image", loadMemberPage, async (c) => {
       // Anyone may see the picture, so an event for invited guests only stays out of it.
       event={visibleEvents(content.events, [])[0]}
       url={new URL(`/u/${page.slug}`, c.env.BASE_URL).href}
-      showWatermark={bill.totalAmount > 0}
+      showWatermark={bill.totalAmount > 0 || carriesName(page, bill.covered, bill.prices)}
     />,
   );
 });

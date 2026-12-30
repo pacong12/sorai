@@ -6,7 +6,7 @@ import { formValues, TextField } from "@/components/form-fields"
 import { ListCard, type Column } from "@/components/data-list"
 import { Button } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
-import { formatPrice, m } from "@/lib/i18n"
+import { extraPrice, m } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { BillNotice } from "./bill-tab"
@@ -94,13 +94,13 @@ function ArrivedList({ arrived, reload }: { arrived: Arrived; reload: () => Prom
 }
 
 export function CheckinTab() {
-  const { data: { page, prices }, base, reload: reloadPage } = usePage()
+  const { data: { page, prices, bill }, base, reload: reloadPage } = usePage()
   const { data, error, reload } = useApi(`${base}/checkin`, checkinSchema)
   const { busy, send } = useChange(async () => void (await Promise.all([reload(), reloadPage()])))
   if (!data) return <TabState error={error} onRetry={reload} />
   if (!data.hasCheckin) {
     return (
-      <Section title={m.tabs.checkin} description={m.checkinIntro(formatPrice(prices.checkin, prices.currency))}>
+      <Section title={m.tabs.checkin} description={m.checkinIntro(extraPrice(prices.checkin, prices.currency))}>
         <Button className="self-start" disabled={busy} onClick={() => void send(`${base}/extras`, { method: "PUT", body: { extras: [...page.extras, "checkin"] } })}>
           {m.turnOnCheckin}
         </Button>
@@ -109,7 +109,7 @@ export function CheckinTab() {
   }
   return (
     <>
-      {!data.isPaid && <BillNotice base={base} totalAmount={prices.checkin} currency={prices.currency} text={m.checkinUnpaid} />}
+      {!data.isPaid && <BillNotice base={base} totalAmount={prices.checkin || bill.totalAmount} currency={prices.currency} text={m.checkinUnpaid} />}
       <Stats
         items={[
           [m.guestsArrived, data.summary.arrived],

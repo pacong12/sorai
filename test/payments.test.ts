@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { billablePhotos, billFor, chargedPhotos, paidPhotos, photosAllowed, usageOf } from "../src/domain/billing";
+import { billablePhotos, billFor, chargedPhotos, isPaidFor, pageBill, paidPhotos, paidTowardsBundle, photosAllowed, unpackBundle, usageOf } from "../src/domain/billing";
 import { formatMoney } from "../src/domain/money";
 import { paymentOutcome } from "../src/domain/payment-outcome";
 import { qrisDrawing, qrisMerchant } from "../src/domain/qris";
@@ -65,8 +65,8 @@ function mockInvoices() {
   });
 }
 
-/** A wedding ready to go out: Rp35.000 for the page, Rp10.000 for the premium theme. */
-const READY_TOTAL = 45_000;
+/** A wedding ready to go out: Rp25.000 for the page, Rp10.000 for the premium theme. */
+const READY_TOTAL = 35_000;
 async function readyWedding(slug: string) {
   const cookie = await h.signUp(`${slug}@example.com`);
   const editor = await h.createPage(cookie, "wedding", slug, { isPaid: false });
@@ -109,8 +109,8 @@ async function latestOrder(slug: string) {
 const statusOf = async (slug: string) => (await h.db.prepare("SELECT status FROM pages WHERE slug = ?").bind(slug).first<{ status: string }>())?.status;
 
 describe("T-033 billing rules", () => {
-  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, album: 30_000, domain: 50_000, video: 10_000, currency: "IDR" } as const;
-  const wedding = { kind: "invitation", photos: 12, hasMusic: true, hasVideo: false, hasDomain: false, tier: "free", recipients: 20, extras: ["checkin"] } as const;
+  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, album: 30_000, domain: 50_000, video: 10_000, bundle: 69_000, unbranded: 15_000, currency: "IDR" } as const;
+  const wedding = { kind: "invitation", photos: 22, hasMusic: true, hasVideo: false, hasDomain: false, tier: "free", recipients: 20, extras: ["checkin"] } as const;
 
   test("a bill lists what is used, once, and only what is not paid yet", () => {
     const usage = usageOf(wedding);
@@ -125,7 +125,7 @@ describe("T-033 billing rules", () => {
       currency: "IDR",
     });
     expect(billFor(usage, usage, prices).totalAmount).toBe(0);
-    expect(billFor(usageOf({ ...wedding, photos: 15 }), usage, prices)).toEqual({ lines: [{ code: "photo", quantity: 3, unitAmount: 1_000 }], totalAmount: 3_000, currency: "IDR" });
+    expect(billFor(usageOf({ ...wedding, photos: 25 }), usage, prices)).toEqual({ lines: [{ code: "photo", quantity: 3, unitAmount: 1_000 }], totalAmount: 3_000, currency: "IDR" });
     // Taking things away never turns into a negative bill.
     expect(billFor(usageOf({ ...wedding, photos: 0, hasMusic: false, extras: [] }), usage, prices).totalAmount).toBe(0);
     expect(billFor(usage, {}, { ...prices, checkin: 0 }).totalAmount).toBe(52_000);
@@ -144,9 +144,38 @@ describe("T-033 billing rules", () => {
     expect(paidPhotos(photos, [], 2).map(({ id }) => id)).toEqual([2, 1]);
     expect(paidPhotos(photos, [], 0)).toEqual([]);
     expect(paidPhotos(photos, [], Infinity).length).toBe(3);
-    // T-109: five come with every page, on top of what was paid.
-    expect([photosAllowed({}, prices), photosAllowed({ photo: 2 }, prices), photosAllowed({}, { ...prices, photo: 0 })]).toEqual([5, 7, Infinity]);
-    expect([0, 5, 6].map(chargedPhotos)).toEqual([0, 0, 1]);
+    // T-109, T-133: fifteen come with every page, on top of what was paid.
+    expect([photosAllowed({}, prices), photosAllowed({ photo: 2 }, prices), photosAllowed({}, { ...prices, photo: 0 })]).toEqual([15, 17, Infinity]);
+    expect([0, 15, 16].map(chargedPhotos)).toEqual([0, 0, 1]);
+  });
+
+  test("T-133 the package holds everything but a domain, and what was paid before comes off its price", () => {
+    const full = usageOf({ ...wedding, photos: 200, hasVideo: true, tier: "premium", recipients: 900, extras: ["checkin", "album"] });
+    const packed = (over: Partial<Parameters<typeof pageBill>[0]> = {}) => pageBill({ usage: full, covered: {}, prices, paidBefore: 0, wantsBundle: false, ...over });
+    // Nobody pays more for the parts than for the whole, chosen or not.
+    expect(packed()).toEqual({ lines: [{ code: "bundle", quantity: 1, unitAmount: 69_000 }], totalAmount: 69_000, currency: "IDR" });
+    expect(packed({ usage: { ...full, domain: 1 } }).totalAmount).toBe(119_000);
+    const small = usageOf({ ...wedding, photos: 3, hasMusic: false, extras: [] });
+    expect(packed({ usage: small }).totalAmount).toBe(35_000);
+    expect(packed({ usage: small, wantsBundle: true }).totalAmount).toBe(69_000);
+    // Rp35.000 paid for the page: the rest of the package is Rp34.000, and a discount comes off the package only.
+    expect(packed({ covered: { invitation: 1 }, paidBefore: 35_000, wantsBundle: true })).toMatchObject({ lines: [{ code: "bundle" }, { code: "credit", unitAmount: -35_000 }], totalAmount: 34_000 });
+    expect(packed({ covered: { invitation: 1 }, paidBefore: 35_000, percentOff: 10 }).totalAmount).toBe(69_000 - 6_900 - 35_000);
+    // Never free by itself: a bill of nothing would leave the package unpaid.
+    expect(packed({ covered: { invitation: 1 }, paidBefore: 90_000 }).totalAmount).toBe(1_000);
+    const has = unpackBundle({ bundle: 1 });
+    expect(packed({ covered: has, wantsBundle: true }).totalAmount).toBe(0);
+    expect((["photo", "theme", "recipients", "checkin", "album", "video", "domain"] as const).filter((code) => !isPaidFor(code, has, prices))).toEqual(["domain"]);
+    // Without a price it is not for sale.
+    expect(packed({ prices: { ...prices, bundle: 0 }, wantsBundle: true }).lines.some(({ code }) => code === "bundle")).toBe(false);
+    expect(pageBill({ usage: { card: 1 }, covered: {}, prices, paidBefore: 0, wantsBundle: true }).lines.map(({ code }) => code)).toEqual(["card"]);
+  });
+
+  test("T-133 a domain does not count towards the package", () => {
+    const line = (code: "invitation" | "domain", unitAmount: number) => ({ code, quantity: 1, unitAmount });
+    expect(paidTowardsBundle({ amount: 85_000, items: [line("invitation", 35_000), line("domain", 50_000)] })).toBe(35_000);
+    expect(paidTowardsBundle({ amount: 42_500, items: [line("invitation", 35_000), line("domain", 50_000), { code: "discount", quantity: 1, unitAmount: -42_500 }] })).toBe(17_500);
+    expect(paidTowardsBundle({ amount: 49_000, items: [] })).toBe(49_000);
   });
 });
 
@@ -183,12 +212,12 @@ describe("F-20 checkout", () => {
   test("the owner never pays another total than the one on screen, nor for a page that is not ready", async () => {
     mockInvoices();
     const { cookie, editor } = await readyWedding("total-berubah");
-    for (let added = 0; added < 5; added += 1) await addPhoto(cookie, editor, "gallery");
+    for (let added = 0; added < 15; added += 1) await addPhoto(cookie, editor, "gallery");
     expect((await billOf(cookie, editor)).totalAmount).toBe(READY_TOTAL);
     await addPhoto(cookie, editor, "cover");
     expect(await outcome(checkout(cookie, editor, READY_TOTAL))).toBe("bill_changed");
     const empty = await h.createPage(cookie, "wedding", "belum-lengkap", { isPaid: false });
-    expect(await outcome(checkout(cookie, empty, 35_000))).toBe("needs_person");
+    expect(await outcome(checkout(cookie, empty, 25_000))).toBe("needs_person");
     expect(await latestOrder("total-berubah")).toBeNull();
   });
 
@@ -216,8 +245,9 @@ describe("F-20 checkout", () => {
     const put = (extras: string[]) => outcome(h.request(`${card}/extras`, { method: "PUT", cookie, json: { extras } }));
     expect(await put(["checkin"])).toBe("invalid_input");
     expect(await put(["watermark"])).toBe("invalid_input");
+    expect(await put(["bundle"])).toBe("invalid_input");
     expect(await put(["recipients"])).toBe("ok");
-    expect(await billOf(cookie, card)).toMatchObject({ totalAmount: 30_000 });
+    expect(await billOf(cookie, card)).toMatchObject({ totalAmount: 15_000 });
   });
 });
 
@@ -256,7 +286,7 @@ describe("F-20 / F-21 webhook", () => {
       amount: READY_TOTAL,
       currency: "IDR",
       totalAmount: READY_TOTAL + 123,
-      items: [{ code: "invitation", quantity: 1, unitAmount: 35_000 }, { code: "theme", quantity: 1, unitAmount: 10_000 }],
+      items: [{ code: "invitation", quantity: 1, unitAmount: 25_000 }, { code: "theme", quantity: 1, unitAmount: 10_000 }],
     });
     const stranger = await h.signUp("nota-asing@example.com");
     expect((await h.request(`${editor}/receipts/${order.publicId}`, { cookie: stranger })).status).toBe(404);
@@ -289,13 +319,13 @@ describe("F-20 / F-21 webhook", () => {
   test("what is added after publishing is billed on its own, and guests see it once it is paid", async () => {
     const { cookie, editor, paid } = await pendingOrder("tambah-foto");
     await deliver(paid, "evt-tambah-1");
-    for (let added = 0; added < 7; added += 1) await addPhoto(cookie, editor, "gallery");
+    for (let added = 0; added < 17; added += 1) await addPhoto(cookie, editor, "gallery");
     const guests = async () => (await (await h.request("/u/tambah-foto")).text()).match(/src="\/media\//g)?.length ?? 0;
-    expect(await guests()).toBe(5);
+    expect(await guests()).toBe(15);
     expect(await billOf(cookie, editor)).toMatchObject({ lines: [{ code: "photo", quantity: 2, unitAmount: 1_000 }], totalAmount: 2_000 });
     const more = await openOrder(cookie, editor, "tambah-foto", 2_000);
     await deliver(more.paid, "evt-tambah-2");
-    expect(await guests()).toBe(7);
+    expect(await guests()).toBe(17);
     const { totalAmount, orders } = await billOf(cookie, editor);
     expect(totalAmount).toBe(0);
     expect(orders.map(({ receipt }) => receipt)).toEqual(orders.map(({ publicId }) => publicId.replace("WRL-", "INV-")));
@@ -308,9 +338,64 @@ describe("F-20 / F-21 webhook", () => {
     await h.db.prepare("UPDATE prices SET amount_idr = 1000 WHERE code = 'photo'").run();
   });
 
+  test("T-133 the package after publishing costs what is left of it, and then everything is open", async () => {
+    const { cookie, editor, paid } = await pendingOrder("paket-susulan");
+    await deliver(paid, "evt-paket-1");
+    const put = (extras: string[]) => outcome(h.request(`${editor}/extras`, { method: "PUT", cookie, json: { extras } }));
+    expect(await put(["unbranded"])).toBe("invalid_input");
+    expect(await put(["bundle", "checkin", "album"])).toBe("ok");
+    expect(await billOf(cookie, editor)).toMatchObject({ lines: [{ code: "bundle", unitAmount: 69_000 }, { code: "credit", unitAmount: -READY_TOTAL }], totalAmount: 69_000 - READY_TOTAL });
+    const data = async () => (await h.request(editor, { cookie })).json<{ bundle: string | null; prices: Record<string, number> }>();
+    expect(await data()).toMatchObject({ bundle: "chosen", prices: { photo: 0, checkin: 0, domain: 50_000 } });
+    const album = async () => (await (await h.request(`${editor}/album`, { cookie })).json<{ isPaid: boolean }>()).isPaid;
+    expect(await album()).toBe(false);
+    const rest = await openOrder(cookie, editor, "paket-susulan", 69_000 - READY_TOTAL);
+    await deliver(rest.paid, "evt-paket-2");
+    expect(await album()).toBe(true);
+    for (let added = 0; added < 17; added += 1) await addPhoto(cookie, editor, "gallery");
+    expect((await billOf(cookie, editor)).totalAmount).toBe(0);
+    expect((await (await h.request("/u/paket-susulan")).text()).match(/src="\/media\//g)?.length).toBe(17);
+    expect(await data()).toMatchObject({ bundle: "paid" });
+  });
+
+  test("T-133 who paid the price of the package in parts has the package", async () => {
+    const { cookie, editor, paid } = await pendingOrder("paket-dicicil");
+    await h.db.prepare("UPDATE orders SET amount = 70000 WHERE public_id = ?").bind(paid.data.external_id).run();
+    await deliver(paid, "evt-cicil");
+    expect(await (await h.request(editor, { cookie })).json()).toMatchObject({ bundle: "paid", bill: { totalAmount: 0 } });
+  });
+
+  test("T-133 a card goes out for free with a small line that leads to us, until that is bought off", async () => {
+    mockInvoices();
+    const cookie = await h.signUp("kartu-gratis@example.com");
+    const editor = await h.createPage(cookie, "christmas", "kartu-gratis", { isPaid: false });
+    await h.db.prepare("UPDATE pages SET title = 'Selamat Natal', message = 'Damai', sender_name = 'Budi' WHERE slug = 'kartu-gratis'").run();
+    expect((await billOf(cookie, editor)).totalAmount).toBe(0);
+    const publish = await h.request(`${editor}/publish`, { cookie, json: {} });
+    expect(await outcome(Promise.resolve(publish))).toBe("ok");
+    const guest = async () => (await h.request("/u/kartu-gratis")).text();
+    expect(await guest()).toMatch(/<a href="[^"]*\?utm_source=card"[^>]*>Dibuat dengan Wrenletters/);
+    expect(await outcome(h.request(`${editor}/extras`, { method: "PUT", cookie, json: { extras: ["unbranded"] } }))).toBe("ok");
+    expect(await guest()).toContain("Dibuat dengan Wrenletters");
+    const order = await openOrder(cookie, editor, "kartu-gratis", 15_000);
+    await deliver(order.paid, "evt-kartu-gratis");
+    expect(await guest()).not.toContain("Dibuat dengan Wrenletters");
+  });
+
+  test("T-133 an order for a card from before stays without the line", async () => {
+    const cookie = await h.signUp("kartu-lama@example.com");
+    const editor = await h.createPage(cookie, "christmas", "kartu-lama", { isPaid: false });
+    await h.db.prepare("UPDATE pages SET message = 'Damai', sender_name = 'Budi', extras = '[\"unbranded\"]' WHERE slug = 'kartu-lama'").run();
+    mockInvoices();
+    const { order, paid } = await openOrder(cookie, editor, "kartu-lama", 15_000);
+    await h.db.prepare("UPDATE orders SET items = ? WHERE public_id = ?").bind(JSON.stringify([{ code: "card", quantity: 1, unitAmount: 15_000 }]), order.publicId).run();
+    await deliver(paid, "evt-kartu-lama");
+    expect(await (await h.request("/u/kartu-lama")).text()).not.toContain("Dibuat dengan Wrenletters");
+  });
+
   test("something added while the payment is under way keeps the page a draft until it is paid too", async () => {
     const { cookie, editor, paid } = await pendingOrder("sambil-bayar");
-    for (let added = 0; added < 6; added += 1) await addPhoto(cookie, editor, "gallery");
+    for (let added = 0; added < 16; added += 1) await addPhoto(cookie, editor, "gallery");
     await deliver(paid, "evt-sambil");
     expect(await statusOf("sambil-bayar")).toBe("draft");
     expect(await billOf(cookie, editor)).toMatchObject({ totalAmount: 1_000 });
@@ -321,7 +406,7 @@ describe("F-20 / F-21 webhook", () => {
     const { cookie, editor } = await readyWedding("masa-gratis");
     expect(await outcome(h.request(`${editor}/publish`, { cookie, json: {} }))).toBe("ok");
     await h.db.batch([
-      h.db.prepare("UPDATE prices SET amount_idr = CASE code WHEN 'invitation' THEN 35000 WHEN 'card' THEN 15000 WHEN 'photo' THEN 1000 WHEN 'recipients' THEN 15000 WHEN 'checkin' THEN 30000 ELSE 10000 END"),
+      h.db.prepare("UPDATE prices SET amount_idr = CASE code WHEN 'invitation' THEN 25000 WHEN 'card' THEN 0 WHEN 'bundle' THEN 69000 WHEN 'unbranded' THEN 15000 WHEN 'photo' THEN 1000 WHEN 'recipients' THEN 15000 WHEN 'checkin' THEN 30000 ELSE 10000 END"),
     ]);
     expect((await billOf(cookie, editor)).totalAmount).toBe(0);
   });

@@ -43,3 +43,7 @@ export const defaultFont = (locale: string, latin: DesignFont): DesignFont => FO
 
 /** Where scripts/build-design.ts puts the rules of a font. */
 export const fontSheet = (font: DesignFont) => `/assets/fonts/${DESIGN_FONTS[font].package}.css`;
+
+/** How wide the letters of a font are, next to the usual. Fonts for other scripts count as usual. */
+const WIDTHS: Partial<Record<DesignFont, number>> = { script: 0.76, dancing: 0.8, slender: 0.8, handwritten: 0.8, tall: 0.78, elegant: 0.93, classic: 0.95, literary: 0.96, clean: 1.08 };
+export const widthOf = (font: DesignFont) => WIDTHS[font] ?? 1;

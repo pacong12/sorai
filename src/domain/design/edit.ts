@@ -1,5 +1,6 @@
 import { type Box, outline } from "./geometry";
-import { assetsIn, DATE_TOKEN, type Design, type DesignElement, GUEST_TOKEN, MAX_ELEMENTS, newId, PEOPLE_TOKEN, PLACE_TOKEN, SENDER_TOKEN, TIME_TOKEN, SHEET_HEIGHTS, type SheetSize } from "./model";
+import { ADDRESS_TOKEN, assetsIn, DATE_TOKEN, type Design, type DesignElement, EVENT_TOKEN, GUEST_TOKEN, MAX_ELEMENTS, newId, PEOPLE_TOKEN, PERSON_TOKENS, PLACE_TOKEN, SENDER_TOKEN, TIME_TOKEN, SHEET_HEIGHTS, type SheetSize, SHEET_WIDTH } from "./model";
+import { isFrame } from "./ornaments";
 
 /** What the editor's buttons, keys and pointer do to a design. Each answers a new design. */
 type Ids = ReadonlySet<string>;
@@ -11,6 +12,13 @@ export function withGroups(design: Design, ids: Iterable<string>): Set<string> {
   const picked = new Set(ids);
   const groups = new Set(design.elements.flatMap(({ id, group }) => (group && picked.has(id) ? [group] : [])));
   return new Set(design.elements.flatMap(({ id, group }) => (picked.has(id) || (group && groups.has(group)) ? [id] : [])));
+}
+
+/** A photo in a drawn frame can be picked by itself, to change it; where it goes, the frame goes. */
+export function withFrame(design: Design, ids: Ids): Ids {
+  const photo = ids.size === 1 && design.elements.find(({ id, type, group }) => type === "photo" && group !== null && ids.has(id));
+  const isFramed = photo && design.elements.some((element) => element.type === "decor" && element.group === photo.group && isFrame(element.name));
+  return isFramed ? withGroups(design, ids) : ids;
 }
 
 /** Copies with ids and groups of their own, a little lower so they can be seen. */
@@ -60,7 +68,9 @@ export const withoutEmpty = (design: Design): Design => showOnly(design, new Set
 /** What was in the middle of the sheet stays in the middle. */
 export function resizeSheet(design: Design, size: SheetSize): Design {
   const shift = (SHEET_HEIGHTS[size] - SHEET_HEIGHTS[design.size]) / 2;
-  return { ...design, size, elements: design.elements.map((element) => ({ ...element, y: element.y + shift })) };
+  /** A border across the sheet stays at its edge: halfway up it would look like a mistake. */
+  const edge = ({ type, rotate, x, y, w, h }: DesignElement) => (type !== "decor" || rotate !== 0 || x > 0 || x + w < SHEET_WIDTH ? 1 : y <= 0 ? 0 : y + h >= SHEET_HEIGHTS[design.size] ? 2 : 1);
+  return { ...design, size, elements: design.elements.map((element) => ({ ...element, y: element.y + shift * edge(element) })) };
 }
 
 /** Everything that lies wholly inside a box drawn on the sheet. */
@@ -72,7 +82,7 @@ export function inside(design: Design, box: Box): string[] {
 }
 
 /** The owner reads "[Guest name]" where the design holds a token. */
-const TOKENS = { guest: GUEST_TOKEN, sender: SENDER_TOKEN, people: PEOPLE_TOKEN, date: DATE_TOKEN, time: TIME_TOKEN, place: PLACE_TOKEN };
+const TOKENS = { guest: GUEST_TOKEN, sender: SENDER_TOKEN, people: PEOPLE_TOKEN, date: DATE_TOKEN, time: TIME_TOKEN, place: PLACE_TOKEN, event: EVENT_TOKEN, address: ADDRESS_TOKEN, name1: PERSON_TOKENS[0].name, parents1: PERSON_TOKENS[0].parents, name2: PERSON_TOKENS[1].name, parents2: PERSON_TOKENS[1].parents };
 export type TokenNames = Record<keyof typeof TOKENS, string>;
 const tokenPairs = (names: TokenNames) => (Object.keys(TOKENS) as (keyof typeof TOKENS)[]).map((key) => [TOKENS[key], `[${names[key]}]`] as const);
 export const showTokens = (text: string, names: TokenNames): string => tokenPairs(names).reduce((shown, [token, name]) => shown.replaceAll(token, () => name), text);

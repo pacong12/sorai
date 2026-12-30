@@ -82,7 +82,7 @@ docs/
 | Metode | Path | Fungsi |
 | --- | --- | --- |
 | GET | `/` | Landing: contoh undangan, momen, cara kerja, fitur, harga. Bahasa dari alamat (`/fr/…`), cookie `site_lang`, atau `Accept-Language` (semua halaman publik) |
-| GET | `/pricing` | Harga per item dari `prices`, contoh nota, dan FAQ (T-033) |
+| GET | `/pricing` | Paket Lengkap, harga per item dari `prices`, dan FAQ (T-033, T-133) |
 | GET | `/wedding-planner` | Perencana pernikahan: penjelasan dan checklist lengkap tanpa perlu akun (T-122) |
 | GET | `/catalog`, `/catalog/:occasion`, `/catalog/:occasion/:code` | Template aktif per momen dengan harga mulai; satu template dengan demo dan pilihan format (T-034) |
 | GET, POST | `/demo/:momen/:tema/:format` | Halaman contoh lengkap dari `src/modules/demo/`, tanpa basis data; `POST …/rsvp` dan `…/wishes` tidak menyimpan apa pun. Satu-satunya halaman publik yang boleh dibingkai, dan hanya oleh domain sendiri (T-034) |
@@ -166,7 +166,7 @@ Pengelolaan satu halaman (T-026) ada di `/api/v1/pages/:id`. Hanya anggota halam
 | GET, PUT | `/responses`, `/wishes/:wid` | Rekap RSVP; sembunyikan atau tampilkan ucapan |
 | GET, PUT, DELETE | `/checkin`, `/checkin/pin` | Rekap kehadiran dan PIN meja (T-007); hash PIN tidak pernah dikirim |
 | GET, POST | `/bill`, `/checkout` | Tagihan dan riwayat pesanan; buat invoice QRIS untuk total yang dilihat pemilik dan kembalikan `checkoutUrl` Nyecan (T-006, T-033) |
-| PUT | `/extras` | Nyalakan atau matikan tambahan `checkin` dan `recipients` (T-033) |
+| PUT | `/extras` | Nyalakan atau matikan tambahan: undangan `bundle`, `checkin`, `album`, `recipients`; kartu `recipients`, `unbranded` (T-033, T-133) |
 | GET | `/receipts/:publicId` | Isi nota satu pesanan lunas; dicetak dari `/app/pages/:id/receipts/:publicId` (T-033) |
 | POST | `/guest-data/delete` | Hapus data tamu, wajib `{confirm: true}` |
 
@@ -179,7 +179,7 @@ Semua `/api/v1` menjawab JSON: 401 tanpa sesi, 403 bila `Origin` bukan `BASE_URL
 | Metode | Path | Fungsi |
 | --- | --- | --- |
 | GET | `/media/:uuid` | Foto. Halaman terbit/arsip: publik, `Cache-Control: public, immutable`. Draf/ditangguhkan: hanya anggota halaman, `private, no-store`. Selalu `nosniff` dan `CSP: sandbox` |
-| GET | `/music/:uuid` | Lagu aktif dari pustaka, `audio/mpeg`. Pemutar di halaman publik tidak autoplay |
+| GET | `/music/:uuid` | Lagu aktif dari pustaka, `audio/mpeg`. Lagu mulai saat tamu membuka undangan atau kartu (T-133); halaman tanpa pembuka menunggu tombol putar |
 
 ### Lain
 | Metode | Path | Fungsi |
@@ -269,6 +269,14 @@ Halaman panjang, amplop, dan kartu lipat tidak bisa digulir sebelum tamu menekan
 
 **Lagu sendiri (T-120).** `music_tracks.page_id` terisi untuk lagu milik satu halaman; kosong untuk pustaka.
 
+**Cara dibaca dan pembuka (T-130).** `flow` pada kartu adalah `swipe`, `scroll`, `book`, atau `fold`; `opening` (boleh kosong) adalah `envelope` atau `cake`. Pada `scroll` dan `fold` lembar tersusun ke bawah dan boleh punya tinggi sendiri (`hasOwnSizes`); pada yang lain semua setinggi lembar pertama. `canvas.tsx` memilih kerangkanya dan memakai ulang `EnvelopeStage` serta `CakeStage`; gerakannya di `src/client/formats.ts`, gayanya di `src/design.css`. `openingOf` mengabaikan kue di luar kartu ulang tahun. Setelah pembuka, tombol `open` pada halaman yang digulir tidak ditampilkan (`hasOpener`). Buku dan kartu lipat dengan satu lembar tampil sebagai gambar biasa. Tanpa skrip semua lembar tersusun ke bawah. Demo menerima `?flow=` dan `?opening=`.
+
+**Desain per negara (T-131).** Gambarnya di `src/domain/design/country-looks.ts`. `ownSamplesIn` menaruh desain yang akrab bagi suatu bahasa di urutan depan katalog.
+
+**Contoh desain di katalog (T-129).** `ownSamples` di `src/domain/design/samples.ts` menentukan contoh milik tiap momen; gambarnya di `moment-looks.ts` dan `moment-art.ts`. `src/modules/demo/design-demo.tsx` menggambarnya untuk katalog dan demo dengan id tetap. Katalog disimpan di edge untuk semua orang, jadi gayanya diambil dari `/demo/designs/<momen>.<bahasa>.css`, bukan ditulis di halaman dengan nonce. `OF_ONE_MOMENT` hanya ditawarkan di momennya sendiri, dan hanya itu yang masuk sitemap.
+
+**Musik demo (T-127).** Halaman contoh memakai file di `public/assets/music/`, dipilih `demoMusic` di `src/modules/demo/samples.ts`. Alamat lagu yang diawali "/" dipakai apa adanya; yang lain dibaca dari pustaka di `/music/`.
+
 **Perencana pernikahan (T-122).** Berdiri sendiri (`planners` dan lima tabel `planner_*`), gratis, dan tidak perlu halaman. `src/domain/planner.ts` menghitung tugas mundur dari hari pernikahan; kalau waktunya kurang dari setahun, jaraknya dirapatkan. Tanggal disimpan sebagai `YYYY-MM-DD`, jadi zona waktu tidak menggesernya. Mengubah tanggal menggeser tugas yang belum selesai. Siapa pun yang punya link bisa bergabung (maksimal 8); server mengosongkan nominal, catatan vendor, dan pembayaran untuk yang belum diizinkan pemilik (`moneyOnly`, `ownerOnly`). Rencana bisa dihubungkan ke undangan milik sendiri untuk menghitung tamu yang hadir. Job harian mengantre email `plan_payment` 7, 3, dan 1 hari sebelum jatuh tempo; isinya dibaca lagi saat dikirim, jadi yang sudah lunas, dipindah, atau dimatikan tidak terkirim.
 
 **Unggah video (T-113).** Satu file MP4/MOV per halaman, maksimal 2 menit dan 100 MB (`src/domain/video.ts`), di bucket R2 privat sendiri (`VIDEO_R2_*`), kunci `video/<uuid>`. File tidak pernah lewat server kita:
@@ -327,6 +335,8 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 **Desain sendiri untuk undangan (T-112).** Undangan memakai editor yang sama dengan tab tambahan *Acara*. Nama pemilik acara, tanggal, jam, dan tempat disimpan sebagai penanda (`{{people}}`, `{{date}}`, `{{time}}`, `{{place}}`) dan diisi `src/domain/design/event.ts` dari acara pertama yang boleh dilihat tamu itu, jadi desain tidak pernah ketinggalan dan acara khusus tamu undangan tidak bocor. Ada dua elemen baru: `button` (konfirmasi hadir, peta, kalender, hadiah, ucapan), yaitu tautan biasa ke bagian di bawah desain atau ke luar, dan `countdown`, yang dihitung skrip hitung mundur yang sudah ada. Tombol tanpa tujuan dan hitung mundur yang sudah lewat tidak dikirim ke tamu; di editor muncul peringatan `dead_button`. Elemen lain di lembar bertombol tidak menangkap ketukan (`data-through`). Bagian di bawah desain, di kartu maupun undangan, tidak lagi memakai hiasan template: `src/domain/design/palette.ts` menurunkan warnanya dari latar, huruf, dan tombol desain dengan kontras minimal 4,5:1. Karena gambar pratinjau link memuat nama dan tanggal, mengubah orang atau acara menghapus gambar itu; sampai editor mengirim yang baru, chat memakai gambar buatan server.
 
+**Undangan panjang (T-128).** `flow` pada kartu menentukan cara dibaca: `swipe` (bawaan, jadi desain lama tidak berubah) atau `scroll`. Pada `scroll`, tiap lembar boleh punya `size` sendiri dan lembar pertama adalah sampul: `src/client/formats.ts` menahan sisanya sampai tombol `open` ditekan; tanpa skrip semuanya langsung tampil. Bagian siap pakai disusun `src/domain/design/sections.ts` dari gaya contoh yang dipilih (`look`), dengan ornamen dari `src/domain/design/ornaments.ts` yang digambar `scripts/ornaments.ts` dari templat kita. Nama tiap mempelai dan orang tuanya disimpan sebagai penanda (`{{name1}}`, `{{parents1}}`, dan seterusnya). Galeri tanpa foto tidak tampil bagi tamu. Foto dan bingkai gambarnya satu grup: ketukan memilih fotonya, geseran membawa keduanya (`withFrame`). Bagian Acara di bawah desain tidak tampil bila satu-satunya acara sudah lengkap di desain (nama, tanggal, jam, tempat, alamat, tombol peta dan kalender) dan tidak punya dress code, catatan, atau pin peta. Di layar yang lebih lebar dari lembarnya, latar, pita, dan pemandangan yang membentang penuh diteruskan sampai kedua tepi (`isAcross`); isinya tetap satu kolom selebar paling banyak 36rem, dan sampul tidak lebih tinggi dari layar.
+
 **File daftar tamu (T-071).** `src/domain/guest-sheet.ts` membuat template Excel dan membaca `.xlsx`/`.csv` di browser (`fflate` untuk zip, dimuat saat dipakai). File tidak pernah dikirim ke server; hanya baris "nama<tab>nomor" yang sudah dilihat pemilik yang masuk lewat `/recipients/import`, maksimal 500 baris sekali kirim. Kolom nama dan nomor dicari dari isinya, jadi daftar tanpa template juga terbaca.
 
 ## 6. Keamanan
@@ -349,7 +359,7 @@ Rebranding = ganti `brand.ts`, logo, dan `BASE_URL`, lalu arahkan domain lama ke
 
 ## 7. Pembayaran (P1)
 
-0. **Tagihan (T-033).** `src/domain/billing.ts` menghitung item yang dipakai halaman (halaman, foto yang tampil setelah 5 pertama, musik, tema premium, penerima > 300, check-in), mengurangi yang sudah dibayar, lalu mengalikan sisanya dengan `prices`. Yang sudah dibayar = `pages.granted_items` + item semua pesanan lunas, jadi satu pembayaran tidak mungkin terhitung dua kali. Halaman hanya bisa terbit bila tagihannya Rp0.
+0. **Tagihan (T-033).** `src/domain/billing.ts` menghitung item yang dipakai halaman (halaman, foto yang tampil setelah 15 pertama, musik, tema premium, penerima > 300, check-in), mengurangi yang sudah dibayar, lalu mengalikan sisanya dengan `prices`. Yang sudah dibayar = `pages.granted_items` + item semua pesanan lunas, jadi satu pembayaran tidak mungkin terhitung dua kali. Halaman hanya bisa terbit bila tagihannya Rp0.
 1. Owner menekan Bayar di layar checkout (`/app/pages/:id/checkout`), yang dibuka dari tab Biaya, kepala halaman, atau langkah terakhir stepper. Total yang terlihat ikut dikirim; bila isi halaman sudah berubah, server menolak dengan `bill_changed`. Draf harus lengkap dulu. Invoice yang masih terbuka dengan isi sama dipakai ulang.
 2. Server membuat invoice QRIS di Nyecan (`POST /api/v1/invoices`, `external_id` = `orders.public_id`, `callback_url` = webhook Wrenletters, `app` = `wrenletters`), lalu menyimpan `orders` berstatus `pending` dengan rincian item dan harga saat itu, total tagihan, dan `provider_ref`, lalu layar checkout menampilkan `orders.qris` sebagai kode QR (T-087); `checkout_url` milik Nyecan hanya cadangan. Nominal yang dibayar = harga + kode unik Rp1–899 dari Nyecan. Yang dikirim ke Nyecan hanya nominal, nomor pesanan, jenis halaman, dan URL kembali; tidak ada nama, email, atau judul halaman.
 3. Webhook masuk: server memverifikasi `X-Signature` = HMAC-SHA256(secret, `X-Timestamp.body`) dengan selisih waktu ≤ 5 menit, mencocokkan `id` invoice dengan `provider_ref` dan `total_amount` dengan total tagihan, menyimpan `payment_events` (idempoten lewat `provider_event_id`), lalu mengubah order ke `paid` dan memberi nomor nota dalam satu `db.batch`. Setelah itu draf yang lengkap dan tidak punya tagihan lain langsung terbit.

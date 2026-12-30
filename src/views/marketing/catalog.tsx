@@ -12,6 +12,7 @@ import type { SiteMessages } from "../../i18n/site-messages";
 import { assetUrl } from "../../lib/assets";
 import { sitePath } from "../../lib/languages";
 import { demoTitle } from "../../modules/demo/demo-page";
+import type { designTiles } from "../../modules/demo/design-demo";
 import type { TemplateChoice } from "../../modules/pages/template.repository";
 import type { Offer } from "../../modules/discounts/discounts.repository";
 import { NormalPrice, SaleNote } from "./sale";
@@ -23,7 +24,10 @@ import { PlannerNote } from "./planner-page";
 import { BAND, ClosingBand, LANDING_SCRIPT, pageTitle, SiteShell } from "./site-shell";
 import { breadcrumbs, faqPage, templateList } from "./structured-data";
 
-type CatalogProps = Offer & { occasion: Occasion; templates: readonly TemplateChoice[]; locale: Locale; m: SiteMessages };
+type CatalogProps = Offer & { occasion: Occasion; templates: readonly TemplateChoice[]; /** T-129: those of the editor made for this occasion. */ designs: Designs; locale: Locale; m: SiteMessages };
+export type Designs = Awaited<ReturnType<typeof designTiles>>;
+/** So many templates come before the designs. */
+const TEMPLATES_FIRST = 4;
 
 const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasion).filter((occasion) => OCCASIONS[occasion].kind === kind);
 
@@ -100,6 +104,13 @@ function TintRow({ theme, locale }: { theme: PageTheme; locale: Locale }) {
   );
 }
 
+/** A whole card, a little smaller than the pictures beside it. */
+export const DesignPicture = ({ tile }: { tile: Designs["tiles"][number] }) => (
+  <div data-design-tile aria-hidden="true" class="grid aspect-4/5 place-items-center overflow-hidden rounded-2xl bg-base-300">
+    <div class="w-[66%] overflow-hidden rounded-lg shadow-lg">{tile.picture}</div>
+  </div>
+);
+
 type Guide = ReturnType<typeof occasionGuide>;
 
 /** Wording to copy and a few tips, so the page also answers people who are still deciding what to write. */
@@ -134,16 +145,37 @@ function OccasionTips({ guide }: { guide: Guide }) {
   );
 }
 
-export function CatalogPage({ occasion, templates, prices, sale, locale, m }: CatalogProps) {
+const TemplateItem = ({ template, occasion, sale, prices, locale, m }: { template: TemplateChoice } & Pick<CatalogProps, "occasion" | "sale" | "prices" | "locale" | "m">) => {
+  const { kind } = OCCASIONS[occasion];
+  return (
+    <li>
+      <a href={sitePath(`/catalog/${occasion}/${template.code}`, locale)} data-lively data-demo={demoPath(occasion, template.theme)} class="group flex min-w-0 flex-col gap-2.5">
+        <TemplateCover occasion={occasion} template={template} locale={locale} />
+        <span class="flex flex-col">
+          <span class="text-lg font-semibold">{template.name}</span>
+          <span class="tabular-nums opacity-80">
+            <StartingNormalPrice template={template} kind={kind} sale={sale} locale={locale} m={m} />
+            {startingPrice(template, kind, prices, m, locale)}
+          </span>
+          <TintRow theme={template.theme} locale={locale} />
+          <span class="font-medium text-primary underline-offset-4 group-hover:underline">{m.seeDemo}</span>
+        </span>
+      </a>
+    </li>
+  );
+};
+
+export function CatalogPage({ occasion, templates, designs, prices, sale, locale, m }: CatalogProps) {
   const { kind } = OCCASIONS[occasion];
   // "/catalog" shows the first occasion, so its address is that occasion's.
   const path = `/catalog/${occasion}`;
   const title = searchTexts(locale).catalog[kind](m.occasions[occasion]);
   const about = searchTexts(locale).about[kind](cheapestPrice(templates, kind, prices, m, locale));
   const guide = occasionGuide(locale, occasion);
+  const item = { occasion, sale, prices, locale, m };
   const structuredData = [breadcrumbs([{ name: title, path }], locale), templateList(title, templates.map(({ name, code }) => ({ name, path: `${path}/${code}` })), locale), ...(guide.faq.length > 0 ? [faqPage(guide.faq)] : [])];
   return (
-    <SiteShell title={pageTitle(title)} description={guide.intro} locale={locale} m={m} path={path} scripts={[LANDING_SCRIPT]} structuredData={structuredData}>
+    <SiteShell title={pageTitle(title)} description={guide.intro} locale={locale} m={m} path={path} scripts={[LANDING_SCRIPT]} styles={designs.styles} structuredData={structuredData}>
       <section class={BAND}>
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pt-12 pb-14">
           <div class="flex flex-col gap-4">
@@ -160,21 +192,26 @@ export function CatalogPage({ occasion, templates, prices, sale, locale, m }: Ca
       <section class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-14">
         <h2 class="font-display text-4xl font-bold tracking-tight">{m.occasions[occasion]}</h2>
         <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-          {templates.map((template) => (
+          {templates.slice(0, TEMPLATES_FIRST).map((template) => (
+            <TemplateItem template={template} {...item} />
+          ))}
+          {designs.tiles.map((tile) => (
             <li>
-              <a href={sitePath(`/catalog/${occasion}/${template.code}`, locale)} data-lively data-demo={demoPath(occasion, template.theme)} class="group flex min-w-0 flex-col gap-2.5">
-                <TemplateCover occasion={occasion} template={template} locale={locale} />
+              <a href={sitePath(`/catalog/${occasion}/design-${tile.sample}`, locale)} class="group flex min-w-0 flex-col gap-2.5">
+                <DesignPicture tile={tile} />
                 <span class="flex flex-col">
-                  <span class="text-lg font-semibold">{template.name}</span>
+                  <span class="text-lg font-semibold">{tile.name}</span>
                   <span class="tabular-nums opacity-80">
-                    <StartingNormalPrice template={template} kind={kind} sale={sale} locale={locale} m={m} />
-                    {startingPrice(template, kind, prices, m, locale)}
+                    <StartingNormalPrice template={{ tier: "free" }} kind={kind} sale={sale} locale={locale} m={m} />
+                    {startingPrice({ tier: "free" }, kind, prices, m, locale)}
                   </span>
-                  <TintRow theme={template.theme} locale={locale} />
                   <span class="font-medium text-primary underline-offset-4 group-hover:underline">{m.seeDemo}</span>
                 </span>
               </a>
             </li>
+          ))}
+          {templates.slice(TEMPLATES_FIRST).map((template) => (
+            <TemplateItem template={template} {...item} />
           ))}
         </ul>
       </section>

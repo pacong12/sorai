@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DECOR_NAMES } from "./decor";
 import { DESIGN_FONT_CODES } from "./fonts";
+import { SAMPLES } from "./sample-names";
 
 /** Everything on a canvas is measured on a sheet this wide; the page scales it to the screen. */
 export const SHEET_WIDTH = 1080;
@@ -48,9 +49,14 @@ export const PEOPLE_TOKEN = "{{people}}";
 export const DATE_TOKEN = "{{date}}";
 export const TIME_TOKEN = "{{time}}";
 export const PLACE_TOKEN = "{{place}}";
+/** What the event is called, and the street. */
+export const EVENT_TOKEN = "{{event}}";
+export const ADDRESS_TOKEN = "{{address}}";
+/** T-128: the first and the second it is about, each with their parents. */
+export const PERSON_TOKENS = [{ name: "{{name1}}", parents: "{{parents1}}" }, { name: "{{name2}}", parents: "{{parents2}}" }] as const;
 
-/** Where a button takes the guest. */
-export const BUTTON_ACTIONS = ["rsvp", "map", "calendar", "gifts", "wishes"] as const;
+/** Where a button takes the guest. "open" shows what follows the first sheet of a card that is scrolled. */
+export const BUTTON_ACTIONS = ["rsvp", "map", "calendar", "gifts", "wishes", "open"] as const;
 export type ButtonAction = (typeof BUTTON_ACTIONS)[number];
 export const MAX_BUTTON_TEXT = 40;
 
@@ -104,6 +110,8 @@ const textSchema = z.strictObject({
   leading: measure(0.8, 2.5),
   /** A long guest name makes the letters smaller, so the text takes no more lines than it was drawn with. */
   fit: z.boolean(),
+  /** Names of any length get this many lines, and stand in the middle of them. */
+  lines: z.number().int().min(1).max(4).optional(),
   shadow: z.boolean(),
   /** Degrees of the arc the text follows: up in the middle, or down when negative. 0 is straight. */
   curve: z.number().int().min(-180).max(180).default(0),
@@ -186,12 +194,25 @@ const onSheet = {
 export const designSchema = z.strictObject({ version: z.literal(1), size: z.enum(SHEET_SIZES), ...onSheet });
 export type Design = z.infer<typeof designSchema>;
 
-const sheetSchema = z.strictObject({ id: z.string().regex(ELEMENT_ID), ...onSheet });
+/** T-128, T-130: how a guest goes from sheet to sheet: sideways one by one, down one long page, turning them as in a book, or by opening a folded card. */
+export const FLOWS = ["swipe", "scroll", "book", "fold"] as const;
+export type Flow = (typeof FLOWS)[number];
+/** T-130: what a guest opens before the drawing itself. */
+export const OPENINGS = ["envelope", "cake"] as const;
+export type Opening = (typeof OPENINGS)[number];
+/** Below each other, sheets need not be equally tall. */
+export const hasOwnSizes = ({ flow }: { flow: Flow }) => flow === "scroll" || flow === "fold";
+
+const sheetSchema = z.strictObject({ id: z.string().regex(ELEMENT_ID), ...onSheet, /** Only where sheets lie below each other, each with a height of its own. */ size: z.enum(SHEET_SIZES).optional() });
 export type Sheet = z.infer<typeof sheetSchema>;
-/** What is saved: the sheets a guest goes through, all of one size. Ids are unique on the whole card, since a guest page holds every sheet. */
+/** What is saved: the sheets a guest goes through, all of one size unless they lie below each other. Ids are unique on the whole card, since a guest page holds every sheet. */
 export const cardSchema = z.strictObject({
   version: z.literal(2),
   size: z.enum(SHEET_SIZES),
+  flow: z.enum(FLOWS).default("swipe"),
+  opening: z.enum(OPENINGS).optional(),
+  /** The sample it follows, so a section that is added later looks the same. */
+  look: z.enum(SAMPLES).optional(),
   sheets: z
     .array(sheetSchema)
     .min(1)
@@ -200,6 +221,8 @@ export const cardSchema = z.strictObject({
 });
 export type CardDesign = z.infer<typeof cardSchema>;
 
+/** The size of one sheet of a card. */
+export const sizeOf = (card: Pick<CardDesign, "size" | "flow">, sheet: Pick<Sheet, "size">): SheetSize => (hasOwnSizes(card) ? sheet.size : undefined) ?? card.size;
 export const sheetOf = (design: Pick<Design, "size">) => ({ width: SHEET_WIDTH, height: SHEET_HEIGHTS[design.size] });
 
 export const newId = (): string => crypto.randomUUID().replaceAll("-", "").slice(0, 10);
@@ -229,6 +252,8 @@ export type EventFacts = {
   date: string;
   time: string;
   place: string;
+  title: string;
+  address: string;
   /** null = the time cannot be read. */
   startsAt: string | null;
   /** Days, hours, minutes and seconds. */
@@ -239,15 +264,18 @@ export type Names = {
   sender: string;
   /** Who the invitation is about. */
   people?: string;
+  /** The same one by one, by their full names. */
+  persons?: readonly { name: string; parents: string }[];
   /** null = there is no event yet, or none this guest may see. */
   event?: EventFacts | null | undefined;
 };
 
 /** The text as this guest reads it. */
-export function fillText({ text, noGuest }: Pick<TextElement, "text" | "noGuest">, { guest, sender, people = "", event }: Names): string {
-  const filled: Record<string, string> = { [GUEST_TOKEN]: guest ?? noGuest, [SENDER_TOKEN]: sender, [PEOPLE_TOKEN]: people, [DATE_TOKEN]: event?.date ?? "", [TIME_TOKEN]: event?.time ?? "", [PLACE_TOKEN]: event?.place ?? "" };
+export function fillText({ text, noGuest }: Pick<TextElement, "text" | "noGuest">, { guest, sender, people = "", persons = [], event }: Names): string {
+  const filled: Record<string, string> = { [GUEST_TOKEN]: guest ?? noGuest, [SENDER_TOKEN]: sender, [PEOPLE_TOKEN]: people, [DATE_TOKEN]: event?.date ?? "", [TIME_TOKEN]: event?.time ?? "", [PLACE_TOKEN]: event?.place ?? "", [EVENT_TOKEN]: event?.title ?? "", [ADDRESS_TOKEN]: event?.address ?? "" };
+  for (const [index, token] of PERSON_TOKENS.entries()) Object.assign(filled, { [token.name]: persons[index]?.name ?? "", [token.parents]: persons[index]?.parents ?? "" });
   // In one go, so a name that looks like a token stays what it is.
-  return text.replace(/\{\{(?:guest|sender|people|date|time|place)\}\}/g, (token) => filled[token] ?? token);
+  return text.replace(/\{\{(?:guest|sender|people|date|time|place|event|address|name[12]|parents[12])\}\}/g, (token) => filled[token] ?? token);
 }
 
 /** The letters a guest reads there, whatever it is; null = it has none. */

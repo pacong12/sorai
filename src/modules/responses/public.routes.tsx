@@ -17,6 +17,7 @@ import { waitsUntil } from "../../domain/schedule";
 import { isRecipientCode } from "../../domain/recipient-code";
 import { optionalText } from "../../lib/form-fields";
 import { parseForm, parseId, redirectWithMessage } from "../../lib/http";
+import { sitePath } from "../../lib/languages";
 import { saltedHash } from "../../lib/salted-hash";
 import { PublicPageView, type Viewer } from "../../views/public/page-view";
 import { type EventRow, findEvent, listEventTimes, visibleEvents } from "../pages/page-content.repository";
@@ -107,7 +108,7 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
     page.kind === "card" ? senderVoice(db, page.id) : null,
     page.format === "canvas" ? loadDesign(db, page.id) : null,
   ]);
-  const { media, hasCheckin, hasAlbum, assets } = await paidContent(db, page, allMedia);
+  const { media, hasCheckin, hasAlbum, isBranded, assets } = await paidContent(db, page, allMedia);
   const content = { ...allContent, events: visibleEvents(allContent.events, invitedIds) };
   const now = c.get("now")();
   const card = shareCard(page, theme, allContent.events);
@@ -130,7 +131,8 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
       viewer={viewer}
       acceptsResponses={acceptsResponses(page.status)}
       rsvpOpen={!rsvpDeadlinePassed(page.rsvpDeadline, allContent.events, now)}
-      showWatermark={false}
+      showWatermark={isBranded}
+      siteHref={siteLink(page.locale, c.env.BASE_URL)}
       checkinQr={hasCheckin && recipient && page.status === "published" ? `/c/${page.slug}/${recipient.code}/qr` : undefined}
       formAction={`/u/${page.slug}`}
       now={now}
@@ -140,6 +142,9 @@ async function renderPage(c: Context<AppEnv>, page: PageRow, recipient: Recipien
     />,
   );
 }
+
+/** From the small line under a free card to our front page, in the language of the card. */
+const siteLink = (locale: string, baseUrl: string) => new URL(`${sitePath("/", isLocale(locale) ? locale : DEFAULT_LOCALE)}?utm_source=card`, baseUrl).href;
 
 /** Chat apps keep a picture by its address, so a changed card needs a new one. */
 const SHARE_VERSION_LENGTH = 10;

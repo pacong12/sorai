@@ -71,7 +71,7 @@ export function NewPageScreen() {
   const [tint, setTint] = useState(chosen.get("tint") ?? "")
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [step, setStep] = useState<"kind" | "look">(chosen.has("template") ? "look" : "kind")
+  const [step, setStep] = useState<"kind" | "look">(chosen.has("template") || chosen.has("design") ? "look" : "kind")
   const { kind } = OCCASIONS[occasion]
   const formats = ownFormats(occasion)
   const pickOccasion = (next: Occasion) => {
@@ -90,7 +90,7 @@ export function NewPageScreen() {
     setSaving(true)
     const result = await api("/pages", createdSchema, { method: "POST", body: { occasion, slug, format, ...(templateId === undefined ? {} : { templateId, tint }) } })
     setSaving(false)
-    if (result.ok) navigate(format === "canvas" ? `/pages/${result.data.id}/design` : `/pages/${result.data.id}/setup/parts`)
+    if (result.ok) navigate(format === "canvas" ? `/pages/${result.data.id}/design${chosen.has("design") && occasion === start ? `?${new URLSearchParams({ start: chosen.get("design") ?? "" })}` : ""}` : `/pages/${result.data.id}/setup/parts`)
     else setError(messageText(result.code))
   }
   const steps = stepTitles(kind).map(([id, title]) => ({

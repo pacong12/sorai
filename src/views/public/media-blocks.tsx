@@ -1,16 +1,25 @@
 import type { PublicMessages } from "../../i18n/public-messages";
-import { AudioPlayer } from "./audio-player";
+import { AudioPlayer, PlayIcon } from "./audio-player";
 import type { TrackRow } from "../../modules/media/media.repository";
 
-/** Never autoplays (PRD §8): the guest starts the music with the player's own button. */
+/** Starts when the guest opens the page (src/client/player.ts), or with the player's own button; never before a tap. */
 export function MusicBlock({ track, m }: { track: TrackRow; m: PublicMessages }) {
   return (
-    <figure data-reveal class="flex flex-col items-center gap-2 text-center">
+    <figure data-music data-reveal class="music flex flex-col items-center gap-2 text-center">
       <figcaption class="text-sm opacity-70 [overflow-wrap:anywhere]">
         {track.title} · {track.artist}
       </figcaption>
-      <AudioPlayer loop src={`/music/${track.storageKey}`} label={track.title} m={m} />
+      <AudioPlayer loop src={track.storageKey.startsWith("/") ? track.storageKey : `/music/${track.storageKey}`} label={track.title} m={m} />
     </figure>
+  );
+}
+
+/** T-133: in reach from anywhere on the page while a song plays that began with the opening. */
+export function MusicDock({ m }: { m: PublicMessages }) {
+  return (
+    <button type="button" hidden data-music-dock data-pause={m.pause} aria-label={m.play} class="music-dock group btn btn-circle btn-primary">
+      <PlayIcon />
+    </button>
   );
 }
 

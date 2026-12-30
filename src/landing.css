@@ -283,21 +283,3 @@
     scale: 1;
   }
 }
-/* The example bill being added up (src/client/bill-demo.ts) */
-[data-bill-line],
-[data-bill-extra] {
-  transition:
-    opacity 260ms ease-out,
-    translate 260ms ease-out,
-    background-color 260ms ease-out,
-    box-shadow 260ms ease-out;
-}
-[data-bill-line][data-off] {
-  opacity: 0.15;
-  translate: 0 0.4rem;
-}
-:is([data-bill-line], [data-bill-extra])[data-on] {
-  border-radius: 0.5rem;
-  background-color: var(--color-base-200);
-  box-shadow: 0 0 0 0.5rem var(--color-base-200);
-}

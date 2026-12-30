@@ -23,7 +23,7 @@ describe("T-016 landing and pricing pages", () => {
     expect(html).not.toContain("noindex");
     for (const name of Object.values(siteMessages("id").billItems).slice(2)) expect(html).toContain(name);
     // ICU puts a no-break space after "Rp" on Linux but not on macOS.
-    expect(html.replace(/\s/g, "")).toMatch(/Rp35\.000.*Rp82\.000/s);
+    expect(html.replace(/\s/g, "")).toMatch(/Rp69\.000.*Rp130\.000.*Rp25\.000/s);
     expect(html).toContain('src="/assets/landing.js"');
     expect(html).toContain("data-phone");
   });
@@ -51,9 +51,7 @@ describe("T-016 landing and pricing pages", () => {
   });
 
   test("an item that costs nothing is called free on the pricing page", async () => {
-    await h.env.DB.prepare("UPDATE prices SET amount_idr = 0 WHERE code = 'card'").run();
     const html = await (await h.request("/pricing")).text();
-    await h.env.DB.prepare("UPDATE prices SET amount_idr = 15000 WHERE code = 'card'").run();
     expect(html).toContain("Pertanyaan umum");
     expect(html).toMatch(/>Gratis</);
   });
@@ -114,7 +112,7 @@ describe("T-023 landing and pricing in the visitor's language", () => {
     const html = await (await h.request("/fr/catalog/wedding")).text();
     const own = [...html.matchAll(/href="(\/[^"]*)"/g)].map((match) => match[1] ?? "").filter((href) => !/^\/(app\/|app$|assets|brand|favicon|site\.webmanifest)/.test(href));
     const others = own.filter((href) => !/^\/fr([/#]|$)/.test(href));
-    expect(others.filter((href) => !/^\/(id|ms|es|pt|de|ar|hi|zh|ja|ko)\/catalog\/wedding$|^\/catalog\/wedding\?lang=en$/.test(href))).toEqual([]);
+    expect(others.filter((href) => !/^\/(id|ms|es|pt|de|ar|hi|zh|ja|ko)\/catalog\/wedding$|^\/catalog\/wedding\?lang=en$|^\/demo\/designs\/wedding\.fr\.css$/.test(href))).toEqual([]);
     for (const [path, to] of [["/en", "/"], ["/en/pricing", "/pricing"], ["/fr/pricing?lang=de", "/de/pricing"], ["/fr/pricing?lang=en", "/pricing"]] as const) expect((await h.request(path)).headers.get("location")).toBe(to);
     for (const path of ["/en//evil.example", "/fr//evil.example?lang=en", "/xx/pricing"]) {
       const res = await h.request(path);

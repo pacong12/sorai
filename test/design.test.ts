@@ -190,7 +190,7 @@ describe("T-103 changing a design", () => {
   });
 
   test("the owner reads a name where the design holds a token", () => {
-    const names = { guest: "Nama tamu", sender: "Nama pengirim", people: "Pemilik acara", date: "Tanggal", time: "Jam", place: "Tempat" };
+    const names = { guest: "Nama tamu", sender: "Nama pengirim", people: "Pemilik acara", date: "Tanggal", time: "Jam", place: "Tempat", event: "Nama acara", address: "Alamat", name1: "Nama 1", parents1: "Orang tua 1", name2: "Nama 2", parents2: "Orang tua 2" };
     expect(showTokens(`Untuk ${GUEST_TOKEN}`, names)).toBe("Untuk [Nama tamu]");
     expect(readTokens("Untuk [Nama tamu]", names)).toBe(`Untuk ${GUEST_TOKEN}`);
   });
@@ -292,6 +292,17 @@ describe("T-103 what a design may hold", () => {
     expect(samplesFor("christmas")[0]).toBe("christmas");
     expect(samplesFor("lunar_new_year")[0]).toBe("lunar");
     expect(samplesFor("birthday_card")).not.toContain("eid");
+    // T-126: drawn for two people who marry.
+    for (const sample of ["greenery", "java", "minang", "bali", "nikah", "couple"] as const) {
+      expect(samplesFor("wedding").indexOf(sample)).toBeLessThan(samplesFor("wedding").indexOf("elegant"));
+      expect(samplesFor("engagement")).toContain(sample);
+      // Leaves the couple room to add things of their own.
+      expect(sampleDesign(sample, { ...words, invite: { people: "", button: { does: "rsvp", text: "Hadir" } } }).elements.length).toBeLessThanOrEqual(MAX_ELEMENTS - 15);
+      for (const occasion of ["birthday", "khitanan", "valentine", "thank_you"]) expect(samplesFor(occasion)).not.toContain(sample);
+    }
+    // T-129: what is drawn for one moment stays with it.
+    expect(samplesFor("eid_fitr").slice(0, 4)).toEqual(["eid", "ketupat", "fanous", "zellige"]);
+    for (const sample of ["ketupat", "caps", "lamb"] as const) expect(samplesFor("valentine")).not.toContain(sample);
     for (const occasion of Object.keys(OCCASIONS)) expect(new Set(samplesFor(occasion)).size).toBe(samplesFor(occasion).length);
   });
 
@@ -319,6 +330,12 @@ describe("T-103 what a design may hold", () => {
     const { weather, ...rest } = blankDesign();
     const design = designSchema.parse({ ...rest, elements: [text] });
     expect(design).toMatchObject({ weather, elements: [{ curve, effect, color2 }] });
+  });
+
+  test("letters filled with colors keep their tails", () => {
+    const style = (effect: "none" | "gradient" | "gold") => designCss(cardOf({ ...blankDesign(), elements: [newText({ x: 0, y: 0, w: 600, h: 100, text: "Anindya", effect })] }), { guest: null, sender: "" });
+    for (const effect of ["gradient", "gold"] as const) expect(style(effect)).toMatch(/padding-block:0\.25em;margin-block:-0\.25em/);
+    expect(style("none")).not.toContain("padding-block");
   });
 
   test("a curved text shrinks until it fits its arc, and appears whole", () => {
@@ -466,9 +483,9 @@ describe("T-103 a card drawn by its owner", () => {
     expect(count(html)).toBe(2);
     expect(html).toContain("1 / 2");
     expect(html.replace(/<\/?span>/g, "")).toMatch(/Sampul[^]*Isi/);
-    // The same photo on two sheets is one photo on the bill, after the five that come with the card.
+    // The same photo on two sheets is one photo on the bill, after the fifteen that come with the card.
     const included: ReturnType<typeof photo>[] = [];
-    for (let added = 0; added < 5; added += 1) included.push(newPhoto({ x: 0, y: 0, w: 90, h: 90, asset: await uploadedKey(cookie) }));
+    for (let added = 0; added < 15; added += 1) included.push(newPhoto({ x: 0, y: 0, w: 90, h: 90, asset: await uploadedKey(cookie) }));
     expect(await outcome(save(cookie, editor, cardOf(sheetWith("a", [photo(), ...included]), sheetWith("b", [photo()])), 1))).toBe("ok");
     const { lines } = await (await h.request(`${editor}/bill`, { cookie })).json<{ lines: { code: string; quantity: number }[] }>();
     expect(lines.filter(({ code }) => code === "photo").map(({ quantity }) => quantity)).toEqual([1]);
@@ -535,7 +552,7 @@ describe("T-103 a card drawn by its owner", () => {
     const lines = async () => (await (await h.request(`${editor}/bill`, { cookie })).json<{ lines: { code: string; quantity: number }[] }>()).lines.filter(({ code }) => code === "photo").map(({ quantity }) => quantity);
     // Five photos come with the card.
     const included: ReturnType<typeof photo>[] = [];
-    for (let added = 0; added < 5; added += 1) included.push(photo(await uploadedKey(cookie)));
+    for (let added = 0; added < 15; added += 1) included.push(photo(await uploadedKey(cookie)));
     await save(cookie, editor, withText("x", included));
     expect(await lines()).toEqual([]);
     // The second one goes on first, and twice, which is still one photo.

@@ -75,14 +75,14 @@ const TEXTS: Record<Locale, CardMailTexts> = {
     about: (support) => `贺卡的寄件人向我们提供了您的邮箱，因此您会收到这一封邮件。我们不会将它用于其他用途。如果这是误发，请写信至 ${support}。`,
   },
   ja: {
-    from: (sender) => `${sender} さんからカードが届きました`,
+    from: (sender) => `${sender}さんからカードが届きました`,
     fromSomeone: "カードが届きました",
     intro: "あなたのために作られたカードが、いま開きました。",
     action: "カードを開く",
     about: (support) => `このメールは、カードの送り主があなたのアドレスを入力したため、一度だけお送りしています。ほかの目的には使いません。心当たりがない場合は ${support} までご連絡ください。`,
   },
   ko: {
-    from: (sender) => `${sender} 님이 카드를 보냈습니다`,
+    from: (sender) => `${sender}님이 카드를 보냈습니다`,
     fromSomeone: "카드가 도착했습니다",
     intro: "당신을 위해 만든 카드가 방금 열렸습니다.",
     action: "카드 열기",

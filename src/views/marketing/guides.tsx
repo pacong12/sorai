@@ -1,6 +1,6 @@
 import type { Child } from "hono/jsx";
 import { brand } from "../../config/brand";
-import { HELP_TOPICS, helpLanguages, helpTexts, type HelpBlock, type HelpTopic } from "../../i18n/help-guides";
+import { HELP_TOPICS, helpLanguageFor, helpLanguages, helpTexts, type HelpBlock, type HelpTopic } from "../../i18n/help-guides";
 import type { Locale } from "../../i18n/locales";
 import { howToPay, siteMessages, type SiteMessages } from "../../i18n/site-messages";
 import { sitePath } from "../../lib/languages";
@@ -13,7 +13,7 @@ type GuidesProps = { canPayDollars: boolean; locale: Locale; m: SiteMessages };
 const pathOf = (topic: HelpTopic) => `${GUIDES_PATH}/${topic}`;
 
 function textsFor({ locale, canPayDollars }: GuidesProps) {
-  const language = locale === "id" ? "id" : "en";
+  const language = helpLanguageFor(locale);
   return { language, texts: helpTexts(language, { howToPay: howToPay(language, canPayDollars) }) } as const;
 }
 

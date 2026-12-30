@@ -3,7 +3,7 @@ import type { DemoTexts } from "./id";
 export const ja: DemoTexts = {
   wedding: {
     sender: "Pratama家・Lestari家",
-    parents: ["Ahmad Pratama・Siti Rahayu 長男", "Hadi Lestari・Ratna Dewi 次女"],
+    parents: ["Ahmad Pratama・Siti Rahayuの長男", "Hadi Lestari・Ratna Dewiの次女"],
     dressCode: "茶系のバティック",
     details: { quote: "出会いは運命、結婚は私たちの最高の選択です。" },
     stories: [{ title: "出会い", body: "Laweyanのバティック教室で出会いました。" }, { title: "婚約", body: "両家が集まり、よき日を選びました。" }],
@@ -17,14 +17,14 @@ export const ja: DemoTexts = {
   aqiqah: {
     title: "Arka Pramudyaのアキカ",
     sender: "Pramudya家",
-    parents: ["Dimas Pramudya・Laras 長男"],
+    parents: ["Dimas Pramudya・Larasの長男"],
     venue: "Pramudya家 自宅",
     details: { prayer: "Arkaが健やかに、信仰深く、両親を大切にする子に育ちますように。" },
   },
   khitanan: {
     title: "Rakaの割礼のお祝い",
     sender: "Wibowo家",
-    parents: ["Agus Wibowo・Endah 次男"],
+    parents: ["Agus Wibowo・Endahの次男"],
     venue: "Sukamaju村 公民館",
     details: { prayer: "Rakaが信仰深く、賢く、心優しい子に育ちますように。" },
   },
@@ -37,7 +37,7 @@ export const ja: DemoTexts = {
   graduation: {
     title: "Sekar Ayu 卒業のお祝い",
     sender: "Nugroho家",
-    parents: ["Joko Nugroho・Wulan 長女"],
+    parents: ["Joko Nugroho・Wulanの長女"],
     venue: "レストラン Omah Sinten",
     details: { campus: "Nusantara芸術大学", major: "ガムラン音楽", degree: "芸術学士" },
     stories: [{ title: "はじめの一歩", body: "借りた楽器を抱えて、キャンパスへ通い始めた日。" }],

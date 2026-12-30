@@ -1,0 +1,3 @@
+/** Designs to start from (src/domain/design/samples.ts). A list by itself, since a saved card can name the one it follows. */
+export const SAMPLES = ["blossom", "party", "elegant", "sunny", "night", "love", "christmas", "eid", "lunar", "fireworks", "thanks", "congrats", "polaroid", "portrait", "greenery", "java", "minang", "bali", "nikah", "couple", "ketupat", "fanous", "zellige", "plum", "angpao", "wreath", "village", "bethlehem", "meadow", "airmail", "caps", "laurel", "cradle", "lamb", "balloons", "rings", "truckart", "mehndi", "najd", "sadu", "cedar", "kampung", "parol", "tet", "seollal", "shophouse", "varsity", "teacup"] as const;
+export type Sample = (typeof SAMPLES)[number];

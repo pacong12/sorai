@@ -4,10 +4,11 @@ import { useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
 import { cardIssues, contrast } from "@domain/design/checks"
-import { factsOf, firstEvent, peopleOf } from "@domain/design/event"
-import { addElements, copiesOf, patchElements, removeElements, reorder, toggleGroup, withPhoto, withStyleOf } from "@domain/design/edit"
+import { aboutOf, factsOf, firstEvent, peopleOf, personsOf } from "@domain/design/event"
+import { addElements, copiesOf, patchElements, removeElements, reorder, toggleGroup, withPhoto, withStyleOf, withFrame } from "@domain/design/edit"
 import { addStroke, type Pen } from "@domain/design/ink"
-import { type ButtonAction, cardSchema, type Design, type DesignElement, type EventFacts, fontsIn, type Names } from "@domain/design/model"
+import { hasOwnSizes, type ButtonAction, cardSchema, type Design, type DesignElement, type EventFacts, fontsIn, type Names } from "@domain/design/model"
+import type { SectionWords } from "@domain/design/sections"
 import { cardOf, elementsOn, sheetAt, sheetsShown } from "@domain/design/sheets"
 import { blankDesign, type SampleWords } from "@domain/design/samples"
 import { ConfirmProvider, useConfirm } from "@/components/confirm"
@@ -83,7 +84,7 @@ const EXAMPLE_DAYS = 90
 /** Stands in until the owner has filled in an event. */
 function exampleFacts(locale: string): EventFacts {
   const day = new Date(Date.now() + EXAMPLE_DAYS * 86_400_000).toISOString().slice(0, 10)
-  return factsOf({ startsAt: `${day}T10:00`, endsAt: `${day}T12:00`, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, venueName: `[${t.addPlace}]` }, locale)
+  return factsOf({ startsAt: `${day}T10:00`, endsAt: `${day}T12:00`, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, venueName: `[${t.addPlace}]`, title: `[${t.addEvent}]`, address: `[${t.addAddress}]` }, locale)
 }
 
 type EditorProps = { base: string; data: PageData; saved: z.infer<typeof savedSchema>; /** What the page costs, after a change. */ reload: () => Promise<void> }
@@ -95,7 +96,7 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
   const isWide = useMedia(WIDE)
   const isPhone = !useMedia(TABLET)
   const isLive = page.status === "published"
-  const editor = useEditor(saved.design ?? cardOf(blankDesign()))
+  const editor = useEditor(saved.design ?? { ...cardOf(blankDesign()), flow: page.kind === "invitation" ? "scroll" : "swipe" })
   const { card, view, see, design, revision, picked, ids, change, patch, pick, pickExactly, undo, redo } = editor
   const { state, save } = useDesignSave(base, { design: card, revision, lockVersion: saved.lockVersion, isLive })
   const [panel, setPanel] = useState<Panel | "edit" | null>(design.elements.length === 0 ? "samples" : isWide ? "text" : null)
@@ -129,14 +130,19 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
     title: page.title, message: page.message || starter.message, dear: greeting.dear, you: greeting.you, locale: page.locale,
     invite: isInvitation ? { people: peopleOf(people, page.occasion), button: { does, text: greeting.buttons[does] } } : undefined,
   }
+  const sections = useMemo((): SectionWords | null => (isInvitation ? {
+    title: page.title, dear: greeting.dear, you: greeting.you, locale: page.locale, people: peopleOf(people, page.occasion), about: aboutOf(page.occasion),
+    opening: page.openingText || starter.opening, closing: page.closingText || starter.closing, buttons: greeting.buttons, does,
+  } : null), [isInvitation, page.title, page.locale, page.occasion, page.openingText, page.closingText, people, starter, greeting, does])
   const about = useMemo(() => {
     const first = firstEvent(events)
-    return { people: peopleOf(people, page.occasion) || `[${t.addPeople}]`, event: first ? factsOf(first, page.locale) : exampleFacts(page.locale) }
+    const persons = personsOf(people, page.occasion)
+    return { people: peopleOf(people, page.occasion) || `[${t.addPeople}]`, persons: persons.length > 0 ? persons : [1, 2].map((number) => ({ name: `[${t.addName(number)}]`, parents: `[${t.addParents(number)}]` })), event: first ? factsOf(first, page.locale) : exampleFacts(page.locale) }
   }, [people, events, page.occasion, page.locale])
   const names = useMemo((): Names => ({ guest: { short: "Rina", long: t.longName, none: null }[guest], sender: page.senderName || t.addSender, ...about }), [guest, page.senderName, about])
   const widths = useMemo(() => new Map(assets.map(({ storageKey, width }) => [storageKey, width])), [assets])
   // A button for what the page does not have never reaches a guest.
-  const missing = ([["rsvp", isHidden("rsvp")], ["gifts", isHidden("gifts") || gifts.length === 0], ["wishes", !page.allowWishes]] as const).flatMap(([action, isMissing]) => (isMissing ? [action] : [])).join()
+  const missing = ([["rsvp", isHidden("rsvp")], ["gifts", isHidden("gifts") || gifts.length === 0], ["wishes", !page.allowWishes], ["open", !hasOwnSizes(card)]] as const).flatMap(([action, isMissing]) => (isMissing ? [action] : [])).join()
   const issues = useMemo(() => cardIssues(card, { photoWidths: widths, missing: new Set(missing.split(",") as ButtonAction[]) }), [card, widths, missing])
   const colors = useMemo(() => {
     const used = design.elements.flatMap((element) => [...("color" in element ? [element.color] : []), ...("paint" in element && element.paint ? (element.paint.type === "solid" ? [element.paint.color] : [element.paint.from, element.paint.to]) : [])])
@@ -263,7 +269,7 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
     if (!front) return
     // Everyone sees it, so an event for invited guests only stays out of it.
     const open = firstEvent(events.filter(({ isPrivate }) => !isPrivate))
-    const sharedNames: Names = { guest: null, sender: page.senderName, people: peopleOf(people, page.occasion), event: open && factsOf(open, page.locale) }
+    const sharedNames: Names = { guest: null, sender: page.senderName, people: peopleOf(people, page.occasion), persons: personsOf(people, page.occasion), event: open && factsOf(open, page.locale) }
     try {
       const file = await cardPicture(front, sharedNames)
       if (!file) return
@@ -316,7 +322,7 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
         : { pageup: () => see(view - 1), pagedown: () => see(view + 1), delete: remove, backspace: remove, escape: () => (cropSize ? setCropping(null) : pick([])), "]": () => change((current) => reorder(current, ids, "forward")), "[": () => change((current) => reorder(current, ids, "backward")) }[key]
       if (arrow && picked.length > 0) {
         const [dx = 0, dy = 0] = arrow.map((step) => step * (event.shiftKey ? NUDGE_FAR : NUDGE))
-        change((current) => patchElements(current, ids, (element) => (element.locked ? element : { ...element, x: element.x + dx, y: element.y + dy })), "nudge")
+        change((current) => patchElements(current, withFrame(current, ids), (element) => (element.locked ? element : { ...element, x: element.x + dx, y: element.y + dy })), "nudge")
       } else if (run) run()
       else if (!command || !"zyd".includes(key)) return
       event.preventDefault()
@@ -348,7 +354,7 @@ function DesignEditor({ base, data, saved, reload }: EditorProps) {
   // The settings make room again once nothing is picked.
   const shown = panel === "edit" && picked.length === 0 ? (isWide ? "text" : null) : panel
   const content = shown && {
-    samples: () => <SamplesPanel key={greeting.dear} editor={editor} words={words} occasion={page.occasion} names={{ guest: "Rina", sender: "Dito", ...about }} />,
+    samples: () => <SamplesPanel key={greeting.dear} editor={editor} words={words} sections={sections} occasion={page.occasion} names={{ guest: "Rina", sender: "Dito", ...about }} />,
     text: () => <TextPanel {...adding} isInvitation={isInvitation} />,
     event: () => <EventPanel {...adding} words={greeting.buttons} hasEvent={events.length > 0} />,
     photos: () => <PhotosPanel {...adding} hasStock={saved.hasStock} onTaken={(asset) => take(asset, swapped)} price={prices.photo === 0 ? null : formatPrice(prices.photo, prices.currency)} assets={assets} onFrame={layFrame} onReplace={swapped ? (asset) => swap(swapped, asset) : null} uploading={uploading} onUpload={(files) => void upload(files, swapped)} onDeleted={(key) => setAssets((current) => current.filter(({ storageKey }) => storageKey !== key))} />,
