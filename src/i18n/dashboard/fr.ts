@@ -132,6 +132,7 @@ export const fr: DashboardMessages = {
     campus: "Remise des diplômes",
     fireworks: "Feux d’artifice",
     velvet: "Rideau de velours",
+    gebyok: "Portes sculptées",
     letter: "Lettre cachetée",
     mihrab: "Mihrab",
     bouquet: "Fleurs à l’aquarelle",

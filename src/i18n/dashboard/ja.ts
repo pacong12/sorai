@@ -132,6 +132,7 @@ export const ja: DashboardMessages = {
     campus: "卒業式",
     fireworks: "花火",
     velvet: "ベルベットのカーテン",
+    gebyok: "彫刻の扉",
     letter: "封ろうの手紙",
     mihrab: "ミフラーブ",
     bouquet: "水彩の花",

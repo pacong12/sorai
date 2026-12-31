@@ -132,6 +132,7 @@ export const ko: DashboardMessages = {
     campus: "졸업식",
     fireworks: "불꽃놀이",
     velvet: "벨벳 커튼",
+    gebyok: "조각문",
     letter: "봉인된 편지",
     mihrab: "미흐라브",
     bouquet: "수채화 꽃",

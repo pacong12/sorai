@@ -9,7 +9,7 @@ import { designCss } from "../../domain/design/style";
 import type { HideablePart } from "../../domain/occasion-content";
 import { occasionSpec } from "../../domain/occasions";
 import type { PageFormat } from "../../domain/page-formats";
-import type { PageTheme } from "../../domain/themes";
+import { type PageTheme, TOUR_THEME } from "../../domain/themes";
 import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
 import { publicFlash, publicMessages } from "../../i18n/public-messages";
 import type { PageMedia } from "../../modules/media/media.repository";
@@ -26,6 +26,7 @@ import { PosterFormat, SheetFormat, TicketFormat } from "./formats/flat";
 import type { ButtonLinks, FormatProps } from "./formats/kit";
 import { EnvelopeFormat, FoldFormat } from "./formats/opening";
 import { BookFormat, StoryFormat } from "./formats/paged";
+import { TourFormat } from "./formats/tour";
 import { AlbumBlock } from "./guest-album";
 import { CheckinQrBlock, MusicBlock, MusicDock } from "./media-blocks";
 import { shownParts } from "./page-parts";
@@ -85,9 +86,12 @@ function SectionMenu({ sections, label }: { sections: readonly (readonly [id: st
 }
 
 /** The long page: a cover, a button into it and every part below, with a menu that stays in reach. */
-function ScrollFormat({ theme, page, cover, m, parts, replies, flash, music, watermark }: FormatProps) {
+function ScrollFormat(props: FormatProps) {
+  const { theme, page, cover, m, parts, replies, flash, music, watermark } = props;
   const jumps = parts.flatMap(({ name }): (readonly [string, string])[] => (name === "events" || name === "gallery" || name === "video" || name === "gifts" ? [[name, m[name]]] : []));
   const sections = [...jumps, ...replies.flatMap(({ id }): (readonly [string, string])[] => (id === "rsvp" || id === "wishes" ? [[id, m[id]]] : []))];
+  const menu = page.kind === "invitation" ? <SectionMenu sections={sections} label={m.menu} /> : null;
+  if (theme === TOUR_THEME) return <TourFormat {...props} menu={menu} />;
   const ending = bodyOf(theme)?.ending;
   return (
     <>
@@ -100,7 +104,7 @@ function ScrollFormat({ theme, page, cover, m, parts, replies, flash, music, wat
       </div>
       {ending && <div aria-hidden="true" data-reveal>{ending}</div>}
       {watermark}
-      {page.kind === "invitation" && <SectionMenu sections={sections} label={m.menu} />}
+      {menu}
     </>
   );
 }
@@ -142,7 +146,7 @@ export function PublicPageView(props: PublicPageProps) {
   const drawing = page.format === "canvas" ? drawn?.design : undefined;
   const first = firstEvent(content.events);
   const names: Names = { guest: viewer.recipientName, sender: page.senderName, people: peopleOf(content.people, page.occasion), persons: personsOf(content.people, page.occasion), event: first && factsOf(first, locale) };
-  const parts = shownParts({ page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide: page.format === "scroll" || page.format === "envelope" || page.format === "poster" });
+  const parts = shownParts({ page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide: (page.format === "scroll" && theme !== TOUR_THEME) || page.format === "envelope" || page.format === "poster" });
   // In the owner's preview there are no forms, but the buttons for them are there to be looked at.
   const isPreview = formAction === "#";
   const hasReply = (id: string) => replies.some((reply) => reply.id === id);
@@ -178,6 +182,7 @@ export function PublicPageView(props: PublicPageProps) {
             m={m}
             locale={locale}
             events={content.events}
+            people={content.people.map((person) => ({ name: person.fullName, parents: person.parentsText, age: person.age, photo: media.photos.find(({ personId }) => personId === person.id)?.storageKey }))}
             numbers={page.format === "wrapped" ? content.numbers : []}
             parts={parts}
             galleryKeys={media.photos.flatMap((photo) => (photo.kind === "gallery" ? [photo.storageKey] : []))}
@@ -189,6 +194,7 @@ export function PublicPageView(props: PublicPageProps) {
             hasPeoplePhotos={media.photos.some(({ personId }) => personId !== null)}
             links={links}
             now={now}
+            answered={flash === undefined ? undefined : /wish|limited|voice/.test(flash) ? "wishes" : "rsvp"}
             flash={flash ? <Flash code={flash} text={!isInvitation && flash === "ok_wish" ? m.replySent : publicFlash(m, flash)} /> : null}
             music={media.music ? <MusicBlock track={media.music} m={m} /> : null}
             watermark={showWatermark ? <footer class="pb-8 text-center text-xs">{siteHref ? <a href={siteHref} rel="noopener" class="inline-flex min-h-11 items-center px-3 underline underline-offset-4">{m.watermark}</a> : m.watermark}</footer> : null}

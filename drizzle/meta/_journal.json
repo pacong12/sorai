@@ -302,6 +302,13 @@
       "when": 1798620368140,
       "tag": "0042_package_free_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1798697000000,
+      "tag": "0043_gebyok_theme",
+      "breakpoints": true
     }
   ]
 }

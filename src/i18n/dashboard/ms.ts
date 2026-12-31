@@ -132,6 +132,7 @@ export const ms: DashboardMessages = {
     campus: "Graduasi",
     fireworks: "Bunga api",
     velvet: "Tirai baldu",
+    gebyok: "Pintu ukiran",
     letter: "Surat bermeterai",
     mihrab: "Mihrab",
     bouquet: "Bunga cat air",

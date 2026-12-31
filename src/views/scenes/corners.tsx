@@ -19,6 +19,7 @@ import { Azulejo } from "./portugal";
 import { RoseCluster } from "./rose-garden";
 import { Gorga } from "./batak";
 import { Spray } from "./bouquet";
+import { Jasmine } from "./gebyok";
 import { Posy } from "./letter";
 import { Tile8 } from "./mihrab";
 import { MinangBloom } from "./minang";
@@ -30,6 +31,7 @@ import { Kawung } from "./southeast-asia";
 /** Drawn within a radius of 50. Themes that are not here use the pieces that move over their cover. */
 const CORNERS: Partial<Record<PageTheme, Child>> = {
   velvet: <At x={0} y={24}><Bouquet s={0.9} /></At>,
+  gebyok: <><At x={-6} y={-4} s={1.5}><Jasmine /></At><At x={26} y={24} s={0.8}><Jasmine /></At></>,
   letter: <At x={0} y={4} s={0.86}><Posy /></At>,
   mihrab: <Tile8 s={1.7} />,
   bouquet: <At x={0} y={0} s={0.7}><Spray full={false} /></At>,

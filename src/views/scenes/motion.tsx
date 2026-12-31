@@ -3,6 +3,7 @@ import { hasSign, type PageTheme } from "../../domain/themes";
 import { Frangipani } from "./bali";
 import { MortarBoard } from "./campus";
 import { At, Flower, Leaf, Marigold, range, tone as shade } from "./kit";
+import { Jasmine } from "./gebyok";
 import { PixelBloom, PixelCoin, PixelHeart } from "./pixel";
 import { coin, fleck, paint, papilio, spark8, swallow } from "./tinted-pieces";
 import { NoteOne, NoteTwo } from "./vinyl";
@@ -57,6 +58,7 @@ const spark = (fill: string, tip: string) => (
 /** Every theme has its own; the name staff see is `motion` in src/domain/themes.ts. */
 export const MOTION_LOOKS: Record<PageTheme, MotionLook> = {
   velvet: { move: "fall", pieces: [fleck("gold", 0), fleck("shine", 30), fleck("gold", 60)] },
+  gebyok: { move: "fall", pieces: [<At x={0} y={0} s={0.42}><Jasmine /></At>, <At x={0} y={0} s={0.3}><Jasmine /></At>, <ellipse rx="4" ry="8" fill={shade("red")} />] },
   letter: { move: "fly", pieces: [papilio("bloom", "lace"), papilio("wax", "lace")] },
   mihrab: { move: "glow", pieces: [spark8("gold")] },
   bouquet: { move: "fall", pieces: [paint("petal", "heart"), paint("second", "secondwash"), paint("wash", "petal")] },
