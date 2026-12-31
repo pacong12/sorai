@@ -21,6 +21,7 @@ export function DesignPage({ ways, waysTitle, occasion, designs, tile, prices, s
   const path = `/catalog/${occasion}/design-${tile.sample}`;
   const parent = { name: m.occasions[occasion], path: `/catalog/${occasion}` };
   const catalogTitle = searchTexts(locale).catalog[kind](m.occasions[occasion]);
+  const price = startingPrice({ tier: "free" }, kind, prices, m, locale);
   const demo = `/demo/design/${occasion}/${tile.sample}`;
   const start = new URLSearchParams({ occasion, format: "canvas", design: tile.sample });
   const heading = "font-display text-3xl font-bold tracking-tight text-balance";
@@ -29,7 +30,7 @@ export function DesignPage({ ways, waysTitle, occasion, designs, tile, prices, s
   const wording = wordings[at % Math.max(wordings.length, 1)];
   const others = [...designs.tiles.slice(at + 1), ...designs.tiles.slice(0, at)].slice(0, 4);
   return (
-    <SiteShell title={pageTitle(`${tile.name}: ${catalogTitle}`)} description={`${tile.name}: ${catalogTitle}. ${m.ownDesign.text}`} locale={locale} m={m} path={path} styles={designs.styles} unlisted={!OF_ONE_MOMENT.includes(tile.sample)} structuredData={[breadcrumbs([parent, { name: tile.name, path }], locale)]}>
+    <SiteShell title={pageTitle(`${tile.name}: ${catalogTitle}`)} description={`${tile.name}: ${parent.name}. ${searchTexts(locale).about[kind](price)}`} locale={locale} m={m} path={path} styles={designs.styles} unlisted={!OF_ONE_MOMENT.includes(tile.sample)} structuredData={[breadcrumbs([parent, { name: tile.name, path }], locale)]}>
       <div class="mx-auto grid w-full max-w-6xl gap-10 px-5 py-10 lg:grid-cols-[1fr_27rem]">
         <div class="flex min-w-0 flex-col gap-8">
           <div class="flex flex-col gap-3">
@@ -38,7 +39,7 @@ export function DesignPage({ ways, waysTitle, occasion, designs, tile, prices, s
             <p class="text-xl font-semibold">{catalogTitle}</p>
             <p class="text-xl font-semibold tabular-nums">
               <StartingNormalPrice template={{ tier: "free" }} kind={kind} sale={sale} locale={locale} m={m} />
-              {startingPrice({ tier: "free" }, kind, prices, m, locale)}
+              {price}
             </p>
             <SaleNote sale={sale} locale={locale} m={m} />
           </div>

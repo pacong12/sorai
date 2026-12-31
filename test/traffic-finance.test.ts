@@ -38,6 +38,8 @@ describe("T-105 what a visit counts as", () => {
     expect(areaOf("/fr/pricing", LOCALE_CODES)).toEqual({ area: "site", page: "/pricing" });
     expect(areaOf("/ja/catalog/wedding", LOCALE_CODES)).toEqual({ area: "site", page: "/catalog/wedding" });
     expect(areaOf("/id/wedding-planner", LOCALE_CODES)).toEqual({ area: "site", page: "/wedding-planner" });
+    expect(areaOf("/id/blog/when-to-send-invitations", LOCALE_CODES)).toEqual({ area: "site", page: "/blog/when-to-send-invitations" });
+    expect(areaOf("/about", LOCALE_CODES)).toEqual({ area: "site", page: "/about" });
     expect(areaOf("/u/budi-dan-ani", LOCALE_CODES)).toEqual({ area: "guest" });
     for (const path of ["/sign/abc123", "/c/budi/K0DE", "/photos/budi", "/app/pages", "/reset-password", "/catalog/wedding/x/card.png", "/health"]) expect(areaOf(path, LOCALE_CODES)).toBeNull();
   });

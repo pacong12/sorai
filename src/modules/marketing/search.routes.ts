@@ -4,6 +4,7 @@ import { BILL_ITEMS, INCLUDED_RECIPIENTS, pricesIn } from "../../domain/billing"
 import { OCCASIONS, isOccasion } from "../../domain/occasions";
 import { OF_ONE_MOMENT, ownSamples } from "../../domain/design/samples";
 import type { AppEnv } from "../../env";
+import { articleLanguages, articleTexts, publishedPosts } from "../../i18n/articles";
 import { HELP_TOPICS, helpLanguages, helpTexts } from "../../i18n/help-guides";
 import { plannerTexts } from "../../i18n/planner-texts";
 import { LEGAL_PAGES, legalLanguages } from "../../i18n/legal-texts";
@@ -12,7 +13,7 @@ import { LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
 import { howToPay, siteMessages } from "../../i18n/site-messages";
 import { absoluteUrl } from "../../lib/assets";
 import { pageUrl } from "../../lib/languages";
-import { GUIDES_PATH, LEGAL_PATHS, PLANNER_PATH } from "../../views/marketing/site-shell";
+import { ABOUT_PATH, articlePath, BLOG_PATH, GUIDES_PATH, LEGAL_PATHS, PLANNER_PATH } from "../../views/marketing/site-shell";
 import { listSuitedTemplates } from "../pages/template.repository";
 import { REGIONS, type Region } from "../../domain/regions";
 import { formatMoney } from "../../domain/money";
@@ -40,10 +41,14 @@ searchRoutes.get(`/${brand.indexNowKey}.txt`, (c) => c.text(brand.indexNowKey));
 /** Every page in every language it has a text of its own in. A template is listed under the occasions it was drawn for, not under all of them. */
 searchRoutes.get("/sitemap.xml", async (c) => {
   const templates = (await listSuitedTemplates(c.get("db"))).filter(({ occasion }) => isOccasion(occasion));
+  const posts = publishedPosts(c.get("now")());
   const groups: [paths: string[], languages: readonly Locale[], changed: string][] = [
     [["/", "/pricing", PLANNER_PATH, ...catalogPaths, ...designPaths], LOCALE_CODES, brand.siteDate],
     [templates.map(({ occasion, code }) => `/catalog/${occasion}/${code}`), templateLanguages, brand.siteDate],
     [guidePaths, helpLanguages, brand.siteDate],
+    [[ABOUT_PATH], articleLanguages, brand.aboutDate],
+    [[BLOG_PATH], articleLanguages, posts[0]?.date ?? brand.siteDate],
+    ...posts.map(({ slug, date }): [string[], readonly Locale[], string] => [[articlePath(slug)], articleLanguages, date]),
     [LEGAL_PAGES.map((page) => LEGAL_PATHS[page]), legalLanguages, brand.legalDate],
   ];
   const entries = groups.flatMap(([paths, languages, changed]) => paths.flatMap((path) => languages.map((locale) => `<url><loc>${pageUrl(path, locale)}</loc><lastmod>${changed}</lastmod></url>`)));
@@ -59,6 +64,7 @@ searchRoutes.get("/llms.txt", async (c) => {
   const m = siteMessages("en", canPayDollars);
   const { guides } = helpTexts("en", { howToPay: howToPay("en", canPayDollars) });
   const planner = plannerTexts("en");
+  const { about } = articleTexts("en").texts;
   const table = await loadPriceTable(c.get("db"));
   const priceList = (region: Region) => {
     const prices = pricesIn(region, table);
@@ -77,8 +83,9 @@ searchRoutes.get("/llms.txt", async (c) => {
       ...REGIONS.map(priceList),
       `## Occasions\n${occasions.join("\n")}`,
       `## Guides\n${HELP_TOPICS.map((topic) => link(guides[topic].title, `${GUIDES_PATH}/${topic}`, guides[topic].intro)).join("\n")}`,
+      `## Articles\n${publishedPosts(c.get("now")()).map(({ slug, en }) => link(en.title, articlePath(slug), en.intro)).join("\n")}`,
       `## Questions\n${m.faq.map(([question, answer]) => `- ${question} ${answer}`).join("\n")}`,
-      `## More\n${[link(m.navPricing, "/pricing", "prices, an example bill and questions"), link(planner.planner, PLANNER_PATH, planner.pageIntro), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Put the language code first in the path for another language, for example ${pageUrl("/pricing", "fr")}.\n- Contact: ${brand.supportEmail}`,
+      `## More\n${[link(about.title, ABOUT_PATH, about.intro), link(m.navPricing, "/pricing", "prices, an example bill and questions"), link(planner.planner, PLANNER_PATH, planner.pageIntro), ...LEGAL_PAGES.map((page) => link(m.legal[page], LEGAL_PATHS[page], "legal text"))].join("\n")}\n- Languages: ${Object.values(LOCALES).join(", ")}. Put the language code first in the path for another language, for example ${pageUrl("/pricing", "fr")}.\n- Contact: ${brand.supportEmail}`,
       "",
     ].join("\n\n"),
   );

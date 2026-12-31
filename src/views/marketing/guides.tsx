@@ -22,7 +22,7 @@ function Marked({ text }: { text: string }): Child {
   return <>{text.split("*").map((part, index) => (index % 2 === 1 ? <strong class="font-semibold">{part}</strong> : part))}</>;
 }
 
-function Block({ block }: { block: HelpBlock }) {
+export function Block({ block }: { block: HelpBlock }) {
   if (typeof block === "string") {
     return (
       <p>
@@ -43,13 +43,14 @@ function Block({ block }: { block: HelpBlock }) {
   );
 }
 
-function Header({ title, intro, children }: { title: string; intro: string; children?: Child }) {
+export function Header({ title, intro, children, after }: { title: string; intro: string; children?: Child; /** Below the introduction. */ after?: Child }) {
   return (
     <header class={BAND}>
       <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-12">
         {children}
         <h1 class="font-display text-4xl font-extrabold tracking-tight text-balance sm:text-6xl dark:text-secondary">{title}</h1>
         <p class="max-w-2xl text-lg leading-relaxed">{intro}</p>
+        {after}
       </div>
     </header>
   );

@@ -41,6 +41,23 @@ export const faqPage = (questions: readonly (readonly string[])[]): StructuredDa
   mainEntity: questions.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
 });
 
+export const aboutPage = (name: string, path: string, locale: Locale): StructuredData => ({ "@type": "AboutPage", name, url: pageUrl(path, locale), inLanguage: locale, about: { "@id": organizationId() } });
+
+/** Written by the company, so it says no person's name. */
+export const blogPosting = ({ title, intro, path, date, picture = "/brand/share.png" }: { title: string; intro: string; path: string; date: string; picture?: string | undefined }, locale: Locale): StructuredData => ({
+  "@type": "BlogPosting",
+  headline: title,
+  description: intro,
+  url: pageUrl(path, locale),
+  mainEntityOfPage: pageUrl(path, locale),
+  image: absoluteUrl(picture),
+  inLanguage: locale,
+  datePublished: date,
+  dateModified: date,
+  author: { "@id": organizationId() },
+  publisher: { "@id": organizationId() },
+});
+
 type Place = { name: string; path: string };
 const listItems = (places: readonly Place[], locale: Locale) => places.map(({ name, path }, index) => ({ "@type": "ListItem", position: index + 1, name, item: pageUrl(path, locale) }));
 
