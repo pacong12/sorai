@@ -21,6 +21,10 @@ const tint = (dot: string, [main, second, accent, paper, sky, edge, ink, deep]: 
 const velvet = (cloth: string, dark: string, light: string, gold: string, flower: string, paper: string): Tint =>
   tint(cloth, [cloth, gold, flower, paper, "#f4e8d8", "#e3d0b8", "#2c1a1c", dark], { cloth, dark, light, gold, shine: "#fff0c2", flower, paper });
 
+/** Teak and gold stay what they are; the batik changes its color. */
+const gebyok = (cloth: string, fold: string, red: string, sky = "#f4e8d3"): Tint =>
+  tint(cloth, [cloth, "#f0c674", red, "#fffaf0", sky, "#dfcba8", "#2a1710", "#2a1408"], { cloth, fold, red, teak: "#5a2d17", dark: "#1f0e07", gold: "#d9a03f", shine: "#ffe2a0", glow: "#f0a44c" });
+
 const letter = (main: string, envelope: string, flap: string, shade: string, wax: string, sky: string, bloom: string): Tint =>
   tint(envelope, [main, wax, bloom, "#fffdf8", sky, "#ddd2c0", "#2d2a26", shade], { envelope, flap, shade, wax, bloom, sky, leaf: "#7f8f68", lace: "#fffdf8" });
 
@@ -50,6 +54,11 @@ const TINTS = {
     plum: velvet("#4b1d56", "#280b31", "#73407f", "#e7bf74", "#f0d9ef", "#faf4fa"),
     rose: velvet("#8f3f50", "#5e2130", "#bb6c7b", "#f1cf8b", "#ffe6e3", "#fff6f3"),
     black: velvet("#2a262e", "#111014", "#4b4551", "#dcb765", "#efe7da", "#f8f5ef"),
+  },
+  gebyok: {
+    emerald: gebyok("#0b3a2e", "#0f4a3b", "#9b2a2c"),
+    navy: gebyok("#10295c", "#183571", "#9b2a2c"),
+    maroon: gebyok("#54101c", "#6a1726", "#b5651d"),
   },
   letter: {
     olive: letter("#4d5a2f", "#7b8755", "#8f9b68", "#5d6840", "#d9b45f", "#f1ede0", "#d98b86"),

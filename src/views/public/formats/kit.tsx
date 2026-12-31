@@ -24,6 +24,8 @@ export type FormatProps = {
   events: EventRow[];
   /** T-118: only for a year in review. */
   numbers: NumberRow[];
+  /** The people on the page, for a format that gives each a place of their own. */
+  people: { name: string; parents: string | null; age: number | null; photo: string | undefined }[];
   /** Shown parts in the occasion's order. */
   parts: ShownPart[];
   galleryKeys: string[];
@@ -33,6 +35,8 @@ export type FormatProps = {
   replies: { id: string; node: Child }[];
   /** Set right after a guest answered: a format that opens starts open, so the answer is not hidden again. */
   flash: Child | null;
+  /** What the guest just sent, to bring them back to it. */
+  answered: "rsvp" | "wishes" | undefined;
   music: Child | null;
   watermark: Child | null;
   now: string;

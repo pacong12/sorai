@@ -132,6 +132,7 @@ export const ar: DashboardMessages = {
     campus: "حفل التخرج",
     fireworks: "ألعاب نارية",
     velvet: "ستارة مخملية",
+    gebyok: "بوابة الخشب المنقوش",
     letter: "رسالة مختومة",
     mihrab: "محراب",
     bouquet: "زهور مائية",

@@ -17,6 +17,7 @@ import { melayu, melayuProps } from "./melayu";
 import { france, franceProps, franceValance } from "./france";
 import { mexico, mexicoProps, mexicoValance } from "./mexico";
 import { portugal, portugalProps, portugalValance } from "./portugal";
+import { gebyok, gebyokProps, gebyokValance } from "./gebyok";
 import { letter, letterProps, letterValance } from "./letter";
 import { mihrab, mihrabProps, mihrabValance } from "./mihrab";
 import { bouquet, bouquetProps, bouquetValance } from "./bouquet";
@@ -48,6 +49,7 @@ const DARK = { cover: "bg-primary text-primary-content", title: "text-secondary"
 
 export const SCENE_LOOKS: Record<PageTheme, SceneLook> = {
   velvet: { ...DARK, sheets: velvet, props: velvetProps, propsDepth: 3, valance: velvetValance },
+  gebyok: { ...DARK, sheets: gebyok, props: gebyokProps, propsDepth: 4, valance: gebyokValance },
   letter: { ...LIGHT, sheets: letter, props: letterProps, propsDepth: 4, valance: letterValance },
   mihrab: { ...DARK, sheets: mihrab, props: mihrabProps, propsDepth: 4, valance: mihrabValance },
   bouquet: { ...LIGHT, sheets: bouquet, props: bouquetProps, propsDepth: 4, valance: bouquetValance },

@@ -4,6 +4,7 @@ import { setupFormats } from "./formats";
 import { setupGallery } from "./gallery";
 import { setupJoy } from "./joy";
 import { setupPhotoViewer } from "./photo-viewer";
+import { setupTour } from "./tour";
 import { setupVenueMaps } from "./venue-map";
 import { setupPlayers } from "./player";
 import { setupVideo } from "./video";
@@ -139,6 +140,7 @@ function setupScenes(): void {
 setupCopyButtons();
 setupCountdowns();
 setupFormats(prefersReducedMotion());
+if (!prefersReducedMotion()) setupTour();
 setupGallery(prefersReducedMotion());
 setupVideo();
 setupAudio();

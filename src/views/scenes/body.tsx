@@ -17,6 +17,7 @@ import { FRANCE_BODY } from "./france";
 import { MEXICO_BODY } from "./mexico";
 import { PORTUGAL_BODY } from "./portugal";
 import { ROSE_BODY } from "./rose-garden";
+import { GEBYOK_BODY } from "./gebyok";
 import { LETTER_BODY } from "./letter";
 import { MIHRAB_BODY } from "./mihrab";
 import { BOUQUET_BODY } from "./bouquet";
@@ -89,6 +90,7 @@ const jawaBand = (
 
 const BODIES: Partial<Record<PageTheme, BodyLook>> = {
   velvet: VELVET_BODY,
+  gebyok: GEBYOK_BODY,
   letter: LETTER_BODY,
   mihrab: MIHRAB_BODY,
   bouquet: BOUQUET_BODY,
