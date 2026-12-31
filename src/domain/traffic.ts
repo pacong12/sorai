@@ -8,7 +8,7 @@ export const TRAFFIC_PERIODS = [1, 7, 30, 90] as const;
 export type Hit = { path: string; query: URLSearchParams; referer: string; userAgent: string; ownHost: string; country: string; secFetchDest: string };
 
 const GUEST_PAGE = /^\/u\/[^/]+$/;
-const SITE_PAGE = /^\/(pricing|wedding-planner|terms|refund|privacy|docs(\/[a-z0-9-]+)?|catalog(\/[a-z0-9_-]+){0,2})?$/;
+const SITE_PAGE = /^\/(pricing|wedding-planner|about|blog(\/[a-z0-9-]+)?|terms|refund|privacy|docs(\/[a-z0-9-]+)?|catalog(\/[a-z0-9_-]+){0,2})?$/;
 
 /** Where a visit is counted. An invitation has no name here, because its address can hold the names of the couple; every other address, such as a private link, is not counted at all. */
 export function areaOf(path: string, locales: readonly string[]): { area: "site"; page: string } | { area: "guest" } | null {

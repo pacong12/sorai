@@ -3,6 +3,7 @@ import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { brand } from "../../config/brand";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_CODES, type Locale } from "../../i18n/locales";
+import { articleLinkNames } from "../../i18n/articles";
 import { plannerTexts } from "../../i18n/planner-texts";
 import type { SiteMessages } from "../../i18n/site-messages";
 import { languageLinks, sitePath } from "../../lib/languages";
@@ -30,10 +31,15 @@ const pageLinks = (m: SiteMessages, locale: Locale) =>
 
 export const GUIDES_PATH = "/docs";
 export const PLANNER_PATH = "/wedding-planner";
+export const ABOUT_PATH = "/about";
+export const BLOG_PATH = "/blog";
+export const articlePath = (slug: string) => `${BLOG_PATH}/${slug}`;
 
 export const LEGAL_PATHS: Record<LegalPage, string> = { terms: "/terms", privacy: "/privacy", refund: "/refund" };
 
 const legalLinks = (m: SiteMessages, locale: Locale) => LEGAL_PAGES.map((page) => [sitePath(LEGAL_PATHS[page], locale), m.legal[page]] as const);
+
+const articleLinks = (locale: Locale) => [[sitePath(BLOG_PATH, locale), articleLinkNames(locale).blog] as const, [sitePath(ABOUT_PATH, locale), articleLinkNames(locale).about] as const];
 
 /** What a buyer agrees to, next to the prices. */
 export function LegalLinks({ m, locale }: { m: SiteMessages; locale: Locale }) {
@@ -141,7 +147,7 @@ function SmallScreenMenu({ m, locale }: { m: SiteMessages; locale: Locale }) {
         </svg>
       </summary>
       <ul class={`${popover} w-60`}>
-        {[...pageLinks(m, locale), [sitePath(PLANNER_PATH, locale), plannerTexts(locale).planner] as const, [sitePath(GUIDES_PATH, locale), m.navGuides] as const, ["/app/login", m.navLogin] as const, ...legalLinks(m, locale)].map(([href, label]) => (
+        {[...pageLinks(m, locale), [sitePath(PLANNER_PATH, locale), plannerTexts(locale).planner] as const, [sitePath(GUIDES_PATH, locale), m.navGuides] as const, ...articleLinks(locale), ["/app/login", m.navLogin] as const, ...legalLinks(m, locale)].map(([href, label]) => (
           <li>
             <a href={href} class="flex min-h-11 items-center rounded-xl px-3 font-medium">
               {label}
@@ -222,7 +228,7 @@ function SiteFooter({ locale, m, path }: ChromeProps) {
           </p>
         </div>
         <ul class="grid grid-cols-2 content-start gap-x-6 md:grid-cols-1">
-          {[...pageLinks(m, locale), [sitePath(PLANNER_PATH, locale), plannerTexts(locale).planner] as const, [sitePath(GUIDES_PATH, locale), m.navGuides] as const, ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const, ...legalLinks(m, locale)].map(([href, label]) => (
+          {[...pageLinks(m, locale), [sitePath(PLANNER_PATH, locale), plannerTexts(locale).planner] as const, [sitePath(GUIDES_PATH, locale), m.navGuides] as const, ...articleLinks(locale), ["/app/login", m.navLogin] as const, ["/app/register", m.start] as const, ...legalLinks(m, locale)].map(([href, label]) => (
             <li>
               <a href={href} class={link}>
                 {label}
