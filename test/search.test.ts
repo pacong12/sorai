@@ -11,6 +11,8 @@ import { BASE_URL, createHarness, type Harness } from "./harness";
 
 let h: Harness;
 const SLOW_MS = 60_000;
+/** Letters of a description; the design and moment come first, so a cut loses only the price. */
+const MOST_SHOWN = 190;
 setDefaultTimeout(SLOW_MS);
 beforeAll(async () => {
   h = await createHarness();
@@ -128,6 +130,22 @@ describe("T-058 search engines and AI assistants", () => {
       const title = (await text(`/${locale}`)).match(/<title>([^<]+)</)?.[1] ?? "";
       if (title.endsWith("Wrenletters")) expect(title.replaceAll("&amp;", "&").length).toBeLessThanOrEqual(60);
     }
+  });
+
+  test("T-135 every listed design has a description of its own that fits a search result", async () => {
+    const listed = [...(await text("/sitemap.xml")).matchAll(/<loc>([^<]+\/design-[^<]+)<\/loc>/g)].map((match) => (match[1] ?? "").slice(BASE_URL.length));
+    expect(listed.length).toBeGreaterThan(400);
+    // The Christmas cards in English, and one invitation in the other languages: a page takes a while to draw.
+    const paths = listed.filter((path) => path.startsWith("/catalog/christmas/") || /^\/[a-z]{2}\/catalog\/baby_shower\/design-cradle$/.test(path));
+    expect(paths.length).toBeGreaterThan(15);
+    const descriptions: string[] = [];
+    for (const path of paths) {
+      const html = await (await h.request(path, { headers: { "accept-language": "" } })).text();
+      const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+      expect(description.replaceAll("&amp;", "&").replaceAll("&#39;", "'").length, path).toBeWithin(30, MOST_SHOWN + 1);
+      descriptions.push(description);
+    }
+    expect(new Set(descriptions).size).toBe(descriptions.length);
   });
 
   test("T-101 IndexNow finds its key, and the script that uses it reads the same one", async () => {
