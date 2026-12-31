@@ -132,6 +132,7 @@ export const hi: DashboardMessages = {
     campus: "दीक्षांत समारोह",
     fireworks: "आतिशबाज़ी",
     velvet: "मखमली पर्दा",
+    gebyok: "नक्काशीदार द्वार",
     letter: "मुहरबंद पत्र",
     mihrab: "मिहराब",
     bouquet: "जलरंग फूल",

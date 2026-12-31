@@ -132,6 +132,7 @@ export const zh: DashboardMessages = {
     campus: "毕业典礼",
     fireworks: "烟花",
     velvet: "天鹅绒幕布",
+    gebyok: "雕花木门",
     letter: "火漆信",
     mihrab: "米哈拉布",
     bouquet: "水彩花",

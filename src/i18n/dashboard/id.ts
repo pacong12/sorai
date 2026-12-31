@@ -138,6 +138,7 @@ export const id = {
     campus: "Wisuda",
     fireworks: "Kembang api",
     velvet: "Tirai beludru",
+    gebyok: "Gebyok",
     letter: "Surat bersegel",
     mihrab: "Mihrab",
     bouquet: "Bunga cat air",

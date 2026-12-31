@@ -132,6 +132,7 @@ export const pt: DashboardMessages = {
     campus: "Formatura",
     fireworks: "Fogos de artifício",
     velvet: "Cortina de veludo",
+    gebyok: "Portas entalhadas",
     letter: "Carta lacrada",
     mihrab: "Mihrab",
     bouquet: "Flores em aquarela",

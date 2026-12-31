@@ -132,6 +132,7 @@ export const en: DashboardMessages = {
     campus: "Graduation",
     fireworks: "Fireworks",
     velvet: "Velvet curtain",
+    gebyok: "Carved doors",
     letter: "Sealed letter",
     mihrab: "Mihrab",
     bouquet: "Watercolor flowers",

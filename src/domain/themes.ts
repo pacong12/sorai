@@ -17,6 +17,7 @@ type ThemeSpec = {
  */
 export const PAGE_THEMES = {
   velvet: { label: "Tirai Beludru", depth: "2d", motion: "Tirai beludru dibuka, lampu gantung menyala, dan serbuk emas" },
+  gebyok: { label: "Gebyok", country: "ID", depth: "2d", motion: "Pintu jati berukir terbuka, tamu berjalan menyusuri rumah adat Jawa sampai pelaminan (three.js)" },
   letter: { label: "Surat Bersegel", depth: "2d", motion: "Amplop dibuka, kartu naik, dan kupu-kupu" },
   mihrab: { label: "Lorong Mihrab", depth: "2d", motion: "Berjalan melewati lengkung demi lengkung, lampu kuningan menyala" },
   bouquet: { label: "Bunga Cat Air", depth: "2d", motion: "Sapuan cat air merekah menjadi bunga" },
@@ -41,6 +42,9 @@ export const PAGE_THEMES = {
   france: { label: "Prancis", country: "FR", depth: "3d", motion: "Menara Eiffel tersusun, balon udara, dan kelopak lavender" },
   alpine: { label: "Desa Salju", country: "DE", depth: "3d", motion: "Bola kaca digoyang, salju berputar, dan jendela desa menyala" },
 } as const satisfies Record<string, ThemeSpec>;
+
+/** T-134: its long page is a walk through a house in 3D (src/views/public/formats/tour.tsx). */
+export const TOUR_THEME = "gebyok";
 
 export type PageTheme = keyof typeof PAGE_THEMES;
 

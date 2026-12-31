@@ -1,0 +1,452 @@
+/* The carved doors: teak, gold and batik (drawings in src/views/scenes/gebyok.tsx). */
+[data-body="gebyok"] {
+  --stage: var(--d-dark);
+  --mat: 0.7rem;
+  --mat-color: var(--d-teak);
+  --mat-edge: var(--d-gold);
+  --mat-line: var(--d-gold);
+  --mat-radius: 0;
+  --pane: 0;
+  --batik:
+    radial-gradient(ellipse 0.34rem 0.8rem at 50% 50%, #0000 88%, color-mix(in oklab, var(--d-gold) 45%, #0000) 92% 100%, #0000 101%) 0 0 / 2.4rem 2.4rem,
+    radial-gradient(ellipse 0.8rem 0.34rem at 50% 50%, #0000 88%, color-mix(in oklab, var(--d-gold) 45%, #0000) 92% 100%, #0000 101%) 1.2rem 1.2rem / 2.4rem 2.4rem;
+}
+[data-body="gebyok"] .page-stage::before {
+  background: var(--batik);
+  opacity: 0.5;
+}
+[data-body="gebyok"] .page-stage .page-heading {
+  color: var(--d-gold);
+}
+/* Paper in a gilded frame */
+[data-body="gebyok"] .card {
+  border: 1.5px solid var(--d-gold);
+  border-radius: 0.3rem;
+  background: var(--color-base-100);
+  box-shadow: inset 0 0 0 0.3rem var(--color-base-100), inset 0 0 0 calc(0.3rem + 1px) color-mix(in oklab, var(--d-gold) 60%, #0000);
+}
+[data-body="gebyok"] .card > .card-body {
+  padding: 1.6rem 1.4rem;
+}
+[data-body="gebyok"] .page-tile {
+  border: 1.5px solid var(--d-gold);
+  border-radius: 0.3rem;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+[data-body="gebyok"] .page-tile > * {
+  color: inherit;
+}
+[data-body="gebyok"] .page-lines {
+  border: 0;
+  border-block: 3px double var(--d-gold);
+  border-radius: 0;
+  background: var(--color-base-200);
+}
+[data-body="gebyok"] .page-open {
+  border: 0;
+  padding-inline: 2.2rem;
+  box-shadow: 0 0 2rem color-mix(in oklab, var(--d-glow) 45%, #0000);
+}
+[data-body="gebyok"] .page-menu {
+  border: 0;
+  background: var(--d-dark);
+  color: #fffaf0;
+}
+[data-body="gebyok"] .page-menu .btn-ghost {
+  color: inherit;
+}
+[data-body="gebyok"] .envelope {
+  --paper: var(--color-primary);
+}
+[data-body="gebyok"] .envelope-seal {
+  background: var(--color-secondary);
+  color: var(--color-secondary-content);
+}
+[data-body="gebyok"] :is(.sheet, .story-paper, .fold-face, .book-page) {
+  outline: 2px solid var(--d-gold);
+  outline-offset: -0.6rem;
+}
+[data-body="gebyok"] .story-slide[data-slide="cover"] {
+  padding-top: max(7svh, 6.25rem);
+}
+.framed-photo[data-frame="gebyok-arch"] {
+  aspect-ratio: 300 / 400;
+}
+.framed-photo[data-frame="gebyok-arch"] > img {
+  inset: 34.4% 14% 6%;
+  width: 72%;
+  height: 59.6%;
+}
+.framed-photo[data-frame="gebyok-ring"] {
+  aspect-ratio: 1;
+}
+.framed-photo[data-frame="gebyok-ring"] > img {
+  inset: 13.5%;
+  width: 73%;
+  height: 73%;
+  border-radius: 50%;
+}
+.framed-photo[data-frame="gebyok-tall"] {
+  aspect-ratio: 300 / 380;
+}
+.framed-photo[data-frame="gebyok-tall"] > img {
+  inset: 8.6% 10.8%;
+  width: 78.4%;
+  height: 82.8%;
+}
+.framed-photo[data-frame="gebyok-wide"] {
+  aspect-ratio: 300 / 210;
+}
+.framed-photo[data-frame="gebyok-wide"] > img {
+  inset: 12.6% 8.8%;
+  width: 82.4%;
+  height: 74.8%;
+}
+
+/* The walk through the house. Until src/client/tour.ts has it ready, and wherever it cannot be, these are the parts of a long page. */
+.tour-only {
+  display: none;
+}
+.tour-room {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  outline: none;
+}
+main:not([data-tour="on"]) .tour-room:not(:has(> :not(.tour-only))) {
+  display: none;
+}
+.tour-paper {
+  display: contents;
+}
+main[data-tour="loading"] > * {
+  visibility: hidden;
+}
+main[data-tour] {
+  min-height: 100svh;
+  background: #0d0705;
+}
+html:has(main[data-tour="on"]) {
+  overflow: hidden;
+  background: #0d0705;
+}
+main[data-tour="on"] {
+  color: #fff6e0;
+
+  .plain-only,
+  .scene,
+  .valance,
+  .motion,
+  [data-cover-photo]:where(header *) {
+    display: none;
+  }
+  .tour-only {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  [data-reveal],
+  [data-cover] > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .tour-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: tour-in 900ms ease-out backwards;
+  }
+  > header {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: none;
+    transition: opacity 700ms, visibility 0s 700ms;
+  }
+  > header > [data-cover] {
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+    max-width: none;
+    text-align: center;
+    padding-inline: 1.5rem;
+    padding-block: max(5.5svh, 2rem) max(5svh, 1.5rem);
+    text-shadow: 0 1px 14px #000;
+  }
+  > header h1 {
+    max-width: 22rem;
+    font-size: clamp(2rem, min(11vw, 6svh), 3.3rem);
+    line-height: 1.1;
+  }
+  > header .page-open {
+    margin-top: auto;
+  }
+  &:is([data-opening], [data-inside]) > header {
+    opacity: 0;
+    visibility: hidden;
+  }
+  > .page-body {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  > .page-body::-webkit-scrollbar {
+    display: none;
+  }
+  &:not([data-inside]) > .page-body {
+    visibility: hidden;
+  }
+  .tour-room {
+    height: 100svh;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 2.75rem 1.25rem calc(7.5rem + env(safe-area-inset-bottom));
+    text-align: center;
+    text-shadow: 0 1px 12px #000a, 0 0 3px #000a;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .tour-room > * {
+    max-width: min(100%, 27rem);
+  }
+  .tour-room > p:not(.tour-title) {
+    max-width: 15rem;
+    font-size: 0.95rem;
+    opacity: 1;
+  }
+  .tour-room .framed-photo {
+    --photo: clamp(5rem, 15svh, 8rem);
+  }
+  .tour-title {
+    max-width: 15rem;
+    font-family: var(--font-card);
+    font-size: clamp(1.9rem, 9vw, 2.7rem);
+    line-height: 1.08;
+    color: #ffdf9c;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  [data-room="wall"],
+  [data-room="gallery"] {
+    justify-content: flex-end;
+    background: linear-gradient(#0000 55%, #0d0705e0 80%);
+  }
+  [data-room="wall"] .tour-title {
+    max-width: 22rem;
+  }
+  .tour-caption {
+    font-size: 0.95rem;
+  }
+  p.tour-caption {
+    font-size: clamp(1.9rem, 9vw, 2.7rem);
+  }
+  [data-room="seat"] {
+    justify-content: flex-start;
+    padding-top: 22svh;
+  }
+  [data-room="seat"] .music {
+    max-width: 16rem;
+    border-radius: 1rem;
+    padding: 0.6rem 0.9rem;
+    background: #0d070566;
+    color: #ffdf9c;
+  }
+  [data-room="seat"] .music .range {
+    color: #f0c674;
+  }
+  [data-room="seat"] .music * {
+    opacity: 1;
+  }
+  [data-room="seat"] footer {
+    padding: 0;
+  }
+  /* A sheet of paper in the room, as long as what is on it but never longer than the screen */
+  .tour-paper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    border: 2px solid var(--d-gold);
+    outline: 1px solid color-mix(in oklab, var(--d-gold) 70%, #0000);
+    outline-offset: 0.25rem;
+    border-radius: 0.4rem;
+    padding: 1.5rem 1.15rem;
+    background: var(--color-base-100);
+    box-shadow: 0 1.5rem 3rem -0.5rem #000a;
+    color: var(--color-base-content);
+    text-align: start;
+    text-shadow: none;
+    scrollbar-width: thin;
+  }
+  .tour-paper [data-countdown] > div {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .tour-paper [data-countdown] .countdown {
+    font-size: 1.9rem;
+  }
+  .tour-paper .page-tile:has([data-unit]) {
+    min-width: 0;
+    flex: 1;
+    padding: 0.6rem 0.25rem;
+  }
+  > .page-body .tour-paper :is(#events, #gifts, #wishes):not(#x) {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-tour-flash] {
+    flex: none;
+    width: 100%;
+    text-shadow: none;
+  }
+  [data-tour-flash] > .alert {
+    margin: 0;
+    background: var(--color-base-100);
+    color: var(--color-base-content);
+  }
+  .music-dock {
+    z-index: 6;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+/* A phone on its side: the words of the cover stand beside the doors */
+@media (max-height: 30rem) and (orientation: landscape) {
+  main[data-tour="on"] {
+    > header > [data-cover] {
+      align-items: flex-start;
+      text-align: start;
+    }
+    > header h1 {
+      max-width: 32vw;
+      font-size: 1.8rem;
+    }
+    > header .page-open {
+      align-self: center;
+    }
+    .tour-room {
+      padding: 2rem 1.25rem 5.75rem;
+      gap: 0.4rem;
+    }
+    .tour-room .framed-photo {
+      display: none;
+    }
+    .tour-title,
+    p.tour-caption {
+      font-size: 1.5rem;
+    }
+    [data-room="seat"] {
+      padding-top: 2.5rem;
+    }
+    .tour-room[data-room="curtain"] > :not(.tour-paper) {
+      max-width: 10.5rem;
+      font-size: 0.85rem;
+    }
+    .tour-room[data-room="curtain"] .tour-title {
+      font-size: 1.3rem;
+    }
+  }
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+  }
+}
+.tour-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 4.5rem calc(0.9rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+  transition: opacity 700ms;
+}
+.tour-nav[hidden],
+main:not([data-inside]) > .tour-nav {
+  display: none;
+}
+.tour-nav > button {
+  max-width: 100%;
+  pointer-events: auto;
+}
+.tour-nav > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tour-nav > ol {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.tour-nav li {
+  flex: 0 1 1.65rem;
+  min-width: 0;
+}
+.tour-nav a {
+  display: grid;
+  place-items: center;
+  height: 2.25rem;
+  pointer-events: auto;
+}
+.tour-nav a::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 1rem;
+  background: #fff6e099;
+  transition: width 300ms;
+}
+.tour-nav a[aria-current]::after {
+  width: 1rem;
+  background: #f0c674;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gebyok-light {
+    animation: gebyok-lamp 3.4s ease-in-out infinite alternate;
+  }
+  .gebyok-strand {
+    animation: gebyok-sway 3.2s ease-in-out calc(var(--step, 0ms) * -4) infinite alternate;
+  }
+  /* Where nobody has to press a button, the doors open by themselves */
+  [data-body="gebyok"]:not([data-format="scroll"]) .gebyok-door {
+    animation: gebyok-open 2.6s cubic-bezier(0.5, 0, 0.2, 1) 900ms forwards;
+  }
+}
+@keyframes gebyok-lamp {
+  from {
+    opacity: 0.72;
+  }
+}
+@keyframes gebyok-sway {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+@keyframes gebyok-open {
+  to {
+    transform: scaleX(0.26);
+  }
+}

@@ -154,6 +154,96 @@
 }
 
 @plugin "daisyui/theme" {
+  name: "gebyok";
+  color-scheme: light;
+  --color-base-100: #fffaf0;
+  --color-base-200: #f4e8d3;
+  --color-base-300: #dfcba8;
+  --color-base-content: #2a1710;
+  --color-primary: #0b3a2e;
+  --color-primary-content: #fffaf0;
+  --color-secondary: #f0c674;
+  --color-secondary-content: #1f1a1c;
+  --color-accent: #9b2a2c;
+  --color-accent-content: #fffaf0;
+  --color-neutral: #2a1408;
+  --color-neutral-content: #fffaf0;
+  --color-info: oklch(65% 0.12 240);
+  --color-info-content: oklch(98% 0.01 240);
+  --color-success: oklch(62% 0.13 155);
+  --color-success-content: oklch(98% 0.01 155);
+  --color-warning: oklch(80% 0.14 75);
+  --color-warning-content: oklch(28% 0.05 70);
+  --color-error: oklch(58% 0.2 27);
+  --color-error-content: oklch(98% 0.01 27);
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+[data-theme="gebyok"] {
+  --d-cloth: #0b3a2e;
+  --d-fold: #0f4a3b;
+  --d-red: #9b2a2c;
+  --d-teak: #5a2d17;
+  --d-dark: #1f0e07;
+  --d-gold: #d9a03f;
+  --d-shine: #ffe2a0;
+  --d-glow: #f0a44c;
+}
+
+[data-theme="gebyok"][data-tint="navy"] {
+  --color-base-100: #fffaf0;
+  --color-base-200: #f4e8d3;
+  --color-base-300: #dfcba8;
+  --color-base-content: #2a1710;
+  --color-primary: #10295c;
+  --color-primary-content: #fffaf0;
+  --color-secondary: #f0c674;
+  --color-secondary-content: #1f1a1c;
+  --color-accent: #9b2a2c;
+  --color-accent-content: #fffaf0;
+  --color-neutral: #2a1408;
+  --color-neutral-content: #fffaf0;
+  --d-cloth: #10295c;
+  --d-fold: #183571;
+  --d-red: #9b2a2c;
+  --d-teak: #5a2d17;
+  --d-dark: #1f0e07;
+  --d-gold: #d9a03f;
+  --d-shine: #ffe2a0;
+  --d-glow: #f0a44c;
+}
+
+[data-theme="gebyok"][data-tint="maroon"] {
+  --color-base-100: #fffaf0;
+  --color-base-200: #f4e8d3;
+  --color-base-300: #dfcba8;
+  --color-base-content: #2a1710;
+  --color-primary: #54101c;
+  --color-primary-content: #fffaf0;
+  --color-secondary: #f0c674;
+  --color-secondary-content: #1f1a1c;
+  --color-accent: #b5651d;
+  --color-accent-content: #fffaf0;
+  --color-neutral: #2a1408;
+  --color-neutral-content: #fffaf0;
+  --d-cloth: #54101c;
+  --d-fold: #6a1726;
+  --d-red: #b5651d;
+  --d-teak: #5a2d17;
+  --d-dark: #1f0e07;
+  --d-gold: #d9a03f;
+  --d-shine: #ffe2a0;
+  --d-glow: #f0a44c;
+}
+
+@plugin "daisyui/theme" {
   name: "letter";
   color-scheme: light;
   --color-base-100: #fffdf8;
