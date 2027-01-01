@@ -12,7 +12,7 @@ Rosh Hashanah dimulai saat matahari terbenam pada Jumat, 1 Oktober 2027, dan ber
 = Rekan kerja | Shanah Tovah untuk Anda dan keluarga. Semoga tahun baru membawa kesehatan dan kedamaian.
 = Teman | Shanah Tovah! Semoga tahunmu semanis madu dan setenang ponsel yang dimatikan.
 ## Yom Kippur berbeda
-Sepuluh hari kemudian, mulai petang 10 Oktober, umat Yahudi berpuasa dan memohon ampun. Ini hari yang khidmat. Ucapkan *G'mar chatimah tovah* atau cukup:
+Pada hari kesepuluh tahun baru itu, mulai petang 10 Oktober, umat Yahudi berpuasa dan memohon ampun. Ini hari yang khidmat. Ucapkan *G'mar chatimah tovah* atau cukup:
 = Yom Kippur | Semoga puasamu lancar dan bermakna.
 ## Bila Anda mengatur jadwal kerja
 Hindari rapat penting, tenggat, dan ujian pada hari-hari ini. Mengingatnya tanpa diminta adalah ucapan yang paling dihargai.`,
@@ -27,7 +27,7 @@ Rosh Hashanah begins at sunset on Friday 1 October 2027 and lasts until 3 Octobe
 = Friend | Shanah Tovah! May your year be as sweet as honey and as calm as a phone that is switched off.
 = Host | Thank you for having me at your table. I will never look at apples the same way.
 ## Yom Kippur is different
-Ten days later, from the evening of 10 October, many Jews fast and ask for forgiveness. It is a solemn day. Say *G'mar chatimah tovah*, or simply:
+On the tenth day of the new year, from the evening of 10 October, many Jews fast and ask for forgiveness. It is a solemn day. Say *G'mar chatimah tovah*, or simply:
 = Yom Kippur | I wish you an easy and meaningful fast.
 ## If you plan work or school
 Keep big meetings, deadlines and exams away from these days. Remembering without being asked is the greeting people value most.
@@ -318,7 +318,7 @@ Run for a week or two before the official day. Small mistakes are better in fron
 `# Ucapan Diwali 2027 untuk teman, tetangga, dan kantor
 > Arti Diwali, kapan dirayakan di 2027, contoh ucapan Shubh Deepavali, undangan pesta lampu, dan etika saat diundang.
 ## Festival cahaya
-Diwali, atau Deepavali, merayakan kemenangan cahaya atas gelap. Umat Hindu, Sikh, dan Jain merayakannya dengan kisah yang berbeda-beda. Tahun 2027 hari utamanya sekitar 28 atau 29 Oktober. Tanggal pastinya berbeda menurut daerah, jadi tanyakan kepada teman Anda.
+Diwali, atau Deepavali, merayakan kemenangan cahaya atas gelap. Umat Hindu, Sikh, dan Jain merayakannya dengan kisah yang berbeda-beda. Tahun 2027 hari utamanya Jumat, 29 Oktober di sebagian besar India, dan Kamis, 28 Oktober di Singapura. Tanggalnya berbeda menurut daerah, jadi tanyakan kepada teman Anda.
 ## Contoh ucapan
 = Umum | Shubh Deepavali! Semoga cahaya memenuhi rumahmu dan manisan memenuhi mejamu.
 = Rekan kerja | Happy Diwali untuk Anda dan keluarga. Semoga tahun yang baru membawa kemakmuran dan ketenangan.
@@ -334,7 +334,7 @@ Diwali, atau Deepavali, merayakan kemenangan cahaya atas gelap. Umat Hindu, Sikh
 `# Diwali greetings for friends, neighbours and colleagues
 > What Diwali celebrates, when it falls in 2027, happy Diwali messages, party invitation wording, and manners if you are invited.
 ## The festival of lights
-Diwali, or Deepavali, celebrates light over darkness. Hindus, Sikhs and Jains each tell their own story about it. In 2027 the main day is around 28 or 29 October. It differs by region, so ask your friends which day they keep.
+Diwali, or Deepavali, celebrates light over darkness. Hindus, Sikhs and Jains each tell their own story about it. In 2027 the main day is Friday 29 October in most of India and Thursday 28 October in Singapore. It differs by region, so ask your friends which day they keep.
 ## Messages to copy
 = Simple | Happy Diwali! May light fill your home and sweets fill your table.
 = In Hindi | *Shubh Deepavali!* Wishing you a bright and peaceful year.

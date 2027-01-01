@@ -271,7 +271,7 @@ Look at the background. An address on an envelope or a calendar on the fridge ca
 - Kotak untuk mainan layak pakai yang akan disumbangkan.
 ## Tamu yang tidak merayakan
 = Untuk tetangga | Kami merayakan Natal, dan rumah kami akan lebih ramai dengan Anda. Makanannya halal, dan tidak ada ibadah di acara ini.
-Katakan apa adanya, supaya mereka bisa memilih dengan nyaman.
+Tulis "halal" hanya bila bahan dan dapurnya memang terjamin. Katakan apa adanya, supaya mereka bisa memilih dengan nyaman.
 @ /catalog/christmas | Lihat desain Natal`,
 `# Christmas party invitation wording for home and office
 > Christmas invitation wording for a family open house, a church, a school play or friends on Christmas Eve, and ideas for the party.

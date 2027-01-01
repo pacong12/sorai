@@ -419,7 +419,7 @@ Write one letter every year and keep them in the same box. In ten years, that bo
 `# Ucapan Waisak 2571 BE untuk teman dan rekan
 > Contoh ucapan Hari Raya Waisak 2027, arti tiga peristiwa yang diperingati, dan etika bila ingin melihat perayaannya di Borobudur.
 ## Tiga peristiwa, satu hari
-Waisak 2571 BE jatuh pada Kamis, 20 Mei 2027. Umat Buddha memperingati kelahiran Siddhartha Gautama, pencerahannya, dan wafatnya. Di negara lain tanggalnya bisa berbeda beberapa hari.
+Waisak 2571 BE jatuh pada Kamis, 20 Mei 2027. Umat Buddha memperingati kelahiran Siddhartha Gautama, pencerahannya, dan wafatnya (Parinibbana). Di negara lain tanggalnya bisa berbeda beberapa hari.
 ## Contoh ucapan
 = Umum | Selamat Hari Raya Waisak 2571 BE. Semoga semua makhluk hidup berbahagia.
 = Rekan kerja | Selamat Waisak untuk Pak Budi dan keluarga. Semoga ketenangan hari ini menyertai sepanjang tahun.
@@ -434,7 +434,7 @@ Waisak 2571 BE jatuh pada Kamis, 20 Mei 2027. Umat Buddha memperingati kelahiran
 `# Vesak Day greetings and what the day celebrates
 > Vesak wishes for friends and colleagues, the three events the day remembers, and manners for visiting a temple or Borobudur.
 ## Three events in one day
-Vesak, or Wesak, honours the birth of Siddhartha Gautama, his enlightenment and his passing. Indonesia, Singapore and Malaysia celebrate around 20 May 2027. In Korea, Japan and elsewhere the date differs.
+Vesak, or Wesak, honours the birth of Siddhartha Gautama, his enlightenment and his passing (Parinirvana). Indonesia, Singapore and Malaysia celebrate around 20 May 2027. In Korea, Japan and elsewhere the date differs.
 ## Greetings to copy
 = Simple | Happy Vesak Day. May all beings be happy.
 = Colleague | Wishing you and your family a peaceful Vesak.
