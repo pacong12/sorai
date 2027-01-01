@@ -32,7 +32,7 @@ A picture of that very guest at your party is a small present that hardly anybod
 @ /catalog/thank_you | Make a thank-you card`),
   post("eid-al-fitr-greetings", "2027-02-03", "eid_fitr/card-mihrab",
 `# Ucapan Idulfitri 1448 H untuk keluarga dan rekan kerja
-> Contoh ucapan Lebaran 2027 yang tulus: untuk orang tua, atasan, sahabat, mantan, dan keluarga yang tidak bisa mudik.
+> Contoh ucapan Lebaran 2027 yang tulus: untuk orang tua, atasan, sahabat, yang lama berselisih, dan keluarga yang tidak bisa mudik.
 ## Lebaran 2027
 Pemerintah menetapkan libur Idulfitri 1448 H pada 10 dan 11 Maret 2027. Kepastian 1 Syawal tetap menunggu sidang isbat.
 ## Untuk keluarga
@@ -503,7 +503,7 @@ Tukang dan toko baru buka penuh sekitar seminggu setelah Lebaran. Selesaikan baj
 `# Planning a wedding right after Eid
 > Why so many Muslim couples marry in Shawwal, when to send invitations so they do not get lost in Eid messages, and what to write.
 ## A popular month
-Shawwal follows Ramadan. In 2027 it runs from about 10 March to early April. Families are already together, and many consider it a good month to marry, as tradition says the Prophet Muhammad and Aisha did. Venues and caterers fill up early.
+Shawwal follows Ramadan. In 2027 it runs from about 10 March to early April. Families are already together, and many consider it a blessed month to marry. Venues and caterers fill up early.
 ## Send at the right moment
 - Share the date before Ramadan, so relatives can combine it with their trip home.
 - Send the invitation in the middle of Ramadan.

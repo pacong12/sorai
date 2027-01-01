@@ -57,7 +57,7 @@ Lunar New Year falls on Saturday 6 February 2027 and opens the Year of the Goat.
 - *Gong Xi Fa Cai* (Mandarin): may you be prosperous.
 - *Gong Hei Fat Choy* (Cantonese): the same wish.
 - *Xin Nian Kuai Le* (Mandarin): happy new year.
-- *Chúc Mừng Năm Mới* (Vietnamese) and *Saehae Bok Mani Badeuseyo* (Korean): the greetings for Tết and Seollal, which share the day.
+- *Chúc Mừng Năm Mới* (Vietnamese) and *Saehae Bok Mani Badeuseyo* (Korean): the greetings for Tết, also on 6 February, and for Seollal, which Korea celebrates a day later in 2027, on Sunday 7 February.
 ## For family
 = Parents | Happy New Year, Mum and Dad. Thank you for keeping this home so warm. May the year bring you health and a full table.
 = Grandparents | Happy New Year, Grandma and Grandpa. We wish you long life and good health, and we cannot wait for dinner together.
@@ -389,7 +389,7 @@ Cap Go Meh menutup rangkaian Imlek pada hari ke-15, malam bulan purnama pertama.
 - Di banyak kota Asia, orang menyalakan lampion dan makan *tangyuan*, bola ketan yang melambangkan kebersamaan.
 ## Contoh ucapan dan undangan
 = Ucapan | Selamat Cap Go Meh! Semoga terangnya bulan malam ini menemani langkahmu sepanjang tahun.
-= Undangan makan | Lontong Cap Go Meh sudah di panci besar. Datang ke rumah Sabtu sore ya, kita tutup Imlek bersama.
+= Undangan makan | Lontong Cap Go Meh sudah di panci besar. Datang ke rumah Sabtu selepas Magrib ya, supaya yang berpuasa bisa ikut. Kita tutup Imlek bersama.
 = Untuk yang jauh | Bulan yang sama terlihat dari jendelaku dan jendelamu. Selamat Cap Go Meh, sampai ketemu tahun depan.
 @ /catalog/lunar_new_year | Lihat kartu Imlek`,
 `# Lantern Festival 2027: meaning, greetings and invitations

@@ -217,7 +217,7 @@ Tahun 2027, 17 Agustus jatuh pada hari Selasa. Banyak kampung menggelar lomba pa
 ## Contoh undangan
 = Lomba | Karung sudah dijahit, kerupuk sudah digantung. Warga RT 05, kami tunggu di lapangan hari Sabtu pukul 07.30!
 = Malam tirakatan | Mengundang seluruh warga berkumpul Senin, 16 Agustus, pukul 19.30 di balai warga, untuk doa bersama dan mendengar cerita para sesepuh.
-= Upacara | Dengan hormat, kami mengundang Bapak/Ibu menghadiri upacara bendera pada Selasa, 17 Agustus 2027, pukul 07.00. Pakaian: batik atau putih merah.
+= Upacara | Dengan hormat, kami mengundang Bapak/Ibu menghadiri upacara bendera pada Selasa, 17 Agustus 2027, pukul 07.00. Pakaian: batik atau merah putih.
 ## Lomba untuk semua umur
 - *Balita:* memindahkan bola warna.
 - *Anak:* balap karung, makan kerupuk.

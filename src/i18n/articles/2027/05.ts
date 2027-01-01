@@ -71,7 +71,7 @@ The calendar counts from the Hijrah, when the Prophet Muhammad and his followers
 ## Pendek dan tulus
 Tidak ada kata yang memperbaiki keadaan, dan tidak ada yang mengharapkannya dari Anda. Hadir saja sudah berarti.
 ## Contoh ucapan
-= Islami | Innalillahi wa inna ilaihi raji'un. Semoga almarhumah diterima di sisi Allah SWT dan keluarga diberi kesabaran.
+= Islami | Inna lillahi wa inna ilaihi raji'un. Semoga almarhumah diterima di sisi Allah SWT dan keluarga diberi kesabaran.
 = Kristiani | Turut berdukacita sedalam-dalamnya. Semoga Tuhan memeluk keluarga dengan penghiburan-Nya.
 = Umum | Saya sangat sedih mendengar kepergian Bapak. Beliau selalu menyapa saya lebih dulu. Saya akan merindukannya.
 = Rekan kerja | Kami turut berduka. Ambil waktu selama yang dibutuhkan, pekerjaan ada yang menjaga.
@@ -362,7 +362,7 @@ Give a window, such as 10 am to 2 pm, so that people come and go and he can rest
 `# Ayat dan kutipan untuk undangan pernikahan
 > Ayat Al-Qur'an dan Alkitab yang sering dipakai di undangan pernikahan, kutipan umum, dan cara menulisnya dengan benar.
 ## Untuk undangan Islami
-= QS Ar-Rum 30:21 | Di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.
+= QS Ar-Rum 30:21 | Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.
 Salin dari mushaf atau situs Kementerian Agama, bukan dari undangan orang lain. Satu huruf Arab yang salah bisa mengubah arti.
 ## Untuk undangan Kristiani
 = 1 Korintus 13:4 | Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Ia tidak memegahkan diri dan tidak sombong.
@@ -380,10 +380,10 @@ Salin dari mushaf atau situs Kementerian Agama, bukan dari undangan orang lain. 
 > Bible and Quran verses often used on wedding invitations, plain lines without religion, and how to quote them correctly.
 ## From the Bible
 = 1 Corinthians 13:4 | Love is patient, love is kind. It does not envy, it does not boast, it is not proud.
-= Song of Songs 3:4 | I have found the one whom my soul loves.
+= Song of Songs 3:4 | I found him whom my soul loves.
 = Colossians 3:14 | And over all these virtues put on love, which binds them all together in perfect unity.
 ## From the Quran
-= Ar-Rum 30:21 | And among His signs is that He created for you mates from among yourselves, that you may find tranquillity in them; and He placed between you affection and mercy.
+= Ar-Rum 30:21 | And of His signs is that He created for you from yourselves mates that you may find tranquility in them; and He placed between you affection and mercy.
 If you add the Arabic, copy it from a trusted edition, not from somebody else's invitation. One wrong letter can change the meaning.
 ## Without religion
 = Simple | Out of two stories, we have chosen to write one.

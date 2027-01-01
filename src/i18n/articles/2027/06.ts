@@ -426,7 +426,7 @@ Dalam adat Jawa, *ngunduh mantu* adalah acara keluarga mempelai pria menyambut m
 ## Contoh undangan
 = Resmi | Dengan memohon rahmat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i pada acara ngunduh mantu putra kami, Arif Wibowo, dengan Dina Lestari.
 = Hangat | Putra kami pulang membawa kabar bahagia, dan seorang putri untuk keluarga kami. Datanglah berkenalan dengannya.
-= Bahasa Jawa | Kanthi nyuwun berkahing Gusti, kula sabrayat ngaturi rawuh panjenengan wonten ing adicara ngundhuh mantu.
+= Bahasa Jawa | Kanthi nyuwun berkahing Gusti, kula sabrayat ngaturi panjenengan rawuh wonten ing adicara ngundhuh mantu.
 ## Susunan singkat
 1. Rombongan mempelai tiba dan disambut.
 2. Prosesi minum air dan menginjakkan kaki di kain, sesuai kebiasaan keluarga.

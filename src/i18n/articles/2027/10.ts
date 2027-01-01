@@ -273,7 +273,7 @@ Keluarga calon pengantin pria mengantar seserahan ke rumah calon pengantin wanit
 4. Pengembalian sebagian isi baki.
 5. Makan bersama.
 ## Isi baki
-Jumlahnya genap. Umumnya buah, kue, pakaian, lilin, arak, dan perhiasan. Setiap keluarga punya kebiasaan sendiri, jadi tanyakan lebih dulu kepada orang tua kedua pihak.
+Jumlahnya genap, tetapi bukan empat, karena bunyinya mirip kata "mati". Umumnya buah, kue, pakaian, lilin, arak, dan perhiasan. Setiap keluarga punya kebiasaan sendiri, jadi tanyakan lebih dulu kepada orang tua kedua pihak.
 ## Contoh undangan
 = Keluarga | Mohon kehadiran Om dan Tante pada acara sangjit Kevin dan Melissa, Minggu, 7 November, pukul 10.00, di rumah keluarga Tan. Busana bernuansa merah.
 = Pembawa baki | Kami butuh delapan orang yang belum menikah dan tidak gampang tertawa. Kamu memenuhi satu syarat. Mau membawa baki?
@@ -290,7 +290,7 @@ In many Chinese families the groom's family brings gifts to the bride's home som
 3. The elders drink and give their blessing, with a red envelope or jewellery.
 4. Younger relatives serve tea to the couple.
 ## What is given
-Gifts come in even numbers: fruit, cakes, clothes, candles, jewellery. Every family does it a little differently, so ask both sets of parents first.
+Gifts come in even numbers, but not in fours, which sound like the word for death: fruit, cakes, clothes, candles, jewellery. Every family does it a little differently, so ask both sets of parents first.
 ## Invitations to copy
 = Betrothal | Please join us as our families meet for Kevin and Melissa's betrothal, Sunday 7 November at ten, at the Tan family home. A touch of red is welcome.
 = Tea ceremony | The tea ceremony is for close family and begins at nine. Please be seated ten minutes before.
@@ -419,7 +419,7 @@ Switch the page off, or remove the address and bank details. Photos may stay. Da
 = Sidi | Kami mengundang keluarga pada peneguhan sidi putri kami, dilanjutkan makan siang bersama.
 ## Meminta orang tua baptis
 = Orang tua baptis | Kami mencari orang yang akan ia telepon saat tidak mau menelepon kami. Itu kamu. Maukah menjadi ayah baptisnya?
-Tanyakan syarat gereja lebih dulu, karena sebagian mewajibkan surat atau kursus.
+Tanyakan syarat gereja lebih dulu. Di Gereja Katolik, wali baptis pada umumnya harus Katolik, sudah menerima Krisma, dan berusia minimal 16 tahun. Sebagian gereja juga meminta surat atau kursus.
 ## Untuk tamu dari agama lain
 Tulis satu kalimat supaya mereka nyaman:
 = Nyaman | Tamu yang tidak beragama Katolik boleh tetap duduk saat komuni.
@@ -435,7 +435,7 @@ Alkitab anak, rosario, buku cerita, atau tabungan kecil atas namanya.
 = Confirmation | We would be glad to have you with us at our daughter's confirmation, and at lunch after it.
 ## Asking a godparent
 = Godparent | We are looking for the person she will call when she does not want to call us. That is you. Will you be her godmother?
-Ask the church first. Some require a letter or a short course.
+Ask the church first. In the Catholic Church a godparent normally has to be a confirmed Catholic of at least 16. Some churches also require a letter or a short course.
 ## For guests of other faiths
 One line makes them comfortable:
 = At ease | If you are not Catholic, you are welcome to stay seated during communion.

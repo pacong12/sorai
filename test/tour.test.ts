@@ -33,7 +33,11 @@ describe("T-134 the walk through a Javanese house", () => {
   });
 
   test("other themes and other formats stay pages without a walk", async () => {
-    for (const path of ["/demo/wedding/java/scroll", `/demo/wedding/${TOUR_THEME}/envelope`, `/demo/birthday_card/${TOUR_THEME}/fold`]) expect(await text(path)).not.toContain("data-tour-rooms");
+    for (const path of ["/demo/wedding/minang/scroll", `/demo/wedding/${TOUR_THEME}/envelope`, `/demo/birthday_card/${TOUR_THEME}/fold`]) {
+      const response = await h.visit(path);
+      expect(response.status).toBe(200);
+      expect(await response.text()).not.toContain("data-tour-rooms");
+    }
   });
 
   test("who sends an answer comes back to the room of that answer", async () => {
