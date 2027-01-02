@@ -76,7 +76,7 @@ export const ms: SiteMessages = {
   payAnywhere: "Di Indonesia melalui QRIS daripada aplikasi bank atau e-dompet. Di negara lain dengan kad atau kaedah lain yang ditawarkan Polar, dalam dolar AS. Halaman diterbitkan sebaik sahaja bayaran diterima.",
   dollarsSoon: "Pembayaran kad dalam dolar AS, melalui Polar, akan dibuka tidak lama lagi.",
   runBy: "Dikendalikan oleh",
-  billItems: { invitation: "Halaman jemputan", card: "Halaman kad ucapan", photo: "Foto", music: "Muzik latar", theme: "Tema premium", recipients: "Lebih 300 penerima", checkin: "Daftar masuk QR tetamu", album: "Album foto tetamu", video: "Video dimuat naik", domain: "Domain sendiri", bundle: "Pakej Lengkap", unbranded: "Kad tanpa nama Wrenletters" },
+  billItems: { invitation: "Halaman jemputan", card: "Halaman kad ucapan", photo: "Foto", music: "Muzik latar", theme: "Tema premium", theme3d: "Paparan 3D, tambahan pada tema premium", recipients: "Lebih 300 penerima", checkin: "Daftar masuk QR tetamu", album: "Album foto tetamu", video: "Video dimuat naik", domain: "Domain sendiri", bundle: "Pakej Lengkap", unbranded: "Kad tanpa nama Wrenletters" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog templat",
   catalogIntro: "Pilih majlis atau perayaan, kemudian buka demo mana-mana templat.",

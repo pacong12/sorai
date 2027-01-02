@@ -1,3 +1,5 @@
+import { themePrice } from "@domain/billing"
+import { is3D } from "@domain/themes"
 import { useState } from "react"
 import { ownFormats } from "@domain/page-formats"
 import { tintsOf } from "@domain/theme-tints"
@@ -78,7 +80,7 @@ function TemplateSection() {
                   <ItemTitle>{template.name}</ItemTitle>
                   {template.suits && <Badge variant="secondary" className="h-auto max-w-full shrink text-start whitespace-normal">{m.suits}</Badge>}
                   <ItemDescription className="text-start">{templateDetail(template.theme)}</ItemDescription>
-                  {template.tier === "premium" && data.prices.theme > 0 && <ItemDescription className="text-start">{`${site.billItems.theme}, ${formatPrice(data.prices.theme, data.prices.currency)}`}</ItemDescription>}
+                  {themePrice(template, data.prices) > 0 && <ItemDescription className="text-start">{`${site.billItems.theme}${is3D(template.theme) ? " 3D" : ""}, ${formatPrice(themePrice(template, data.prices), data.prices.currency)}`}</ItemDescription>}
                 </ItemContent>
               </Label>
               <ItemActions>

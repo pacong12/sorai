@@ -1,15 +1,12 @@
+import { hasGraphics, isWeakDevice } from "./device";
 import { loadScript } from "./lazy";
 import { startSong } from "./player";
 
-type Device = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-const LITTLE_MEMORY = 2;
 /** On a slow connection the guest reads the page as it is instead. */
-const LONGEST_WAIT_MS = 9000;
+const LONGEST_WAIT_MS = 12000;
 
 export type House = { main: HTMLElement; cover: HTMLElement; inside: HTMLElement; rooms: HTMLElement[]; nav: HTMLElement };
 export type Walk = { /** The doors swing open. */ open: () => void; /** To a room without the way there, counted from 0. */ goTo: (room: number) => void; stop: () => void };
-
-const hasGraphics = () => document.createElement("canvas").getContext("webgl2") !== null;
 
 /** T-134: three.js comes only to pages that are a house to walk through, and only after everything a guest reads is there. */
 export function setupTour(): void {
@@ -17,8 +14,7 @@ export function setupTour(): void {
   const main = inside?.closest("main");
   const cover = main?.querySelector<HTMLElement>(":scope > header");
   const nav = main?.querySelector<HTMLElement>("[data-tour-nav]");
-  const { connection, deviceMemory = LITTLE_MEMORY + 1 } = navigator as Device;
-  if (!inside || !main || !cover || !nav || connection?.saveData || deviceMemory <= LITTLE_MEMORY || !hasGraphics()) return;
+  if (!inside || !main || !cover || !nav || isWeakDevice() || !hasGraphics()) return;
   const opener = cover.querySelector<HTMLAnchorElement>(".page-open");
   const rooms = [...inside.querySelectorAll<HTMLElement>("[data-room]")];
   const house: House = { main, cover, inside, rooms, nav };
@@ -66,7 +62,8 @@ export function setupTour(): void {
   const timer = window.setTimeout(asPage, LONGEST_WAIT_MS);
   const load = async () => {
     try {
-      const { start } = await loadScript<typeof import("./gebyok")>("gebyok.js");
+      // Each place is a file of its own, named after its theme (src/client/tours).
+      const { start } = await loadScript<typeof import("./tours/gebyok")>(`tour-${main.dataset.body ?? ""}.js`);
       const ready = await start(house, { isInside, firstRoom, giveUp: asPage });
       if (gaveUp) return ready.stop();
       window.clearTimeout(timer);

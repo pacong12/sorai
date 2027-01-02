@@ -76,7 +76,7 @@ export const es: SiteMessages = {
   payAnywhere: "En Indonesia, con QRIS desde una app bancaria o billetera. En otros países, con tarjeta u otro método que ofrezca Polar, en dólares estadounidenses. La página se publica en cuanto llega el pago.",
   dollarsSoon: "Los pagos con tarjeta en dólares estadounidenses, a través de Polar, estarán disponibles pronto.",
   runBy: "Operado por",
-  billItems: { invitation: "Página de invitación", card: "Página de tarjeta", photo: "Fotos", music: "Música de fondo", theme: "Tema premium", recipients: "Más de 300 destinatarios", checkin: "Registro de invitados con QR", album: "Álbum de fotos de los invitados", video: "Vídeo subido", domain: "Dominio propio", bundle: "Paquete completo", unbranded: "Tarjeta sin el nombre de Wrenletters" },
+  billItems: { invitation: "Página de invitación", card: "Página de tarjeta", photo: "Fotos", music: "Música de fondo", theme: "Tema premium", theme3d: "3D, además del tema premium", recipients: "Más de 300 destinatarios", checkin: "Registro de invitados con QR", album: "Álbum de fotos de los invitados", video: "Vídeo subido", domain: "Dominio propio", bundle: "Paquete completo", unbranded: "Tarjeta sin el nombre de Wrenletters" },
   navCatalog: "Catálogo",
   catalogTitle: "Catálogo de plantillas",
   catalogIntro: "Elige una ocasión y abre la demo de cualquier plantilla.",

@@ -72,7 +72,7 @@ export async function loadBill(db: Db, page: BilledPage, region: Region, discoun
     page.format === "canvas" ? assetsOnCard(db, page.id) : [],
     db.batch([
       db.select({ id: media.id, kind: media.kind }).from(media).where(eq(media.pageId, page.id)),
-      db.select({ tier: templates.tier }).from(templates).where(eq(templates.id, page.templateId)),
+      db.select({ tier: templates.tier, theme: templates.theme }).from(templates).where(eq(templates.id, page.templateId)),
       db.select({ n: count() }).from(recipients).where(eq(recipients.pageId, page.id)),
       db.select({ key: pageVideos.storageKey }).from(pageVideos).where(and(eq(pageVideos.pageId, page.id), eq(pageVideos.isReady, true))),
       db.select({ id: pageDomains.pageId }).from(pageDomains).where(eq(pageDomains.pageId, page.id)),
@@ -85,6 +85,7 @@ export async function loadBill(db: Db, page: BilledPage, region: Region, discoun
     hasVideo: videos.length > 0 && !page.hiddenParts.includes("video"),
     hasDomain: own.length > 0,
     tier: template[0]?.tier ?? "free",
+    theme: template[0]?.theme ?? "velvet",
     recipients: guests[0]?.n ?? 0,
     extras: page.extras,
   });

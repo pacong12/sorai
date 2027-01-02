@@ -3,6 +3,7 @@ import { animate } from "motion/mini";
 import { setupFormats } from "./formats";
 import { setupGallery } from "./gallery";
 import { setupJoy } from "./joy";
+import { setupPopUp } from "./popup";
 import { setupPhotoViewer } from "./photo-viewer";
 import { setupTour } from "./tour";
 import { setupVenueMaps } from "./venue-map";
@@ -107,13 +108,15 @@ const MAX_LEAN = 5;
 
 /** A pop-up scene follows the pointer, and leans back while it scrolls away. */
 function setupScenes(): void {
-  const scenes = document.querySelectorAll<HTMLElement>('[data-scene="3d"]');
+  const scenes = document.querySelectorAll<HTMLElement>('[data-scene="3d"] > .scene-world');
   if (scenes.length === 0) return;
+  let before = "";
   const set = (x: number, y: number) => {
-    for (const scene of scenes) {
-      scene.style.setProperty("--tilt-x", `${x}deg`);
-      scene.style.setProperty("--tilt-y", `${y}deg`);
-    }
+    const tilt = `rotateX(${x}deg) rotateY(${y}deg)`;
+    if (tilt === before) return;
+    before = tilt;
+    // Not as a variable: every line of the drawing would inherit it, and be styled again at every step.
+    for (const scene of scenes) scene.style.transform = tilt;
   };
   let turn = -MAX_TURN / 2;
   // Asked for in every step, the browser would first work out what the step before it moved.
@@ -139,6 +142,8 @@ function setupScenes(): void {
 
 setupCopyButtons();
 setupCountdowns();
+// Ahead of the formats: whoever opens a card before its picture is there waits for it.
+if (!prefersReducedMotion()) setupPopUp();
 setupFormats(prefersReducedMotion());
 if (!prefersReducedMotion()) setupTour();
 setupGallery(prefersReducedMotion());

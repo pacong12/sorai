@@ -17,6 +17,7 @@ import { Item, ItemActions } from "@/components/ui/item"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
+import { themePrice } from "@domain/billing"
 import { api } from "@/lib/api"
 import { formatPrice, m, messageText, occasionName, site } from "@/lib/i18n"
 import { occasionsOf } from "@/lib/occasions"
@@ -45,7 +46,7 @@ function TemplateChoice({ occasion, format, value, tint, onChange }: { occasion:
               <RadioGroupItem value={String(template.id)} />
               {template.name}
             </span>
-            {template.tier === "premium" && prices.theme > 0 && <span className="text-xs text-muted-foreground tabular-nums">+ {formatPrice(prices.theme, prices.currency)}</span>}
+            {themePrice(template, prices) > 0 && <span className="text-xs text-muted-foreground tabular-nums">+ {formatPrice(themePrice(template, prices), prices.currency)}</span>}
           </Label>
           <ItemActions className="flex-col justify-center px-3 pb-3">
             <TintDots theme={template.theme} value={template.id === picked ? tint : ""} onChange={(next) => onChange(template.id, next)} />

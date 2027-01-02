@@ -76,7 +76,7 @@ export const ja: SiteMessages = {
   payAnywhere: "インドネシアでは銀行アプリまたは電子マネーアプリからのQRIS決済です。その他の国ではカードなどPolarが提供する方法で、米ドルでお支払いいただけます。入金後すぐにページが公開されます。",
   dollarsSoon: "Polarによる米ドルでのカード決済は近日対応予定です。",
   runBy: "運営：",
-  billItems: { invitation: "招待状ページ", card: "カードページ", photo: "写真", music: "BGM", theme: "プレミアムテーマ", recipients: "300件を超える宛先", checkin: "ゲストのQR受付", album: "ゲストの写真アルバム", video: "動画のアップロード", domain: "独自ドメイン", bundle: "コンプリートパック", unbranded: "Wrenlettersの名前なしのカード" },
+  billItems: { invitation: "招待状ページ", card: "カードページ", photo: "写真", music: "BGM", theme: "プレミアムテーマ", theme3d: "3D（プレミアムテーマに追加）", recipients: "300件を超える宛先", checkin: "ゲストのQR受付", album: "ゲストの写真アルバム", video: "動画のアップロード", domain: "独自ドメイン", bundle: "コンプリートパック", unbranded: "Wrenlettersの名前なしのカード" },
   navCatalog: "カタログ",
   catalogTitle: "テンプレートカタログ",
   catalogIntro: "シーンを選んで、テンプレートのデモを開いてください。",

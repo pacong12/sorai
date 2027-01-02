@@ -23,6 +23,7 @@
 @import "./tinted.css";
 @import "./velvet.css";
 @import "./gebyok.css";
+@import "./popups.css";
 @import "./letter.css";
 @import "./mihrab.css";
 @import "./bouquet.css";
@@ -207,7 +208,6 @@ html {
 .scene[data-scene="3d"] .scene-world {
   transform-style: preserve-3d;
   transform-origin: 50% 100%;
-  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 400ms ease-out;
 }
 .scene[data-scene="3d"] .scene-sheet {

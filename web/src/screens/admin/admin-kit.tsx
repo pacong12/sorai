@@ -18,7 +18,7 @@ export function StaffOnly({ children }: { children: ReactNode }) {
 }
 
 /** The admin screens stay in Indonesian; customers read these names in their own language. */
-export const BILL_ITEM_LABEL: Record<BillItem | "minimum" | "discount" | "credit", string> = { discount: "Diskon", credit: "Sudah dibayar sebelumnya", bundle: "Paket Lengkap", unbranded: "Kartu tanpa nama Wrenletters", minimum: "Tambahan minimum", invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", video: "Unggah video", music: "Musik", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu", album: "Album foto tamu", domain: "Domain sendiri" }
+export const BILL_ITEM_LABEL: Record<BillItem | "minimum" | "discount" | "credit", string> = { discount: "Diskon", credit: "Sudah dibayar sebelumnya", bundle: "Paket Lengkap", unbranded: "Kartu tanpa nama Wrenletters", minimum: "Tambahan minimum", invitation: "Undangan", card: "Kartu ucapan", photo: "Foto", video: "Unggah video", music: "Musik", theme: "Tema premium", theme3d: "Tambahan tema 3D", recipients: "Lebih dari 300 penerima", checkin: "Check-in tamu", album: "Album foto tamu", domain: "Domain sendiri" }
 
 export function EmptyList({ text }: { text: string }) {
   return (

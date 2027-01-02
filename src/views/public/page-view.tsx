@@ -9,7 +9,7 @@ import { designCss } from "../../domain/design/style";
 import type { HideablePart } from "../../domain/occasion-content";
 import { occasionSpec } from "../../domain/occasions";
 import type { PageFormat } from "../../domain/page-formats";
-import { type PageTheme, TOUR_THEME } from "../../domain/themes";
+import { hasTour, type PageTheme, popsUp } from "../../domain/themes";
 import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales";
 import { publicFlash, publicMessages } from "../../i18n/public-messages";
 import type { PageMedia } from "../../modules/media/media.repository";
@@ -91,7 +91,7 @@ function ScrollFormat(props: FormatProps) {
   const jumps = parts.flatMap(({ name }): (readonly [string, string])[] => (name === "events" || name === "gallery" || name === "video" || name === "gifts" ? [[name, m[name]]] : []));
   const sections = [...jumps, ...replies.flatMap(({ id }): (readonly [string, string])[] => (id === "rsvp" || id === "wishes" ? [[id, m[id]]] : []))];
   const menu = page.kind === "invitation" ? <SectionMenu sections={sections} label={m.menu} /> : null;
-  if (theme === TOUR_THEME) return <TourFormat {...props} menu={menu} />;
+  if (hasTour(theme)) return <TourFormat {...props} menu={menu} />;
   const ending = bodyOf(theme)?.ending;
   return (
     <>
@@ -146,7 +146,7 @@ export function PublicPageView(props: PublicPageProps) {
   const drawing = page.format === "canvas" ? drawn?.design : undefined;
   const first = firstEvent(content.events);
   const names: Names = { guest: viewer.recipientName, sender: page.senderName, people: peopleOf(content.people, page.occasion), persons: personsOf(content.people, page.occasion), event: first && factsOf(first, locale) };
-  const parts = shownParts({ page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide: (page.format === "scroll" && theme !== TOUR_THEME) || page.format === "envelope" || page.format === "poster" });
+  const parts = shownParts({ page, content, media, notes, voiceKey, viewer, calendarBase, now, m, locale, isWide: (page.format === "scroll" && !hasTour(theme)) || page.format === "envelope" || page.format === "poster" });
   // In the owner's preview there are no forms, but the buttons for them are there to be looked at.
   const isPreview = formAction === "#";
   const hasReply = (id: string) => replies.some((reply) => reply.id === id);
@@ -171,7 +171,7 @@ export function PublicPageView(props: PublicPageProps) {
             {sample.label}
           </a>
         )}
-        <main class="overflow-x-clip bg-base-100" data-body={dress} data-occasion={page.occasion} data-format={page.format} data-flow={drawing?.flow} data-name-font={page.nameFont} data-answered={flash ? true : undefined}>
+        <main class="overflow-x-clip bg-base-100" data-body={dress} data-occasion={page.occasion} data-format={page.format} data-pops={popsUp(theme, page.format) ? theme : undefined} data-flow={drawing?.flow} data-name-font={page.nameFont} data-answered={flash ? true : undefined}>
           {/* Ahead of the page: src/client/formats.ts hides what follows a cover until it is opened. */}
           {bodyOf(dress)?.burst}
           <Format

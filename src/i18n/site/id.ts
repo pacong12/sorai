@@ -75,7 +75,7 @@ export const id = {
   /** Added to that answer, and shown next to dollar prices, until dollars can be paid. */
   dollarsSoon: "Pembayaran dengan kartu dalam dolar AS, melalui Polar, segera dibuka.",
   runBy: "Dikelola oleh",
-  billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu", album: "Album foto dari tamu", video: "Unggah video", domain: "Domain sendiri", bundle: "Paket Lengkap", unbranded: "Kartu tanpa nama Wrenletters" },
+  billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", theme3d: "Tampilan 3D, di atas tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu", album: "Album foto dari tamu", video: "Unggah video", domain: "Domain sendiri", bundle: "Paket Lengkap", unbranded: "Kartu tanpa nama Wrenletters" },
   navCatalog: "Katalog",
   catalogTitle: "Katalog template",
   catalogIntro: "Pilih momennya, lalu buka demo setiap template.",

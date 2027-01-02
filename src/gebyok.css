@@ -104,7 +104,7 @@
   height: 74.8%;
 }
 
-/* The walk through the house. Until src/client/tour.ts has it ready, and wherever it cannot be, these are the parts of a long page. */
+/* The walks in 3D, of every theme that has one (src/client/tours). Until src/client/tour.ts has it ready, and wherever it cannot be, these are the parts of a long page. */
 .tour-only {
   display: none;
 }
@@ -176,6 +176,9 @@ main[data-tour="on"] {
     padding-block: max(5.5svh, 2rem) max(5svh, 1.5rem);
     text-shadow: 0 1px 14px #000;
   }
+  > header :is([data-cover], h1, p, strong):not(#x) {
+    color: #fff6e0;
+  }
   > header h1 {
     max-width: 22rem;
     font-size: clamp(2rem, min(11vw, 6svh), 3.3rem);
@@ -205,6 +208,9 @@ main[data-tour="on"] {
   }
   &:not([data-inside]) > .page-body {
     visibility: hidden;
+  }
+  .tour-room:not(#x) {
+    max-width: none;
   }
   .tour-room {
     height: 100svh;
@@ -281,8 +287,8 @@ main[data-tour="on"] {
     width: 100%;
     max-height: 100%;
     overflow-y: auto;
-    border: 2px solid var(--d-gold);
-    outline: 1px solid color-mix(in oklab, var(--d-gold) 70%, #0000);
+    border: 2px solid var(--d-gold, #c8932e);
+    outline: 1px solid color-mix(in oklab, var(--d-gold, #c8932e) 70%, #0000);
     outline-offset: 0.25rem;
     border-radius: 0.4rem;
     padding: 1.5rem 1.15rem;

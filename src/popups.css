@@ -1,0 +1,503 @@
+/* T-139: envelopes, books, folded cards and sheets in 3D (src/client/popups). Until src/client/popup.ts has the picture ready, and wherever it cannot be, they are the flat ones of src/formats.css. The picture lies behind the words; whatever is drawn in it is no longer drawn on the page, but keeps its place where the picture is measured by it. */
+[data-opener][data-waits] .page-open {
+  animation: popup-waits 900ms ease-in-out infinite alternate;
+}
+@keyframes popup-waits {
+  to {
+    opacity: 0.45;
+  }
+}
+main[data-popup="on"] {
+  /* What lies around the picture until it is there, the line over the words that follow it, and the names on a cover. */
+  --pop-envelope: #2a140d;
+  --pop-fold: #b98a58;
+  --pop-book: #6b4a26;
+  --pop-sheet: #3a0d10;
+  --pop-line: linear-gradient(var(--d-cloth) 65%, var(--d-gold) 0);
+  --pop-halo: #ffe8c0;
+  &[data-pops="bali"] {
+    --pop-envelope: #0a1030;
+    --pop-fold: #f2b9a0;
+    --pop-book: #3d2440;
+    --pop-sheet: #0c3134;
+    --pop-line: linear-gradient(#8a1c22 65%, #c8932e 0);
+    --pop-halo: #ffe9d6;
+  }
+  &[data-pops="gebyok"] {
+    --pop-envelope: #1a0a05;
+    --pop-fold: #f4d3a0;
+    --pop-book: #2c140a;
+    --pop-sheet: #e9cf9f;
+    --pop-line: linear-gradient(var(--d-teak) 65%, var(--d-gold) 0);
+  }
+  &[data-pops="mihrab"] {
+    --dark: color-mix(in oklab, var(--d-night) 60%, #02040c);
+    --pop-envelope: var(--dark);
+    --pop-fold: var(--dark);
+    --pop-book: var(--dark);
+    --pop-sheet: var(--dark);
+    --pop-line: linear-gradient(var(--d-night) 65%, var(--d-gold) 0);
+    --pop-halo: #02040c;
+    --pop-words: #fff6e0;
+  }
+  .popup-holder {
+    position: absolute;
+    inset: 0;
+  }
+  .popup-canvas {
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 100svh;
+  }
+  .popup-holder > .popup-canvas {
+    animation: tour-in 900ms ease-out backwards;
+  }
+  :is(.envelope-stage, .fold-stage, .book-stage, .sheet-ground) :is(.scene, .motion, .valance) {
+    visibility: hidden;
+  }
+
+  /* Drawings with a height of their own need not be there at all. */
+  .scene > .scene-world {
+    display: none;
+  }
+
+  /* ---- Envelope: what it says comes up over it like a sheet of paper, and stops below the house. */
+  .envelope-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    color: #fff6e0;
+    background: var(--pop-envelope);
+    text-shadow: 0 1px 12px #000;
+  }
+  .envelope-stage :is(.envelope-greeting, .envelope-title) :is(p, span) {
+    color: inherit;
+  }
+  .envelope {
+    margin-block: 1rem 1.5rem;
+    filter: none;
+  }
+  .envelope > * {
+    visibility: hidden;
+  }
+  .envelope-card {
+    inset: auto 0 auto;
+  }
+  .envelope-stage[data-opens="open"] .page-open {
+    opacity: 0;
+    transition: opacity 300ms;
+    pointer-events: none;
+  }
+  .popup-names {
+    position: absolute;
+    inset: 9svh 1rem auto;
+    z-index: 2;
+    font-size: clamp(1.9rem, min(9vw, 6svh), 3.4rem);
+    line-height: 1.1;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    translate: 0 1rem;
+    transition:
+      opacity 900ms,
+      translate 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &[data-risen]:not([data-covered]) .popup-names {
+    opacity: 1;
+    translate: 0;
+  }
+  > [data-opened] {
+    position: relative;
+    z-index: 2;
+    scroll-margin-top: 50svh;
+    background: var(--color-base-100);
+    box-shadow: 0 -1.5rem 3rem rgb(20 5 0 / 0.5);
+  }
+  > [data-opened]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.5rem;
+    background: var(--pop-line);
+  }
+
+  /* ---- Folded card: its front lies on the one in the picture, its message under the valley. */
+  .fold-stage {
+    display: block;
+    overflow: clip;
+    padding: 0;
+    background: var(--pop-fold);
+  }
+  .fold-stage > div:not(.fold, .popup-holder) {
+    position: absolute;
+    inset: 1.75rem 1rem auto;
+    color: var(--pop-words, #2b1408);
+    text-shadow: 0 0 10px var(--pop-halo), 0 0 4px var(--pop-halo);
+  }
+  .fold {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    min-height: 100svh;
+    margin: 0;
+    padding: 0;
+    perspective: none;
+    filter: none;
+  }
+  .fold-front {
+    position: absolute;
+    left: var(--words-left, 5%);
+    top: var(--words-top, 15svh);
+    width: var(--words-width, 90%);
+    height: var(--words-height, 60svh);
+    transform: none !important;
+    animation: none !important;
+    transition: opacity 350ms;
+  }
+  .fold-stage[data-opens="open"] .fold-front {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fold-front > .fold-face:not(.fold-back) {
+    position: absolute;
+    inset: 0;
+    padding-top: 9%;
+    background: none;
+    box-shadow: none;
+    outline: none;
+    overflow: visible;
+    backface-visibility: visible;
+  }
+  .fold-front > .fold-face > span {
+    position: static;
+  }
+  .fold-front .page-open {
+    position: absolute;
+    top: calc(100% + 1.75rem);
+    height: auto;
+    padding: 1rem 2.4rem 0.7rem;
+    font-size: 1rem;
+  }
+  .fold-front > .fold-back {
+    display: none;
+  }
+  .fold-inside {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 40rem);
+    margin: 0 auto;
+    top: 53svh;
+    margin-bottom: 53svh;
+    transform: none;
+    box-shadow: 0 -1rem 3rem rgb(40 15 0 / 0.45);
+    transition:
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 500ms;
+  }
+  .fold-inside[inert] {
+    opacity: 0;
+    transform: translateY(40svh);
+  }
+
+  /* ---- Book: the words of a page lie on the page in the picture. */
+  .book-stage {
+    display: flex;
+    height: 100svh;
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 1.75rem 1rem 1rem;
+    background: var(--pop-book);
+  }
+  .book-stage > :not(.popup-holder, .book) {
+    position: relative;
+    z-index: 3;
+  }
+  .book-greeting {
+    color: #fff6e0;
+    text-shadow: 0 1px 8px #2b1408, 0 0 3px #2b1408;
+    > p {
+      opacity: 1;
+    }
+  }
+  .book-stage > .steps-nav {
+    margin-top: auto;
+  }
+  .book[data-ready] {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    perspective: none;
+    pointer-events: none;
+  }
+  .book[data-ready] .book-page {
+    inset: auto;
+    left: var(--page-left);
+    top: var(--page-top);
+    width: var(--page-width);
+    height: var(--page-height);
+    transform: none;
+    animation: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 260ms,
+      visibility 0s 260ms;
+  }
+  .book[data-ready] .book-page::before,
+  .book[data-ready] .book-page::after {
+    display: none;
+  }
+  .book[data-ready] .book-page:not([inert]) {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 500ms 150ms;
+  }
+  &[data-turning] .book[data-ready] .book-page {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+  .book[data-ready] .book-page.book-cover {
+    left: var(--cover-left);
+    top: var(--cover-top);
+    width: var(--cover-width);
+    height: var(--cover-height);
+  }
+  .book-cover .book-names {
+    display: flex;
+    padding: 15% 15% 14%;
+    text-align: center;
+  }
+  .book-cover .scene {
+    display: none;
+  }
+  .book-cover h1 {
+    font-size: clamp(1.5rem, min(8vw, 5.5svh), 3rem);
+    color: #ffe9b0;
+    text-shadow: 0 2px 8px #3a0508;
+  }
+  .book-paper {
+    padding: 1.1rem 1.1rem;
+    color: #2b1a10;
+    mask-image: linear-gradient(#0000 0.5rem, #000 1.3rem calc(100% - 1.3rem), #0000 calc(100% - 0.5rem));
+    scrollbar-width: thin;
+  }
+
+  /* ---- Sheet: its words are written on the cloth. */
+  .sheet-ground {
+    background: var(--pop-sheet);
+    padding: 3.25rem 1.25rem 5.5rem;
+  }
+  .sheet {
+    overflow: visible;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+    animation: none;
+  }
+  &:not([data-risen]) .sheet {
+    clip-path: inset(0 0 calc(100% - var(--unrolled, 0px)) 0);
+  }
+  /* In Bali it comes up from under the water instead, and in Mihrab out of a line of light. */
+  &:is([data-pops="bali"], [data-pops="mihrab"], [data-pops="gebyok"]):not([data-risen]) .sheet {
+    clip-path: none;
+    opacity: var(--risen, 0);
+  }
+  .sheet > header {
+    background: none;
+    overflow: visible;
+  }
+  .sheet > header::before,
+  .sheet > header::after,
+  .sheet::before,
+  .sheet::after {
+    display: none;
+  }
+}
+/* T-142: gold lines are everywhere in Mihrab; words get a quiet, dark place between them, and dark ink on the cream card. */
+main[data-popup="on"][data-pops="mihrab"] {
+  .envelope-greeting,
+  .book-cover h1 {
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--dark) 88%, transparent) 55%, transparent);
+  }
+  .envelope-greeting {
+    padding: 0.75rem 3.5rem;
+    margin-block: -0.75rem;
+  }
+  /* A name plate on the cornice. */
+  .book-greeting {
+    padding: 0.2rem 1.5rem 0.3rem;
+    background: var(--d-night);
+    outline: 1px solid var(--d-gold);
+    outline-offset: -4px;
+    border-radius: 0.5rem;
+  }
+  .book-cover h1 {
+    padding: 1.5rem 2rem;
+    margin: -0.75rem -1rem;
+  }
+  .fold-front :is(h1, p) {
+    color: var(--d-night);
+    text-shadow: none;
+  }
+  .sheet > header > :not(.scene, .motion) {
+    color: var(--pop-words);
+    text-shadow: 0 1px 3px var(--dark), 0 0 14px var(--dark), 0 0 28px var(--dark);
+  }
+  .sheet > header :is(p, span) {
+    color: inherit;
+    opacity: 1;
+  }
+  .sheet > header h1 {
+    color: inherit;
+    font-size: clamp(1.6rem, 7vw, 3.2rem);
+  }
+}
+/* T-143: in Gebyok the front of the card, the scroll and the head of the batik are dark cloth with gold on it. */
+main[data-popup="on"][data-pops="gebyok"] {
+  .fold-front :is(h1, p) {
+    color: #fff0cc;
+    text-shadow: 0 1px 4px #0006;
+  }
+  .fold-front h1 {
+    font-size: clamp(1.4rem, min(7.4vw, 4.2svh), 2.4rem);
+  }
+  .fold-front > .fold-face:not(.fold-back) {
+    padding-top: 17%;
+  }
+  .book-cover h1 {
+    color: #ffe2a0;
+    text-shadow: 0 1px 4px #0008;
+  }
+  .sheet > header > :not(.scene, .motion) {
+    color: #fff0cc;
+    text-shadow: 0 1px 4px #0008;
+  }
+  .sheet > header :is(h1, p, span) {
+    color: inherit;
+    opacity: 1;
+  }
+  .sheet > header h1 {
+    font-size: clamp(1.5rem, 7vw, 3rem);
+  }
+}
+/* On a wide screen the picture needs more of its height. */
+@media (orientation: landscape) {
+  /* The cover of the screen is wide and low: the names stand beside the photo. */
+  main[data-popup="on"][data-pops="bali"] .book-cover .book-names {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    padding: 0 6%;
+  }
+  main[data-popup="on"][data-pops="gebyok"] {
+    .book-cover .book-names {
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 2.5rem;
+      padding: 0 4%;
+    }
+    .book-cover [data-cover-photo] {
+      --photo: 30svh;
+    }
+    .book-cover h1 {
+      font-size: clamp(1.3rem, 7svh, 3.4rem);
+    }
+    .sheet > header h1 {
+      font-size: clamp(1.5rem, 3.4vw, 3rem);
+    }
+  }
+  /* In Mihrab they stay in the round star. */
+  main[data-popup="on"][data-pops="mihrab"] {
+    .book-cover .book-names {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0;
+      padding: 0;
+    }
+    .book-cover [data-cover-photo] {
+      --photo: 23svh;
+    }
+    .book-cover h1 {
+      font-size: clamp(1.1rem, 5svh, 2.6rem);
+      margin-block: -0.5rem 0;
+      padding-block: 1rem;
+    }
+    .fold-front h1 {
+      font-size: clamp(1rem, 4.4svh, 2.4rem);
+    }
+    .sheet > header h1 {
+      font-size: clamp(1.4rem, 3vw, 2.4rem);
+    }
+  }
+  main[data-popup="on"] {
+    > [data-opened] {
+      scroll-margin-top: 62svh;
+    }
+    .fold-inside {
+      top: 64svh;
+      margin-bottom: 64svh;
+    }
+  }
+}
+@media (orientation: landscape) and (height < 32rem) {
+  main[data-popup="on"] .fold-stage > div:not(.fold, .popup-holder) {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  /* The card is small here: its words stay above the roof. */
+  main[data-popup="on"] .fold-front > .fold-face {
+    &:not(.fold-back) {
+      padding-top: 6%;
+    }
+    > span {
+      gap: 0.25rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+    }
+  }
+  main[data-popup="on"]:is([data-pops="mihrab"], [data-pops="gebyok"]) .fold-front > .fold-face {
+    h1 {
+      font-size: 1.05rem;
+    }
+    p {
+      font-size: 0.7rem;
+    }
+  }
+  main[data-popup="on"][data-pops="bali"] .fold-front > .fold-face {
+    h1 {
+      font-size: 1.2rem;
+    }
+    p {
+      font-size: 0.8rem;
+    }
+  }
+}
+@media (width >= 56rem) {
+  main[data-popup="on"] {
+    .sheet-ground {
+      padding: 4rem 4.5rem 6rem;
+    }
+    .sheet {
+      max-width: 62rem;
+    }
+  }
+}

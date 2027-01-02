@@ -1,5 +1,5 @@
 import { demoPath } from "../../domain/demo-path";
-import type { Prices } from "../../domain/billing";
+import { type Prices, themePrice } from "../../domain/billing";
 import { OCCASIONS, isOccasion, type Occasion, type PageKind } from "../../domain/occasions";
 import { type PageTheme, scenePicture } from "../../domain/themes";
 import { type TintName, tintSpec, tintsOf } from "../../domain/theme-tints";
@@ -31,23 +31,27 @@ const TEMPLATES_FIRST = 4;
 
 const occasionsOf = (kind: PageKind) => Object.keys(OCCASIONS).filter(isOccasion).filter((occasion) => OCCASIONS[occasion].kind === kind);
 
-const leastFor = ({ tier }: Pick<TemplateChoice, "tier">, kind: PageKind, prices: Prices) => prices[kind] + (tier === "premium" ? prices.theme : 0);
+type Look = Pick<TemplateChoice, "tier" | "theme">;
+/** For a page that is not tied to a template. */
+export const FREE_LOOK: Look = { tier: "free", theme: "velvet" };
+const leastFor = (look: Look, kind: PageKind, prices: Prices) => prices[kind] + themePrice(look, prices);
 
 /** The same at the normal prices, crossed out while there is a sale. */
-export function StartingNormalPrice({ template, kind, sale, locale, m }: { template: Pick<TemplateChoice, "tier">; kind: PageKind; sale: Offer["sale"]; locale: Locale; m: SiteMessages }) {
+export function StartingNormalPrice({ template, kind, sale, locale, m }: { template: Look; kind: PageKind; sale: Offer["sale"]; locale: Locale; m: SiteMessages }) {
   const total = sale ? leastFor(template, kind, sale.normal) : 0;
   return sale && total > 0 ? <NormalPrice price={formatMoney(total, sale.normal.currency, locale)} m={m} /> : null;
 }
 
 /** The least a page with this template costs: the page itself, plus the theme when it is premium. */
-export function startingPrice(template: Pick<TemplateChoice, "tier">, kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
+export function startingPrice(template: Look, kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
   const total = leastFor(template, kind, prices);
   return total === 0 ? m.free : m.priceFrom(formatMoney(total, prices.currency, locale));
 }
 
 /** The price of the cheapest template of a list. */
 function cheapestPrice(templates: readonly TemplateChoice[], kind: PageKind, prices: Prices, m: SiteMessages, locale: Locale): string {
-  return startingPrice({ tier: templates.every(({ tier }) => tier === "premium") ? "premium" : "free" }, kind, prices, m, locale);
+  const [cheapest = FREE_LOOK] = templates.toSorted((a, b) => themePrice(a, prices) - themePrice(b, prices));
+  return startingPrice(cheapest, kind, prices, m, locale);
 }
 
 /** The occasions of one product; invitations and cards never share a row. */
@@ -202,8 +206,8 @@ export function CatalogPage({ occasion, templates, designs, prices, sale, locale
                 <span class="flex flex-col">
                   <span class="text-lg font-semibold">{tile.name}</span>
                   <span class="tabular-nums opacity-80">
-                    <StartingNormalPrice template={{ tier: "free" }} kind={kind} sale={sale} locale={locale} m={m} />
-                    {startingPrice({ tier: "free" }, kind, prices, m, locale)}
+                    <StartingNormalPrice template={FREE_LOOK} kind={kind} sale={sale} locale={locale} m={m} />
+                    {startingPrice(FREE_LOOK, kind, prices, m, locale)}
                   </span>
                   <span class="font-medium text-primary underline-offset-4 group-hover:underline">{m.seeDemo}</span>
                 </span>

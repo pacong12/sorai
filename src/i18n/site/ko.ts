@@ -76,7 +76,7 @@ export const ko: SiteMessages = {
   payAnywhere: "인도네시아에서는 은행 또는 전자지갑 앱의 QRIS로 결제합니다. 다른 나라에서는 카드 등 Polar가 제공하는 방법으로 미국 달러로 결제합니다. 결제가 확인되면 페이지가 바로 게시됩니다.",
   dollarsSoon: "Polar를 통한 미국 달러 카드 결제가 곧 시작됩니다.",
   runBy: "운영:",
-  billItems: { invitation: "초대장 페이지", card: "카드 페이지", photo: "사진", music: "배경 음악", theme: "프리미엄 테마", recipients: "받는 사람 300명 초과", checkin: "손님 QR 체크인", album: "손님 사진 앨범", video: "동영상 업로드", domain: "내 도메인", bundle: "올인원 패키지", unbranded: "Wrenletters 이름 없는 카드" },
+  billItems: { invitation: "초대장 페이지", card: "카드 페이지", photo: "사진", music: "배경 음악", theme: "프리미엄 테마", theme3d: "3D (프리미엄 테마에 추가)", recipients: "받는 사람 300명 초과", checkin: "손님 QR 체크인", album: "손님 사진 앨범", video: "동영상 업로드", domain: "내 도메인", bundle: "올인원 패키지", unbranded: "Wrenletters 이름 없는 카드" },
   navCatalog: "카탈로그",
   catalogTitle: "템플릿 카탈로그",
   catalogIntro: "행사를 고른 다음 원하는 템플릿의 데모를 열어 보세요.",

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { isPaidFor } from "../../domain/billing";
+import { isPaidFor, themeItems } from "../../domain/billing";
 import { apiError, apiOk, parseJson } from "../../lib/http";
 import { tintOf } from "../../domain/theme-tints";
 import { BASE_REGION } from "../../domain/regions";
@@ -23,7 +23,8 @@ templateRoutes.put("/template", async (c) => {
   // Guests already see this page, and it cannot show them a look that is not paid for.
   if (page.status !== "draft" && choice.tier !== "free") {
     const { covered, prices } = await loadCoverage(db, page, BASE_REGION);
-    if (!isPaidFor("theme", covered, prices)) return apiError(c, "template_unpaid");
+    const needs = themeItems(choice);
+    if ((["theme", "theme3d"] as const).some((item) => needs[item] > 0 && !isPaidFor(item, covered, prices))) return apiError(c, "template_unpaid");
   }
   await setPageTemplate(db, page.id, choice.id, tintOf(choice.theme, body.tint) ?? "", c.get("now")());
   return apiOk(c);
