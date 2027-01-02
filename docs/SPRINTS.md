@@ -139,6 +139,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 126 | T-135 | Deskripsi halaman desain di hasil pencarian | — | Selesai: tiap halaman desain di katalog punya deskripsi sendiri yang pendek dalam 12 bahasa (nama desain, momen, isi layanan, dan harga), bukan satu paragraf panjang yang sama |
 | 127 | T-136 | Halaman tentang kami dan blog | — | Selesai: `/about` dan `/blog` dengan empat artikel (kata-kata undangan pernikahan, pesan WhatsApp, kapan mengirim, digital atau cetak) dalam Indonesia dan Inggris; ditautkan dari footer dan menu HP, masuk `/sitemap.xml`, `/llms.txt`, dan data schema.org |
 | 128 | T-137 | Artikel blog untuk sepanjang 2027 | T-136 | Selesai: 161 artikel dalam Indonesia dan Inggris (biasanya Selasa dan Jumat, ditambah hari raya dan momen dunia beberapa minggu sebelumnya) yang terbit sendiri pada tanggalnya sampai 31 Desember 2027, masing-masing dengan tiga gambar template yang membuka demonya |
+| 140 | T-150 | Gambar Pinterest di `/pin/` | — | Selesai: blok nginx yang sudah berjalan di server dicatat di `deploy/nginx.conf`, dengan penjelasan di `docs/DEPLOY-VPS.md` |
 
 ## Definisi selesai (setiap sprint)
 
