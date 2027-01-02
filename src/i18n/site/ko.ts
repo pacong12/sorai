@@ -73,8 +73,8 @@ export const ko: SiteMessages = {
   sale: (percent, day) => `${day}까지 ${percent}% 할인`,
   reviewsTitle: "사용 후기",
   /** The answer to "How do I pay?" once dollars can be paid. */
-  payAnywhere: "인도네시아에서는 은행 또는 전자지갑 앱의 QRIS로 결제합니다. 다른 나라에서는 카드 등 Polar가 제공하는 방법으로 미국 달러로 결제합니다. 결제가 확인되면 페이지가 바로 게시됩니다.",
-  dollarsSoon: "Polar를 통한 미국 달러 카드 결제가 곧 시작됩니다.",
+  payAnywhere: "인도네시아에서는 은행 또는 전자지갑 앱의 QRIS로 결제합니다. 다른 나라에서는 카드 등 Polar가 제공하는 방법으로 국가에 따라 원화, 유로, 인도 루피, 말레이시아 링깃 또는 미국 달러로 결제합니다. 결제가 확인되면 페이지가 바로 게시됩니다.",
+  cardPaymentsSoon: "Polar를 통한 카드 결제가 곧 시작됩니다.",
   runBy: "운영:",
   billItems: { invitation: "초대장 페이지", card: "카드 페이지", photo: "사진", music: "배경 음악", theme: "프리미엄 테마", theme3d: "3D (프리미엄 테마에 추가)", recipients: "받는 사람 300명 초과", checkin: "손님 QR 체크인", album: "손님 사진 앨범", video: "동영상 업로드", domain: "내 도메인", bundle: "올인원 패키지", unbranded: "Wrenletters 이름 없는 카드" },
   navCatalog: "카탈로그",

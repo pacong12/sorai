@@ -8,6 +8,7 @@ import { formValues, TextAreaField } from "@/components/form-fields"
 import { PageStatusBadge } from "@/components/page-status-badge"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { TableCell, TableRow } from "@/components/ui/table"
+import { CURRENCIES } from "@domain/regions"
 import { m, occasionName } from "@/lib/i18n"
 import { useApi, useChange } from "@/lib/use-api"
 import { useList, useSettled } from "@/lib/use-list"
@@ -19,8 +20,7 @@ const pageSchema = z.object({
   title: z.string(),
   occasion: z.string(),
   status: z.enum(["draft", "published", "archived", "suspended"]),
-  paidIdr: z.number(),
-  paidUsd: z.number(),
+  paid: z.record(z.enum(CURRENCIES), z.number()),
   ownerEmail: z.string().nullable(),
   suspendedReason: z.string().nullable(),
   updatedAt: z.string(),
@@ -37,13 +37,13 @@ const COLUMNS: Column[] = [
   { label: "Diubah", by: "updated", className: "hidden sm:table-cell" },
   { label: "Aksi", className: "text-end" },
 ]
-const paidText = ({ paidIdr, paidUsd }: AdminPage) => [paidIdr > 0 && formatPrice(paidIdr, "IDR"), paidUsd > 0 && formatPrice(paidUsd, "USD")].filter(Boolean).join(" + ") || "-"
+const paidText = ({ paid }: AdminPage) => CURRENCIES.filter((currency) => paid[currency] > 0).map((currency) => formatPrice(paid[currency], currency)).join(" + ") || "-"
 
 const SORTS = {
   title: (page: AdminPage) => page.title || page.slug,
   occasion: (page: AdminPage) => occasionName(page.occasion),
   owner: (page: AdminPage) => page.ownerEmail ?? "",
-  paid: (page: AdminPage) => page.paidIdr,
+  paid: (page: AdminPage) => page.paid.IDR,
   status: (page: AdminPage) => m.pageStatus[page.status],
   updated: (page: AdminPage) => page.updatedAt,
 }

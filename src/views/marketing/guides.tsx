@@ -8,13 +8,13 @@ import { Breadcrumb } from "./breadcrumb";
 import { BAND, ClosingBand, GUIDES_PATH, pageTitle, SiteShell } from "./site-shell";
 import { breadcrumbs } from "./structured-data";
 
-type GuidesProps = { canPayDollars: boolean; locale: Locale; m: SiteMessages };
+type GuidesProps = { hasPolar: boolean; locale: Locale; m: SiteMessages };
 
 const pathOf = (topic: HelpTopic) => `${GUIDES_PATH}/${topic}`;
 
-function textsFor({ locale, canPayDollars }: GuidesProps) {
+function textsFor({ locale, hasPolar }: GuidesProps) {
   const language = helpLanguageFor(locale);
-  return { language, texts: helpTexts(language, { howToPay: howToPay(language, canPayDollars) }) } as const;
+  return { language, texts: helpTexts(language, { howToPay: howToPay(language, hasPolar) }) } as const;
 }
 
 /** "Choose *Save*" shows Save the way it stands on the screen. */

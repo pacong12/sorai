@@ -4,6 +4,7 @@ import { type CsvValue, toCsv } from "../../domain/csv";
 import { isLocalDate } from "../../domain/datetime";
 import { EXPENSE_CATEGORIES, type ExpenseCategory, yearInBooks, yearsOf } from "../../domain/finance";
 import { moneyValue } from "../../domain/money";
+import { CURRENCIES } from "../../domain/regions";
 import { wibDay } from "../../domain/wib";
 import type { AppEnv } from "../../env";
 import { apiError, apiOk, parseId, parseJson } from "../../lib/http";
@@ -18,7 +19,7 @@ const expenseSchema = z.strictObject({
   category: z.enum(EXPENSE_CATEGORIES),
   note: z.string().trim().max(200),
   amount: z.number().int().min(1).max(LARGEST_AMOUNT),
-  currency: z.enum(["IDR", "USD"]),
+  currency: z.enum(CURRENCIES),
   /** T-115: whose commission this pays. */
   partnerDiscountId: z.number().int().positive().nullable().default(null),
 }).refine(({ category, partnerDiscountId }) => partnerDiscountId === null || category === "commission");
@@ -37,7 +38,7 @@ financeRoutes.get("/", async (c) => {
   return c.json({
     year,
     years: yearsOf([...sales, ...spending].map(({ day }) => day), today),
-    books: (["IDR", "USD"] as const).map((currency) => yearInBooks(year, currency, sales, spending)),
+    books: CURRENCIES.map((currency) => yearInBooks(year, currency, sales, spending)),
     expenses: spending.filter(({ day }) => day.startsWith(year)),
   });
 });

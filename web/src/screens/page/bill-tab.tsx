@@ -17,7 +17,7 @@ import { useApi, useChange } from "@/lib/use-api"
 import { MissingParts } from "./missing-parts"
 import { Hint, Row, Rows, Section, TabState, usePage } from "./page-kit"
 
-export const billSchema = z.object({ lines: z.array(billLineSchema), totalAmount: z.number(), currency: currencySchema, orders: z.array(orderSchema), paymentsEnabled: z.boolean(), canChooseCurrency: z.boolean() })
+export const billSchema = z.object({ lines: z.array(billLineSchema), totalAmount: z.number(), currency: currencySchema, orders: z.array(orderSchema), paymentsEnabled: z.boolean(), currencies: z.array(currencySchema), waysToPay: z.array(z.string()) })
 
 const POLL_MS = 5_000
 /** Long enough for a payment made just now; an invoice left open does not keep the page asking for an hour. */

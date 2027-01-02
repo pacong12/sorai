@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PaidInvoice } from "../../domain/payment-outcome";
+import type { Currency } from "../../domain/regions";
 import { constantTimeEqual, hmacBase64 } from "../../lib/hmac";
 import type { Fetcher } from "./nyecan";
 
@@ -9,6 +10,7 @@ const API_VERSION = "2026-10";
 const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_SKEW_SECONDS = 300;
 const SECRET_PREFIX = "whsec_";
+const fixedPrice = (amount: number, currency: Currency) => ({ amount_type: "fixed", price_amount: amount, price_currency: currency.toLowerCase(), tax_behavior: "inclusive" });
 
 export type PolarEnv = {
   POLAR_ACCESS_TOKEN?: string;
@@ -21,7 +23,7 @@ export type PolarEnv = {
 
 const metadataSchema = z.object({ order_id: z.string() }).nullish().catch(null);
 
-/** The parts of a Polar checkout we rely on. Amounts are in cents, currencies in lower case. */
+/** The parts of a Polar checkout we rely on. Amounts are in the smallest unit (won has no cents), currencies in lower case. */
 const checkoutSchema = z.object({
   id: z.string().min(1),
   status: z.string(),
@@ -36,7 +38,7 @@ export type PolarCheckout = z.infer<typeof checkoutSchema>;
 
 const orderSchema = z.object({ checkout_id: z.string().nullable(), status: z.string(), total_amount: z.number().int(), currency: z.string(), metadata: metadataSchema });
 
-export type PolarOrder = { orderId: string; totalCents: number; locale: string; successUrl: string; returnUrl: string };
+export type PolarOrder = { orderId: string; /** What the buyer pays, in the smallest unit of `currency`. */ total: number; currency: Exclude<Currency, "IDR">; /** The same bill in US cents. */ dollars: number; locale: string; successUrl: string; returnUrl: string };
 type Answer = { ok: true; checkout: PolarCheckout } | { ok: false };
 
 export type Polar = { createCheckout(order: PolarOrder): Promise<Answer>; getCheckout(id: string): Promise<Answer> };
@@ -70,12 +72,13 @@ export function polarFromEnv(env: PolarEnv, send: Fetcher = fetch): Polar | null
 
   return {
     getCheckout: (id) => ask(`/v1/checkouts/${encodeURIComponent(id)}`),
-    createCheckout: ({ orderId, totalCents, locale, successUrl, returnUrl }) =>
+    createCheckout: ({ orderId, total, currency, dollars, locale, successUrl, returnUrl }) =>
       ask("/v1/checkouts/", {
         products: [productId],
         // The price on our site is the whole price: tax comes out of it, not on top.
-        prices: { [productId]: [{ amount_type: "fixed", price_amount: totalCents, price_currency: "usd", tax_behavior: "inclusive" }] },
-        currency: "usd",
+        // Polar wants the currency of our account among the prices. Buyers cannot switch: `currency` decides.
+        prices: { [productId]: [...(currency === "USD" ? [] : [fixedPrice(total, currency)]), fixedPrice(currency === "USD" ? total : dollars, "USD")] },
+        currency: currency.toLowerCase(),
         allow_discount_codes: false,
         metadata: { order_id: orderId },
         locale,

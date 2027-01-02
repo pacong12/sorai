@@ -83,8 +83,8 @@ Template dibuat oleh migrasi (id di bawah 1000) atau super admin dari panel (id 
 ### `template_occasions` (P0)
 PK `(template_id, occasion)`. Momen yang paling cocok dengan template; dipakai untuk urutan di pemilih template. Setiap template bisa dipakai untuk semua momen dengan jenis yang sama (undangan atau kartu). Tiap jenis harus punya minimal satu template gratis yang aktif, karena halaman baru mulai di paket gratis.
 
-### `prices` (T-033)
-`code` PK (`invitation`, `card`, `photo`, `music`, `theme`, `recipients`, `checkin`), `amount_idr` ≥ 0. Kode item tetap di `src/domain/billing.ts`; harganya diubah super admin.
+### `prices` (T-033, T-144)
+`code` PK mengikuti daftar item di `src/domain/billing.ts`. Super admin mengubah harga di `amount_idr`, `usd_mid`, `usd_high`, `myr`, `inr`, `krw`, dan `eur`. Semua angka memakai satuan terkecil mata uang masing-masing, termasuk rupiah dan won utuh.
 
 ### `plans` (dijual sebelum T-033)
 Disimpan untuk pesanan lama yang membeli paket. Tidak lagi membatasi halaman baru.
@@ -255,14 +255,15 @@ Index unik parsial `ON rsvps(recipient_id) WHERE recipient_id IS NOT NULL`.
 | user_id | TEXT | FK → users ON DELETE SET NULL (pesanan disimpan untuk pajak) |
 | page_id | INTEGER | FK → pages ON DELETE SET NULL |
 | plan_id | INTEGER | FK → plans |
-| items | TEXT | JSON rincian `{code, quantity, unitIdr}` saat pesan; `[]` untuk pesanan paket lama (T-033) |
+| items | TEXT | JSON rincian `{code, quantity, unitAmount}` saat pesan; `[]` untuk pesanan paket lama (T-033) |
 | invoice_number | INTEGER | UNIQUE, nomor nota menurut urutan pembayaran masuk; NULL sampai lunas |
-| amount_idr | INTEGER | Jumlah tagihan saat pesan |
-| total_idr | INTEGER | Yang ditagih Nyecan: harga + kode unik |
+| amount | INTEGER | Jumlah tagihan saat pesan, dalam satuan terkecil mata uang pesanan |
+| total_amount | INTEGER | Nominal penyedia pembayaran, termasuk kode unik untuk Nyecan |
+| currency | TEXT | `IDR`, `USD`, `MYR`, `INR`, `KRW`, atau `EUR` |
 | status | TEXT | Lihat §7 |
-| provider | TEXT | `nyecan` |
-| provider_ref | TEXT | UNIQUE, id invoice Nyecan |
-| checkout_url | TEXT | Halaman bayar Nyecan |
+| provider | TEXT | `nyecan` atau `polar` |
+| provider_ref | TEXT | UNIQUE, ID invoice Nyecan atau sesi checkout Polar |
+| checkout_url | TEXT | Halaman bayar penyedia |
 | qris | TEXT | Kode QRIS untuk layar bayar sendiri; NULL untuk kartu dan pesanan lama (T-087) |
 | paid_at, expires_at | TEXT | |
 | created_at, updated_at | TEXT | |

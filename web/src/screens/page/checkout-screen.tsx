@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
 import { sameLines } from "@domain/billing"
-import { CURRENCIES, type Currency } from "@domain/regions"
+import type { Currency } from "@domain/regions"
 import { BillLines } from "@/components/bill-lines"
 import { CardsSkeleton, LoadError } from "@/components/loading"
 import { ThemePicture } from "@/components/theme-picture"
@@ -47,14 +47,15 @@ function PayButton({ totalAmount, currency, onCode }: { totalAmount: number; cur
   )
 }
 
-/** The country is a guess. Rupiah is paid with QRIS, dollars by card. */
-function CurrencyChoice({ current }: { current: Currency }) {
+/** The country is a guess. Rupiah is paid with QRIS, other money through Polar. */
+function CurrencyChoice({ current, currencies }: { current: Currency; currencies: readonly Currency[] }) {
+  if (currencies.length < 2) return null
   const choose = (next: Currency | undefined) => next && next !== current && switchCurrency(next)
   return (
     <div className="flex items-center justify-between gap-2 text-sm">
       <span className="text-muted-foreground">{site.currency}</span>
       <ToggleGroup variant="outline" size="sm" aria-label={site.currency} value={[current]} onValueChange={(value) => choose(value[0] as Currency | undefined)}>
-        {CURRENCIES.map((currency) => (
+        {currencies.map((currency) => (
           <ToggleGroupItem key={currency} value={currency}>
             {currency}
           </ToggleGroupItem>
@@ -140,7 +141,7 @@ function Checkout() {
           <PageItem />
           <BillLines lines={lines} extra={[[m.uniqueCode, open.totalAmount - open.amount]]} totalAmount={open.totalAmount} currency={currency} />
           <DiscountSection onChange={reloadBill} />
-          {bill.canChooseCurrency && <CurrencyChoice current={currency} />}
+          <CurrencyChoice current={currency} currencies={bill.currencies} />
         </CardContent>
       </Card>
     )
@@ -152,7 +153,7 @@ function Checkout() {
         <PageItem />
         <BillLines lines={lines} totalAmount={totalAmount} currency={currency} />
         <DiscountSection onChange={reloadBill} />
-        {bill.canChooseCurrency && <CurrencyChoice current={currency} />}
+        <CurrencyChoice current={currency} currencies={bill.currencies} />
       </CardContent>
       <CardFooter className="flex-col items-stretch gap-3">
         {sameBill[0]?.status === "expired" && currency === "IDR" && <p role="status" className="text-sm">{m.qrisExpired}</p>}
@@ -164,6 +165,7 @@ function Checkout() {
           </p>
         )}
         {bill.paymentsEnabled && <Hint>{currency === "IDR" ? m.qrisHint : m.polarHint}</Hint>}
+        {bill.paymentsEnabled && currency !== "IDR" && <p className="text-sm font-medium">{bill.waysToPay.join(" · ")}</p>}
         <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
           <a href="/refund" target="_blank" rel="noopener" className="underline underline-offset-4">{site.legal.refund}</a>
           <a href="/terms" target="_blank" rel="noopener" className="underline underline-offset-4">{site.legal.terms}</a>

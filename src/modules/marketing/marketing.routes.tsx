@@ -24,15 +24,15 @@ import { languageAddress, resolveSiteLocale } from "./site-locale";
 
 export const marketingRoutes = new Hono<AppEnv>();
 
-type PageProps = Offer & { /** Polar is set up. Until then dollar prices are shown with a note that they cannot be paid yet. */ canPayDollars: boolean; hasDomains: boolean; locale: Locale; m: SiteMessages };
+type PageProps = Offer & { /** Polar is set up. Until then, foreign prices are shown with a card payment notice. */ hasPolar: boolean; hasDomains: boolean; locale: Locale; m: SiteMessages };
 
 function servePage(render: (c: Context<AppEnv>, props: PageProps) => Promise<Child>) {
   return async (c: Context<AppEnv>) => {
     const locale: Locale = resolveSiteLocale(c);
     const region = shownRegion(c);
-    const canPayDollars = c.get("polar") !== null;
+    const hasPolar = c.get("polar") !== null;
     const hasDomains = c.get("domains") !== null;
-    const html = await edgeCachedHtml(c, `${locale}-${region}-${canPayDollars}-${hasDomains}`, async () => String(await render(c, { ...(await loadOffer(c.get("db"), region, c.get("now")())), canPayDollars, hasDomains, locale, m: siteMessages(locale, canPayDollars) })));
+    const html = await edgeCachedHtml(c, `${locale}-${region}-${hasPolar}-${hasDomains}`, async () => String(await render(c, { ...(await loadOffer(c.get("db"), region, c.get("now")())), hasPolar, hasDomains, locale, m: siteMessages(locale, hasPolar) })));
     // The same URL answers in different languages and currencies, so caches must key on what chose it.
     c.header("Vary", "Accept-Language, Cookie");
     // Browsers ask again every time but get an empty 304 while the page is unchanged.

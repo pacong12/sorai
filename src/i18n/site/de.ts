@@ -73,8 +73,8 @@ export const de: SiteMessages = {
   sale: (percent, day) => `${percent} % Rabatt bis ${day}`,
   reviewsTitle: "Das sagen andere",
   /** The answer to "How do I pay?" once dollars can be paid. */
-  payAnywhere: "In Indonesien per QRIS über eine Banking- oder Wallet-App. In anderen Ländern per Karte oder mit einer anderen Zahlungsart von Polar, in US-Dollar. Die Seite geht online, sobald die Zahlung eingeht.",
-  dollarsSoon: "Kartenzahlungen in US-Dollar über Polar sind bald möglich.",
+  payAnywhere: "In Indonesien per QRIS über eine Banking- oder Wallet-App. In anderen Ländern per Karte oder mit einer anderen Zahlungsart von Polar, je nach Land in Euro, indischen Rupien, Won, Ringgit oder US-Dollar. Die Seite geht online, sobald die Zahlung eingeht.",
+  cardPaymentsSoon: "Kartenzahlungen über Polar sind bald möglich.",
   runBy: "Betrieben von",
   billItems: { invitation: "Einladungsseite", card: "Kartenseite", photo: "Fotos", music: "Hintergrundmusik", theme: "Premium-Design", theme3d: "3D-Aufpreis zum Premium-Design", recipients: "Mehr als 300 Empfänger", checkin: "QR-Check-in für Gäste", album: "Fotoalbum der Gäste", video: "Hochgeladenes Video", domain: "Eigene Domain", bundle: "Komplettpaket", unbranded: "Karte ohne den Namen Wrenletters" },
   navCatalog: "Katalog",

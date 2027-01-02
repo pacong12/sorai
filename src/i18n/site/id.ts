@@ -71,9 +71,9 @@ export const id = {
   sale: (percent: number, day: string) => `Diskon ${percent}% sampai ${day}`,
   reviewsTitle: "Kata mereka",
   /** The answer to "How do I pay?" once dollars can be paid. */
-  payAnywhere: "Dari Indonesia dengan QRIS lewat aplikasi bank atau e-wallet. Dari negara lain dengan kartu dan cara lain yang ditampilkan Polar, dalam dolar AS. Halaman terbit otomatis setelah pembayaran diterima.",
+  payAnywhere: "Dari Indonesia dengan QRIS lewat aplikasi bank atau e-wallet. Dari negara lain dengan kartu dan cara lain yang ditampilkan Polar, dalam euro, rupee, won, ringgit, atau dolar AS sesuai negaranya. Halaman terbit otomatis setelah pembayaran diterima.",
   /** Added to that answer, and shown next to dollar prices, until dollars can be paid. */
-  dollarsSoon: "Pembayaran dengan kartu dalam dolar AS, melalui Polar, segera dibuka.",
+  cardPaymentsSoon: "Pembayaran dengan kartu melalui Polar segera dibuka.",
   runBy: "Dikelola oleh",
   billItems: { invitation: "Halaman undangan", card: "Halaman kartu ucapan", photo: "Foto", music: "Musik latar", theme: "Tema premium", theme3d: "Tampilan 3D, di atas tema premium", recipients: "Lebih dari 300 penerima", checkin: "QR check-in tamu", album: "Album foto dari tamu", video: "Unggah video", domain: "Domain sendiri", bundle: "Paket Lengkap", unbranded: "Kartu tanpa nama Wrenletters" },
   navCatalog: "Katalog",

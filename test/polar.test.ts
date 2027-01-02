@@ -124,13 +124,13 @@ describe("T-067 paying through Polar", () => {
 });
 
 describe("T-067 who sells", () => {
-  test("the pricing page opens dollar payments only while Polar is set up", async () => {
+  test("the pricing page opens card payments only while Polar is set up", async () => {
     const read = async (path: string) => (await h.visit(path, { headers: US })).text();
     const open = await read("/pricing");
     expect(open).toContain("another method Polar offers");
     expect(open).not.toContain("opening soon");
     delete h.env.POLAR_PRODUCT_ID;
-    expect(await read("/pricing")).toContain("handled by Polar, are opening soon");
+    expect(await read("/pricing")).toContain("Card payments through Polar are opening soon.");
   });
 
   test("the site and the legal pages name Polar, and nothing of Paddle is left in any language", async () => {

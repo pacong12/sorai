@@ -5,10 +5,13 @@ import type { BillItem, PriceRow } from "../../domain/billing";
 import type { PageKind } from "../../domain/occasions";
 import type { CatalogTemplate } from "../../domain/catalog-rules";
 import type { PageTheme, TemplateTier } from "../../domain/themes";
+import { priceColumns } from "../payments/billing.repository";
 import { auditInsert } from "./admin.repository";
 
+const { code: _code, ...amounts } = priceColumns;
+
 export async function updatePrice(db: Db, code: BillItem, after: PriceRow, actorUserId: string, now: string) {
-  const before = await db.select({ amountIdr: prices.amountIdr, usdMid: prices.usdMid, usdHigh: prices.usdHigh }).from(prices).where(eq(prices.code, code)).get();
+  const before = await db.select(amounts).from(prices).where(eq(prices.code, code)).get();
   await db.batch([
     db.update(prices).set(after).where(eq(prices.code, code)),
     auditInsert(db, { actorUserId, action: "price.update", entityType: "price", entityId: code, meta: { before: before ?? null, after } }, now),

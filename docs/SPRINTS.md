@@ -145,6 +145,7 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 132 | T-141 | Harga tema 3D | T-133 | Selesai: tambahan Rp15.000 di atas tema premium, sudah termasuk di Paket Lengkap; pembeli lama tidak membayar lagi |
 | 133 | T-142 | Tema Mihrab 3D di semua format | T-139 | Selesai. Tur dan pop-up belum dicoba di iPhone dan Android sungguhan |
 | 134 | T-143 | Gebyok 3D di amplop, buku, lipat, dan lembar | T-142 | Selesai. Belum dicoba di iPhone dan Android sungguhan; motif wayang dan batik belum dilihat pembaca Jawa |
+| 135 | T-144 | Harga dan pembayaran dalam ringgit, rupee, won, dan euro | T-061, T-067 | Harga lokal di situs, checkout Polar, nota, dan laporan keuangan per mata uang. Migrasi `0045` mengisi harga awal. Uji checkout menggunakan respons Polar simulasi. |
 | 140 | T-150 | Gambar Pinterest di `/pin/` | — | Selesai: blok nginx yang sudah berjalan di server dicatat di `deploy/nginx.conf`, dengan penjelasan di `docs/DEPLOY-VPS.md` |
 
 ## Definisi selesai (setiap sprint)

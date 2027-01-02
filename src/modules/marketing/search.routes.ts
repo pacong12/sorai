@@ -56,13 +56,13 @@ searchRoutes.get("/sitemap.xml", async (c) => {
   return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`, 200, { "Content-Type": "application/xml; charset=utf-8" });
 });
 
-const PRICED_IN: Record<Region, string> = { id: "in Indonesia (rupiah)", mid: "in low and middle income countries (US dollars)", high: "in all other countries (US dollars)" };
+const PRICED_IN: Record<Region, string> = { id: "in Indonesia (rupiah)", my: "in Malaysia (ringgit)", in: "in India (rupees)", kr: "in South Korea (won)", eu: "in euro countries (euros)", mid: "in low and middle income countries (US dollars)", high: "in all other countries (US dollars)" };
 
 /** A plain summary for AI assistants (llmstxt.org), written from the same texts and prices as the site. */
 searchRoutes.get("/llms.txt", async (c) => {
-  const canPayDollars = c.get("polar") !== null;
-  const m = siteMessages("en", canPayDollars);
-  const { guides } = helpTexts("en", { howToPay: howToPay("en", canPayDollars) });
+  const hasPolar = c.get("polar") !== null;
+  const m = siteMessages("en", hasPolar);
+  const { guides } = helpTexts("en", { howToPay: howToPay("en", hasPolar) });
   const planner = plannerTexts("en");
   const { about } = articleTexts("en").texts;
   const table = await loadPriceTable(c.get("db"));

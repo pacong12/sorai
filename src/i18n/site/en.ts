@@ -73,8 +73,8 @@ export const en: SiteMessages = {
   sale: (percent, day) => `${percent}% off until ${day}`,
   reviewsTitle: "What people say",
   /** The answer to "How do I pay?" once dollars can be paid. */
-  payAnywhere: "In Indonesia, with QRIS from a bank or e-wallet app. Elsewhere, by card or another method Polar offers, in US dollars. Your page is published as soon as the payment arrives.",
-  dollarsSoon: "Card payments in US dollars, handled by Polar, are opening soon.",
+  payAnywhere: "In Indonesia, with QRIS from a bank or e-wallet app. Elsewhere, by card or another method Polar offers, in your own currency (euros, Indian rupees, Korean won or Malaysian ringgit) or in US dollars. Your page is published as soon as the payment arrives.",
+  cardPaymentsSoon: "Card payments through Polar are opening soon.",
   runBy: "Run by",
   billItems: { invitation: "Invitation page", card: "Greeting card page", photo: "Photos", music: "Background music", theme: "Premium theme", theme3d: "3D, on top of a premium theme", recipients: "More than 300 recipients", checkin: "Guest QR check-in", album: "Guest photo album", video: "Uploaded video", domain: "Custom domain", bundle: "Complete package", unbranded: "Card without the Wrenletters name" },
   navCatalog: "Catalog",
