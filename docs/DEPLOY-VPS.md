@@ -50,6 +50,10 @@ Jalankan **satu** container saja: jadwal dan SQLite tidak dirancang untuk dua pr
 
 Unggah video (T-113) memakai bucket R2 privat dan token R2 dengan izin Object Read & Write **hanya untuk bucket itu**. Pasang CORS supaya browser boleh mengirim file: `bunx wrangler r2 bucket cors set <bucket> --file cors.json`, dengan `{"rules":[{"allowed":{"origins":["https://wrenletters.online"],"methods":["PUT"],"headers":["content-type"]},"maxAgeSeconds":3600}]}`. Video tidak ikut cadangan harian.
 
+## Gambar Pinterest
+
+Gambar untuk Pinterest (T-150) ada di `/var/www/wrenletters-pins` dan dilayani nginx di `/pin/<nama file>`, di luar aplikasi. Pinterest mengambil gambar dari alamat itu saat pin dibuat, dan jadwalnya sampai akhir 2029. Jadi blok `location ^~ /pin/` di `deploy/nginx.conf` dan folder itu harus tetap ada. Folder ini tidak ikut rilis maupun cadangan harian; di server baru, buat foldernya dan unggah ulang gambarnya dengan izin baca untuk semua (`644`).
+
 ## Domain sendiri
 
 Fitur ini (T-119) tersembunyi sampai ketiga `CUSTOM_DOMAIN_*` terisi. **Belum pernah diuji dengan domain sungguhan**; uji satu domain dulu sebelum membukanya untuk pelanggan.
