@@ -1,17 +1,18 @@
 import { and, count, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { media, orders, pageDomains, pageMembers, pages, pageVideos, plans, prices, recipients, templates, user } from "../../db/schema";
-import { addItems, type Bill, type BillItem, type BillLine, billablePhotos, BILL_ITEMS, EVERYTHING, type Extra, type Items, itemsOf, itemsOfPlan, pageBill, paidPhotos, paidTowardsBundle, photosAllowed, photosIn, isPaidFor, type PriceRow, type Prices, pricesIn, shortfall, unpackBundle, usageOf } from "../../domain/billing";
+import { addItems, type Bill, type BillItem, type BillLine, billablePhotos, BILL_ITEMS, EVERYTHING, type Extra, type Items, itemsOf, itemsOfPlan, pageBill, paidPhotos, paidTowardsBundle, photosAllowed, photosIn, isPaidFor, PRICE_COLUMNS, type PriceRow, type Prices, pricesIn, shortfall, unpackBundle, usageOf } from "../../domain/billing";
 import type { Discount } from "../../domain/discounts";
 import { parsePlatformRole, publishesFree } from "../../domain/platform-roles";
-import { BASE_REGION, type Currency, type Region } from "../../domain/regions";
+import { BASE_REGION, type Currency, type Region, REGIONS } from "../../domain/regions";
 import { assetsOnCard } from "../design/design.repository";
 import type { PageMedia } from "../media/media.repository";
 import type { PageRow } from "../pages/pages.repository";
 
 type BilledPage = Pick<PageRow, "id" | "kind" | "format" | "templateId" | "musicTrackId" | "hiddenParts" | "extras" | "grantedItems">;
 
-const priceColumns = { code: prices.code, amountIdr: prices.amountIdr, usdMid: prices.usdMid, usdHigh: prices.usdHigh };
+/** What a price row holds, without its code. */
+export const priceColumns = { code: prices.code, amountIdr: prices.amountIdr, usdMid: prices.usdMid, usdHigh: prices.usdHigh, myr: prices.myr, inr: prices.inr, krw: prices.krw, eur: prices.eur };
 
 export type PriceTable = Record<BillItem, PriceRow>;
 
@@ -132,7 +133,8 @@ export async function domainPaid(db: Db, page: BilledPage): Promise<boolean> {
 export async function grantReachedBundle(db: Db, page: BilledPage): Promise<void> {
   if (page.kind !== "invitation") return;
   const { bundle } = await loadPriceTable(db);
-  for (const [region, price] of [["id", bundle.amountIdr], ["high", bundle.usdHigh]] as const) {
+  for (const region of REGIONS.filter((each) => each !== "mid")) {
+    const price = bundle[PRICE_COLUMNS[region]];
     const { covered, paidBefore } = await loadCoverage(db, page, region);
     if (covered.bundle || price === 0 || paidBefore < price) continue;
     await db.update(pages).set({ grantedItems: addItems(page.grantedItems, { bundle: 1 }) }).where(eq(pages.id, page.id));

@@ -73,8 +73,8 @@ export const ar: SiteMessages = {
   sale: (percent, day) => `خصم ${percent}% حتى ${day}`,
   reviewsTitle: "ماذا يقولون",
   /** The answer to "How do I pay?" once dollars can be paid. */
-  payAnywhere: "في إندونيسيا عبر QRIS من تطبيق بنك أو محفظة. في البلدان الأخرى بالبطاقة أو بطريقة أخرى توفرها Polar، بالدولار الأمريكي. تُنشر الصفحة فور وصول الدفعة.",
-  dollarsSoon: "سيتاح قريبًا الدفع بالبطاقة بالدولار الأمريكي عبر Polar.",
+  payAnywhere: "في إندونيسيا عبر QRIS من تطبيق بنك أو محفظة. في البلدان الأخرى بالبطاقة أو بطريقة أخرى توفرها Polar، باليورو أو الروبية الهندية أو الوون الكوري أو الرينغيت الماليزي أو الدولار الأمريكي حسب البلد. تُنشر الصفحة فور وصول الدفعة.",
+  cardPaymentsSoon: "سيتاح قريبًا الدفع بالبطاقة عبر Polar.",
   runBy: "تديره",
   billItems: { invitation: "صفحة دعوة", card: "صفحة بطاقة", photo: "الصور", music: "موسيقى خلفية", theme: "تصميم مميز", theme3d: "إضافة التصميم ثلاثي الأبعاد", recipients: "أكثر من 300 مستلم", checkin: "تسجيل حضور الضيوف عبر QR", album: "ألبوم صور الضيوف", video: "فيديو مرفوع", domain: "نطاق خاص", bundle: "الباقة الكاملة", unbranded: "بطاقة بدون اسم Wrenletters" },
   navCatalog: "الكتالوج",

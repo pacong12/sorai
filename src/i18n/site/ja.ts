@@ -73,8 +73,8 @@ export const ja: SiteMessages = {
   sale: (percent, day) => `${day}まで${percent}% オフ`,
   reviewsTitle: "お客様の声",
   /** The answer to "How do I pay?" once dollars can be paid. */
-  payAnywhere: "インドネシアでは銀行アプリまたは電子マネーアプリからのQRIS決済です。その他の国ではカードなどPolarが提供する方法で、米ドルでお支払いいただけます。入金後すぐにページが公開されます。",
-  dollarsSoon: "Polarによる米ドルでのカード決済は近日対応予定です。",
+  payAnywhere: "インドネシアでは銀行アプリまたは電子マネーアプリからのQRIS決済です。その他の国ではカードなどPolarが提供する方法で、国に応じてユーロ、インドルピー、韓国ウォン、マレーシアリンギット、または米ドルでお支払いいただけます。入金後すぐにページが公開されます。",
+  cardPaymentsSoon: "Polarによるカード決済は近日対応予定です。",
   runBy: "運営：",
   billItems: { invitation: "招待状ページ", card: "カードページ", photo: "写真", music: "BGM", theme: "プレミアムテーマ", theme3d: "3D（プレミアムテーマに追加）", recipients: "300件を超える宛先", checkin: "ゲストのQR受付", album: "ゲストの写真アルバム", video: "動画のアップロード", domain: "独自ドメイン", bundle: "コンプリートパック", unbranded: "Wrenlettersの名前なしのカード" },
   navCatalog: "カタログ",

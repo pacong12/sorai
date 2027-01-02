@@ -1,7 +1,7 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { brand } from "../../config/brand";
-import { type Bill, type BillLine, EXTRAS, extrasOf, receiptNumber, sameLines } from "../../domain/billing";
+import { type Bill, type BillLine, EXTRAS, extrasOf, MINIMUM_BILL, receiptNumber, sameLines } from "../../domain/billing";
 import { commissionOn, readCode } from "../../domain/discounts";
 import { saltedHash } from "../../lib/salted-hash";
 import { isThrottled, recordAttempts, type ThrottleKey } from "../auth/auth-throttle";
@@ -13,13 +13,14 @@ import { loadBill, setExtras } from "./billing.repository";
 import { NYECAN_MAX_AMOUNT, NYECAN_MIN_AMOUNT, PAYMENT_WEBHOOK_PREFIX } from "./nyecan";
 import { createOrder, findReceipt, listPageOrders, type NewOrder, type OrderRow } from "./payments.repository";
 import { resolveSiteLocale } from "../marketing/site-locale";
-import { visitorRegion } from "./visitor-region";
+import { CURRENCIES, type Currency, currenciesFor, dollarRegion, waysToPay } from "../../domain/regions";
+import { visitorCountry, visitorRegion } from "./visitor-region";
 
 const PAYMENT_WINDOW_MINUTES = 60;
 /** An open invoice is offered again only while there is time left to pay it. */
 const REUSE_MARGIN_MS = 5 * 60_000;
 /** The total on the owner's screen: they never pay another amount than the one they saw. */
-const checkoutSchema = z.strictObject({ totalAmount: z.number().int().positive(), currency: z.enum(["IDR", "USD"]) });
+const checkoutSchema = z.strictObject({ totalAmount: z.number().int().positive(), currency: z.enum(CURRENCIES) });
 const extrasSchema = z.strictObject({ extras: z.array(z.enum(EXTRAS)).max(EXTRAS.length) });
 
 const newOrderId = () => `WRL-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
@@ -50,8 +51,15 @@ paymentsRoutes.get("/bill", async (c) => {
   const page = c.get("page");
   const now = c.get("now")();
   const [bill, orders] = await Promise.all([loadBill(db, page, visitorRegion(c), await discountFor(db, page, now)), c.get("role") === "owner" ? listPageOrders(db, page.id) : []]);
-  const canPayDollars = c.get("polar") !== null;
-  return c.json({ ...bill, orders: orders.map((order) => orderView(order, now)), paymentsEnabled: bill.currency === "IDR" ? c.get("payments") !== null : canPayDollars, canChooseCurrency: canPayDollars });
+  const hasPolar = c.get("polar") !== null;
+  const country = visitorCountry(c);
+  return c.json({
+    ...bill,
+    orders: orders.map((order) => orderView(order, now)),
+    paymentsEnabled: bill.currency === "IDR" ? c.get("payments") !== null : hasPolar,
+    currencies: hasPolar ? currenciesFor(country) : [bill.currency],
+    waysToPay: waysToPay(bill.currency, country, bill.totalAmount),
+  });
 });
 
 paymentsRoutes.put("/extras", async (c) => {
@@ -137,17 +145,17 @@ async function startQris(c: Context<PageEnv>, orderId: string, { totalAmount }: 
   return { ok: true, checkout: { provider: "nyecan", providerRef: id, checkoutUrl: checkout_url, qris: qris_string || null, expiresAt: expires_at, totalAmount: total_amount } };
 }
 
-/** Dollars go through Polar, which sells to the buyer and settles the tax where they live. It gets one amount and our order number; the receipt with every line is ours. */
-async function startCard(c: Context<PageEnv>, orderId: string, { totalAmount }: Bill): Promise<Started> {
+/** All other money goes through Polar, which sells to the buyer and settles the tax where they live. It gets one amount and our order number; the receipt with every line is ours. */
+async function startCard(c: Context<PageEnv>, orderId: string, { totalAmount }: Bill, currency: Exclude<Currency, "IDR">, dollars: number): Promise<Started> {
   const polar = c.get("polar");
   if (!polar) return failed("payments_unavailable");
   const backUrl = new URL(`/app/pages/${c.get("page").id}/checkout`, c.env.BASE_URL).toString();
-  const answer = await polar.createCheckout({ orderId, totalCents: totalAmount, locale: resolveSiteLocale(c), successUrl: backUrl, returnUrl: backUrl });
+  const answer = await polar.createCheckout({ orderId, total: totalAmount, currency, dollars, locale: resolveSiteLocale(c), successUrl: backUrl, returnUrl: backUrl });
   if (!answer.ok) return failed("payment_failed");
   // The buyer pays what our screen says, or nothing.
-  const { id, url, expires_at, amount, currency } = answer.checkout;
-  if (amount !== totalAmount || currency !== "usd") {
-    console.error("Polar asks another amount than the bill", id, amount, currency);
+  const { id, url, expires_at, amount, currency: asked } = answer.checkout;
+  if (amount !== totalAmount || asked.toUpperCase() !== currency) {
+    console.error("Polar asks another amount than the bill", id, amount, asked);
     return failed("payment_failed");
   }
   return { ok: true, checkout: { provider: "polar", providerRef: id, checkoutUrl: url, expiresAt: new Date(expires_at).toISOString(), totalAmount } };
@@ -175,7 +183,10 @@ paymentsRoutes.post("/checkout", async (c) => {
   if (open) return c.json({ checkoutUrl: open.checkoutUrl, hasQris: open.qris !== null }, 201);
 
   const publicId = newOrderId();
-  const started = await (bill.currency === "IDR" ? startQris(c, publicId, bill) : startCard(c, publicId, bill));
+  const { currency } = bill;
+  // Never below the minimum: an earlier payment in dollars may have covered the dollar bill, and Polar refuses a price of nothing.
+  const dollars = async () => Math.max(MINIMUM_BILL.USD, (currency === "USD" ? bill : await loadBill(db, page, dollarRegion(region), discount)).totalAmount);
+  const started = await (currency === "IDR" ? startQris(c, publicId, bill) : startCard(c, publicId, bill, currency, await dollars()));
   if (!started.ok) return apiError(c, started.error);
   const partner = await partnerOf(db, page, now);
   await createOrder(db, { ...(partner ? { partnerDiscountId: partner.id, commission: commissionOn(bill.totalAmount, partner.commissionPercent) } : {}), discountId: bill.lines.some(({ code }) => code === "discount") ? (discount?.id ?? null) : null, publicId, userId: c.get("user").id, pageId: page.id, planId: page.planId, items: bill.lines, amount: bill.totalAmount, currency: bill.currency, ...started.checkout, createdAt: now });

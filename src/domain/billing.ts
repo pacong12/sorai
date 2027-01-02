@@ -1,7 +1,7 @@
 import type { HideablePart } from "./occasion-content";
 import type { PageKind } from "./occasions";
 import type { PageFormat } from "./page-formats";
-import { type Currency, currencyOf, type Region } from "./regions";
+import { type Currency, currencyOf, type Region, REGIONS } from "./regions";
 import { is3D, type PageTheme, type TemplateTier } from "./themes";
 
 /** Everything a page can be charged for (T-033). The first two are the page itself. */
@@ -19,14 +19,15 @@ export const sameLines = (a: readonly BillLine[], b: readonly BillLine[]): boole
   a.length === b.length && a.every((line, index) => line.code === b[index]?.code && line.quantity === b[index]?.quantity && line.unitAmount === b[index]?.unitAmount);
 export type Bill = { lines: BillLine[]; totalAmount: number; currency: Currency };
 
-/** Polar keeps about 50 cents of every payment, so one photo on its own would cost us money. Nyecan has no such fee, but takes nothing below Rp1.000. */
-export const MINIMUM_BILL: Record<Currency, number> = { IDR: 1_000, USD: 200 };
+/** Polar keeps 5% and 50 cents of every payment, so one photo on its own would cost us money. Nyecan has no such fee, but takes nothing below Rp1.000. */
+export const MINIMUM_BILL: Record<Currency, number> = { IDR: 1_000, USD: 200, MYR: 800, INR: 18_000, KRW: 2_600, EUR: 200 };
 
-export type PriceRow = { amountIdr: number; usdMid: number; usdHigh: number };
-const COLUMN_OF = { id: "amountIdr", mid: "usdMid", high: "usdHigh" } as const satisfies Record<Region, keyof PriceRow>;
+/** Where the prices of each region are kept. */
+export const PRICE_COLUMNS = { id: "amountIdr", my: "myr", in: "inr", kr: "krw", eu: "eur", mid: "usdMid", high: "usdHigh" } as const satisfies Record<Region, string>;
+export type PriceRow = Record<(typeof PRICE_COLUMNS)[Region], number>;
 
 export function pricesIn(region: Region, rows: Readonly<Record<BillItem, PriceRow>>): Prices {
-  const amounts = Object.fromEntries(BILL_ITEMS.map((code) => [code, rows[code][COLUMN_OF[region]]])) as Record<BillItem, number>;
+  const amounts = Object.fromEntries(BILL_ITEMS.map((code) => [code, rows[code][PRICE_COLUMNS[region]]])) as Record<BillItem, number>;
   return { ...amounts, currency: currencyOf(region) };
 }
 
@@ -163,9 +164,8 @@ export type PriceBounds = { min: number; max: number };
 const priceAllowed = (amount: number, { min, max }: PriceBounds): boolean => amount >= min && amount <= max;
 
 /** Free in every region or in none: what guests may see is decided by the owner's payment, not by the country it is read from. */
-export function priceRowAllowed({ amountIdr, usdMid, usdHigh }: PriceRow, bounds: Record<Currency, PriceBounds>): boolean {
-  if (amountIdr === 0 && usdMid === 0 && usdHigh === 0) return true;
-  return priceAllowed(amountIdr, bounds.IDR) && priceAllowed(usdMid, bounds.USD) && priceAllowed(usdHigh, bounds.USD);
+export function priceRowAllowed(row: PriceRow, bounds: Record<Currency, PriceBounds>): boolean {
+  return REGIONS.every((region) => row[PRICE_COLUMNS[region]] === 0) || REGIONS.every((region) => priceAllowed(row[PRICE_COLUMNS[region]], bounds[currencyOf(region)]));
 }
 
 /** INV-7982ADAE7F8D4CC9: the random part of the order number, so it tells nobody when someone paid or how much we sell. The running number stays in our own books. */

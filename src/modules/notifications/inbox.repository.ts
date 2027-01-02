@@ -1,3 +1,4 @@
+import type { Currency } from "../../domain/regions";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { orders, pageMembers, pages, rsvps, user, wishes } from "../../db/schema";
@@ -8,7 +9,7 @@ const SHOWN = 20;
 const EXCERPT = 140;
 
 type Common = { id: string; at: string; pageId: number; pageTitle: string; isUnread: boolean };
-export type Notice = Common & ({ kind: "payment"; totalAmount: number; currency: "IDR" | "USD" } | { kind: "rsvp"; name: string; attendance: Attendance; pax: number } | { kind: "wish"; name: string; excerpt: string });
+export type Notice = Common & ({ kind: "payment"; totalAmount: number; currency: Currency } | { kind: "rsvp"; name: string; attendance: Attendance; pax: number } | { kind: "wish"; name: string; excerpt: string });
 
 /**
  * What happened on someone's pages, newest first. Read from the payments, RSVPs and wishes themselves: nothing is

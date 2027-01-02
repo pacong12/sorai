@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { Currency } from "@domain/regions"
+import { CURRENCIES, type Currency } from "@domain/regions"
 import { wibDay } from "@domain/wib"
 import { useConfirm } from "@/components/confirm"
 import { ListCard, type Column } from "@/components/data-list"
@@ -10,7 +10,7 @@ import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { EmptyList, useIsSuperAdmin } from "./admin-kit"
 
-const moneySchema = z.object({ currency: z.enum(["IDR", "USD"]), orders: z.number(), sales: z.number(), earned: z.number(), paidOut: z.number() })
+const moneySchema = z.object({ currency: z.enum(CURRENCIES), orders: z.number(), sales: z.number(), earned: z.number(), paidOut: z.number() })
 const partnersSchema = z.object({ partners: z.array(z.object({ id: z.number(), code: z.string(), partner: z.string(), percent: z.number(), commissionPercent: z.number(), money: z.array(moneySchema) })) })
 type Partner = z.infer<typeof partnersSchema>["partners"][number]
 type Money = z.infer<typeof moneySchema>

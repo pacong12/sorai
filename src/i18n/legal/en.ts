@@ -18,7 +18,7 @@ export const en: LegalTexts = {
           "Making a page and previewing it is free. You pay once for each page when you publish it, for what it uses. There is no subscription.",
           "A discount code or sale lowers the price until its last day, or until it is used up. Discounts are not added together, cannot be exchanged for money and do not change what you have already paid. A price that is crossed out is our normal price.",
           "The price shown when you pay is the one that applies. A QRIS amount includes a small extra as a unique code, so that your payment can be recognised; the receipt lists it.",
-          "Payments in rupiah use QRIS through Nyecan. For payments in US dollars, our reseller Polar Software, Inc. is the merchant of record: Polar sells to you, collects any tax that is due, and sends its own receipt. Polar's buyer terms then apply as well.",
+          "Payments in rupiah use QRIS through Nyecan. For payments in any other currency, our reseller Polar Software, Inc. is the merchant of record: Polar sells to you, collects any tax that is due, and sends its own receipt. Polar's buyer terms then apply as well.",
           "Content added after publishing is billed separately. The Refunds page explains when you get money back.",
         ],
       ],
@@ -118,7 +118,7 @@ export const en: LegalTexts = {
       ["Full refund", [["You ask within 14 days of paying, and the page has not been shared with guests or recipients.", "You paid the same bill twice.", "The page cannot be published or opened because of a fault on our side, and we have not fixed it within 3 working days of your report."]]],
       ["Not refunded", [["A page that has been shared and works as it should.", "Paid content that you removed yourself, such as photos.", "A page suspended for breaking the Terms of service."], "Your rights under the consumer law of your country remain."]],
       ["How to ask", [`Write to ${email} from the email address of your account, with the receipt number and the reason. We answer within 3 working days.`]],
-      ["How and when you are paid back", ["If you paid in US dollars, Polar returns the money to the payment method you used.", `For QRIS, we send the money to your bank account or e-wallet within 14 working days of approval, because a QRIS payment cannot always be returned to where it came from. We ask only for the account number and name. ${brand} never asks for a PIN, OTP or password.`, "Once the money is returned, the page is taken offline."]],
+      ["How and when you are paid back", ["If you paid through Polar, in any currency other than rupiah, Polar returns the money to the payment method you used.", `For QRIS, we send the money to your bank account or e-wallet within 14 working days of approval, because a QRIS payment cannot always be returned to where it came from. We ask only for the account number and name. ${brand} never asks for a PIN, OTP or password.`, "Once the money is returned, the page is taken offline."]],
     ],
   }),
 };

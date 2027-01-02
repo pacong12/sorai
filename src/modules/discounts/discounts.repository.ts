@@ -3,7 +3,7 @@ import type { Db } from "../../db/client";
 import { discounts, expenses, orders, pages } from "../../db/schema";
 import type { Prices } from "../../domain/billing";
 import { bestOf, type Discount, isRunning, reducedPrices } from "../../domain/discounts";
-import { CURRENCIES, type Region } from "../../domain/regions";
+import { CURRENCIES, type Currency, type Region } from "../../domain/regions";
 import { auditInsert } from "../admin/admin.repository";
 import { loadPrices } from "../payments/billing.repository";
 
@@ -43,9 +43,9 @@ export async function partnerOf(db: Db, { discountId }: { discountId: number | n
   return found?.partner ? found : null;
 }
 
-export type Money = { currency: "IDR" | "USD"; orders: number; sales: number; earned: number; paidOut: number };
+export type Money = { currency: Currency; orders: number; sales: number; earned: number; paidOut: number };
 
-/** What each partner brought in and what we still owe them. Rupiah and dollars are never added up. */
+/** What each partner brought in and what we still owe them. Different currencies are never added up. */
 export async function listPartners(db: Db) {
   const [partners, sold, paid] = await db.batch([
     db.select({ id: discounts.id, code: discounts.code, partner: discounts.partner, percent: discounts.percent, commissionPercent: discounts.commissionPercent, isActive: discounts.isActive }).from(discounts).where(isNotNull(discounts.partner)).orderBy(desc(discounts.id)),

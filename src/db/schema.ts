@@ -9,6 +9,7 @@ import type { BillItem, BillLine, Extra, Items } from "../domain/billing";
 import type { HideablePart, OccasionDetails } from "../domain/occasion-content";
 import type { CardDesign } from "../domain/design/model";
 import { PAGE_FORMATS } from "../domain/page-formats";
+import { CURRENCIES } from "../domain/regions";
 import { sql } from "drizzle-orm";
 import { PLAN_CATEGORIES, VENDOR_STATES } from "../domain/planner";
 import { type AnySQLiteColumn, index, integer, real, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
@@ -50,6 +51,11 @@ export const prices = sqliteTable("prices", {
   /** US cents, for the two groups of countries outside Indonesia (src/domain/regions.ts). */
   usdMid: integer("usd_mid").notNull().default(0),
   usdHigh: integer("usd_high").notNull().default(0),
+  /** T-144: sen, paise, won and euro cents, for the countries that pay in their own money. */
+  myr: integer("myr").notNull().default(0),
+  inr: integer("inr").notNull().default(0),
+  krw: integer("krw").notNull().default(0),
+  eur: integer("eur").notNull().default(0),
 });
 
 /** Sold before T-033. Kept for the orders that bought one; nothing new is limited by a plan. */
@@ -529,10 +535,10 @@ export const orders = sqliteTable(
     items: text("items", { mode: "json" }).$type<BillLine[]>().notNull().default([]),
     /** Numbers receipts in the order payments arrive; null until paid. */
     invoiceNumber: integer("invoice_number").unique(),
-    /** In the smallest unit of `currency`: rupiah, or US cents. */
+    /** In the smallest unit of `currency` (src/domain/money.ts). */
     amount: integer("amount").notNull(),
     totalAmount: integer("total_amount").notNull(),
-    currency: text("currency", { enum: ["IDR", "USD"] }).notNull().default("IDR"),
+    currency: text("currency", { enum: CURRENCIES }).notNull().default("IDR"),
     status: text("status", { enum: orderStatuses }).notNull().default("pending"),
     provider: text("provider", { enum: ["nyecan", "polar"] }).notNull(),
     providerRef: text("provider_ref").notNull().unique(),
@@ -698,7 +704,7 @@ export const expenses = sqliteTable(
     note: text("note").notNull().default(""),
     /** In the smallest unit of `currency`, like `orders.amount`. */
     amount: integer("amount").notNull(),
-    currency: text("currency", { enum: ["IDR", "USD"] }).notNull(),
+    currency: text("currency", { enum: CURRENCIES }).notNull(),
     /** T-115: a commission that was paid out, and for which code. */
     partnerDiscountId: integer("partner_discount_id").references((): AnySQLiteColumn => discounts.id, { onDelete: "set null" }),
     createdAt: createdAt(),

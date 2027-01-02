@@ -8,7 +8,7 @@ import { BAND, ClosingBand, LANDING_SCRIPT, LegalLinks, pageTitle, SiteShell } f
 import { breadcrumbs, faqPage, organization, service } from "./structured-data";
 
 /** Prices follow the country of the visitor (visitor-region.ts). Who really pays another way can say so at checkout. */
-export function PricingPage({ hasDomains, prices, sale, canPayDollars, locale, m }: Offer & { hasDomains: boolean; canPayDollars: boolean; locale: Locale; m: SiteMessages }) {
+export function PricingPage({ hasDomains, prices, sale, hasPolar, locale, m }: Offer & { hasDomains: boolean; hasPolar: boolean; locale: Locale; m: SiteMessages }) {
   return (
     <SiteShell title={pageTitle(m.pricingTitle)} description={m.pricingDescription} locale={locale} m={m} path="/pricing" scripts={[LANDING_SCRIPT]} structuredData={[organization(), service(prices, locale, m), faqPage(m.faq), breadcrumbs([{ name: m.pricingTitle, path: "/pricing" }], locale)]}>
       <section class={BAND}>
@@ -16,7 +16,7 @@ export function PricingPage({ hasDomains, prices, sale, canPayDollars, locale, m
           <h1 class="font-display text-5xl font-extrabold tracking-tight sm:text-7xl dark:text-secondary">{m.pricingTitle}</h1>
           <p class="max-w-2xl text-lg leading-relaxed">{m.pricingIntro}</p>
           <SaleNote sale={sale} locale={locale} m={m} />
-          {prices.currency === "USD" && !canPayDollars && <p>{m.dollarsSoon}</p>}
+          {prices.currency !== "IDR" && !hasPolar && <p>{m.cardPaymentsSoon}</p>}
         </div>
       </section>
       <div class="mx-auto -mt-28 w-full max-w-6xl px-5">

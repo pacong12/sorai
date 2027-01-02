@@ -175,7 +175,7 @@ describe("T-106 the books", () => {
     expect((await h.request("/api/v1/admin/finance/book.csv", { cookie: support })).status).toBe(403);
     expect((await h.request("/api/v1/admin/finance/expenses", { cookie: support, json: expense })).status).toBe(403);
 
-    for (const wrong of [{ amount: 0 }, { amount: 1.5 }, { currency: "EUR" }, { day: "2027-02-30" }, { category: "gaji" }]) expect((await h.request("/api/v1/admin/finance/expenses", { cookie: boss, json: { ...expense, ...wrong } })).status).toBe(400);
+    for (const wrong of [{ amount: 0 }, { amount: 1.5 }, { currency: "JPY" }, { day: "2027-02-30" }, { category: "gaji" }]) expect((await h.request("/api/v1/admin/finance/expenses", { cookie: boss, json: { ...expense, ...wrong } })).status).toBe(400);
     expect((await h.request("/api/v1/admin/finance/expenses", { cookie: boss, json: expense })).status).toBe(200);
     type Report = { year: string; expenses: { id: number; note: string }[]; books: { currency: string; months: { month: string; expense: number }[] }[] };
     const report = async () => (await h.request("/api/v1/admin/finance", { cookie: boss })).json<Report>();

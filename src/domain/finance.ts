@@ -15,7 +15,7 @@ const sumBy = <T>(rows: readonly T[], value: (row: T) => number) => rows.reduce(
 const totalOfLine = ({ quantity, unitAmount }: BillLine) => quantity * unitAmount;
 const discountOf = ({ items }: Sale) => -sumBy(items.filter(({ code }) => code === "discount"), totalOfLine);
 
-/** One year in one currency; rupiah and dollars are never added up. Amounts are in the smallest unit of the currency. */
+/** One year in one currency; different currencies are never added up. Amounts are in the smallest unit of the currency. */
 export function yearInBooks(year: string, currency: Currency, allSales: readonly Sale[], allSpending: readonly Spending[]) {
   const inYear = (row: { day: string; currency: Currency }) => row.currency === currency && row.day.startsWith(year);
   const sales = allSales.filter(inYear);

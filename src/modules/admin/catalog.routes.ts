@@ -11,9 +11,10 @@ import { countPagesByOccasion, createTemplate, deleteTemplate, listCatalogTempla
 import { requireSuperAdmin } from "./require-super-admin";
 
 /** The highest keep a page with every item and the most photos below the gateway's own maximum. */
-const PRICE_BOUNDS = { IDR: { min: NYECAN_MIN_AMOUNT, max: 400_000 }, USD: { min: 1, max: 10_000 } };
+const PRICE_BOUNDS = { IDR: { min: NYECAN_MIN_AMOUNT, max: 400_000 }, USD: { min: 1, max: 10_000 }, MYR: { min: 1, max: 40_000 }, INR: { min: 1, max: 1_000_000 }, KRW: { min: 1, max: 150_000 }, EUR: { min: 1, max: 10_000 } };
 
-const priceSchema = z.strictObject({ amountIdr: z.number().int().min(0), usdMid: z.number().int().min(0), usdHigh: z.number().int().min(0) });
+const amount = z.number().int().min(0);
+const priceSchema = z.strictObject({ amountIdr: amount, usdMid: amount, usdHigh: amount, myr: amount, inr: amount, krw: amount, eur: amount });
 
 const templateSchema = z.strictObject({
   name: z.string().trim().min(1).max(60),

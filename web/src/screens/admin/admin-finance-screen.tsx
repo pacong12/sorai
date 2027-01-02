@@ -5,7 +5,7 @@ import { z } from "zod"
 import { BILL_ITEMS } from "@domain/billing"
 import { EXPENSE_CATEGORIES, type ExpenseCategory, type IncomePart } from "@domain/finance"
 import { moneyValue } from "@domain/money"
-import type { Currency } from "@domain/regions"
+import { CURRENCIES as CURRENCY_CODES, type Currency } from "@domain/regions"
 import { wibDay } from "@domain/wib"
 import { Choice } from "@/components/choice"
 import { useConfirm } from "@/components/confirm"
@@ -24,12 +24,12 @@ import { useApi, useChange } from "@/lib/use-api"
 import { useList } from "@/lib/use-list"
 import { BILL_ITEM_LABEL, CatalogButton, EmptyList, Figure, FIGURES_GRID, formatPrice, REPORT_GRID, StaffOnly, useIsSuperAdmin } from "./admin-kit"
 
-const currencySchema = z.enum(["IDR", "USD"])
+const currencySchema = z.enum(CURRENCY_CODES)
 const monthSchema = z.object({ month: z.string(), orders: z.number(), income: z.number(), discount: z.number(), expense: z.number(), profit: z.number() })
 const bookSchema = z.object({
   currency: currencySchema,
   months: z.array(monthSchema),
-  parts: z.array(z.object({ code: z.enum([...BILL_ITEMS, "minimum", "discount", "unique", "plan"]), quantity: z.number(), amount: z.number() })),
+  parts: z.array(z.object({ code: z.enum([...BILL_ITEMS, "minimum", "discount", "credit", "unique", "plan"]), quantity: z.number(), amount: z.number() })),
   categories: z.array(z.object({ category: z.enum(EXPENSE_CATEGORIES), amount: z.number() })),
 })
 const expenseSchema = z.object({ id: z.number(), day: z.string(), category: z.enum(EXPENSE_CATEGORIES), note: z.string(), amount: z.number(), currency: currencySchema, partnerDiscountId: z.number().nullable() })
@@ -41,6 +41,10 @@ type Expense = z.infer<typeof expenseSchema>
 const CURRENCIES: readonly (readonly [Currency, string])[] = [
   ["IDR", "Rupiah"],
   ["USD", "Dolar"],
+  ["MYR", "Ringgit"],
+  ["INR", "Rupee"],
+  ["KRW", "Won"],
+  ["EUR", "Euro"],
 ]
 const CATEGORY_LABEL: Record<ExpenseCategory, string> = { server: "Server", domain: "Domain", ads: "Iklan", fees: "Biaya pembayaran (Nyecan, Polar)", commission: "Komisi mitra", refund: "Pengembalian uang ke pelanggan", other: "Lainnya" }
 const PART_LABEL: Record<IncomePart, string> = { ...BILL_ITEM_LABEL, unique: "Kode unik QRIS", plan: "Paket lama" }
@@ -180,7 +184,7 @@ function ExpenseFields({ expense, currency }: { expense?: Expense; currency: Cur
       <DateField label="Tanggal" name="day" required defaultValue={expense?.day ?? wibDay(new Date().toISOString())} />
       <SelectField label="Kategori" name="category" options={EXPENSE_CATEGORIES.map((category) => [category, CATEGORY_LABEL[category]] as const)} defaultValue={expense?.category ?? "server"} />
       <SelectField label="Mata uang" name="currency" options={CURRENCIES} value={chosen} onValueChange={(next) => setChosen(currencySchema.parse(next))} />
-      <TextField label={chosen === "IDR" ? "Jumlah (Rp)" : "Jumlah (US$)"} name="amount" type="number" inputMode="decimal" min={smallest} step={smallest} required defaultValue={expense ? moneyValue(expense.amount, expense.currency) : ""} />
+      <TextField label={`Jumlah (${chosen})`} name="amount" type="number" inputMode="decimal" min={smallest} step={smallest} required defaultValue={expense ? moneyValue(expense.amount, expense.currency) : ""} />
       <TextField label="Catatan (boleh kosong)" name="note" maxLength={200} autoComplete="off" defaultValue={expense?.note} />
     </>
   )
@@ -233,7 +237,7 @@ function ExpensesTable({ expenses, year, currency, reload }: { expenses: Expense
     <>
       <ListCard
         title={`Pengeluaran ${year}`}
-        description="Rupiah dan dolar. Diisi sendiri, juga potongan Nyecan dan Polar."
+        description="Semua mata uang. Diisi sendiri, juga potongan Nyecan dan Polar."
         action={<AddExpense currency={currency} reload={reload} />}
         list={list}
         searchLabel="Cari pengeluaran"
@@ -273,7 +277,7 @@ function Finance() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <ToggleGroup variant="outline" aria-label="Mata uang" value={[currency]} onValueChange={([next]) => next && setCurrency(currencySchema.parse(next))}>
+        <ToggleGroup variant="outline" className="flex-wrap" aria-label="Mata uang" value={[currency]} onValueChange={([next]) => next && setCurrency(currencySchema.parse(next))}>
           {CURRENCIES.map(([value, label]) => (
             <ToggleGroupItem key={value} value={value}>
               {label}
