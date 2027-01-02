@@ -76,7 +76,7 @@ export const ar: SiteMessages = {
   payAnywhere: "في إندونيسيا عبر QRIS من تطبيق بنك أو محفظة. في البلدان الأخرى بالبطاقة أو بطريقة أخرى توفرها Polar، بالدولار الأمريكي. تُنشر الصفحة فور وصول الدفعة.",
   dollarsSoon: "سيتاح قريبًا الدفع بالبطاقة بالدولار الأمريكي عبر Polar.",
   runBy: "تديره",
-  billItems: { invitation: "صفحة دعوة", card: "صفحة بطاقة", photo: "الصور", music: "موسيقى خلفية", theme: "تصميم مميز", recipients: "أكثر من 300 مستلم", checkin: "تسجيل حضور الضيوف عبر QR", album: "ألبوم صور الضيوف", video: "فيديو مرفوع", domain: "نطاق خاص", bundle: "الباقة الكاملة", unbranded: "بطاقة بدون اسم Wrenletters" },
+  billItems: { invitation: "صفحة دعوة", card: "صفحة بطاقة", photo: "الصور", music: "موسيقى خلفية", theme: "تصميم مميز", theme3d: "إضافة التصميم ثلاثي الأبعاد", recipients: "أكثر من 300 مستلم", checkin: "تسجيل حضور الضيوف عبر QR", album: "ألبوم صور الضيوف", video: "فيديو مرفوع", domain: "نطاق خاص", bundle: "الباقة الكاملة", unbranded: "بطاقة بدون اسم Wrenletters" },
   navCatalog: "الكتالوج",
   catalogTitle: "كتالوج القوالب",
   catalogIntro: "اختر المناسبة، ثم افتح العرض التجريبي لأي قالب.",

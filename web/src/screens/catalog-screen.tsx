@@ -1,3 +1,4 @@
+import { themePrice } from "@domain/billing"
 import { Link, useSearchParams } from "react-router"
 import { isOccasion, OCCASIONS, type Occasion } from "@domain/occasions"
 import type { PageFormat } from "@domain/page-formats"
@@ -23,7 +24,7 @@ function TemplateGrid({ occasion }: { occasion: Occasion }) {
   return (
     <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
       {templates.map((template) => {
-        const price = base + (template.tier === "premium" ? prices.theme : 0)
+        const price = base + themePrice(template, prices)
         return (
           <li key={template.id} className="flex min-w-0">
             <Card className="w-full gap-3 pt-0">

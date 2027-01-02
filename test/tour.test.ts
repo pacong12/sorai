@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { TOUR_THEME } from "../src/domain/themes";
+import { OCCASION_FORMATS } from "../src/domain/page-formats";
+import { POP_UP_FORMATS, POP_UP_THEMES, TOUR_THEMES } from "../src/domain/themes";
 import { createHarness, type Harness } from "./harness";
 
 let h: Harness;
@@ -17,9 +18,9 @@ const text = async (path: string) => (await h.visit(path)).text();
 const roomsOf = (html: string) => html.split(/(?=<section id="room-\d)/).slice(1);
 const kindOf = (room: string) => /data-room="(\w+)"/.exec(room)?.[1];
 
-describe("T-134 the walk through a Javanese house", () => {
-  test("every part of an invitation has its room, once, and the button and dots lead to each", async () => {
-    const html = await text(`/demo/wedding/${TOUR_THEME}/scroll`);
+describe("T-134, T-138, T-140 the walks in 3D", () => {
+  test.each([...TOUR_THEMES])("%s: every part of an invitation has its room, once, and the button and dots lead to each", async (theme) => {
+    const html = await text(`/demo/wedding/${theme}/scroll`);
     const rooms = roomsOf(html);
     expect(kindOf(rooms[0] ?? "")).toBe("curtain");
     expect(rooms.map(kindOf).filter((kind) => kind === "wall")).toHaveLength(2);
@@ -33,7 +34,7 @@ describe("T-134 the walk through a Javanese house", () => {
   });
 
   test("other themes and other formats stay pages without a walk", async () => {
-    for (const path of ["/demo/wedding/minang/scroll", `/demo/wedding/${TOUR_THEME}/envelope`, `/demo/birthday_card/${TOUR_THEME}/fold`]) {
+    for (const path of ["/demo/wedding/jawa/scroll", ...TOUR_THEMES.flatMap((theme) => [`/demo/wedding/${theme}/envelope`, `/demo/birthday_card/${theme}/fold`])]) {
       const response = await h.visit(path);
       expect(response.status).toBe(200);
       expect(await response.text()).not.toContain("data-tour-rooms");
@@ -62,7 +63,7 @@ describe("T-134 the walk through a Javanese house", () => {
 
   test("three.js is only in its own file, and the reliefs it asks for are there and light", () => {
     const LIGHTEST = 160 * 1024;
-    const source = readFileSync("src/client/gebyok.ts", "utf8");
+    const source = readFileSync("src/client/tours/gebyok.ts", "utf8");
     const names = new Set([...source.matchAll(/panel\(\w+, "(\w+)"/g)].map(([, name]) => name));
     expect(names.size).toBe(5);
     for (const name of names) {
@@ -70,6 +71,40 @@ describe("T-134 the walk through a Javanese house", () => {
       expect(existsSync(file)).toBe(true);
       expect(statSync(file).size).toBeLessThan(LIGHTEST);
     }
+    // The page asks for a file named after its theme.
+    for (const theme of TOUR_THEMES) {
+      expect(readFileSync(`src/client/tours/${theme}.ts`, "utf8")).toContain("export const start");
+      expect(readFileSync("package.json", "utf8")).toContain(`src/client/tours/${theme}.ts`);
+    }
     for (const file of ["app", "tour", "lazy"]) expect(readFileSync(`src/client/${file}.ts`, "utf8")).not.toMatch(/from "three"/);
+  });
+});
+
+describe("T-139, T-140 envelope, book, folded card and sheet in 3D", () => {
+  const DEMOS = { envelope: "wedding", book: "wedding", fold: "thank_you", sheet: "khitanan" } as const;
+  const STAGES = { envelope: "envelope-stage", book: "book-stage", fold: "fold-stage", sheet: "sheet-ground" } as const;
+
+  test.each([...POP_UP_THEMES])("%s: each of the four asks for the picture, and everything to read is on the page without it", async (theme) => {
+    for (const [format, occasion] of Object.entries(DEMOS)) {
+      const html = await text(`/demo/${occasion}/${theme}/${format}`);
+      expect(html).toContain(`data-pops="${theme}"`);
+      expect(html).toContain(STAGES[format as keyof typeof STAGES]);
+      expect(html).toContain('id="inside"');
+      expect(html).not.toContain("popup-canvas");
+    }
+  });
+
+  test("other formats and other themes do not ask for it", async () => {
+    for (const path of [...POP_UP_THEMES.map((theme) => `/demo/wedding/${theme}/scroll`), "/demo/wedding/jawa/envelope", "/demo/wedding/jawa/book"]) expect(await text(path)).not.toContain("data-pops");
+  });
+
+  test("the formats exist, and every theme has its own file that the build makes", () => {
+    const known = new Set(Object.values(OCCASION_FORMATS).flat());
+    for (const format of POP_UP_FORMATS) expect(known.has(format)).toBe(true);
+    for (const theme of POP_UP_THEMES) {
+      expect(readFileSync(`src/client/popups/${theme}.ts`, "utf8")).toContain("export async function start");
+      expect(readFileSync("package.json", "utf8")).toContain(`src/client/popups/${theme}.ts`);
+    }
+    for (const file of ["popup", "device"]) expect(readFileSync(`src/client/${file}.ts`, "utf8")).not.toMatch(/from "three"/);
   });
 });

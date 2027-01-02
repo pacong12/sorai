@@ -309,6 +309,13 @@
       "when": 1798697000000,
       "tag": "0043_gebyok_theme",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "6",
+      "when": 1798870000000,
+      "tag": "0044_theme_3d_price",
+      "breakpoints": true
     }
   ]
 }

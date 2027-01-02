@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { billablePhotos, billFor, chargedPhotos, isPaidFor, pageBill, paidPhotos, paidTowardsBundle, photosAllowed, unpackBundle, usageOf } from "../src/domain/billing";
+import { billablePhotos, billFor, chargedPhotos, isPaidFor, pageBill, paidPhotos, paidTowardsBundle, photosAllowed, themePrice, unpackBundle, usageOf } from "../src/domain/billing";
 import { formatMoney } from "../src/domain/money";
 import { paymentOutcome } from "../src/domain/payment-outcome";
 import { qrisDrawing, qrisMerchant } from "../src/domain/qris";
@@ -109,8 +109,8 @@ async function latestOrder(slug: string) {
 const statusOf = async (slug: string) => (await h.db.prepare("SELECT status FROM pages WHERE slug = ?").bind(slug).first<{ status: string }>())?.status;
 
 describe("T-033 billing rules", () => {
-  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, album: 30_000, domain: 50_000, video: 10_000, bundle: 69_000, unbranded: 15_000, currency: "IDR" } as const;
-  const wedding = { kind: "invitation", photos: 22, hasMusic: true, hasVideo: false, hasDomain: false, tier: "free", recipients: 20, extras: ["checkin"] } as const;
+  const prices = { invitation: 35_000, card: 15_000, photo: 1_000, music: 10_000, theme: 10_000, theme3d: 15_000, recipients: 15_000, checkin: 30_000, album: 30_000, domain: 50_000, video: 10_000, bundle: 69_000, unbranded: 15_000, currency: "IDR" } as const;
+  const wedding = { kind: "invitation", photos: 22, hasMusic: true, hasVideo: false, hasDomain: false, tier: "free", theme: "roses", recipients: 20, extras: ["checkin"] } as const;
 
   test("a bill lists what is used, once, and only what is not paid yet", () => {
     const usage = usageOf(wedding);
@@ -169,6 +169,20 @@ describe("T-033 billing rules", () => {
     // Without a price it is not for sale.
     expect(packed({ prices: { ...prices, bundle: 0 }, wantsBundle: true }).lines.some(({ code }) => code === "bundle")).toBe(false);
     expect(pageBill({ usage: { card: 1 }, covered: {}, prices, paidBefore: 0, wantsBundle: true }).lines.map(({ code }) => code)).toEqual(["card"]);
+  });
+
+  test("T-141 a theme in 3D costs something on top of a premium theme, and who paid for a premium one pays the difference", () => {
+    const small = { ...wedding, photos: 0, hasMusic: false, extras: [], tier: "premium" } as const;
+    const flat = usageOf(small);
+    for (const theme of ["gebyok", "minang", "bali"] as const) {
+      const deep = usageOf({ ...small, theme });
+      expect(billFor(deep, {}, prices).lines.slice(1)).toEqual([{ code: "theme", quantity: 1, unitAmount: 10_000 }, { code: "theme3d", quantity: 1, unitAmount: 15_000 }]);
+      expect(billFor(deep, flat, prices).totalAmount).toBe(15_000);
+      expect(themePrice({ tier: "premium", theme }, prices)).toBe(25_000);
+    }
+    expect(themePrice({ tier: "premium", theme: "roses" }, prices)).toBe(10_000);
+    expect(themePrice({ tier: "free", theme: "roses" }, prices)).toBe(0);
+    expect(isPaidFor("theme3d", unpackBundle({ bundle: 1 }), prices)).toBe(true);
   });
 
   test("T-133 a domain does not count towards the package", () => {
@@ -399,6 +413,19 @@ describe("F-20 / F-21 webhook", () => {
     await deliver(paid, "evt-sambil");
     expect(await statusOf("sambil-bayar")).toBe("draft");
     expect(await billOf(cookie, editor)).toMatchObject({ totalAmount: 1_000 });
+  });
+
+  test("T-141 a published page needs its theme in 3D paid first, and the package has it", async () => {
+    const { cookie, editor, paid } = await pendingOrder("tema-3d");
+    await deliver(paid, "evt-3d-1");
+    const bali = await h.db.prepare("SELECT id FROM templates WHERE code = 'invitation-bali'").first<{ id: number }>();
+    const pick = () => outcome(h.request(`${editor}/template`, { method: "PUT", cookie, json: { templateId: bali?.id } }));
+    expect(await pick()).toBe("template_unpaid");
+    expect(await outcome(h.request(`${editor}/extras`, { method: "PUT", cookie, json: { extras: ["bundle"] } }))).toBe("ok");
+    const rest = await openOrder(cookie, editor, "tema-3d", 69_000 - READY_TOTAL);
+    await deliver(rest.paid, "evt-3d-2");
+    expect(await pick()).toBe("ok");
+    expect((await billOf(cookie, editor)).totalAmount).toBe(0);
   });
 
   test("what was free when the page went out stays free for it", async () => {

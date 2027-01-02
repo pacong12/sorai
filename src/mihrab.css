@@ -217,3 +217,21 @@
     transform: rotate(45deg) scale(0.4);
   }
 }
+/* The garden of light (src/client/tours/mihrab.ts): words lie in the dark of the night, not on gold lines. */
+main[data-body="mihrab"][data-tour="on"] {
+  --dark: color-mix(in oklab, var(--d-night) 45%, #02040c);
+
+  > header {
+    background: linear-gradient(color-mix(in oklab, var(--dark) 78%, #0000), #0000 34%);
+  }
+  :is([data-room="curtain"], [data-room="seat"]):not(:has(.tour-paper)) {
+    background: radial-gradient(21rem 17rem at 50% 54%, color-mix(in oklab, var(--dark) 72%, #0000), #0000);
+  }
+  [data-room="seat"]:not(#x) {
+    background-position: 0 -12svh;
+    background-repeat: no-repeat;
+  }
+  :is([data-room="wall"], [data-room="gallery"]) {
+    background: linear-gradient(#0000 55%, color-mix(in oklab, var(--dark) 90%, #0000) 82%);
+  }
+}

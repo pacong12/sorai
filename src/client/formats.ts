@@ -111,7 +111,7 @@ function setupStage(stage: HTMLElement, calm: boolean): void {
         show();
         (later ?? stage).scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
       },
-      calm ? 0 : stage.querySelector(".envelope") ? ENVELOPE_MS : OPENING_MS,
+      calm ? 0 : Number(stage.dataset.opensIn) ? Number(stage.dataset.opensIn) : stage.querySelector(".envelope") ? ENVELOPE_MS : OPENING_MS,
     );
   };
   for (const opener of openers)

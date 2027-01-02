@@ -103,7 +103,7 @@ export const crest = (wood: Wood, w: number, h: number, id: string, leaves = 11)
     blade(0.5, 0.5, -2.2, 0.26), blade(0.5, 0.36, -2, 0.2), blade(0.31, 0.72, -1.9, 0.2), blade(0.2, 0.86, -2.3, 0.2), blade(0.12, 0.95, -2.5, 0.16), blade(0.42, 1, -2.6, 0.17, 1), blade(0.3, 1, -2.5, 0.15, 1), blade(0.4, 0.52, -2.6, 0.16),
   ].join("");
   const outline = crestLine(w, h);
-  return `<clipPath id="${id}"><path d="${outline}"/></clipPath><g clip-path="url(#${id})">${mirrored(w, half)}${bloom(wood, w / 2, h * 0.7, h * 0.17, 12)}${bloom(wood, w / 2, h * 0.3, h * 0.08, 8)}<path d="${outline}" fill="none" stroke="${wood.raised}" stroke-width="${n(h * 0.07)}"/><path d="M0 ${n(h * 0.982)}H${n(w)}" stroke="${wood.raised}" stroke-width="${n(h * 0.036)}"/></g>`;
+  return `<clipPath id="${id}"><path d="${outline}" visibility="visible"/></clipPath><g clip-path="url(#${id})">${mirrored(w, half)}${bloom(wood, w / 2, h * 0.7, h * 0.17, 12)}${bloom(wood, w / 2, h * 0.3, h * 0.08, 8)}<path d="${outline}" fill="none" stroke="${wood.raised}" stroke-width="${n(h * 0.07)}"/><path d="M0 ${n(h * 0.982)}H${n(w)}" stroke="${wood.raised}" stroke-width="${n(h * 0.036)}"/></g>`;
 };
 
 /** A border of leaves around a photo, `b` wide, with a flower in each corner. */

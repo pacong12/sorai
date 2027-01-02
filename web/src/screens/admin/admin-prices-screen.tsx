@@ -18,6 +18,7 @@ const WHEN: Record<BillItem, string> = {
   photo: `Per foto yang tampil (sampul, orang, galeri) setelah ${INCLUDED_PHOTOS} foto pertama`,
   music: "Jika halaman memakai lagu",
   theme: "Jika template bertingkat Premium",
+  theme3d: "Ditambahkan di atas tema premium jika temanya 3D",
   recipients: "Jika penerima lebih dari 300",
   checkin: "Jika pemilik menyalakan check-in",
   video: "Jika pemilik mengunggah video sendiri (link YouTube tetap gratis)",

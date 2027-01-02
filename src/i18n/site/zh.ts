@@ -76,7 +76,7 @@ export const zh: SiteMessages = {
   payAnywhere: "在印尼，通过银行或电子钱包应用的 QRIS 付款。在其他国家，使用银行卡或 Polar 提供的其他方式，以美元付款。收到付款后页面自动发布。",
   dollarsSoon: "通过 Polar 以美元刷卡付款的功能即将开放。",
   runBy: "运营方：",
-  billItems: { invitation: "请柬页面", card: "贺卡页面", photo: "照片", music: "背景音乐", theme: "高级主题", recipients: "超过 300 位收件人", checkin: "宾客二维码签到", album: "宾客相册", video: "上传视频", domain: "自己的域名", bundle: "全包套餐", unbranded: "不带 Wrenletters 名称的贺卡" },
+  billItems: { invitation: "请柬页面", card: "贺卡页面", photo: "照片", music: "背景音乐", theme: "高级主题", theme3d: "3D 效果（高级主题之外另加）", recipients: "超过 300 位收件人", checkin: "宾客二维码签到", album: "宾客相册", video: "上传视频", domain: "自己的域名", bundle: "全包套餐", unbranded: "不带 Wrenletters 名称的贺卡" },
   navCatalog: "模板目录",
   catalogTitle: "模板目录",
   catalogIntro: "选择场合，然后打开任意模板的演示。",

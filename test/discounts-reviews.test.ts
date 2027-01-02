@@ -45,7 +45,7 @@ async function card(slug: string) {
 }
 
 describe("T-098 discount rules", () => {
-  const prices = { invitation: 35_000, card: 15_000, photo: 1_005, music: 10_000, theme: 10_000, recipients: 15_000, checkin: 30_000, album: 30_000, domain: 50_000, video: 10_000, bundle: 69_000, unbranded: 15_000, currency: "IDR" } as const;
+  const prices = { invitation: 35_000, card: 15_000, photo: 1_005, music: 10_000, theme: 10_000, theme3d: 15_000, recipients: 15_000, checkin: 30_000, album: 30_000, domain: 50_000, video: 10_000, bundle: 69_000, unbranded: 15_000, currency: "IDR" } as const;
 
   test("the bill and the crossed-out price list agree to the rupiah", () => {
     for (const percent of [5, 15, 33, 50, 90]) {

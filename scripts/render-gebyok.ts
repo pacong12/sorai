@@ -1,4 +1,4 @@
-// Turns the carving of src/views/scenes/carving.ts into relief for the 3D tour (src/client/gebyok.ts): one picture per panel in public/assets/gebyok.
+// Turns the carving of src/views/scenes/carving.ts into relief for the 3D tour (src/client/tours/gebyok.ts): one picture per panel in public/assets/gebyok.
 // Red and green are the way a spot faces, blue is how high it stands; nothing (blue 0) is a hole. Run it after changing the carving; needs ffmpeg.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

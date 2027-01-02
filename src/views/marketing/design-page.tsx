@@ -7,7 +7,7 @@ import type { SiteMessages } from "../../i18n/site-messages";
 import { sitePath } from "../../lib/languages";
 import type { Offer } from "../../modules/discounts/discounts.repository";
 import { Breadcrumb } from "./breadcrumb";
-import { DesignPicture, type Designs, startingPrice, StartingNormalPrice } from "./catalog";
+import { DesignPicture, type Designs, FREE_LOOK, startingPrice, StartingNormalPrice } from "./catalog";
 import { SaleNote } from "./sale";
 import { pageTitle, SiteShell } from "./site-shell";
 import { breadcrumbs } from "./structured-data";
@@ -21,7 +21,7 @@ export function DesignPage({ ways, waysTitle, occasion, designs, tile, prices, s
   const path = `/catalog/${occasion}/design-${tile.sample}`;
   const parent = { name: m.occasions[occasion], path: `/catalog/${occasion}` };
   const catalogTitle = searchTexts(locale).catalog[kind](m.occasions[occasion]);
-  const price = startingPrice({ tier: "free" }, kind, prices, m, locale);
+  const price = startingPrice(FREE_LOOK, kind, prices, m, locale);
   const demo = `/demo/design/${occasion}/${tile.sample}`;
   const start = new URLSearchParams({ occasion, format: "canvas", design: tile.sample });
   const heading = "font-display text-3xl font-bold tracking-tight text-balance";
@@ -38,7 +38,7 @@ export function DesignPage({ ways, waysTitle, occasion, designs, tile, prices, s
             <h1 class="font-display text-5xl font-extrabold tracking-tight text-balance sm:text-6xl">{tile.name}</h1>
             <p class="text-xl font-semibold">{catalogTitle}</p>
             <p class="text-xl font-semibold tabular-nums">
-              <StartingNormalPrice template={{ tier: "free" }} kind={kind} sale={sale} locale={locale} m={m} />
+              <StartingNormalPrice template={FREE_LOOK} kind={kind} sale={sale} locale={locale} m={m} />
               {price}
             </p>
             <SaleNote sale={sale} locale={locale} m={m} />

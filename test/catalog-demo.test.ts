@@ -103,7 +103,7 @@ describe("T-034 demo pages", () => {
   test("the Balinese gate has dancers with offerings for a couple, and the Barong only on merry days", async () => {
     const wedding = await text("/demo/wedding/bali/scroll");
     expect(wedding.match(/class="gate-half"/g)?.length).toBe(2);
-    for (const part of ['data-frame="bali-gate"', 'class="dancer"', 'class="smoke"', 'class="valance"', "page-stage"]) expect(wedding).toContain(part);
+    for (const part of ['data-frame="bali-gate"', 'class="dancer"', 'class="smoke"', 'class="valance"', "data-tour-rooms"]) expect(wedding).toContain(part);
     expect(wedding).not.toContain('class="barong"');
     expect(await text("/demo/birthday/bali/poster")).toContain('class="barong"');
     const eid = await text("/demo/eid_fitr/bali/fold");

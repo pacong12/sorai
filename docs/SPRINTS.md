@@ -139,6 +139,12 @@ Urutan mengikuti prioritas peluncuran Idulfitri 2027 (PRD §3): backend dikerjak
 | 126 | T-135 | Deskripsi halaman desain di hasil pencarian | — | Selesai: tiap halaman desain di katalog punya deskripsi sendiri yang pendek dalam 12 bahasa (nama desain, momen, isi layanan, dan harga), bukan satu paragraf panjang yang sama |
 | 127 | T-136 | Halaman tentang kami dan blog | — | Selesai: `/about` dan `/blog` dengan empat artikel (kata-kata undangan pernikahan, pesan WhatsApp, kapan mengirim, digital atau cetak) dalam Indonesia dan Inggris; ditautkan dari footer dan menu HP, masuk `/sitemap.xml`, `/llms.txt`, dan data schema.org |
 | 128 | T-137 | Artikel blog untuk sepanjang 2027 | T-136 | Selesai: 161 artikel dalam Indonesia dan Inggris (biasanya Selasa dan Jumat, ditambah hari raya dan momen dunia beberapa minggu sebelumnya) yang terbit sendiri pada tanggalnya sampai 31 Desember 2027, masing-masing dengan tiga gambar template yang membuka demonya |
+| 129 | T-138 | Tur Minang dan bagian tur bersama | T-134 | Selesai: sehari di nagari, dari pagi sampai malam; bagian bersama untuk tur berikutnya. Belum diperiksa orang Minang |
+| 130 | T-139 | Pop-up 3D untuk amplop, buku, kartu lipat, dan lembar | T-138 | Selesai untuk Minang. HP yang tidak sanggup mendapat format biasa |
+| 131 | T-140 | Tema Bali 3D di semua format | T-139 | Selesai. Belum diperiksa orang Bali |
+| 132 | T-141 | Harga tema 3D | T-133 | Selesai: tambahan Rp15.000 di atas tema premium, sudah termasuk di Paket Lengkap; pembeli lama tidak membayar lagi |
+| 133 | T-142 | Tema Mihrab 3D di semua format | T-139 | Selesai. Tur dan pop-up belum dicoba di iPhone dan Android sungguhan |
+| 134 | T-143 | Gebyok 3D di amplop, buku, lipat, dan lembar | T-142 | Selesai. Belum dicoba di iPhone dan Android sungguhan; motif wayang dan batik belum dilihat pembaca Jawa |
 | 140 | T-150 | Gambar Pinterest di `/pin/` | — | Selesai: blok nginx yang sudah berjalan di server dicatat di `deploy/nginx.conf`, dengan penjelasan di `docs/DEPLOY-VPS.md` |
 
 ## Definisi selesai (setiap sprint)

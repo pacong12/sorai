@@ -8,7 +8,7 @@ import { NormalPrice } from "./sale";
 
 type Copy = Offer & { /** Whether pages can have a domain of their own here. */ hasDomains: boolean; m: SiteMessages; locale: Locale };
 
-const EXTRAS: readonly BillItem[] = ["photo", "video", "music", "theme", "recipients", "checkin", "album", "domain", "unbranded"];
+const EXTRAS: readonly BillItem[] = ["photo", "video", "music", "theme", "theme3d", "recipients", "checkin", "album", "domain", "unbranded"];
 type Line = readonly [code: BillItem, quantity: number];
 /** Photos are left out of what the package costs apart: how many somebody needs is a guess. */
 const APART = BUNDLED.filter((code) => code !== "photo");

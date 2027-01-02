@@ -2,10 +2,10 @@ import type { HideablePart } from "./occasion-content";
 import type { PageKind } from "./occasions";
 import type { PageFormat } from "./page-formats";
 import { type Currency, currencyOf, type Region } from "./regions";
-import type { TemplateTier } from "./themes";
+import { is3D, type PageTheme, type TemplateTier } from "./themes";
 
 /** Everything a page can be charged for (T-033). The first two are the page itself. */
-export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "recipients", "checkin", "album", "video", "domain", "bundle", "unbranded"] as const;
+export const BILL_ITEMS = ["invitation", "card", "photo", "music", "theme", "theme3d", "recipients", "checkin", "album", "video", "domain", "bundle", "unbranded"] as const;
 export type BillItem = (typeof BILL_ITEMS)[number];
 export type Items = Partial<Record<BillItem, number>>;
 /** In the smallest unit of their currency: rupiah, or US cents. */
@@ -38,7 +38,7 @@ const EXTRAS_OF: Record<PageKind, readonly Extra[]> = { invitation: ["bundle", "
 export const extrasOf = (kind: PageKind): readonly Extra[] => EXTRAS_OF[kind];
 
 /** T-133: all that "bundle" buys for one invitation. A domain is bought from somebody else and stays apart. */
-export const BUNDLED: readonly BillItem[] = ["invitation", "photo", "music", "theme", "recipients", "checkin", "album", "video"];
+export const BUNDLED: readonly BillItem[] = ["invitation", "photo", "music", "theme", "theme3d", "recipients", "checkin", "album", "video"];
 const PLENTY = 1_000_000;
 /** What someone with the package has: enough of everything in it. */
 export const unpackBundle = (covered: Items): Items => (covered.bundle ? { ...covered, ...Object.fromEntries(BUNDLED.map((code) => [code, PLENTY])) } : covered);
@@ -64,14 +64,22 @@ export function billablePhotos<P extends Photo>(photos: readonly P[], hiddenPart
   return photos.filter(({ kind }) => kind !== "gallery" || !hiddenParts.includes("gallery")).toSorted((a, b) => PHOTO_ORDER[a.kind] - PHOTO_ORDER[b.kind] || a.id - b.id);
 }
 
-export type PageUse = { kind: PageKind; photos: number; hasMusic: boolean; hasVideo: boolean; hasDomain: boolean; tier: TemplateTier; recipients: number; extras: readonly Extra[] };
+export type PageUse = { kind: PageKind; photos: number; hasMusic: boolean; hasVideo: boolean; hasDomain: boolean; tier: TemplateTier; theme: PageTheme; recipients: number; extras: readonly Extra[] };
+
+/** T-141: a theme in 3D is a premium one and something on top, so who already paid for a premium theme pays the difference. */
+export const themeItems = ({ tier, theme }: { tier: TemplateTier; theme: PageTheme }) => ({ theme: tier === "free" ? 0 : 1, theme3d: tier === "free" || !is3D(theme) ? 0 : 1 });
+/** What a look adds to the price of a page. */
+export function themePrice(look: { tier: TemplateTier; theme: PageTheme }, prices: Prices): number {
+  const { theme, theme3d } = themeItems(look);
+  return theme * prices.theme + theme3d * prices.theme3d;
+}
 
 export function usageOf(page: PageUse): Items {
   return {
     [page.kind]: 1,
     photo: chargedPhotos(page.photos),
     music: page.hasMusic ? 1 : 0,
-    theme: page.tier === "free" ? 0 : 1,
+    ...themeItems(page),
     recipients: page.recipients > INCLUDED_RECIPIENTS || page.extras.includes("recipients") ? 1 : 0,
     checkin: page.kind === "invitation" && page.extras.includes("checkin") ? 1 : 0,
     album: page.kind === "invitation" && page.extras.includes("album") ? 1 : 0,
@@ -148,7 +156,7 @@ export function paidPhotos<P extends Photo>(photos: readonly P[], hiddenParts: r
 export type LegacyPlan = { maxPhotos: number; hasMusic: boolean; hasCheckin: boolean };
 
 /** What an order for one of the plans sold before T-033 bought. */
-export const itemsOfPlan = (kind: PageKind, plan: LegacyPlan): Items => ({ [kind]: 1, photo: plan.maxPhotos, music: plan.hasMusic ? 1 : 0, theme: 1, recipients: 1, checkin: plan.hasCheckin ? 1 : 0, ...(kind === "card" ? { unbranded: 1 } : {}) });
+export const itemsOfPlan = (kind: PageKind, plan: LegacyPlan): Items => ({ [kind]: 1, photo: plan.maxPhotos, music: plan.hasMusic ? 1 : 0, theme: 1, theme3d: 1, recipients: 1, checkin: plan.hasCheckin ? 1 : 0, ...(kind === "card" ? { unbranded: 1 } : {}) });
 
 export type PriceBounds = { min: number; max: number };
 
